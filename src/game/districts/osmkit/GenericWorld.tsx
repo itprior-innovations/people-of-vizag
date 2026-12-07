@@ -132,19 +132,23 @@ function Traffic({ data }: { data: DistrictData }) {
 
 
 /** Generic local pedestrians walking the paths and smaller roads near the spawn. Not real people: capsules with varied clothes. */
-function Walkers({ data }: { data: DistrictData }) {
+export function Walkers({ data }: { data: DistrictData }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   const sim = useMemo(() => {
     const near = (q: V2) => Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]) < 260
     const roads = data.roads.filter((r) => r.p.length > 1 && r.p.some(near)).map((r) => {
       const cum = [0]
       for (let i = 1; i < r.p.length; i++) cum.push(cum[i - 1] + Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]))
-      return { p: r.p, w: r.w, cum, len: cum[cum.length - 1] }
-    }).filter((r) => r.len > 25)
+      let bi = 0, bd = 1e9
+      r.p.forEach((q, k) => { const dd = Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]); if (dd < bd) { bd = dd; bi = k } })
+      return { p: r.p, w: r.w, cum, len: cum[cum.length - 1], bd, at: cum[bi] }
+    }).filter((r) => r.len > 25).sort((a, b) => a.bd - b.bd)
     const cols = ['#C94B3B', '#2F5D8C', '#E3B341', '#3F8F6B', '#F0E9DA', '#8A4F9E', '#2B2B33', '#D9783A']
     const v = roads.length ? Array.from({ length: 70 }, (_, i) => {
-      const r = roads[(i * 11) % roads.length]
-      return { r, c: cols[i % cols.length], s: (((i * 53) % 1000) / 1000) * r.len, dir: i % 2 ? 1 : -1, sp: 1.1 + ((i * 7) % 10) / 12, h: 1.55 + ((i * 3) % 6) / 20 }
+      const closeOne = i < 28
+      const r = closeOne ? roads[i % Math.min(roads.length, 6)] : roads[(i * 11) % roads.length]
+      const s0 = closeOne ? Math.max(0, Math.min(r.len, r.at + ((i * 13) % 50) - 25)) : (((i * 53) % 1000) / 1000) * r.len
+      return { r, c: cols[i % cols.length], s: s0, dir: i % 2 ? 1 : -1, sp: 1.1 + ((i * 7) % 10) / 12, h: 1.55 + ((i * 3) % 6) / 20 }
     }) : []
     return { v, geo: new THREE.CapsuleGeometry(0.22, 0.9, 3, 6) }
   }, [data])
@@ -310,7 +314,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.road} material={g.roadMat} receiveShadow />
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
-      <Walkers data={data} />
+      {/* Walkers disabled: bare capsules read as bugs; needs a proper person model */}
       <Signs data={data} />
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
