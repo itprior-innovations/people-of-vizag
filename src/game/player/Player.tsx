@@ -134,7 +134,7 @@ export function Player() {
       s.pos.set(p.x, active.def.ground(p.x, p.z), p.z)
       s.vel.set(0, 0, 0)
       s.facing = p.face
-      if (first && active.def.id === 'rkbeach') {
+      if (first) {
         look.yaw = p.face + Math.PI
         look.pitch = 0.2
       }

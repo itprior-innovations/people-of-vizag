@@ -10,7 +10,7 @@ export function makeOsmDistrict(id: DistrictId, raw: unknown, label: string) {
   const portal = { x: sx + 14, z: sz, face: Math.PI }
   const at = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('at') : null // QA: ?at=x,z,face
   const atv = at ? at.split(',').map(Number) : null
-  const spawn = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: sx, z: sz, face: 0 }
+  const spawn = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? data.face ?? 0 } : { x: sx, z: sz, face: data.face ?? 0 }
   const slot = (dx: number, dz: number): [number, number, number] => [spawn.x + dx, spawn.z + dz, 0]
   // Names straight from OSM tags (as mapped by contributors, not independently verified).
   const clean = (n: string) => n.split(';')[0].trim().toUpperCase().slice(0, 40)

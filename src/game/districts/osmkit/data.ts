@@ -5,7 +5,7 @@ import type { V2 } from '../rkbeach/osm'
 // Building heights use OSM levels/height when tagged, otherwise they are INFERRED from the building type.
 
 type RawB = { p: V2[]; l: number | null; h: number | null; t: string; n: string }
-export type Raw = { origin: [number, number]; roads: { k: string; w: number; n: string; p: V2[] }[]; buildings: RawB[]; areas: { k: string; n: string; p: V2[] }[]; coast: V2[]; spawn: V2 }
+export type Raw = { origin: [number, number]; roads: { k: string; w: number; n: string; p: V2[] }[]; buildings: RawB[]; areas: { k: string; n: string; p: V2[] }[]; coast: V2[]; spawn: V2; face?: number }
 export type Bld = { p: V2[]; h: number; color: string; inferred: boolean; name: string; bb: [number, number, number, number] }
 
 const WALLS = ['#E8D9BC', '#E2B88A', '#C98F6E', '#B7CBB5', '#9DB9CC', '#E0C873', '#D8D2C4', '#C77B63', '#D8B3C4', '#EFE6CA', '#A8584A', '#7F9C8E', '#D9A441', '#8FA3B8', '#C9C2B2', '#BE6F4E']
