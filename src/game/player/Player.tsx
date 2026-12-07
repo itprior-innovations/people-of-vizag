@@ -66,6 +66,7 @@ export function Player() {
     facing: Math.PI,
     camPos: new THREE.Vector3(),
     flyFrom: new THREE.Vector3(),
+    lastDry: new THREE.Vector3(),
     flyLook: new THREE.Vector3(),
     stage: null as string | null,
     phase: '' as string,
@@ -221,6 +222,14 @@ export function Player() {
     s.pos.addScaledVector(s.vel, dt)
     resolveBodies(s.pos, RADIUS)
     resolveCircle(s.pos, RADIUS)
+    // never into open water: slide back to the last dry position
+    if (active.def.blocked?.(s.pos.x, s.pos.z)) {
+      if (s.lastDry.lengthSq() > 0 && !active.def.blocked(s.lastDry.x, s.lastDry.z)) {
+        s.pos.x = s.lastDry.x
+        s.pos.z = s.lastDry.z
+        s.vel.set(0, 0, 0)
+      }
+    } else s.lastDry.set(s.pos.x, 0, s.pos.z)
     s.pos.x = THREE.MathUtils.clamp(s.pos.x, -BOUNDS, BOUNDS)
     s.pos.z = THREE.MathUtils.clamp(s.pos.z, -BOUNDS, BOUNDS)
     s.pos.y = damp(s.pos.y, active.def.ground(s.pos.x, s.pos.z), 20, dt)

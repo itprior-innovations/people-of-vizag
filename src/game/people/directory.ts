@@ -4,6 +4,7 @@ import { PEOPLE as SAMPLES, type Profile } from './profiles'
 import type { Status } from '../status'
 import { getDistrict } from '../districts/active'
 import { homeDistrict } from '../districts/registry'
+import { snapLand, active } from '../districts/active'
 import { withGender } from '../characters/roster'
 
 // Who lives in the district: real approved profiles from Supabase + the
@@ -61,7 +62,11 @@ function place(rows: ProfileRow[]) {
   const out = new Map<string, [number, number, number]>()
   for (const [key, list] of bySpot) {
     const [district, id] = key.split('|')
-    const slots = getDistrict(district as Parameters<typeof getDistrict>[0]).spots[id].slots
+    const slots = getDistrict(district as Parameters<typeof getDistrict>[0]).spots[id].slots.map((sl) => {
+      if (!active.def || active.def.id !== district) return sl
+      const [lx, lz] = snapLand(sl[0], sl[1])
+      return [lx, lz, sl[2]] as [number, number, number]
+    })
     list.forEach((r, i) => {
       if (i < slots.length) return out.set(r.id, slots[i])
       const [x, z, f] = slots[i % slots.length]

@@ -52,3 +52,18 @@ export function activateDistrict(id: DistrictId) {
   active.def = d
   listeners.forEach((fn) => fn(d))
 }
+
+/** Nearest point that is on land and outside every solid (spiral search). */
+export function snapLand(x: number, z: number, r = 1): [number, number] {
+  const d = active.def
+  const bad = (px: number, pz: number) =>
+    !!d.blocked?.(px, pz) || d.colliders.some((b) => b.min[1] < 1.6 && px > b.min[0] - r && px < b.max[0] + r && pz > b.min[2] - r && pz < b.max[2] + r)
+  if (!bad(x, z)) return [x, z]
+  for (let rad = 1.5; rad < 80; rad += 1.5)
+    for (let a = 0; a < 16; a++) {
+      const px = x + Math.cos((a / 16) * Math.PI * 2) * rad
+      const pz = z + Math.sin((a / 16) * Math.PI * 2) * rad
+      if (!bad(px, pz)) return [px, pz]
+    }
+  return [x, z]
+}
