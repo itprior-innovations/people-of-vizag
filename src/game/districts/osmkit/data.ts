@@ -6,7 +6,7 @@ import type { V2 } from '../rkbeach/osm'
 
 type RawB = { p: V2[]; l: number | null; h: number | null; t: string; n: string }
 export type Raw = { origin: [number, number]; roads: { k: string; w: number; n: string; p: V2[] }[]; buildings: RawB[]; areas: { k: string; n: string; p: V2[] }[]; coast: V2[]; spawn: V2; face?: number }
-export type Bld = { p: V2[]; h: number; color: string; inferred: boolean; name: string; bb: [number, number, number, number] }
+export type Bld = { p: V2[]; h: number; color: string; inferred: boolean; name: string; t: string; bb: [number, number, number, number] }
 
 const WALLS = ['#E8D9BC', '#E2B88A', '#C98F6E', '#B7CBB5', '#9DB9CC', '#E0C873', '#D8D2C4', '#C77B63', '#D8B3C4', '#EFE6CA', '#A8584A', '#7F9C8E', '#D9A441', '#8FA3B8', '#C9C2B2', '#BE6F4E']
 const hash = (i: number) => {
@@ -32,7 +32,7 @@ export function buildData(raw: Raw) {
     if (!h) h = b.t === 'kiosk' ? 3 : b.t === 'house' ? 6.4 : b.t === 'apartments' ? 3.2 * (5 + Math.floor(r * 4)) : 3.2 * (2 + Math.floor(r * 3))
     const xs = b.p.map((q) => q[0])
     const zs = b.p.map((q) => q[1])
-    return { p: b.p, h, color: '#' + [0, 1, 2].map((k) => { const c = parseInt(WALLS[Math.floor(hash(i + 77) * WALLS.length)].slice(1 + k * 2, 3 + k * 2), 16); return Math.max(0, Math.min(255, Math.round(c * (0.82 + hash(i * 3 + k + 5) * 0.28)))).toString(16).padStart(2, '0') }).join(''), inferred, name: b.n, bb: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }
+    return { p: b.p, h, color: '#' + [0, 1, 2].map((k) => { const c = parseInt(WALLS[Math.floor(hash(i + 77) * WALLS.length)].slice(1 + k * 2, 3 + k * 2), 16); return Math.max(0, Math.min(255, Math.round(c * (0.82 + hash(i * 3 + k + 5) * 0.28)))).toString(16).padStart(2, '0') }).join(''), inferred, name: b.n, t: b.t, bb: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }
   })
   const colliders: AABB[] = []
   const CELL = 2.5

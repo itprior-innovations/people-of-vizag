@@ -321,6 +321,53 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
         ;(grp.materialIndex === 0 ? roofG : sideG).push(part)
       }
     }
+    // Awnings: slanted canvas strips on the longest edge of OSM commercial buildings
+    // (building=commercial only, nearest 140 to the spawn). Deterministic colours.
+    const awnG: THREE.BufferGeometry[] = []
+    const AWN = ['#C8402A', '#2F5D8C', '#3F8F6B', '#D9783A', '#E3B341', '#7A9CC6']
+    const commercial = data.BUILDINGS.filter((b) => b.t === 'commercial' && b.h >= 3.4)
+      .map((b, i) => ({ b, i, d: Math.hypot((b.bb[0] + b.bb[1]) / 2 - data.spawn[0], (b.bb[2] + b.bb[3]) / 2 - data.spawn[1]) }))
+      .sort((x, y) => x.d - y.d)
+      .slice(0, 140)
+    for (const { b, i } of commercial) {
+      let bi = 0
+      let bl = 0
+      for (let k = 0; k < b.p.length; k++) {
+        const q = b.p[k]
+        const w = b.p[(k + 1) % b.p.length]
+        const L = Math.hypot(w[0] - q[0], w[1] - q[1])
+        if (L > bl) { bl = L; bi = k }
+      }
+      if (bl < 4) continue
+      const q = b.p[bi]
+      const w = b.p[(bi + 1) % b.p.length]
+      const cx = b.p.reduce((s, p2) => s + p2[0], 0) / b.p.length
+      const cz = b.p.reduce((s, p2) => s + p2[1], 0) / b.p.length
+      let nx = -(w[1] - q[1]) / bl
+      let nz = (w[0] - q[0]) / bl
+      const mx = (q[0] + w[0]) / 2
+      const mz = (q[1] + w[1]) / 2
+      if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz }
+      const y0 = Math.min(b.h - 0.4, 3.6)
+      const y1 = y0 - 1.0
+      const out = 2.0
+      const pos = new Float32Array([
+        q[0], y0, q[1], w[0], y0, w[1], w[0] + nx * out, y1, w[1] + nz * out,
+        q[0], y0, q[1], w[0] + nx * out, y1, w[1] + nz * out, q[0] + nx * out, y1, q[1] + nz * out,
+      ])
+      const anx = nx * 0.45
+      const anz = nz * 0.45
+      const nrm = new Float32Array(18).map((_, k) => (k % 3 === 0 ? anx : k % 3 === 1 ? 0.89 : anz))
+      const col = new THREE.Color(AWN[i % AWN.length])
+      const cols = new Float32Array(18)
+      for (let k = 0; k < 6; k++) cols.set([col.r, col.g, col.b], k * 3)
+      const geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+      geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3))
+      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(12), 2))
+      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3))
+      awnG.push(geo)
+    }
     const join = (arr: THREE.BufferGeometry[]) => {
       let n = 0
       for (const x of arr) n += x.getAttribute('position').count
@@ -357,6 +404,8 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       dash: kit.dashes.length ? merged(kit.dashes.map((d) => ribbon(d, 0.18, 0.07))) : null,
       sides: join(sideG),
       roofs: join(roofG),
+      awnings: join(awnG),
+      awnMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }),
       wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })),
       roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
     }
@@ -377,6 +426,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
+      <mesh geometry={g.awnings} material={g.awnMat} castShadow />
       <Portal pose={portal} />
     </>
   )
