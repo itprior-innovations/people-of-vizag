@@ -1,7 +1,8 @@
 'use client'
 
 import * as THREE from 'three'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { Portal } from '../../world/Portal'
 import { plane } from '../../geometry'
 import { poly, ribbon, merged, flat, texFlat, windowTex, wallPlaster, sandMap } from './kit'
@@ -70,6 +71,60 @@ function Trees({ list }: { list: { x: number; z: number; s: number }[] }) {
       <instancedMesh ref={set('c')} args={[crown, cm, list.length]} castShadow frustumCulled={false} />
     </>
   )
+}
+
+/** Moving traffic: buses, autos and bikes running up and down the bigger OSM roads (instanced, ~70 per district). */
+function Traffic({ data }: { data: DistrictData }) {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const sim = useMemo(() => {
+    const roads = data.roads.filter((r) => ['primary', 'secondary', 'tertiary'].includes(r.k) && r.p.length > 1).map((r) => {
+      const cum = [0]
+      for (let i = 1; i < r.p.length; i++) cum.push(cum[i - 1] + Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]))
+      return { p: r.p, w: r.w, cum, len: cum[cum.length - 1] }
+    }).filter((r) => r.len > 60 && r.p.some((q) => Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]) < 450))
+    const kinds = [
+      { l: 10, w: 2.5, h: 3.2, c: '#C8372D', sp: 6 }, // bus
+      { l: 2.6, w: 1.4, h: 1.7, c: '#F2C230', sp: 7.5 }, // auto
+      { l: 2, w: 0.7, h: 1.3, c: '#2E4A7D', sp: 9 }, // bike
+      { l: 4, w: 1.8, h: 1.5, c: '#E8E4DA', sp: 8 }, // car
+    ]
+    const v = roads.length ? Array.from({ length: 90 }, (_, i) => {
+      const r = roads[(i * 7) % roads.length]
+      const k = kinds[i % 4 === 0 ? 0 : i % 4]
+      return { r, k, s: ((i * 97) % 1000) / 1000 * r.len, dir: i % 2 ? 1 : -1, speed: k.sp * (0.8 + ((i * 13) % 10) / 25) }
+    }) : []
+    return { v, geo: new THREE.BoxGeometry(1, 1, 1) }
+  }, [data])
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.6 }), [])
+  const d = useMemo(() => new THREE.Object3D(), [])
+  const col = useMemo(() => new THREE.Color(), [])
+  useFrame((_, dt) => {
+    const m = ref.current
+    if (!m) return
+    sim.v.forEach((a, i) => {
+      a.s += a.dir * a.speed * Math.min(dt, 0.1)
+      if (a.s > a.r.len) { a.s = a.r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
+      let j = 1
+      while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++
+      const [ax, az] = a.r.p[j - 1]
+      const [bx, bz] = a.r.p[j]
+      const L = a.r.cum[j] - a.r.cum[j - 1] || 1
+      const t = (a.s - a.r.cum[j - 1]) / L
+      const ux = (bx - ax) / L
+      const uz = (bz - az) / L
+      const off = a.r.w / 4 * a.dir // keep to the left of travel
+      d.position.set(ax + (bx - ax) * t - uz * off, a.k.h / 2 + 0.1, az + (bz - az) * t + ux * off)
+      d.rotation.set(0, Math.atan2(-uz * a.dir, ux * a.dir), 0)
+      d.scale.set(a.k.l, a.k.h, a.k.w)
+      d.updateMatrix()
+      m.setMatrixAt(i, d.matrix)
+      m.setColorAt(i, col.set(a.k.c))
+    })
+    m.instanceMatrix.needsUpdate = true
+    if (m.instanceColor) m.instanceColor.needsUpdate = true
+  })
+  if (!sim.v.length) return null
+  return <instancedMesh ref={ref} args={[sim.geo, mat, sim.v.length]} frustumCulled={false} castShadow />
 }
 
 /** Renders any OSM district: footprints extruded, roads, parks, beach and sea. (c) OpenStreetMap contributors. */
@@ -163,6 +218,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.road} material={g.roadMat} receiveShadow />
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
+      <Traffic data={data} />
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
