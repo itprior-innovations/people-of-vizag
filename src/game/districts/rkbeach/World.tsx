@@ -15,7 +15,7 @@ import { ShopUnit } from '../../world/ShopRow'
 import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
 import { Portal } from '../../world/Portal'
-import { PROM_END, RAIL_GAPS, RAIL_Z, RK_BENCHES, RK_FILLERS, RK_PALMS, RK_PORTAL, RK_SHOPS, RK_SHOP_Z, ROAD, SHORE, SUBMARINE } from './layout'
+import { AREAS, BUILDINGS, COAST, PALMS, POIS, PORTAL, ROADS, SUB, roadZ, type V2 } from './osm'
 
 const EXT = 120
 const SEA = '#2E7EA6'
@@ -51,85 +51,6 @@ function slab(x0: number, x1: number, z0: number, z1: number, m: THREE.Material,
   return <mesh geometry={rbox(x1 - x0, y, z1 - z0, 0.03)} material={m} position={[(x0 + x1) / 2, y / 2, (z0 + z1) / 2]} receiveShadow />
 }
 
-function RKGround() {
-  const road = texMat('asphalt', () => repeated(asphaltTex(), (EXT * 2) / 10, (EXT * 2) / 10), { rough: 0.92, vary: true })
-  const walk = texMat('rk-pavers', () => repeated(paverTex(), EXT, 4), { rough: 0.9 })
-  const sand = texMat('rk-sand', () => repeated(sandTex(), 60, 20), { rough: 1 })
-  const paint = mat(C.ROAD_PAINT, { rough: 0.9, grade: false })
-  const marks: [number, number, number, number][] = [] // x, z, w, l
-  for (let x = -EXT; x < EXT; x += 6) marks.push([x, 0, 3, 0.16]) // centre dashes
-  for (let i = -3; i <= 3; i++) {
-    marks.push([-30 + i * 1.2, -4.5, 0.6, 2.6]) // zebra to the portal plaza
-    marks.push([8 + i * 1.2, 4.5, 0.6, 2.6]) // zebra to the beach steps
-  }
-  return (
-    <>
-      <mesh geometry={plane(1600, 1600)} material={mat('#C9B489', { grade: false })} position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} />
-      {/* Beach Road */}
-      <mesh geometry={plane(EXT * 2, ROAD * 2)} material={road} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
-      {/* promenade */}
-      {slab(-EXT, EXT, ROAD, PROM_END, walk)}
-      {/* city side sidewalk */}
-      {slab(-EXT, EXT, -ROAD - 3, -ROAD, walk)}
-      {/* the sand, sloping gently to the water */}
-      {slab(-EXT, EXT, PROM_END, SHORE + 1.5, sand)}
-      {/* the Bay of Bengal */}
-      <mesh geometry={plane(1600, 320)} material={mat(SEA, { rough: 0.32, metal: 0.15, grade: false })} position={[0, 0.04, SHORE + 160]} rotation={[-Math.PI / 2, 0, 0]} />
-      <mesh geometry={plane(1600, 500)} material={mat(SEA_FAR, { rough: 0.4, metal: 0.1, grade: false })} position={[0, 0.02, SHORE + 560]} rotation={[-Math.PI / 2, 0, 0]} />
-      {/* foam line where the water meets the sand */}
-      <mesh geometry={plane(1600, 1.4)} material={mat('#F6F3E8', { rough: 0.7, grade: false })} position={[0, 0.09, SHORE + 0.9]} rotation={[-Math.PI / 2, 0, 0]} />
-      {marks.map(([x, z, w, l], i) => (
-        <mesh key={i} geometry={plane(w, l)} material={paint} position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
-      ))}
-      {/* two ships on the horizon */}
-      <group position={[150, 0, SHORE + 240]}>
-        <Box s={[26, 3.4, 4]} p={[0, 1.4, 0]} c="#3A4756" shadow={false} grade={false} />
-        <Box s={[6, 3.6, 3.4]} p={[-6, 4.6, 0]} c="#435062" shadow={false} grade={false} />
-      </group>
-      <group position={[-190, 0, SHORE + 300]}>
-        <Box s={[18, 2.6, 3.4]} p={[0, 1, 0]} c="#46536A" shadow={false} grade={false} />
-      </group>
-    </>
-  )
-}
-
-/** Black-and-yellow painted kerbs along Beach Road. */
-function KerbLines({ runs }: { runs: [number, number, number, number][] }) {
-  const ref = useRef<THREE.InstancedMesh>(null!)
-  const segs = useMemo(() => {
-    const out: { x: number; z: number; rot: number; yellow: boolean }[] = []
-    for (const [x0, z0, x1, z1] of runs) {
-      const len = Math.hypot(x1 - x0, z1 - z0)
-      const n = Math.floor(len)
-      const rot = Math.atan2(x1 - x0, z1 - z0) + Math.PI / 2
-      for (let k = 0; k < n; k++) {
-        const t = (k + 0.5) / n
-        out.push({ x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, rot, yellow: k % 2 === 0 })
-      }
-    }
-    return out
-  }, [runs])
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75 }), [])
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4()
-    const yellow = new THREE.Color(C.KERB_YELLOW)
-    const black = new THREE.Color(C.KERB_BLACK)
-    segs.forEach((s, i) => {
-      m.makeRotationY(s.rot).setPosition(s.x, 0.12, s.z)
-      ref.current.setMatrixAt(i, m)
-      ref.current.setColorAt(i, s.yellow ? yellow : black)
-    })
-    ref.current.instanceMatrix.needsUpdate = true
-    if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true
-  }, [segs])
-  return <instancedMesh ref={ref} args={[rbox(0.96, 0.24, 0.3), material, segs.length]} castShadow receiveShadow />
-}
-
-const KERBS: [number, number, number, number][] = [
-  [-60, ROAD + 0.13, 60, ROAD + 0.13],
-  [-60, -ROAD - 0.13, 60, -ROAD - 0.13],
-]
-
 /** A low-poly coconut palm: leaning trunk, drooping fronds, two coconuts. */
 function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number; seed: number }) {
   const { nutG, nutM } = useMemo(() => ({ nutG: sphere(0.17, 8, 6), nutM: mat('#7A5A38', { rough: 0.85 }) }), [])
@@ -162,7 +83,7 @@ function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number;
 
 /** INS Kursura (S20) — the submarine museum beached on RK Beach sand. */
 function Submarine() {
-  const { x, z, len, r: R } = SUBMARINE
+  const { x, z, len, r: R, rot } = SUB
   const HULL = '#343A42'
   const m = useMemo(
     () => ({
@@ -176,7 +97,7 @@ function Submarine() {
   )
   const hy = R + 1.1 // hull centre height on its plinths
   return (
-    <group position={[x, BASE, z]}>
+    <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
       {/* hull along X, with bow and stern caps */}
       <mesh geometry={m.hullG} material={m.hull} rotation={[0, 0, Math.PI / 2]} position={[0, hy, 0]} castShadow receiveShadow />
       <mesh geometry={m.capG} material={m.hull} position={[(len - 2 * R) / 2, hy, 0]} scale={[1.5, 1, 1]} castShadow />
@@ -211,41 +132,228 @@ function Submarine() {
   )
 }
 
+
+// ---------- OSM-driven world -------------------------------------------------
+
+function windowTex() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = '#FFFFFF'
+  g.fillRect(0, 0, 128, 128)
+  g.fillStyle = 'rgba(0,0,0,0.10)'
+  g.fillRect(0, 118, 128, 10) // floor band
+  g.fillStyle = '#3B5568'
+  g.fillRect(34, 26, 60, 62) // window
+  g.fillStyle = 'rgba(255,255,255,0.35)'
+  g.fillRect(34, 26, 60, 14)
+  g.fillStyle = 'rgba(0,0,0,0.25)'
+  g.fillRect(30, 20, 68, 6) // chajja
+  g.fillRect(63, 26, 2, 62)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(1 / 3.2, 1 / 3.2)
+  t.anisotropy = 4
+  return t
+}
+
+function sandMap() {
+  const t = sandTex()
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(1 / 14, 1 / 14)
+  return t
+}
+
+const poly = (pts: V2[]) => new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))
+
+/** Flat ribbon along a polyline. */
+function ribbon(pts: V2[], w: number, y: number): THREE.BufferGeometry {
+  const pos: number[] = []
+  const idx: number[] = []
+  const h = w / 2
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const dx = bx - ax
+    const dz = bz - az
+    const L = Math.hypot(dx, dz) || 1
+    const nx = (-dz / L) * h
+    const nz = (dx / L) * h
+    const o = pos.length / 3
+    pos.push(ax + nx, y, az + nz, ax - nx, y, az - nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz)
+    idx.push(o, o + 2, o + 1, o + 2, o + 3, o + 1)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+function merged(geoms: THREE.BufferGeometry[]) {
+  const nonIdx = geoms.map((g) => g.toNonIndexed())
+  let n = 0
+  for (const g of nonIdx) n += g.getAttribute('position').count
+  const pos = new Float32Array(n * 3)
+  const nor = new Float32Array(n * 3)
+  let o = 0
+  for (const g of nonIdx) {
+    pos.set(g.getAttribute('position').array as Float32Array, o * 3)
+    nor.set(g.getAttribute('normal').array as Float32Array, o * 3)
+    o += g.getAttribute('position').count
+  }
+  const out = new THREE.BufferGeometry()
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
+  return out
+}
+
+function flat(color: string, layer: number, rough = 0.92) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+}
+
+function OsmGround() {
+  const m = useMemo(() => {
+    const roads = ROADS.filter((r) => r.k !== 'footway' && r.k !== 'steps' && r.k !== 'cycleway')
+    const paths = ROADS.filter((r) => r.k === 'footway' || r.k === 'steps' || r.k === 'cycleway')
+    const wide = roads.filter((r) => r.k === 'primary' || r.k === 'tertiary')
+    const area = (k: string[]) => AREAS.filter((a) => k.includes(a.k) && a.p.length > 3)
+    const sandG = AREAS.filter((a) => a.k === "beach").map((a) => new THREE.ShapeGeometry(poly(a.p)))
+    const rot = (g: THREE.BufferGeometry, y: number) => (g.rotateX(-Math.PI / 2), g.translate(0, y, 0), g)
+    const seaShape = poly([...COAST, [COAST[COAST.length - 1][0], 4000], [COAST[0][0], 4000]])
+    const sandMat = new THREE.MeshStandardMaterial({ map: sandMap(), roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+    const sea = new THREE.MeshStandardMaterial({ color: SEA, roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
+    return {
+      sand: sandG.map((g) => rot(g, 0.01)),
+      sandMat,
+      sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
+      seaMat: sea,
+      foam: ribbon(COAST, 1.8, 0.05),
+      pave: merged([...wide.map((r) => ribbon(r.p, r.w + 5, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
+      road: merged(roads.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w, 0.04))),
+      primary: merged(roads.filter((r) => r.k === 'primary').map((r) => ribbon(r.p, r.w, 0.05))),
+      green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
+      parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.03))),
+      pool: merged(area(['swimming_pool']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.035))),
+    }
+  }, [])
+  return (
+    <>
+      <mesh geometry={plane(9000, 9000)} material={mat('#B9B3A2', { grade: false })} position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} />
+      {m.sand.map((g, i) => (
+        <mesh key={i} geometry={g} material={m.sandMat} receiveShadow />
+      ))}
+      <mesh geometry={m.green} material={flat('#7FA866', 2)} receiveShadow />
+      <mesh geometry={m.parking} material={flat('#8D8F92', 2)} receiveShadow />
+      <mesh geometry={m.pool} material={flat('#4FB0D0', 2, 0.3)} />
+      <mesh geometry={m.pave} material={flat('#CFC9BC', 3)} receiveShadow />
+      <mesh geometry={m.road} material={flat('#4B4D50', 4)} receiveShadow />
+      <mesh geometry={m.primary} material={flat('#3F4144', 5)} receiveShadow />
+      <mesh geometry={m.sea} material={m.seaMat} />
+      <mesh geometry={m.foam} material={flat('#F6F3E8', 6, 0.7)} />
+      <mesh geometry={plane(9000, 3000)} material={mat(SEA_FAR, { rough: 0.4, metal: 0.1, grade: false })} position={[1500, 0.02, 2400]} rotation={[-Math.PI / 2, 0, 0]} />
+    </>
+  )
+}
+
+function OsmBuildings() {
+  const { sides, roofs, mat: wallMat } = useMemo(() => {
+    const sideG: THREE.BufferGeometry[] = []
+    const roofG: THREE.BufferGeometry[] = []
+    for (const b of BUILDINGS) {
+      let pts = b.p
+      // ExtrudeGeometry wants a consistent winding
+      const shape = poly(pts)
+      const g = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false })
+      g.rotateX(-Math.PI / 2)
+      const col = new THREE.Color(b.color)
+      const roofCol = new THREE.Color('#9A9890').lerp(col, 0.25)
+      for (const grp of g.groups) {
+        const part = new THREE.BufferGeometry()
+        for (const name of ['position', 'normal', 'uv'] as const) {
+          const a = g.getAttribute(name)
+          part.setAttribute(name, new THREE.BufferAttribute((a.array as Float32Array).slice(grp.start * a.itemSize, (grp.start + grp.count) * a.itemSize), a.itemSize))
+        }
+        const c = grp.materialIndex === 0 ? roofCol : col
+        const cols = new Float32Array(grp.count * 3)
+        for (let i = 0; i < grp.count; i++) cols.set([c.r, c.g, c.b], i * 3)
+        part.setAttribute('color', new THREE.BufferAttribute(cols, 3))
+        ;(grp.materialIndex === 0 ? roofG : sideG).push(part)
+      }
+      pts = pts
+    }
+    const join = (arr: THREE.BufferGeometry[]) => {
+      let n = 0
+      for (const g of arr) n += g.getAttribute('position').count
+      const out = new THREE.BufferGeometry()
+      for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) {
+        const buf = new Float32Array(n * size)
+        let o = 0
+        for (const g of arr) {
+          const a = g.getAttribute(name).array as Float32Array
+          buf.set(a, o)
+          o += a.length
+        }
+        out.setAttribute(name, new THREE.BufferAttribute(buf, size))
+      }
+      return out
+    }
+    return {
+      sides: join(sideG),
+      roofs: join(roofG),
+      mat: { wall: new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 }), roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) },
+    }
+  }, [])
+  return (
+    <>
+      <mesh geometry={sides} material={wallMat.wall} castShadow receiveShadow />
+      <mesh geometry={roofs} material={wallMat.roof} castShadow receiveShadow />
+    </>
+  )
+}
+
+const POI_STYLE: Record<string, { te: string; bg: string; fg: string }> = {
+  cafe: { te: 'కేఫ్', bg: '#1F5A4A', fg: '#FFF6E5' },
+  restaurant: { te: 'రెస్టారెంట్', bg: C.SIGN_RED, fg: C.WALL_BUTTER },
+  fast_food: { te: 'ఫాస్ట్ ఫుడ్', bg: C.FLAME, fg: '#FFF6E5' },
+  ice_cream: { te: 'ఐస్ క్రీమ్', bg: '#B64E7A', fg: '#FFF6E5' },
+  bank: { te: 'బ్యాంక్', bg: '#1F3A5F', fg: '#FFF6E5' },
+  artwork: { te: 'కళ', bg: '#6A4A8A', fg: '#FFF6E5' },
+}
+
+function PoiSigns() {
+  const list = POIS.filter((p) => POI_STYLE[p.k] && Math.abs(p.x) < 430 && Math.abs(p.z) < 430).slice(0, 24)
+  return (
+    <>
+      {list.map((p, i) => {
+        const st = POI_STYLE[p.k]
+        // face the road
+        const face = Math.atan2(0.46, 0.887) + Math.PI / 2 + (p.z < roadZ(p.x) ? Math.PI : 0)
+        return (
+          <group key={i} position={[p.x, 0, p.z]} rotation={[0, face, 0]}>
+            <Cyl rt={0.06} rb={0.06} h={2.6} p={[0, 1.3, 0]} c={C.GRILLE} grade={false} />
+            <Sign p={[0, 2.5, 0.06]} w={3} h={0.8} spec={{ title: p.n.toUpperCase().slice(0, 24), kn: st.te, sub: p.k.replace('_', ' ').toUpperCase(), bg: st.bg, fg: st.fg }} frame={C.STEEL} />
+          </group>
+        )
+      })}
+    </>
+  )
+}
+
 export function RKBeachWorld() {
   return (
     <>
+      <OsmGround />
+      <OsmBuildings />
       <StaticMerge>
-        <RKGround />
         <Submarine />
-        {RK_SHOPS.map((s) => (
-          <ShopUnit key={s.x} {...s} z={RK_SHOP_Z} />
+        {PALMS.map((t) => (
+          <PalmTree key={t.seed} p={[t.x, BASE, t.z]} s={t.s} seed={t.seed} />
         ))}
-        {RK_FILLERS.map((b) => (
-          <Building key={b.seed} {...b} />
-        ))}
-        {RK_PALMS.map((t) => (
-          <PalmTree key={t.seed} p={[t.x, t.z > PROM_END ? BASE : BASE, t.z]} s={t.s} seed={t.seed} />
-        ))}
-        {RK_BENCHES.map((b) => (
-          <Bench key={b.x} p={[b.x, b.z]} rot={0} />
-        ))}
-        {/* promenade railing with the two beach-access gaps */}
-        {(() => {
-          const runs: [[number, number], [number, number]][] = []
-          let start = -60
-          for (const [g0, g1] of RAIL_GAPS) {
-            runs.push([[start, RAIL_Z], [g0, RAIL_Z]])
-            start = g1
-          }
-          runs.push([[start, RAIL_Z], [60, RAIL_Z]])
-          return runs.map(([a, b], i) => <Railing key={i} from={a} to={b} />)
-        })()}
-        <Scooter x={-26} z={-8.6} rot={Math.PI / 2} color={C.BMTC_BLUE} />
-        <Scooter x={4.6} z={-8.4} rot={Math.PI + 0.1} color={C.FLAME} />
-        <Background seed={313} metro={null} />
+        <PoiSigns />
       </StaticMerge>
-      <KerbLines runs={KERBS} />
-      <Portal pose={RK_PORTAL} />
+      <Portal pose={PORTAL} />
     </>
   )
 }

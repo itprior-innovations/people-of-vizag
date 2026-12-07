@@ -20,7 +20,7 @@ export const ROOM_CAP = 150
 export const ROOM_HARD_CAP = 160
 
 /** Every district is the same square (src/game/layout.ts). */
-export const BOUNDS = 46
+export const BOUNDS = 440
 
 /** Player speeds, m/s (src/game/player/Player.tsx). */
 export const WALK = 3.0
