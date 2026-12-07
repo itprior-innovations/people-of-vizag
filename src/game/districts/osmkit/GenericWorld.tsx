@@ -199,6 +199,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       pave: merged([...wide.map((r) => ribbon(r.p, r.w + 4, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
+      kerb: merged(roads.filter((r) => r.w >= 6).map((r) => ribbon(r.p, r.w + 0.7, 0.03))),
       road: merged(roads.map((r) => ribbon(r.p, r.w, 0.04))),
       green: shape(['park', 'garden', 'pitch'], 0.015),
       pool: shape(['swimming_pool'], 0.035),
@@ -218,6 +219,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.green} material={flat('#7FA866', 2)} receiveShadow />
       <mesh geometry={g.pool} material={flat('#4FB0D0', 2, 0.3)} />
       <mesh geometry={g.pave} material={g.paveMat} receiveShadow />
+      <mesh geometry={g.kerb} material={flat('#E9E3D2', 4)} receiveShadow />
       <mesh geometry={g.road} material={g.roadMat} receiveShadow />
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
