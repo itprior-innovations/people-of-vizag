@@ -22,7 +22,7 @@ registerDistrict({
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },
   ],
   guide: [
-    { x: SUB.x, z: SUB.z - 12, r: 22, title: 'Walk to the submarine museum', hint: 'INS Kursura · W to walk, Shift to run' },
+    { x: SUB.x, z: SUB.z - 12, r: 22, title: 'Walk to the submarine museum', hint: 'INS Kursura · follow the arrow' },
     { x: 20, z: -125, r: 30, title: 'Follow Beach Road north-east', hint: 'Cafes on the way · F to find people' },
   ],
   area: 'BEACH ROAD',

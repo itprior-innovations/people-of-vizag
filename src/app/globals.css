@@ -7283,3 +7283,5 @@ html.touch .pause-row--primary:focus-visible {
   background: var(--saffron);
   border-left-color: var(--saffron);
 }
+
+.joy--idle { opacity: 0.5; pointer-events: none; }

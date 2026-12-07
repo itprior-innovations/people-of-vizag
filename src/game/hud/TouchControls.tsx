@@ -123,6 +123,11 @@ export function TouchControls() {
   return (
     <>
       <div ref={layer} className="touch-layer" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+      {!joy && active && (
+        <div className="joy joy--idle" style={{ left: 96, top: 'calc(100% - 200px)' }} aria-hidden>
+          <div className="joy-knob" />
+        </div>
+      )}
       {joy && (
         <div className={`joy${joy.run ? ' joy--run' : ''}`} style={{ left: joy.x, top: joy.y }}>
           <div className="joy-knob" style={{ transform: `translate(${joy.kx * R}px, ${joy.ky * R}px)` }} />
