@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 // "Become Visible" for Vizag: a short intro call, one form, then the review waitlist.
 // Local only: nothing leaves the device. Own copy and design. Telugu wording is UNCONFIRMED.
@@ -60,7 +61,7 @@ export function Visible() {
           <button className="vz-pill" onClick={start}>BECOME VISIBLE</button>
         )}
       </div>
-      {open && (
+      {open && createPortal(
         <div className="vz-back" onKeyDown={stop} onKeyUp={stop} onKeyPress={stop}>
           <div className="vz-card">
             <button className="vz-x" onClick={() => setOpen(false)} aria-label="Close">x</button>
@@ -103,8 +104,7 @@ export function Visible() {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </>
   )
 }
