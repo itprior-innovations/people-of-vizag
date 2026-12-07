@@ -224,7 +224,7 @@ export function loadSample(name: string) {
   if (samples.has(name)) return Promise.resolve(samples.get(name)!)
   let p = pending.get(name)
   if (!p && ctx) {
-    p = fetch(`/audio/sfx/${name}.m4a`)
+    p = fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/audio/sfx/${name}.m4a`)
       .then((r) => r.arrayBuffer())
       .then((a) => ctx!.decodeAudioData(a))
       .then((b) => (samples.set(name, b), b))
