@@ -12,6 +12,12 @@ export function makeOsmDistrict(id: DistrictId, raw: unknown, label: string) {
   const atv = at ? at.split(',').map(Number) : null
   const spawn = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: sx, z: sz, face: 0 }
   const slot = (dx: number, dz: number): [number, number, number] => [spawn.x + dx, spawn.z + dz, 0]
+  // Names straight from OSM tags (as mapped by contributors, not independently verified).
+  const clean = (n: string) => n.split(';')[0].trim().toUpperCase().slice(0, 40)
+  const named = [
+    ...data.BUILDINGS.filter((b) => b.name).map((b) => ({ x: (b.bb[0] + b.bb[1]) / 2, z: (b.bb[2] + b.bb[3]) / 2, r: 22, label: clean(b.name) })),
+    ...data.areas.filter((a) => a.n && a.p.length > 3).map((a) => ({ x: a.p.reduce((t, q) => t + q[0], 0) / a.p.length, z: a.p.reduce((t, q) => t + q[1], 0) / a.p.length, r: 40, label: clean(a.n) })),
+  ].slice(0, 250)
   registerDistrict({
     id,
     colliders: [...data.colliders, ...portalColliders(portal.x, portal.z, portal.face)],
@@ -20,6 +26,7 @@ export function makeOsmDistrict(id: DistrictId, raw: unknown, label: string) {
     surface: (x, z) => data.surface(x, z),
     landmarks: [
       { x: portal.x, z: portal.z, r: 8, label: 'PORTAL PLAZA' },
+      ...named,
       { x: spawn.x, z: spawn.z, r: 600, label },
     ],
     area: label,
