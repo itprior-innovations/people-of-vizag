@@ -7285,3 +7285,30 @@ html.touch .pause-row--primary:focus-visible {
 }
 
 .joy--idle { opacity: 0.5; pointer-events: none; }
+
+/* Become Visible (Vizag) */
+.vz-bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;pointer-events:none}
+.vz-pill{pointer-events:auto;font:700 12px/1 system-ui,sans-serif;letter-spacing:.12em;color:#10222e;background:#ffd36a;border:2px solid #10222e;border-radius:999px;padding:12px 18px;box-shadow:0 4px 0 #10222e;cursor:pointer;white-space:nowrap}
+.vz-pill--wait{background:#e8f3f7;display:flex;gap:8px;align-items:center;font-size:11px}
+.vz-pill--wait i{width:8px;height:8px;border-radius:50%;background:#f59e0b;animation:vzp 1.4s infinite}
+@keyframes vzp{50%{opacity:.25}}
+.vz-back{position:fixed;inset:0;z-index:200;background:rgba(6,18,28,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+.vz-card{position:relative;width:min(460px,100%);max-height:92vh;overflow:auto;background:#fff8ea;color:#10222e;border:3px solid #10222e;border-radius:18px;padding:20px 18px;font-family:system-ui,sans-serif}
+.vz-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:20px;cursor:pointer;color:#10222e}
+.vz-call,.vz-done{text-align:center;padding:24px 4px}
+.vz-ring{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;border:4px solid #0e7490;display:grid;place-items:center;font:800 32px system-ui;color:#0e7490;animation:vzr 1.6s infinite}
+.vz-ring--ok{border-color:#15803d;color:#15803d;animation:none}
+@keyframes vzr{50%{box-shadow:0 0 0 14px rgba(14,116,144,.15)}}
+.vz-lines p{margin:6px 0;opacity:.45;font-size:15px}.vz-lines p.on{opacity:1;font-weight:700}
+.vz-form h2,.vz-done h2{margin:0 0 4px;font-size:20px}
+.vz-note{margin:0 0 10px;font-size:12px;opacity:.7}
+.vz-form label{display:block;margin:12px 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.vz-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vz-chips button{border:2px solid #10222e;background:#fff;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer}
+.vz-chips button.on{background:#0e7490;color:#fff}
+.vz-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.vz-grid input{border:2px solid #10222e;border-radius:8px;padding:9px;font-size:14px;background:#fff;min-width:0}
+.vz-go{width:100%;margin-top:14px;border:2px solid #10222e;background:#ffd36a;border-radius:10px;padding:12px;font:800 13px system-ui;letter-spacing:.1em;cursor:pointer}
+.vz-go:disabled{opacity:.4;cursor:not-allowed}
+.vz-alt{width:100%;margin-top:8px;border:0;background:none;text-decoration:underline;font-size:13px;cursor:pointer;color:#10222e}
+.vz-g{width:100%;margin-top:6px;border:2px dashed #94a3b8;background:#f1f5f9;color:#64748b;border-radius:10px;padding:10px;font-size:12px}
