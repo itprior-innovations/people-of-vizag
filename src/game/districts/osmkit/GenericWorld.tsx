@@ -130,6 +130,93 @@ function Traffic({ data }: { data: DistrictData }) {
   return <instancedMesh ref={ref} args={[sim.geo, mat, sim.v.length]} frustumCulled={false} castShadow />
 }
 
+
+/** Generic local pedestrians walking the paths and smaller roads near the spawn. Not real people: capsules with varied clothes. */
+function Walkers({ data }: { data: DistrictData }) {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const sim = useMemo(() => {
+    const near = (q: V2) => Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]) < 260
+    const roads = data.roads.filter((r) => r.p.length > 1 && r.p.some(near)).map((r) => {
+      const cum = [0]
+      for (let i = 1; i < r.p.length; i++) cum.push(cum[i - 1] + Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]))
+      return { p: r.p, w: r.w, cum, len: cum[cum.length - 1] }
+    }).filter((r) => r.len > 25)
+    const cols = ['#C94B3B', '#2F5D8C', '#E3B341', '#3F8F6B', '#F0E9DA', '#8A4F9E', '#2B2B33', '#D9783A']
+    const v = roads.length ? Array.from({ length: 70 }, (_, i) => {
+      const r = roads[(i * 11) % roads.length]
+      return { r, c: cols[i % cols.length], s: (((i * 53) % 1000) / 1000) * r.len, dir: i % 2 ? 1 : -1, sp: 1.1 + ((i * 7) % 10) / 12, h: 1.55 + ((i * 3) % 6) / 20 }
+    }) : []
+    return { v, geo: new THREE.CapsuleGeometry(0.22, 0.9, 3, 6) }
+  }, [data])
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.8 }), [])
+  const d = useMemo(() => new THREE.Object3D(), [])
+  const col = useMemo(() => new THREE.Color(), [])
+  useFrame((_, dt) => {
+    const m = ref.current
+    if (!m) return
+    sim.v.forEach((a, i) => {
+      a.s += a.dir * a.sp * Math.min(dt, 0.1)
+      if (a.s > a.r.len) { a.s = a.r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
+      let j = 1
+      while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++
+      const [ax, az] = a.r.p[j - 1]
+      const [bx, bz] = a.r.p[j]
+      const L = a.r.cum[j] - a.r.cum[j - 1] || 1
+      const t = (a.s - a.r.cum[j - 1]) / L
+      const ux = (bx - ax) / L
+      const uz = (bz - az) / L
+      const off = a.r.w / 2 + 1.2 // on the footpath edge
+      d.position.set(ax + (bx - ax) * t - uz * off, a.h / 2 + 0.05, az + (bz - az) * t + ux * off)
+      d.scale.set(1, a.h / 1.34, 1)
+      d.updateMatrix()
+      m.setMatrixAt(i, d.matrix)
+      m.setColorAt(i, col.set(a.c))
+    })
+    m.instanceMatrix.needsUpdate = true
+    if (m.instanceColor) m.instanceColor.needsUpdate = true
+  })
+  if (!sim.v.length) return null
+  return <instancedMesh ref={ref} args={[sim.geo, mat, sim.v.length]} frustumCulled={false} castShadow />
+}
+
+/** Name boards for OSM-named buildings near the spawn. Text comes straight from OSM name tags. */
+function Signs({ data }: { data: DistrictData }) {
+  const list = useMemo(() => {
+    const clean = (n: string) => n.split(';')[0].trim().slice(0, 28)
+    return data.BUILDINGS.filter((b) => b.name)
+      .map((b) => ({ x: (b.bb[0] + b.bb[1]) / 2, z: (b.bb[2] + b.bb[3]) / 2, y: b.h + 2.5, t: clean(b.name) }))
+      .sort((a, b) => Math.hypot(a.x - data.spawn[0], a.z - data.spawn[1]) - Math.hypot(b.x - data.spawn[0], b.z - data.spawn[1]))
+      .slice(0, 40)
+  }, [data])
+  const sprites = useMemo(() => list.map((p) => {
+    const c = document.createElement('canvas')
+    c.width = 512
+    c.height = 96
+    const g = c.getContext('2d')!
+    g.fillStyle = '#1B2236'
+    g.fillRect(0, 0, 512, 96)
+    g.fillStyle = '#F5B82E'
+    g.fillRect(0, 88, 512, 8)
+    g.fillStyle = '#FFFFFF'
+    g.font = 'bold 44px sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText(p.t.toUpperCase(), 256, 44, 490)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    return t
+  }), [list])
+  return (
+    <>
+      {list.map((p, i) => (
+        <sprite key={i} position={[p.x, p.y, p.z]} scale={[8, 1.5, 1]}>
+          <spriteMaterial map={sprites[i]} depthWrite={false} sizeAttenuation />
+        </sprite>
+      ))}
+    </>
+  )
+}
+
 /** Renders any OSM district: footprints extruded, roads, parks, beach and sea. (c) OpenStreetMap contributors. */
 export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x: number; z: number; face: number } }) {
   const g = useMemo(() => {
@@ -223,7 +310,8 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.road} material={g.roadMat} receiveShadow />
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
-      {/* box traffic removed: placeholder vehicles read as white slabs */}
+      <Walkers data={data} />
+      <Signs data={data} />
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
