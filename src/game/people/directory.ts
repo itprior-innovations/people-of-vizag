@@ -77,13 +77,28 @@ function place(rows: ProfileRow[]) {
   return out
 }
 
+/** Sample residents were authored for another street plan: stand them on dry land around the spawn instead. */
+const landed = new Map<string, Profile>()
+function sampleOnLand(p: Profile, i: number): Profile {
+  if (!p.spot || !active.def || active.def.id !== 'rkbeach') return p
+  const hit = landed.get(p.id)
+  if (hit) return hit
+  const a = active.def.spawn
+  const ang = i * 2.4 + 0.7
+  const rad = 14 + (i % 5) * 7
+  const [x, z] = snapLand(a.x + Math.cos(ang) * rad * 1.4, a.z - 18 + Math.sin(ang) * rad)
+  const out = { ...p, spot: { x, z, face: p.spot.face } }
+  landed.set(p.id, out)
+  return out
+}
+
 let samplesVisible = true
 
 /** Everyone you can meet in the district (never includes you). */
 export function getPeople(): Profile[] {
   const { real } = useDirectory.getState()
   samplesVisible = real.length < RETIRE_SAMPLES_AT
-  return samplesVisible ? [...SAMPLES.map((p) => ({ ...p, sample: true })), ...real] : real
+  return samplesVisible ? [...SAMPLES.map((p, i) => ({ ...sampleOnLand(p, i), sample: true })), ...real] : real
 }
 
 export function usePeople(): Profile[] {
