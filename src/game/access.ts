@@ -17,6 +17,8 @@ const params = typeof window !== 'undefined' ? new URLSearchParams(window.locati
 
 /** Preview mode: nothing is stored, charged or emailed; every screen is reachable. */
 export const GATE_MOCK = !!params?.has('gatepreview')
+/** Test build: skip the gate and open as a pre-filled visible member. Real flow stays intact: set NEXT_PUBLIC_TEST_PROFILE=0 for public launch. */
+export const TEST_PROFILE = process.env.NEXT_PUBLIC_TEST_PROFILE !== '0' && !GATE_MOCK
 /** Shown until app_settings.application_fee loads. */
 const FEE_FALLBACK = '₹599'
 const formatFee = (f: { amount: number; currency: string }) =>
@@ -121,7 +123,7 @@ const previewInviter = (): Inviter => {
 }
 
 export const useAccess = create<Access>((set, get) => ({
-  status: appliedHere() ? 'review' : 'ghost',
+  status: TEST_PROFILE ? 'visible' : appliedHere() ? 'review' : 'ghost',
   stage: 'gate',
   path: null,
   result: null,

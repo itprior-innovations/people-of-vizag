@@ -4,6 +4,7 @@ import { PEOPLE as SAMPLES, type Profile } from './profiles'
 import type { Status } from '../status'
 import { getDistrict } from '../districts/active'
 import { homeDistrict } from '../districts/registry'
+import { DEFAULT_CHARACTER as DEFAULT_CHARACTER_ID } from '../characters/roster'
 
 // Who lives in the district: real approved profiles from Supabase + the
 // sample cast (retired automatically once the real community is big enough).
@@ -87,7 +88,29 @@ export function usePeople(): Profile[] {
 
 export const hasSamples = () => samplesVisible
 
+const TEST_PROFILE = process.env.NEXT_PUBLIC_TEST_PROFILE !== '0' && typeof window !== 'undefined' && !new URLSearchParams(window.location.search).has('gatepreview')
+/** Test build: Sivendra's own pre-filled profile, local only (nobody else sees it). Real sign-in is untouched. */
+const TEST_ME: ProfileRow = {
+  id: 'test-sivendra',
+  name: 'Sivendra Kumar',
+  role: 'Founder',
+  company: 'ITPrior Innovations',
+  location: 'RK Beach',
+  building: 'People of Vizag',
+  previously: null,
+  open_to_work: false,
+  skills: ['3D web', 'AI video'],
+  portfolio: null,
+  linkedin: null,
+  x: null,
+  character: DEFAULT_CHARACTER_ID,
+  spot: 'rk-promenade',
+  status: 'approved',
+  created_at: '2026-12-07T00:00:00Z',
+}
+
 export async function refreshDirectory() {
+  if (TEST_PROFILE && !supabase) return useDirectory.setState({ me: TEST_ME, userId: TEST_ME.id, email: 'test@local', loaded: true, error: null })
   if (!supabase) return useDirectory.setState({ loaded: true, error: 'setup' })
   const { data: auth } = await supabase.auth.getSession()
   const user = auth.session?.user ?? null
