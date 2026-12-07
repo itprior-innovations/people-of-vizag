@@ -275,6 +275,32 @@ function flat(color: string, layer: number, rough = 0.92) {
   return new THREE.MeshStandardMaterial({ color, roughness: rough, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
 }
 
+/** CC0 Poly Haven texture (asphalt_02, concrete_pavement_02) mapped in world space so merged ribbons need no UVs. */
+const texCache = new Map<string, THREE.Texture>()
+function worldTex(name: string) {
+  let t = texCache.get(name)
+  if (!t) {
+    t = new THREE.TextureLoader().load(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/tex/${name}.jpg`)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 4
+    texCache.set(name, t)
+  }
+  return t
+}
+function texFlat(name: string, tint: string, layer: number, metres: number) {
+  const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+  const tex = worldTex(name)
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTex = { value: tex }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb *= texture2D(uTex, vW.xz / ${metres.toFixed(1)}).rgb * 1.5;`)
+  }
+  return m
+}
+
 function OsmGround() {
   useFrame((s) => {
     seaTime.value = s.clock.elapsedTime
@@ -308,6 +334,9 @@ function OsmGround() {
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
+      paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
+      roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
+      primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
       foam: ribbonUV(COAST, 3.2, 0.05, -0.2),
@@ -333,9 +362,9 @@ function OsmGround() {
       <mesh geometry={m.green} material={flat('#7FA866', 2)} receiveShadow />
       <mesh geometry={m.parking} material={flat('#8D8F92', 2)} receiveShadow />
       <mesh geometry={m.pool} material={flat('#4FB0D0', 2, 0.3)} />
-      <mesh geometry={m.pave} material={flat('#BEB7A8', 3)} receiveShadow />
-      <mesh geometry={m.road} material={flat('#4B4D50', 4)} receiveShadow />
-      <mesh geometry={m.primary} material={flat('#3F4144', 5)} receiveShadow />
+      <mesh geometry={m.pave} material={m.paveMat} receiveShadow />
+      <mesh geometry={m.road} material={m.roadMat} receiveShadow />
+      <mesh geometry={m.primary} material={m.primaryMat} receiveShadow />
       <mesh geometry={m.sea} material={m.seaMat} />
       <mesh geometry={m.wet} material={m.wetMat} />
       <mesh geometry={m.shallow} material={m.shallowMat} />
