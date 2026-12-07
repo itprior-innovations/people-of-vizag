@@ -1,5 +1,5 @@
 import { registerDistrict } from '../active'
-import { ARRIVAL, PALMS, PORTAL, SPAWN, SUB, OSM_ZONE, osmColliders, POIS } from './osm'
+import { coastZ, ARRIVAL, PALMS, PORTAL, SPAWN, SUB, OSM_ZONE, osmColliders, POIS } from './osm'
 
 // RK Beach, Visakhapatnam, built from OpenStreetMap: real Beach Road, real building
 // footprints, the real shoreline. INS Kursura sits on the sand opposite Kali Temple.
@@ -11,6 +11,7 @@ registerDistrict({
   id: 'rkbeach',
   colliders: osmColliders,
   ground: () => 0,
+  blocked: (x, z) => z > coastZ(x) - 2.5,
   surface: (x, z) => OSM_ZONE.surface(x, z),
   landmarks: [
     { x: PORTAL.x, z: PORTAL.z, r: 8, label: 'PORTAL PLAZA' },

@@ -20,6 +20,8 @@ function build() {
     const j1 = Math.min(N - 1, cell(b.max[2] + INFLATE))
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j * N + i] = 1
   }
+  const blocked = active.def.blocked
+  if (blocked) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (blocked(center(i), center(j))) g[j * N + i] = 1
   return g
 }
 

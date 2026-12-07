@@ -56,7 +56,7 @@ export const inBuilding = (x: number, z: number) => BUILDINGS.some((b) => x >= b
 
 // Beach Road line (approx.) and the shoreline.
 export const roadZ = (x: number) => 105 - 0.524 * (x + 389)
-function coastZ(x: number) {
+export function coastZ(x: number) {
   for (let i = 1; i < COAST.length; i++) {
     const [x0, z0] = COAST[i - 1]
     const [x1, z1] = COAST[i]
