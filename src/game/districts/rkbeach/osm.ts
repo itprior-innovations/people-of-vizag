@@ -68,7 +68,7 @@ export function coastZ(x: number) {
 export const ROAD_DIR: V2 = [0.887, -0.461]
 const at = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('at') : null // QA: ?at=x,z,face
 const atv = at ? at.split(',').map(Number) : null
-export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: -318, z: 157, face: 0.62 }
+export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: -318, z: 157, face: 1.2 }
 export const SUB = { x: -372, z: 158, rot: 0.46, len: 91.3, r: 4 }
 export const PORTAL = { x: -405, z: 126, face: Math.PI }
 export const ARRIVAL = { x: PORTAL.x, z: PORTAL.z - 6.5, face: Math.PI }
