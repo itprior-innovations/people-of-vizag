@@ -301,6 +301,19 @@ function texFlat(name: string, tint: string, layer: number, metres: number) {
   return m
 }
 
+/** CC0 worn_plaster_wall (Poly Haven) as a world-space grain over the window texture. */
+function wallPlaster(m: THREE.MeshStandardMaterial) {
+  const tex = worldTex('worn_plaster_wall')
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTex = { value: tex }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 g = texture2D(uTex, vec2(vW.x + vW.z, vW.y) / 4.0).rgb;\n diffuseColor.rgb *= mix(vec3(1.0), g * 1.35, 0.4);`)
+  }
+  return m
+}
+
 function OsmGround() {
   useFrame((s) => {
     seaTime.value = s.clock.elapsedTime
@@ -420,7 +433,7 @@ function OsmBuildings() {
     return {
       sides: join(sideG),
       roofs: join(roofG),
-      mat: { wall: new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 }), roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) },
+      mat: { wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })), roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) },
     }
   }, [])
   return (

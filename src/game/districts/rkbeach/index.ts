@@ -16,15 +16,13 @@ registerDistrict({
   landmarks: [
     { x: PORTAL.x, z: PORTAL.z, r: 8, label: 'PORTAL PLAZA' },
     { x: SUB.x, z: SUB.z, r: 18, label: 'INS KURSURA · SUBMARINE MUSEUM' },
-    { x: -383, z: 71, r: 20, label: 'MATSYADARSHINI AQUARIUM' },
     { x: -494, z: 122, r: 24, label: 'KALI TEMPLE' },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },
   ],
   guide: [
-    { x: -383, z: 71, r: 22, title: 'Walk to the aquarium', hint: 'Matsyadarshini · W to walk, Shift to run' },
-    { x: SUB.x, z: SUB.z - 12, r: 22, title: 'Cross to the beach', hint: 'INS Kursura submarine museum' },
+    { x: SUB.x, z: SUB.z - 12, r: 22, title: 'Walk to the submarine museum', hint: 'INS Kursura · W to walk, Shift to run' },
     { x: 20, z: -125, r: 30, title: 'Follow Beach Road north-east', hint: 'Cafes on the way · F to find people' },
   ],
   area: 'BEACH ROAD',
