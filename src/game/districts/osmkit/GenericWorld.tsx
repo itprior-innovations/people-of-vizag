@@ -57,8 +57,11 @@ function Trees({ list }: { list: { x: number; z: number; s: number }[] }) {
     ref[kind] = m
     const d = new THREE.Object3D()
     list.forEach((p, i) => {
-      d.position.set(p.x, kind === 't' ? 1.3 * p.s : 3.6 * p.s, p.z)
-      d.scale.setScalar(p.s)
+      const palm = i % 3 === 0 // every third roadside tree is a coconut palm: tall thin trunk, flat frond crown
+      d.position.set(p.x, kind === 't' ? (palm ? 3.1 : 1.3) * p.s : (palm ? 6.4 : 3.6) * p.s, p.z)
+      if (kind === 't') d.scale.set(p.s * (palm ? 0.8 : 1), p.s * (palm ? 2.4 : 1), p.s * (palm ? 0.8 : 1))
+      else if (palm) d.scale.set(p.s * 1.5, p.s * 0.4, p.s * 1.5)
+      else d.scale.setScalar(p.s)
       d.updateMatrix()
       m.setMatrixAt(i, d.matrix)
     })
