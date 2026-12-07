@@ -334,6 +334,7 @@ function OsmGround() {
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
+      baseMat: texFlat('concrete_pavement_02', '#B8B2A3', 0, 7),
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
@@ -355,7 +356,7 @@ function OsmGround() {
   }, [])
   return (
     <>
-      <mesh geometry={plane(9000, 9000)} material={mat('#B9B3A2', { grade: false })} position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} />
+      <mesh geometry={plane(9000, 9000)} material={m.baseMat} position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       {m.sand.map((g, i) => (
         <mesh key={i} geometry={g} material={m.sandMat} receiveShadow />
       ))}
