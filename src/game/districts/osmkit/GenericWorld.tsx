@@ -1,7 +1,7 @@
 'use client'
 
 import * as THREE from 'three'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Portal } from '../../world/Portal'
 import { plane } from '../../geometry'
@@ -131,9 +131,9 @@ function Traffic({ data }: { data: DistrictData }) {
 }
 
 
-/** Generic local pedestrians walking the paths and smaller roads near the spawn. Not real people: capsules with varied clothes. */
-export function Walkers({ data }: { data: DistrictData }) {
-  const ref = useRef<THREE.InstancedMesh>(null)
+/** Generic local pedestrians walking footpath edges near the spawn. Not real people: low-poly figures (shirt, trousers, head) with a leg swing. */
+function Walkers({ data }: { data: DistrictData }) {
+  const refs = { torso: useRef<THREE.InstancedMesh>(null), head: useRef<THREE.InstancedMesh>(null), legA: useRef<THREE.InstancedMesh>(null), legB: useRef<THREE.InstancedMesh>(null) }
   const sim = useMemo(() => {
     const near = (q: V2) => Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]) < 260
     const roads = data.roads.filter((r) => r.p.length > 1 && r.p.some(near)).map((r) => {
@@ -143,21 +143,33 @@ export function Walkers({ data }: { data: DistrictData }) {
       r.p.forEach((q, k) => { const dd = Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]); if (dd < bd) { bd = dd; bi = k } })
       return { p: r.p, w: r.w, cum, len: cum[cum.length - 1], bd, at: cum[bi] }
     }).filter((r) => r.len > 25).sort((a, b) => a.bd - b.bd)
-    const cols = ['#C94B3B', '#2F5D8C', '#E3B341', '#3F8F6B', '#F0E9DA', '#8A4F9E', '#2B2B33', '#D9783A']
-    const v = roads.length ? Array.from({ length: 70 }, (_, i) => {
-      const closeOne = i < 28
-      const r = closeOne ? roads[i % Math.min(roads.length, 6)] : roads[(i * 11) % roads.length]
-      const s0 = closeOne ? Math.max(0, Math.min(r.len, r.at + ((i * 13) % 50) - 25)) : (((i * 53) % 1000) / 1000) * r.len
-      return { r, c: cols[i % cols.length], s: s0, dir: i % 2 ? 1 : -1, sp: 1.1 + ((i * 7) % 10) / 12, h: 1.55 + ((i * 3) % 6) / 20 }
+    const shirts = ['#C94B3B', '#2F5D8C', '#E3B341', '#3F8F6B', '#F0E9DA', '#8A4F9E', '#D9783A', '#7A9CC6']
+    const pants = ['#2B2B33', '#3A3F55', '#4B3B2B', '#1F2A44', '#5A5A60']
+    const skins = ['#8D5A3B', '#A56B45', '#6F4429', '#B9805A', '#7B4B30']
+    const v = roads.length ? Array.from({ length: 60 }, (_, i) => {
+      const close = i < 30
+      const r = close ? roads[i % Math.min(roads.length, 6)] : roads[(i * 11) % roads.length]
+      const s0 = close ? Math.max(0, Math.min(r.len, r.at + ((i * 13) % 50) - 25)) : (((i * 53) % 1000) / 1000) * r.len
+      return { r, sh: shirts[i % shirts.length], pa: pants[(i * 3) % pants.length], sk: skins[(i * 7) % skins.length], s: s0, dir: i % 2 ? 1 : -1, sp: 1.0 + ((i * 7) % 10) / 14, h: 0.92 + ((i * 3) % 6) / 40, ph: i * 1.7, side: i % 3 === 0 ? -1 : 1 }
     }) : []
-    return { v, geo: new THREE.CapsuleGeometry(0.22, 0.9, 3, 6) }
+    return { v, torso: new THREE.BoxGeometry(0.42, 0.62, 0.24), head: new THREE.SphereGeometry(0.13, 10, 8), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18) }
   }, [data])
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.8 }), [])
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.85 }), [])
   const d = useMemo(() => new THREE.Object3D(), [])
   const col = useMemo(() => new THREE.Color(), [])
-  useFrame((_, dt) => {
-    const m = ref.current
-    if (!m) return
+  const tm = useMemo(() => ({ y: new THREE.Vector3(0, 1, 0), q: new THREE.Quaternion(), qx: new THREE.Quaternion() }), [])
+  useEffect(() => {
+    sim.v.forEach((a, i) => {
+      refs.torso.current?.setColorAt(i, col.set(a.sh))
+      refs.head.current?.setColorAt(i, col.set(a.sk))
+      refs.legA.current?.setColorAt(i, col.set(a.pa))
+      refs.legB.current?.setColorAt(i, col.set(a.pa))
+    })
+    ;[refs.torso, refs.head, refs.legA, refs.legB].forEach((r) => { if (r.current?.instanceColor) r.current.instanceColor.needsUpdate = true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sim])
+  useFrame((st, dt) => {
+    const t = st.clock.elapsedTime
     sim.v.forEach((a, i) => {
       a.s += a.dir * a.sp * Math.min(dt, 0.1)
       if (a.s > a.r.len) { a.s = a.r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
@@ -166,21 +178,45 @@ export function Walkers({ data }: { data: DistrictData }) {
       const [ax, az] = a.r.p[j - 1]
       const [bx, bz] = a.r.p[j]
       const L = a.r.cum[j] - a.r.cum[j - 1] || 1
-      const t = (a.s - a.r.cum[j - 1]) / L
+      const tt = (a.s - a.r.cum[j - 1]) / L
       const ux = (bx - ax) / L
       const uz = (bz - az) / L
-      const off = a.r.w / 2 + 1.2 // on the footpath edge
-      d.position.set(ax + (bx - ax) * t - uz * off, a.h / 2 + 0.05, az + (bz - az) * t + ux * off)
-      d.scale.set(1, a.h / 1.34, 1)
-      d.updateMatrix()
-      m.setMatrixAt(i, d.matrix)
-      m.setColorAt(i, col.set(a.c))
+      const off = (a.r.w / 2 + 1.2) * a.side
+      const px = ax + (bx - ax) * tt - uz * off
+      const pz = az + (bz - az) * tt + ux * off
+      const yaw = Math.atan2(ux * a.dir, uz * a.dir)
+      const sc = a.h
+      const swing = Math.sin(t * a.sp * 5 + a.ph) * 0.55
+      tm.q.setFromAxisAngle(tm.y, yaw)
+      // torso
+      d.position.set(px, 0.8 * sc + 0.31 * sc + 0.02, pz); d.quaternion.copy(tm.q); d.scale.set(sc, sc, sc); d.updateMatrix(); refs.torso.current?.setMatrixAt(i, d.matrix)
+      // head
+      d.position.set(px, 0.8 * sc + 0.62 * sc + 0.16 * sc, pz); d.updateMatrix(); refs.head.current?.setMatrixAt(i, d.matrix)
+      // legs swing about the hip
+      for (const [k, ref] of [[1, refs.legA], [-1, refs.legB]] as const) {
+        tm.qx.setFromAxisAngle(new THREE.Vector3(1, 0, 0), swing * k)
+        d.quaternion.copy(tm.q).multiply(tm.qx)
+        const hip = new THREE.Vector3(0.1 * k * sc, 0.8 * sc, 0)
+        const leg = new THREE.Vector3(0, -0.4 * sc, 0).applyQuaternion(d.quaternion)
+        const hipW = hip.applyQuaternion(tm.q)
+        d.position.set(px + hipW.x + leg.x, hipW.y + leg.y, pz + hipW.z + leg.z)
+        d.scale.set(sc, sc, sc)
+        d.updateMatrix()
+        ref.current?.setMatrixAt(i, d.matrix)
+      }
     })
-    m.instanceMatrix.needsUpdate = true
-    if (m.instanceColor) m.instanceColor.needsUpdate = true
+    ;[refs.torso, refs.head, refs.legA, refs.legB].forEach((r) => { if (r.current) r.current.instanceMatrix.needsUpdate = true })
   })
   if (!sim.v.length) return null
-  return <instancedMesh ref={ref} args={[sim.geo, mat, sim.v.length]} frustumCulled={false} castShadow />
+  const n = sim.v.length
+  return (
+    <group>
+      <instancedMesh ref={refs.torso} args={[sim.torso, mat, n]} frustumCulled={false} castShadow />
+      <instancedMesh ref={refs.head} args={[sim.head, mat, n]} frustumCulled={false} castShadow />
+      <instancedMesh ref={refs.legA} args={[sim.leg, mat, n]} frustumCulled={false} castShadow />
+      <instancedMesh ref={refs.legB} args={[sim.leg, mat, n]} frustumCulled={false} castShadow />
+    </group>
+  )
 }
 
 /** Name boards for OSM-named buildings near the spawn. Text comes straight from OSM name tags. */
@@ -314,7 +350,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.road} material={g.roadMat} receiveShadow />
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
-      {/* Walkers disabled: bare capsules read as bugs; needs a proper person model */}
+      <Walkers data={data} />
       <Signs data={data} />
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
