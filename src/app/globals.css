@@ -2653,18 +2653,20 @@ textarea {
   font-style: normal;
   font-size: 16px;
   font-weight: 700;
-  color: rgba(255, 246, 229, 0.55);
+  color: rgba(255, 246, 229, 0.9);
 }
 
 .warp-row--off {
-  opacity: 0.5;
+  opacity: 0.85;
   cursor: var(--cur-no);
   border-left-color: rgba(255, 246, 229, 0.2);
 }
 
 .warp-row--off .find-place {
-  color: rgba(255, 246, 229, 0.7);
+  color: #ffb020;
 }
+.warp-row--off .find-name { color: rgba(255, 246, 229, 0.95); }
+.warp-row--off .find-role { color: rgba(255, 246, 229, 0.8); }
 
 .warp-soon {
   letter-spacing: 0.14em;
