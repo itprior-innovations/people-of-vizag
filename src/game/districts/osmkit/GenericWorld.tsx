@@ -8,6 +8,7 @@ import { plane } from '../../geometry'
 import { poly, ribbon, merged, flat, texFlat, windowTex, wallPlaster, sandMap } from './kit'
 import type { DistrictData } from './data'
 import type { V2 } from '../rkbeach/osm'
+import { player } from '../../people/bodies'
 
 /** Dashed centre line and roadside tree positions along the bigger roads. */
 function streetKit(data: DistrictData) {
@@ -146,11 +147,12 @@ function Walkers({ data }: { data: DistrictData }) {
     const shirts = ['#C94B3B', '#2F5D8C', '#E3B341', '#3F8F6B', '#F0E9DA', '#8A4F9E', '#D9783A', '#7A9CC6']
     const pants = ['#2B2B33', '#3A3F55', '#4B3B2B', '#1F2A44', '#5A5A60']
     const skins = ['#8D5A3B', '#A56B45', '#6F4429', '#B9805A', '#7B4B30']
+    // Walkers 0-7 get re-anchored onto a crossing ring around the player's live position at runtime (see useFrame); the rest walk real road edges near the spawn.
     const v = roads.length ? Array.from({ length: 60 }, (_, i) => {
-      const close = i < 30
+      const close = i < 38
       const r = close ? roads[i % Math.min(roads.length, 6)] : roads[(i * 11) % roads.length]
-      const s0 = close ? Math.max(0, Math.min(r.len, r.at + ((i * 13) % 50) - 25)) : (((i * 53) % 1000) / 1000) * r.len
-      return { r, sh: shirts[i % shirts.length], pa: pants[(i * 3) % pants.length], sk: skins[(i * 7) % skins.length], s: s0, dir: i % 2 ? 1 : -1, sp: 1.0 + ((i * 7) % 10) / 14, h: 0.92 + ((i * 3) % 6) / 40, ph: i * 1.7, side: i % 3 === 0 ? -1 : 1 }
+      const s0v = close ? Math.max(0, Math.min(r.len, r.at + ((i * 13) % 50) - 25)) : (((i * 53) % 1000) / 1000) * r.len
+      return { r: r as { p: V2[]; w: number; cum: number[]; len: number; bd: number; at: number }, sh: shirts[i % shirts.length], pa: pants[(i * 3) % pants.length], sk: skins[(i * 7) % skins.length], s: s0v, dir: i % 2 ? 1 : -1, sp: 1.0 + ((i * 7) % 10) / 14, h: 0.92 + ((i * 3) % 6) / 40, ph: i * 1.7, side: i % 3 === 0 ? -1 : 1 }
     }) : []
     return { v, torso: new THREE.BoxGeometry(0.42, 0.62, 0.24), head: new THREE.SphereGeometry(0.13, 10, 8), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18) }
   }, [data])
@@ -168,8 +170,28 @@ function Walkers({ data }: { data: DistrictData }) {
     ;[refs.torso, refs.head, refs.legA, refs.legB].forEach((r) => { if (r.current?.instanceColor) r.current.instanceColor.needsUpdate = true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sim])
+  const anchor = useRef({ x: 0, z: 0, done: false })
   useFrame((st, dt) => {
     const t = st.clock.elapsedTime
+    // Anchor 8 crossing walkers around where the player actually is (entry or after a teleport), 8-16 m out, all headings.
+    if (player.pos) {
+      const dx = player.pos.x - anchor.current.x
+      const dz = player.pos.z - anchor.current.z
+      if (!anchor.current.done || Math.hypot(dx, dz) > 60) {
+        anchor.current = { x: player.pos.x, z: player.pos.z, done: true }
+        for (let k = 0; k < 8 && k < sim.v.length; k++) {
+          const th = (k / 8) * Math.PI * 2 + 0.35
+          const rr = 9 + (k % 3) * 3
+          const cx = anchor.current.x + Math.cos(th) * rr
+          const cz = anchor.current.z + Math.sin(th) * rr
+          const tx = -Math.sin(th)
+          const tz = Math.cos(th)
+          const a = sim.v[k]
+          a.r = { p: [[cx - tx * 6, cz - tz * 6], [cx + tx * 6, cz + tz * 6]], w: 2, cum: [0, 12], len: 12, bd: 0, at: 6 }
+          a.s = (k * 1.9) % 12
+        }
+      }
+    }
     sim.v.forEach((a, i) => {
       a.s += a.dir * a.sp * Math.min(dt, 0.1)
       if (a.s > a.r.len) { a.s = a.r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
