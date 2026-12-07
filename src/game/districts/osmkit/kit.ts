@@ -135,7 +135,13 @@ export function wallPlaster(m: THREE.MeshStandardMaterial) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
-      .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 g = texture2D(uTex, vec2(vW.x + vW.z, vW.y) / 4.0).rgb;\n diffuseColor.rgb *= mix(vec3(1.0), g * 1.35, 0.4);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 g = texture2D(uTex, vec2(vW.x + vW.z, vW.y) / 4.0).rgb;\n diffuseColor.rgb *= mix(vec3(1.0), g * 1.35, 0.4);
+ float gf = 1.0 - smoothstep(2.9, 3.5, vW.y);
+ float shop = step(0.4, fract(sin(dot(floor(vec2(vW.x + vW.z, vW.x - vW.z) / 7.0), vec2(12.9898, 78.233))) * 43758.5453));
+ float sh = step(0.5, fract((vW.x + vW.z) * 1.4));
+ vec3 shut = mix(vec3(0.30, 0.36, 0.42), vec3(0.55, 0.22, 0.16), step(0.5, fract(sin(floor((vW.x + vW.z) / 7.0) * 91.7) * 4375.5)));
+ diffuseColor.rgb = mix(diffuseColor.rgb, shut * (0.78 + 0.22 * sh), gf * shop * 0.7);
+ diffuseColor.rgb *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 1.0, vW.y));`)
   }
   return m
 }
