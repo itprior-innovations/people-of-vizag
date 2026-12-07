@@ -1,22 +1,38 @@
 import { makeOsmDistrict } from './make'
-import rushikonda from '../rushikonda/osm.json'
-import jagadamba from '../jagadamba/osm.json'
-import mvpcolony from '../mvpcolony/osm.json'
-import siripuram from '../siripuram/osm.json'
-import dwarakanagar from '../dwarakanagar/osm.json'
-import gajuwaka from '../gajuwaka/osm.json'
-import simhachalam from '../simhachalam/osm.json'
-import araku from '../araku/osm.json'
+import type { DistrictId } from '../registry'
 
-// Every OSM-built district, one factory call each. Data (c) OpenStreetMap contributors, ODbL, fetched 2026-12-07.
-// Building heights are INFERRED by type unless OSM tags levels/height. No shop or landmark names asserted.
-export const OSM_DISTRICTS = {
-  rushikonda: makeOsmDistrict('rushikonda', rushikonda, 'RUSHIKONDA'),
-  jagadamba: makeOsmDistrict('jagadamba', jagadamba, 'JAGADAMBA JUNCTION'),
-  mvpcolony: makeOsmDistrict('mvpcolony', mvpcolony, 'MVP COLONY'),
-  siripuram: makeOsmDistrict('siripuram', siripuram, 'SIRIPURAM'),
-  dwarakanagar: makeOsmDistrict('dwarakanagar', dwarakanagar, 'DWARAKA NAGAR'),
-  gajuwaka: makeOsmDistrict('gajuwaka', gajuwaka, 'GAJUWAKA'),
-  simhachalam: makeOsmDistrict('simhachalam', simhachalam, 'SIMHACHALAM'),
-  araku: makeOsmDistrict('araku', araku, 'ARAKU VALLEY'),
+// Every OSM-built district, loaded on demand (one chunk each) so the first load stays small.
+// Data (c) OpenStreetMap contributors, ODbL, fetched 2026-12-07.
+// Building heights are INFERRED by type unless OSM tags levels/height.
+const LABELS = {
+  rushikonda: 'RUSHIKONDA',
+  jagadamba: 'JAGADAMBA JUNCTION',
+  mvpcolony: 'MVP COLONY',
+  siripuram: 'SIRIPURAM',
+  dwarakanagar: 'DWARAKA NAGAR',
+  gajuwaka: 'GAJUWAKA',
+  simhachalam: 'SIMHACHALAM',
+  araku: 'ARAKU VALLEY',
+} as const
+export type OsmSlug = keyof typeof LABELS
+export const isOsmSlug = (s: string): s is OsmSlug => s in LABELS
+
+const LOADERS: Record<OsmSlug, () => Promise<{ default: unknown }>> = {
+  rushikonda: () => import('../rushikonda/osm.json'),
+  jagadamba: () => import('../jagadamba/osm.json'),
+  mvpcolony: () => import('../mvpcolony/osm.json'),
+  siripuram: () => import('../siripuram/osm.json'),
+  dwarakanagar: () => import('../dwarakanagar/osm.json'),
+  gajuwaka: () => import('../gajuwaka/osm.json'),
+  simhachalam: () => import('../simhachalam/osm.json'),
+  araku: () => import('../araku/osm.json'),
+}
+
+type Built = ReturnType<typeof makeOsmDistrict>
+const loaded = new Map<string, Built>()
+export const getOsm = (slug: string) => loaded.get(slug)
+export async function loadOsm(slug: string): Promise<void> {
+  if (!isOsmSlug(slug) || loaded.has(slug)) return
+  const m = await LOADERS[slug]()
+  loaded.set(slug, makeOsmDistrict(slug as DistrictId, m.default, LABELS[slug]))
 }

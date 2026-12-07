@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { activateDistrict } from './districts/active'
-import { START_DISTRICT } from './districts'
+import { getOsm, isOsmSlug, loadOsm } from './districts/osmkit/all'
+import { START_DISTRICT, QA_SLUG } from './districts'
 import type { DistrictId } from './districts/registry'
 
 type Phase = 'intro' | 'create' | 'play'
@@ -80,7 +81,7 @@ const releaseMouse = () => {
   if (typeof document !== 'undefined' && document.pointerLockElement) document.exitPointerLock()
 }
 
-export const useGame = create<GameState>((set) => ({
+export const useGame = create<GameState>((set, get) => ({
   phase: 'intro',
   ready: false,
   enteredAt: 0,
@@ -105,6 +106,10 @@ export const useGame = create<GameState>((set) => ({
   travel: null,
   portalFor: null,
   setDistrict: (district) => {
+    if (isOsmSlug(district) && !getOsm(district)) {
+      void loadOsm(district).then(() => get().setDistrict(district))
+      return
+    }
     activateDistrict(district)
     set({ district, focusId: null, openId: null, nearPortal: false, trackId: null, trackStage: null })
   },
@@ -160,6 +165,8 @@ export const useGame = create<GameState>((set) => ({
   stopTracking: () => set({ trackId: null, trackStage: null }),
   showToast: (msg, tone = 'info') => set({ toast: { msg, tone, id: Date.now() } }),
 }))
+
+if (QA_SLUG) useGame.getState().setDistrict(QA_SLUG)
 
 if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
   ;(window as unknown as { __game?: typeof useGame }).__game = useGame

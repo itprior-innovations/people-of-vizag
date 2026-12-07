@@ -39,7 +39,7 @@ export type DistrictDef = {
 
 const registry = new Map<DistrictId, DistrictDef>()
 export const registerDistrict = (d: DistrictDef) => registry.set(d.id, d)
-export const getDistrict = (id: DistrictId) => registry.get(id)!
+export const getDistrict = (id: DistrictId) => registry.get(id) ?? registry.get('rkbeach')!
 
 export const active = { def: null as unknown as DistrictDef }
 
