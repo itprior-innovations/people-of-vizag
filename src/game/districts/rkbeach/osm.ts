@@ -67,7 +67,7 @@ export function coastZ(x: number) {
 
 export const ROAD_DIR: V2 = [0.887, -0.461]
 export const SPAWN = { x: -312, z: 106, face: -0.84 }
-export const SUB = { x: -362, z: 150, rot: 0.53, len: 24, r: 2.3 }
+export const SUB = { x: -372, z: 158, rot: 0.46, len: 91.3, r: 4 }
 export const PORTAL = { x: -288, z: 118, face: Math.PI }
 export const ARRIVAL = { x: PORTAL.x, z: PORTAL.z - 6.5, face: Math.PI }
 
