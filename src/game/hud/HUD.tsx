@@ -5,6 +5,7 @@ import { districtInfo } from '../districts/registry'
 import { ConnectHud } from './Connections'
 import { InvitesHud } from './Invites'
 import { Missions } from './Missions'
+import { Guide } from './Guide'
 import { useClock } from '../scene/time'
 import { clockText, phaseAt } from '../scene/daylight'
 
@@ -27,6 +28,7 @@ export function HUD() {
 
   return (
     <div className="hud">
+      <Guide />
       <div className="hud-location">
         <div className="slant panel">
           <div className="unslant">

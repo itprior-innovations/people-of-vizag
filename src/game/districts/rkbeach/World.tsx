@@ -191,6 +191,65 @@ function ribbon(pts: V2[], w: number, y: number): THREE.BufferGeometry {
   return g
 }
 
+/** Continuous strip along a polyline with shared joints. u = metres/6 along, v across (0 = seaward, 1 = landward). */
+function ribbonUV(pts: V2[], w: number, y: number, dz = 0): THREE.BufferGeometry {
+  const q = pts.map(([x, z]) => [x, z + dz] as V2)
+  const h = w / 2
+  const pos: number[] = []
+  const uv: number[] = []
+  const idx: number[] = []
+  let run = 0
+  for (let i = 0; i < q.length; i++) {
+    const a = q[Math.max(0, i - 1)]
+    const b = q[Math.min(q.length - 1, i + 1)]
+    const dx = b[0] - a[0]
+    const dzz = b[1] - a[1]
+    const L = Math.hypot(dx, dzz) || 1
+    const nx = (-dzz / L) * h
+    const nz = (dx / L) * h
+    if (i > 0) run += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])
+    pos.push(q[i][0] + nx, y, q[i][1] + nz, q[i][0] - nx, y, q[i][1] - nz)
+    uv.push(run / 6, 0, run / 6, 1)
+    if (i > 0) {
+      const o = (i - 1) * 2
+      idx.push(o, o + 2, o + 1, o + 2, o + 3, o + 1)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setIndex(idx)
+  return g
+}
+
+/** Soft edge texture: across the strip (v) fades like foam, wet sand or shallows. */
+function edgeTex(kind: 'foam' | 'wet' | 'shallow') {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 64
+  const g = c.getContext('2d')!
+  const r = rng(kind.length * 77)
+  const col = kind === 'foam' ? '255,252,245' : kind === 'wet' ? '120,98,64' : '120,200,210'
+  for (let x = 0; x < 128; x++) {
+    const v = x / 127 // 0 seaward .. 1 landward
+    let a = 0
+    if (kind === 'foam') a = Math.exp(-Math.pow((v - 0.35) / 0.2, 2)) * 0.85
+    if (kind === 'wet') a = Math.pow(1 - v, 1.4) * 0.55
+    if (kind === 'shallow') a = Math.pow(v, 1.6) * 0.75
+    for (let y = 0; y < 64; y++) {
+      const n = kind === 'foam' ? 0.55 + r() * 0.45 : 0.85 + r() * 0.15
+      g.fillStyle = `rgba(${col},${(a * n).toFixed(3)})`
+      g.fillRect(x, y, 1, 1)
+    }
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  return t
+}
+const edgeMat = (kind: 'foam' | 'wet' | 'shallow', layer: number) =>
+  new THREE.MeshBasicMaterial({ map: edgeTex(kind), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+
 function merged(geoms: THREE.BufferGeometry[]) {
   const nonIdx = geoms.map((g) => g.toNonIndexed())
   let n = 0
@@ -229,7 +288,12 @@ function OsmGround() {
       sandMat,
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
-      foam: ribbon(COAST, 1.8, 0.05),
+      foam: ribbonUV(COAST, 3.2, 0.05, -0.2),
+      wet: ribbonUV(COAST, 9, 0.045, -4),
+      shallow: ribbonUV(COAST, 12, 0.04, 5),
+      foamMat: edgeMat('foam', 8),
+      wetMat: edgeMat('wet', 6),
+      shallowMat: edgeMat('shallow', 7),
       pave: merged([...wide.map((r) => ribbon(r.p, r.w + 5, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
       road: merged(roads.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w, 0.04))),
       primary: merged(roads.filter((r) => r.k === 'primary').map((r) => ribbon(r.p, r.w, 0.05))),
@@ -247,11 +311,13 @@ function OsmGround() {
       <mesh geometry={m.green} material={flat('#7FA866', 2)} receiveShadow />
       <mesh geometry={m.parking} material={flat('#8D8F92', 2)} receiveShadow />
       <mesh geometry={m.pool} material={flat('#4FB0D0', 2, 0.3)} />
-      <mesh geometry={m.pave} material={flat('#CFC9BC', 3)} receiveShadow />
+      <mesh geometry={m.pave} material={flat('#BEB7A8', 3)} receiveShadow />
       <mesh geometry={m.road} material={flat('#4B4D50', 4)} receiveShadow />
       <mesh geometry={m.primary} material={flat('#3F4144', 5)} receiveShadow />
       <mesh geometry={m.sea} material={m.seaMat} />
-      <mesh geometry={m.foam} material={flat('#F6F3E8', 6, 0.7)} />
+      <mesh geometry={m.wet} material={m.wetMat} />
+      <mesh geometry={m.shallow} material={m.shallowMat} />
+      <mesh geometry={m.foam} material={m.foamMat} />
       <mesh geometry={plane(9000, 3000)} material={mat(SEA_FAR, { rough: 0.4, metal: 0.1, grade: false })} position={[1500, 0.02, 2400]} rotation={[-Math.PI / 2, 0, 0]} />
     </>
   )

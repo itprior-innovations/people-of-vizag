@@ -22,6 +22,11 @@ registerDistrict({
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },
   ],
+  guide: [
+    { x: -383, z: 71, r: 22, title: 'Walk to the aquarium', hint: 'Matsyadarshini · W to walk, Shift to run' },
+    { x: SUB.x, z: SUB.z - 12, r: 22, title: 'Cross to the beach', hint: 'INS Kursura submarine museum' },
+    { x: 20, z: -125, r: 30, title: 'Follow Beach Road north-east', hint: 'Cafes on the way · F to find people' },
+  ],
   area: 'BEACH ROAD',
   spawn: SPAWN,
   portal: PORTAL,

@@ -92,11 +92,11 @@ const TEST_PROFILE = process.env.NEXT_PUBLIC_TEST_PROFILE !== '0' && typeof wind
 /** Test build: Sivendra's own pre-filled profile, local only (nobody else sees it). Real sign-in is untouched. */
 const TEST_ME: ProfileRow = {
   id: 'test-sivendra',
-  name: 'Sivendra Kumar',
+  name: 'Test Member',
   role: 'Founder',
-  company: 'ITPrior Innovations',
+  company: null,
   location: 'RK Beach',
-  building: 'People of Vizag',
+  building: null,
   previously: null,
   open_to_work: false,
   skills: ['3D web', 'AI video'],

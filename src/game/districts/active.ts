@@ -29,6 +29,8 @@ export type DistrictDef = {
   trees: { x: number; z: number }[]
   /** The radio the music leaks from while exploring (or none). */
   radio: [number, number, number] | null
+  /** Guided first walk: stops in order, each cleared when you are within r metres. */
+  guide?: { x: number; z: number; r: number; title: string; hint: string }[]
   /** Cells nobody can walk (open water…) for routing and wandering. */
   blocked?: (x: number, z: number) => boolean
   /** Camera orbit centre for the intro screen. */

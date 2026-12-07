@@ -68,17 +68,17 @@ export function stepsFor(path: 'invite' | 'pay' | null): StepKey[] {
   return [...PROFILE_STEPS, 'golive']
 }
 
-const KEY = 'dob.draft'
+const KEY = 'dob.draft.v2'
 
 const EMPTY: Draft = {
   email: '',
   whatsapp: '',
   character: 'founder:m',
   gender: 'm',
-  name: 'Sivendra Kumar',
+  name: 'Test Member',
   role: 'Founder',
-  company: 'ITPrior Innovations',
-  building: 'People of Vizag',
+  company: '',
+  building: '',
   previously: '',
   skills: '',
   openToWork: false,
