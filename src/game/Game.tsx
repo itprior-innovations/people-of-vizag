@@ -68,7 +68,7 @@ export default function Game() {
       >
         {/* starting colours of the hour; Lighting keeps them moving with the clock */}
         <color attach="background" args={[daylight.look.fog]} />
-        <fog attach="fog" args={[daylight.look.fog, 85, 430]} />
+        <fog attach="fog" args={[daylight.look.fog, 170, 1100]} />
         {/* adaptive quality: step down if this device can't hold ~45fps, back up when it can */}
         {showQualityDebug && <RenderStats />}
         <PerformanceMonitor

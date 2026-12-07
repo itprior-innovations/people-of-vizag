@@ -253,6 +253,21 @@ function edgeTex(kind: 'foam' | 'wet' | 'shallow') {
 const edgeMat = (kind: 'foam' | 'wet' | 'shallow', layer: number) =>
   new THREE.MeshBasicMaterial({ map: edgeTex(kind), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
 
+function chaikin(pts: V2[], n = 3): V2[] {
+  let q = pts
+  for (let k = 0; k < n; k++) {
+    const o: V2[] = [q[0]]
+    for (let i = 0; i < q.length - 1; i++) {
+      const a = q[i], b = q[i + 1]
+      o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75])
+    }
+    o.push(q[q.length - 1])
+    q = o
+  }
+  return q
+}
+const COAST_S = chaikin(COAST, 5)
+
 function merged(geoms: THREE.BufferGeometry[]) {
   const nonIdx = geoms.map((g) => g.toNonIndexed())
   let n = 0
@@ -336,7 +351,12 @@ function OsmGround() {
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
-          float wv = sin(vW.x * 0.35 + vW.z * 0.21 + uT * 0.9) * sin(vW.z * 0.5 - vW.x * 0.17 + uT * 1.3) + sin(vW.x * 1.3 + vW.z * 1.1 + uT * 2.1) * 0.5;
+          float wv = 0.0;
+          wv += sin(dot(vW.xz, vec2(0.93, 0.37)) * 0.31 + uT * 0.8) * 0.55;
+          wv += sin(dot(vW.xz, vec2(-0.41, 0.91)) * 0.53 + uT * 1.1) * 0.4;
+          wv += sin(dot(vW.xz, vec2(0.71, -0.71)) * 1.1 + uT * 1.7) * 0.28;
+          wv += sin(dot(vW.xz, vec2(0.2, 0.98)) * 2.3 + uT * 2.4) * 0.16;
+          wv += sin(dot(vW.xz, vec2(0.6, 0.8)) * 3.7 + uT * 3.1) * 0.08;
           float far = clamp(distance(vW.xz, cameraPosition.xz) / 260.0, 0.0, 1.0);
           diffuseColor.rgb = mix(diffuseColor.rgb * 0.82, diffuseColor.rgb * 1.22 + vec3(0.02, 0.06, 0.06), smoothstep(-0.9, 1.2, wv));
           float sp = pow(max(wv - 0.55, 0.0), 2.0) * (1.0 - far * 0.7);
@@ -353,9 +373,9 @@ function OsmGround() {
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
-      foam: ribbonUV(COAST, 3.2, 0.05, -0.2),
-      wet: ribbonUV(COAST, 9, 0.045, -4),
-      shallow: ribbonUV(COAST, 12, 0.04, 5),
+      foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
+      wet: ribbonUV(COAST_S, 22, 0.045, -9),
+      shallow: ribbonUV(COAST_S, 26, 0.04, 11),
       foamMat: edgeMat('foam', 8),
       wetMat: edgeMat('wet', 6),
       shallowMat: edgeMat('shallow', 7),
