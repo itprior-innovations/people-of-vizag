@@ -8,6 +8,70 @@ import { poly, ribbon, merged, flat, texFlat, windowTex, wallPlaster, sandMap } 
 import type { DistrictData } from './data'
 import type { V2 } from '../rkbeach/osm'
 
+/** Dashed centre line and roadside tree positions along the bigger roads. */
+function streetKit(data: DistrictData) {
+  const dashes: V2[][] = []
+  const trees: { x: number; z: number; s: number }[] = []
+  let n = 0
+  for (const r of data.roads) {
+    if (!['primary', 'secondary', 'tertiary'].includes(r.k)) continue
+    let acc = 0
+    let treeAcc = 0
+    for (let i = 1; i < r.p.length; i++) {
+      const [ax, az] = r.p[i - 1]
+      const [bx, bz] = r.p[i]
+      const L = Math.hypot(bx - ax, bz - az)
+      if (L < 0.1) continue
+      const ux = (bx - ax) / L
+      const uz = (bz - az) / L
+      for (let t = 0; t < L; t += 1) {
+        acc += 1
+        treeAcc += 1
+        if (acc % 5 === 0) dashes.push([[ax + ux * t, az + uz * t], [ax + ux * Math.min(t + 2, L), az + uz * Math.min(t + 2, L)]])
+        if (treeAcc >= 16) {
+          treeAcc = 0
+          n++
+          const side = n % 2 ? 1 : -1
+          const off = r.w / 2 + 3.2
+          const x = ax + ux * t - uz * off * side
+          const z = az + uz * t + ux * off * side
+          if (!data.BUILDINGS.some((b) => x > b.bb[0] - 2 && x < b.bb[1] + 2 && z > b.bb[2] - 2 && z < b.bb[3] + 2) && !data.isSea(x, z)) trees.push({ x, z, s: 0.8 + ((n * 37) % 10) / 25 })
+        }
+      }
+    }
+  }
+  return { dashes, trees: trees.slice(0, 1500) }
+}
+
+function Trees({ list }: { list: { x: number; z: number; s: number }[] }) {
+  const { trunk, crown, tm, cm } = useMemo(() => ({
+    trunk: new THREE.CylinderGeometry(0.16, 0.22, 2.6, 6),
+    crown: new THREE.IcosahedronGeometry(1.6, 1),
+    tm: new THREE.MeshStandardMaterial({ color: '#6B4B2A', roughness: 1 }),
+    cm: new THREE.MeshStandardMaterial({ color: '#4E8A3E', roughness: 0.95, flatShading: true }),
+  }), [])
+  const ref = useMemo(() => ({ t: null as THREE.InstancedMesh | null, c: null as THREE.InstancedMesh | null }), [])
+  const set = (kind: 't' | 'c') => (m: THREE.InstancedMesh | null) => {
+    if (!m || ref[kind] === m) return
+    ref[kind] = m
+    const d = new THREE.Object3D()
+    list.forEach((p, i) => {
+      d.position.set(p.x, kind === 't' ? 1.3 * p.s : 3.6 * p.s, p.z)
+      d.scale.setScalar(p.s)
+      d.updateMatrix()
+      m.setMatrixAt(i, d.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+  }
+  if (!list.length) return null
+  return (
+    <>
+      <instancedMesh ref={set('t')} args={[trunk, tm, list.length]} castShadow frustumCulled={false} />
+      <instancedMesh ref={set('c')} args={[crown, cm, list.length]} castShadow frustumCulled={false} />
+    </>
+  )
+}
+
 /** Renders any OSM district: footprints extruded, roads, parks, beach and sea. (c) OpenStreetMap contributors. */
 export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x: number; z: number; face: number } }) {
   const g = useMemo(() => {
@@ -29,6 +93,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       const ez = (dz / L) * 4000
       sea = rot(new THREE.ShapeGeometry(poly([[a[0] - ex, a[1] - ez], ...C, [b[0] + ex, b[1] + ez], [b[0] + ex + nx, b[1] + ez + nz], [a[0] - ex + nx, a[1] - ez + nz]] as V2[])), 0.03)
     }
+    const kit = streetKit(data)
     const sideG: THREE.BufferGeometry[] = []
     const roofG: THREE.BufferGeometry[] = []
     for (const b of data.BUILDINGS) {
@@ -80,6 +145,8 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       green: shape(['park', 'garden', 'pitch'], 0.015),
       pool: shape(['swimming_pool'], 0.035),
       beach: shape(['beach'], 0.011),
+      trees: kit.trees,
+      dash: kit.dashes.length ? merged(kit.dashes.map((d) => ribbon(d, 0.18, 0.07))) : null,
       sides: join(sideG),
       roofs: join(roofG),
       wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })),
@@ -94,6 +161,8 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.pool} material={flat('#4FB0D0', 2, 0.3)} />
       <mesh geometry={g.pave} material={g.paveMat} receiveShadow />
       <mesh geometry={g.road} material={g.roadMat} receiveShadow />
+      {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
+      <Trees list={g.trees} />
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
