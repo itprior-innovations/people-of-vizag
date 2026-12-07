@@ -2,11 +2,20 @@ import { registerDistrict } from '../active'
 import { buildData, type Raw } from './data'
 import { portalColliders } from '../koramangala'
 import type { DistrictId } from '../registry'
+import type { V2 } from '../rkbeach/osm'
 
 /** Register an OSM-built district. Data (c) OpenStreetMap contributors, ODbL. Heights INFERRED unless tagged. */
 export function makeOsmDistrict(id: DistrictId, raw: unknown, label: string) {
   const data = buildData(raw as Raw)
   const [sx, sz] = data.spawn
+  const xs: number[] = [sx]
+  const zs: number[] = [sz]
+  const eat = (p: V2[]) => p.forEach((q) => { xs.push(q[0]); zs.push(q[1]) })
+  data.roads.forEach((r) => eat(r.p))
+  data.areas.forEach((a) => eat(a.p))
+  data.buildings.forEach((b) => eat((b as unknown as { p: V2[] }).p || []))
+  const M = 80
+  const bbox: [number, number, number, number] = [Math.min(...xs) - M, Math.max(...xs) + M, Math.min(...zs) - M, Math.max(...zs) + M]
   const portal = { x: sx + 14, z: sz, face: Math.PI }
   const at = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('at') : null // QA: ?at=x,z,face
   const atv = at ? at.split(',').map(Number) : null
@@ -20,6 +29,7 @@ export function makeOsmDistrict(id: DistrictId, raw: unknown, label: string) {
   ].slice(0, 250)
   registerDistrict({
     id,
+    bbox,
     colliders: [...data.colliders, ...portalColliders(portal.x, portal.z, portal.face)],
     ground: () => 0,
     blocked: (x, z) => data.isSea(x, z),

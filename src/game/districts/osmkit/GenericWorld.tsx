@@ -156,9 +156,9 @@ function Walkers({ data }: { data: DistrictData }) {
     }) : []
     return { v, torso: new THREE.BoxGeometry(0.42, 0.62, 0.24), head: new THREE.SphereGeometry(0.13, 10, 8), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18) }
   }, [data])
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.85 }), [])
   const d = useMemo(() => new THREE.Object3D(), [])
   const col = useMemo(() => new THREE.Color(), [])
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.85 }), [])
   const tm = useMemo(() => ({ y: new THREE.Vector3(0, 1, 0), q: new THREE.Quaternion(), qx: new THREE.Quaternion() }), [])
   useEffect(() => {
     sim.v.forEach((a, i) => {

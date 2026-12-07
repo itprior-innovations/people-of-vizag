@@ -18,6 +18,8 @@ export type DistrictDef = {
   area: string
   /** Where you appear when you enter the game in this district. */
   spawn: Pose
+  /** World-bounds clamp override [minX, maxX, minZ, maxZ] for large districts; default is +/-BOUNDS. */
+  bbox?: [number, number, number, number]
   /** The portal ring (centre, facing) and where travellers step out of it. */
   portal: Pose
   arrival: Pose

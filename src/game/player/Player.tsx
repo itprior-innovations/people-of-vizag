@@ -230,8 +230,9 @@ export function Player() {
         s.vel.set(0, 0, 0)
       }
     } else s.lastDry.set(s.pos.x, 0, s.pos.z)
-    s.pos.x = THREE.MathUtils.clamp(s.pos.x, -BOUNDS, BOUNDS)
-    s.pos.z = THREE.MathUtils.clamp(s.pos.z, -BOUNDS, BOUNDS)
+    const bb = (active.def as { bbox?: [number, number, number, number] }).bbox
+    s.pos.x = THREE.MathUtils.clamp(s.pos.x, bb ? bb[0] : -BOUNDS, bb ? bb[1] : BOUNDS)
+    s.pos.z = THREE.MathUtils.clamp(s.pos.z, bb ? bb[2] : -BOUNDS, bb ? bb[3] : BOUNDS)
     s.pos.y = damp(s.pos.y, active.def.ground(s.pos.x, s.pos.z), 20, dt)
 
     const speed = Math.hypot(s.vel.x, s.vel.z)
