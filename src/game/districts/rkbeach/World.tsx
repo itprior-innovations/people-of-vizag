@@ -2,6 +2,9 @@
 
 import * as THREE from 'three'
 import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+
+const seaTime = { value: 0 }
 import { C, UI } from '@/lib/palette'
 import { BASE } from '../../layout'
 import { mat, texMat } from '../../materials'
@@ -273,6 +276,9 @@ function flat(color: string, layer: number, rough = 0.92) {
 }
 
 function OsmGround() {
+  useFrame((s) => {
+    seaTime.value = s.clock.elapsedTime
+  })
   const m = useMemo(() => {
     const roads = ROADS.filter((r) => r.k !== 'footway' && r.k !== 'steps' && r.k !== 'cycleway')
     const paths = ROADS.filter((r) => r.k === 'footway' || r.k === 'steps' || r.k === 'cycleway')
@@ -283,6 +289,22 @@ function OsmGround() {
     const seaShape = poly([...COAST, [COAST[COAST.length - 1][0], 4000], [COAST[0][0], 4000]])
     const sandMat = new THREE.MeshStandardMaterial({ map: sandMap(), roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
     const sea = new THREE.MeshStandardMaterial({ color: SEA, roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
+    sea.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = seaTime
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform float uT;')
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          float wv = sin(vW.x * 0.35 + vW.z * 0.21 + uT * 0.9) * sin(vW.z * 0.5 - vW.x * 0.17 + uT * 1.3) + sin(vW.x * 1.3 + vW.z * 1.1 + uT * 2.1) * 0.5;
+          float far = clamp(distance(vW.xz, cameraPosition.xz) / 260.0, 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb * 0.82, diffuseColor.rgb * 1.22 + vec3(0.02, 0.06, 0.06), smoothstep(-0.9, 1.2, wv));
+          float sp = pow(max(wv - 0.55, 0.0), 2.0) * (1.0 - far * 0.7);
+          diffuseColor.rgb += vec3(0.9, 0.95, 1.0) * sp * 0.55;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.78, 0.86), far * 0.35);`,
+        )
+    }
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
