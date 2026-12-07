@@ -225,7 +225,7 @@ function OsmGround() {
     const sandMat = new THREE.MeshStandardMaterial({ map: sandMap(), roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
     const sea = new THREE.MeshStandardMaterial({ color: SEA, roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
     return {
-      sand: sandG.map((g) => rot(g, 0.01)),
+      sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
