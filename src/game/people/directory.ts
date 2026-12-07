@@ -4,7 +4,7 @@ import { PEOPLE as SAMPLES, type Profile } from './profiles'
 import type { Status } from '../status'
 import { getDistrict } from '../districts/active'
 import { homeDistrict } from '../districts/registry'
-import { DEFAULT_CHARACTER as DEFAULT_CHARACTER_ID } from '../characters/roster'
+import { withGender } from '../characters/roster'
 
 // Who lives in the district: real approved profiles from Supabase + the
 // sample cast (retired automatically once the real community is big enough).
@@ -103,7 +103,7 @@ const TEST_ME: ProfileRow = {
   portfolio: null,
   linkedin: null,
   x: null,
-  character: DEFAULT_CHARACTER_ID,
+  character: withGender('founder', 'm'),
   spot: 'rk-promenade',
   status: 'approved',
   created_at: '2026-12-07T00:00:00Z',

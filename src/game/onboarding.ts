@@ -73,8 +73,8 @@ const KEY = 'dob.draft'
 const EMPTY: Draft = {
   email: '',
   whatsapp: '',
-  character: DEFAULT_CHARACTER,
-  gender: 'f',
+  character: 'founder:m',
+  gender: 'm',
   name: 'Sivendra Kumar',
   role: 'Founder',
   company: 'ITPrior Innovations',
