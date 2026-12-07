@@ -1,62 +1,75 @@
-import { BOUNDS } from './layout'
 import { active } from './districts/active'
 
 // Walkability grid + A* over the district, for "take me to them".
+// Districts can span kilometres, so the grid is a local window around the
+// path's endpoints instead of one global square (the old +/-440 BOUNDS grid
+// silently dropped anything past 440 m in the big OSM districts).
 
 const CELL = 0.75
-const HALF = BOUNDS
-const N = Math.ceil((HALF * 2) / CELL)
 const INFLATE = 0.45
+const PAD = 200 // window margin around the endpoints
+const MAXSIDE = 1200 // longest routable span; further targets return null
 
-const grids = new Map<string, Uint8Array>()
+type Grid = { g: Uint8Array; ox: number; oz: number; n: number }
+const grids = new Map<string, Grid>()
 
-function build() {
-  const g = new Uint8Array(N * N)
+function build(ox: number, oz: number, n: number): Grid {
+  const g = new Uint8Array(n * n)
+  const cell = (v: number, o: number) => Math.floor((v - o) / CELL)
   for (const b of active.def.colliders) {
     if (b.min[1] > 1.6 || b.max[1] < 0.3) continue
-    const i0 = Math.max(0, cell(b.min[0] - INFLATE))
-    const i1 = Math.min(N - 1, cell(b.max[0] + INFLATE))
-    const j0 = Math.max(0, cell(b.min[2] - INFLATE))
-    const j1 = Math.min(N - 1, cell(b.max[2] + INFLATE))
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j * N + i] = 1
+    const i0 = Math.max(0, cell(b.min[0] - INFLATE, ox))
+    const i1 = Math.min(n - 1, cell(b.max[0] + INFLATE, ox))
+    const j0 = Math.max(0, cell(b.min[2] - INFLATE, oz))
+    const j1 = Math.min(n - 1, cell(b.max[2] + INFLATE, oz))
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j * n + i] = 1
   }
+  const center = (i: number, o: number) => o + (i + 0.5) * CELL
   const blocked = active.def.blocked
-  if (blocked) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (blocked(center(i), center(j))) g[j * N + i] = 1
-  return g
+  if (blocked) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (blocked(center(i, ox), center(j, oz))) g[j * n + i] = 1
+  return { g, ox, oz, n }
 }
 
-const cell = (v: number) => Math.floor((v + HALF) / CELL)
-const center = (i: number) => -HALF + (i + 0.5) * CELL
-const inside = (i: number, j: number) => i >= 0 && j >= 0 && i < N && j < N
-const free = (g: Uint8Array, i: number, j: number) => inside(i, j) && g[j * N + i] === 0
+const cellOf = (G: Grid, v: number, o: number) => Math.floor((v - o) / CELL)
+const centerOf = (G: Grid, i: number, o: number) => o + (i + 0.5) * CELL
+const inside = (G: Grid, i: number, j: number) => i >= 0 && j >= 0 && i < G.n && j < G.n
+const free = (G: Grid, i: number, j: number) => inside(G, i, j) && G.g[j * G.n + i] === 0
 
-function nearestFree(g: Uint8Array, i: number, j: number): [number, number] | null {
-  if (free(g, i, j)) return [i, j]
+function nearestFree(G: Grid, i: number, j: number): [number, number] | null {
+  if (free(G, i, j)) return [i, j]
   for (let r = 1; r < 8; r++)
     for (let dj = -r; dj <= r; dj++)
       for (let di = -r; di <= r; di++) {
         if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue
-        if (free(g, i + di, j + dj)) return [i + di, j + dj]
+        if (free(G, i + di, j + dj)) return [i + di, j + dj]
       }
   return null
 }
 
-function lineOfSight(g: Uint8Array, ax: number, az: number, bx: number, bz: number) {
+function lineOfSight(G: Grid, ax: number, az: number, bx: number, bz: number) {
   const d = Math.hypot(bx - ax, bz - az)
   const steps = Math.ceil(d / (CELL * 0.4))
   for (let k = 1; k < steps; k++) {
     const t = k / steps
-    if (!free(g, cell(ax + (bx - ax) * t), cell(az + (bz - az) * t))) return false
+    if (!free(G, cellOf(G, ax + (bx - ax) * t, G.ox), cellOf(G, az + (bz - az) * t, G.oz))) return false
   }
   return true
 }
 
 /** Grid A* (8-way, no corner cutting) + line-of-sight smoothing. Returns world XZ waypoints. */
 export function findPath(fx: number, fz: number, tx: number, tz: number): [number, number][] | null {
-  let g = grids.get(active.def.id)
-  if (!g) grids.set(active.def.id, (g = build()))
-  const s = nearestFree(g, cell(fx), cell(fz))
-  const e = nearestFree(g, cell(tx), cell(tz))
+  const span = Math.max(Math.abs(tx - fx), Math.abs(tz - fz))
+  if (span + 2 * PAD > MAXSIDE) return null
+  const side = Math.min(MAXSIDE, span + 2 * PAD)
+  const ox = (fx + tx) / 2 - side / 2
+  const oz = (fz + tz) / 2 - side / 2
+  const n = Math.ceil(side / CELL)
+  let G = grids.get(active.def.id)
+  if (!G || G.ox !== ox || G.oz !== oz || G.n !== n) grids.set(active.def.id, (G = build(ox, oz, n)))
+  const g = G.g
+  const N = G.n
+  const s = nearestFree(G, cellOf(G, fx, ox), cellOf(G, fz, oz))
+  const e = nearestFree(G, cellOf(G, tx, ox), cellOf(G, tz, oz))
   if (!s || !e) return null
   const start = s[1] * N + s[0]
   const goal = e[1] * N + e[0]
@@ -114,21 +127,21 @@ export function findPath(fx: number, fz: number, tx: number, tz: number): [numbe
         if (!di && !dj) continue
         const ni = ci + di
         const nj = cj + dj
-        if (!free(g, ni, nj)) continue
-        if (di && dj && (!free(g, ci + di, cj) || !free(g, ci, cj + dj))) continue
-        const n = nj * N + ni
+        if (!free(G, ni, nj)) continue
+        if (di && dj && (!free(G, ci + di, cj) || !free(G, ci, cj + dj))) continue
+        const nIdx = nj * N + ni
         const cost = gScore[cur] + (di && dj ? Math.SQRT2 : 1)
-        if (cost < gScore[n]) {
-          gScore[n] = cost
-          came[n] = cur
-          push(cost + h(n), n)
+        if (cost < gScore[nIdx]) {
+          gScore[nIdx] = cost
+          came[nIdx] = cur
+          push(cost + h(nIdx), nIdx)
         }
       }
   }
   if (came[goal] === -1 && goal !== start) return null
 
   const raw: [number, number][] = []
-  for (let c = goal; c !== -1; c = came[c]) raw.push([center(c % N), center(Math.floor(c / N))])
+  for (let c = goal; c !== -1; c = came[c]) raw.push([centerOf(G, c % N, ox), centerOf(G, Math.floor(c / N), oz)])
   raw.reverse()
   raw[0] = [fx, fz]
 
@@ -137,7 +150,7 @@ export function findPath(fx: number, fz: number, tx: number, tz: number): [numbe
   let a = 0
   while (a < raw.length - 1) {
     let b = raw.length - 1
-    while (b > a + 1 && !lineOfSight(g, raw[a][0], raw[a][1], raw[b][0], raw[b][1])) b--
+    while (b > a + 1 && !lineOfSight(G, raw[a][0], raw[a][1], raw[b][0], raw[b][1])) b--
     out.push(raw[b])
     a = b
   }

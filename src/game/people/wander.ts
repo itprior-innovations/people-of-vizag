@@ -11,7 +11,14 @@ const WALK_MAX = 1.5
 const TURN_RATE = 2.6 // rad/s — calm, natural turns
 const VISITOR_RADIUS = 14
 
-const FULL = { minX: -BOUNDS + 3, maxX: BOUNDS - 3, minZ: -BOUNDS + 3, maxZ: BOUNDS - 3 }
+// Residents roam their whole district; with big OSM districts (kilometres wide)
+// the district box comes from its content bbox, and each destination is picked
+// within ROAM_RADIUS of the current spot so the A* window can always route it.
+const ROAM_RADIUS = 250
+const districtArea = () => {
+  const bb = active.def.bbox
+  return bb ? { minX: bb[0] + 3, maxX: bb[1] - 3, minZ: bb[2] + 3, maxZ: bb[3] - 3 } : { minX: -BOUNDS + 3, maxX: BOUNDS - 3, minZ: -BOUNDS + 3, maxZ: BOUNDS - 3 }
+}
 
 // Café break spots come from the loaded district (darshini tables, coconut cart, café fronts…).
 type Break = Pose
@@ -58,16 +65,20 @@ export class Wanderer {
     this.facing = facing
     // residents roam their whole district; visitors (district not built yet) stay near their spot
     const home = districtOfLocation(neighbourhood)
-    this.area = home.built && home.id === active.def.id ? FULL : { minX: x - VISITOR_RADIUS, maxX: x + VISITOR_RADIUS, minZ: z - VISITOR_RADIUS, maxZ: z + VISITOR_RADIUS }
+    this.area = home.built && home.id === active.def.id ? districtArea() : { minX: x - VISITOR_RADIUS, maxX: x + VISITOR_RADIUS, minZ: z - VISITOR_RADIUS, maxZ: z + VISITOR_RADIUS }
   }
 
   private pickDestination() {
     if (budget <= 0) return false
     budget--
     const a = this.area
+    const minX = Math.max(a.minX, this.x - ROAM_RADIUS)
+    const maxX = Math.min(a.maxX, this.x + ROAM_RADIUS)
+    const minZ = Math.max(a.minZ, this.z - ROAM_RADIUS)
+    const maxZ = Math.min(a.maxZ, this.z + ROAM_RADIUS)
     for (let tries = 0; tries < 6; tries++) {
-      const tx = a.minX + Math.random() * (a.maxX - a.minX)
-      const tz = a.minZ + Math.random() * (a.maxZ - a.minZ)
+      const tx = minX + Math.random() * (maxX - minX)
+      const tz = minZ + Math.random() * (maxZ - minZ)
       const far = Math.hypot(tx - this.x, tz - this.z)
       if (far < 8 && tries < 5) continue // keep exploring — prefer somewhere a bit away
       const p = findPath(this.x, this.z, tx, tz)
