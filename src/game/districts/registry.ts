@@ -19,7 +19,7 @@ export type DistrictInfo = {
 export const DISTRICTS: DistrictInfo[] = [
   { id: 'rkbeach', name: 'RK Beach', title: 'RK BEACH', kn: 'ఆర్.కే. బీచ్', identity: 'Seafront · Promenade district', accent: '#2E7EA6', built: true },
   { id: 'jagadamba', name: 'Jagadamba Junction', title: 'JAGADAMBA JUNCTION', kn: 'జగదాంబ జంక్షన్', identity: 'Shopping · Cinema district', accent: C.FLAME, built: false },
-  { id: 'rushikonda', name: 'Rushikonda', title: 'RUSHIKONDA', kn: 'రుషికొండ', identity: 'Beach · Hills district', accent: '#1F8A70', built: false },
+  { id: 'rushikonda', name: 'Rushikonda', title: 'RUSHIKONDA', kn: 'రుషికొండ', identity: 'Beach · Hills district', accent: '#1F8A70', built: true },
   { id: 'araku', name: 'Araku Valley', title: 'ARAKU VALLEY', kn: 'అరకు లోయ', identity: 'Coffee · Hills getaway', accent: '#8A5A3C', built: false },
 ]
 

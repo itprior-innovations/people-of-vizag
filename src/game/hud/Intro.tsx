@@ -1,5 +1,6 @@
 'use client'
 
+import { QA_DISTRICT } from '../districts'
 import { useEffect } from 'react'
 import { useProgress } from '@react-three/drei'
 import { useGame } from '../store'
@@ -33,7 +34,7 @@ export function Intro() {
   const start = () => {
     if (!ready) return
     // signed-in players start in the district they live in
-    if (me) useGame.getState().setDistrict(homeDistrict(me.location))
+    if (me && !QA_DISTRICT) useGame.getState().setDistrict(homeDistrict(me.location))
     enter()
     requestLook()
   }

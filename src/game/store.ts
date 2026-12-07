@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { activateDistrict } from './districts/active'
+import { START_DISTRICT } from './districts'
 import type { DistrictId } from './districts/registry'
 
 type Phase = 'intro' | 'create' | 'play'
@@ -98,7 +99,7 @@ export const useGame = create<GameState>((set) => ({
   trackStage: null,
   trackT0: 0,
   toast: null,
-  district: 'rkbeach',
+  district: START_DISTRICT,
   portalOpen: false,
   nearPortal: false,
   travel: null,

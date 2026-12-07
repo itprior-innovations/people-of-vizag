@@ -1,0 +1,142 @@
+import * as THREE from 'three'
+import { rng } from '../../textures'
+import type { V2 } from '../rkbeach/osm'
+const SAND = '#E7D5A8'
+const texCache = new Map<string, THREE.Texture>()
+export function sandTex() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const g = c.getContext('2d')!
+  g.fillStyle = SAND
+  g.fillRect(0, 0, 256, 256)
+  const r = rng(909)
+  for (let i = 0; i < 5200; i++) {
+    g.fillStyle = r() > 0.5 ? 'rgba(255,246,220,0.16)' : 'rgba(170,140,90,0.12)'
+    g.fillRect(r() * 256, r() * 256, 1.6, 1.6)
+  }
+  // faint wind ripples
+  g.strokeStyle = 'rgba(180,150,100,0.10)'
+  g.lineWidth = 2
+  for (let y = 10; y < 256; y += 18) {
+    g.beginPath()
+    for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 22 + y) * 3)
+    g.stroke()
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+export function windowTex() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = '#FFFFFF'
+  g.fillRect(0, 0, 128, 128)
+  g.fillStyle = 'rgba(0,0,0,0.10)'
+  g.fillRect(0, 118, 128, 10) // floor band
+  g.fillStyle = '#3B5568'
+  g.fillRect(34, 26, 60, 62) // window
+  g.fillStyle = 'rgba(255,255,255,0.35)'
+  g.fillRect(34, 26, 60, 14)
+  g.fillStyle = 'rgba(0,0,0,0.25)'
+  g.fillRect(30, 20, 68, 6) // chajja
+  g.fillRect(63, 26, 2, 62)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(1 / 3.2, 1 / 3.2)
+  t.anisotropy = 4
+  return t
+}
+
+export function sandMap() {
+  const t = sandTex()
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(1 / 14, 1 / 14)
+  return t
+}
+
+export const poly = (pts: V2[]) => new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))
+export function ribbon(pts: V2[], w: number, y: number): THREE.BufferGeometry {
+  const pos: number[] = []
+  const idx: number[] = []
+  const h = w / 2
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const dx = bx - ax
+    const dz = bz - az
+    const L = Math.hypot(dx, dz) || 1
+    const nx = (-dz / L) * h
+    const nz = (dx / L) * h
+    const o = pos.length / 3
+    pos.push(ax + nx, y, az + nz, ax - nx, y, az - nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz)
+    idx.push(o, o + 2, o + 1, o + 2, o + 3, o + 1)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+export function merged(geoms: THREE.BufferGeometry[]) {
+  const nonIdx = geoms.map((g) => g.toNonIndexed())
+  let n = 0
+  for (const g of nonIdx) n += g.getAttribute('position').count
+  const pos = new Float32Array(n * 3)
+  const nor = new Float32Array(n * 3)
+  let o = 0
+  for (const g of nonIdx) {
+    pos.set(g.getAttribute('position').array as Float32Array, o * 3)
+    nor.set(g.getAttribute('normal').array as Float32Array, o * 3)
+    o += g.getAttribute('position').count
+  }
+  const out = new THREE.BufferGeometry()
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
+  return out
+}
+
+export function flat(color: string, layer: number, rough = 0.92) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+}
+
+export function worldTex(name: string) {
+  let t = texCache.get(name)
+  if (!t) {
+    t = new THREE.TextureLoader().load(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/tex/${name}.jpg`)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 4
+    texCache.set(name, t)
+  }
+  return t
+}
+
+export function texFlat(name: string, tint: string, layer: number, metres: number) {
+  const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+  const tex = worldTex(name)
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTex = { value: tex }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb *= texture2D(uTex, vW.xz / ${metres.toFixed(1)}).rgb * 1.5;`)
+  }
+  return m
+}
+
+export function wallPlaster(m: THREE.MeshStandardMaterial) {
+  const tex = worldTex('worn_plaster_wall')
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTex = { value: tex }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 g = texture2D(uTex, vec2(vW.x + vW.z, vW.y) / 4.0).rgb;\n diffuseColor.rgb *= mix(vec3(1.0), g * 1.35, 0.4);`)
+  }
+  return m
+}
+
