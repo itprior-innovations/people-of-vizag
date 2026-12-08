@@ -642,9 +642,13 @@ function CityWalkers() {
   // QA-only: &pedsdemo=<face> parks the 9 ring walkers in a wedge in front of that
   // camera heading so a composed screenshot shows a crowd; normal play is unaffected
   const demo = useRef<number | null>(null)
+  const pin = useRef<number | null>(null)
   if (demo.current === null && typeof window !== 'undefined') {
-    const v = new URLSearchParams(window.location.search).get('pedsdemo')
+    const q = new URLSearchParams(window.location.search)
+    const v = q.get('pedsdemo')
     demo.current = v === null ? -999 : parseFloat(v) || 0
+    const pn = q.get('pednear')
+    pin.current = pn === null ? -999 : parseFloat(pn) || 0
   }
   useFrame((st, dt) => {
     if (!player.pos) return
@@ -696,7 +700,19 @@ function CityWalkers() {
         a.s = (k * 2.3) % 14
       }
     }
+    // QA-only: &pednear=<face> pins walker 0 two metres in front, stock still, for profile QA
+    if ((pin.current as number) > -900) {
+      const g0 = groups.current[0]
+      if (g0) {
+        const th = pin.current as number
+        g0.position.set(px + Math.sin(th) * 2, 0, pz + Math.cos(th) * 2)
+        g0.rotation.y = th + Math.PI
+        walks.current[0].state.current.speed = 0
+        walks.current[0].state.current.mode = 'idle'
+      }
+    }
     walks.current.forEach((a, i) => {
+      if ((pin.current as number) > -900 && i === 0) return
       if (dm > -900 && i < 9) return
       const g = groups.current[i]
       if (!g || !a.r) return
