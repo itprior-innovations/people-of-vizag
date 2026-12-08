@@ -11,6 +11,8 @@ import { inPoly } from './data'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
+import { useGLTF } from '@react-three/drei'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /** Walker hair-cap colours (dark, natural). */
 
@@ -96,11 +98,10 @@ function Traffic({ data }: { data: DistrictData }) {
       { l: 10, w: 2.5, h: 3.2, c: '#C8372D', sp: 6 }, // bus
       { l: 2.6, w: 1.4, h: 1.7, c: '#F2C230', sp: 7.5 }, // auto
       { l: 2, w: 0.7, h: 1.3, c: '#2E4A7D', sp: 9 }, // bike
-      { l: 4, w: 1.8, h: 1.5, c: '#E8E4DA', sp: 8 }, // car
     ]
-    const v = roads.length ? Array.from({ length: 90 }, (_, i) => {
+    const v = roads.length ? Array.from({ length: 68 }, (_, i) => {
       const r = roads[(i * 7) % roads.length]
-      const k = kinds[i % 4 === 0 ? 0 : i % 4]
+      const k = kinds[i % 3 === 0 ? 0 : i % 3]
       return { r, k, s: ((i * 97) % 1000) / 1000 * r.len, dir: i % 2 ? 1 : -1, speed: k.sp * (0.8 + ((i * 13) % 10) / 25) }
     }) : []
     return { v, geo: new THREE.BoxGeometry(1, 1, 1) }
@@ -137,6 +138,87 @@ function Traffic({ data }: { data: DistrictData }) {
   return <instancedMesh ref={ref} args={[sim.geo, mat, sim.v.length]} frustumCulled={false} castShadow />
 }
 
+
+/** Moving cars: real CC0 KayKit city car models (sedan, hatchback, station wagon, taxi, police) as instanced meshes, one draw per model. */
+const CAR_MODELS = ['car_sedan', 'car_hatchback', 'car_stationwagon', 'car_taxi', 'car_police']
+const withBasePath = (f: string) => (process.env.NEXT_PUBLIC_BASE_PATH || '') + f
+function carGeometry(scene: THREE.Group) {
+  const geos: THREE.BufferGeometry[] = []
+  scene.updateMatrixWorld(true)
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (!m.isMesh) return
+    const g = m.geometry.clone().applyMatrix4(o.matrixWorld)
+    for (const key of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(key)) g.deleteAttribute(key)
+    geos.push(g)
+  })
+  const merged = mergeGeometries(geos, false)!
+  merged.computeBoundingBox()
+  const bb = merged.boundingBox!
+  const size = new THREE.Vector3()
+  bb.getSize(size)
+  const s = 4.3 / Math.max(size.x, size.z)
+  merged.scale(s, s, s)
+  merged.computeBoundingBox()
+  merged.translate(0, -merged.boundingBox!.min.y + 0.02, 0)
+  return merged
+}
+function TrafficCars({ data }: { data: DistrictData }) {
+  const gltfs = useGLTF(CAR_MODELS.map((m) => withBasePath(`/models/vehicles/${m}.gltf`)))
+  const refs = useRef<(THREE.InstancedMesh | null)[]>([])
+  const sim = useMemo(() => {
+    const roads = data.roads.filter((r) => ['primary', 'secondary', 'tertiary'].includes(r.k) && r.p.length > 1).map((r) => {
+      const cum = [0]
+      for (let i = 1; i < r.p.length; i++) cum.push(cum[i - 1] + Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]))
+      return { p: r.p, w: r.w, cum, len: cum[cum.length - 1] }
+    }).filter((r) => r.len > 60 && r.p.some((q) => Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]) < 450))
+    const v = roads.length ? Array.from({ length: 30 }, (_, i) => {
+      const r = roads[(i * 7 + 3) % roads.length]
+      return { r, m: i % CAR_MODELS.length, s: ((i * 37) % 1000) / 1000 * r.len, dir: i % 2 ? 1 : -1, speed: 8 * (0.8 + ((i * 13) % 10) / 25) }
+    }) : []
+    return { v }
+  }, [data])
+  const models = useMemo(() => gltfs.map((g) => {
+    const geo = carGeometry(g.scene)
+    let mat: THREE.Material | undefined
+    g.scene.traverse((o) => { const m = o as THREE.Mesh; if (!mat && m.isMesh) mat = m.material as THREE.Material })
+    return { geo, mat: mat ?? new THREE.MeshStandardMaterial() }
+  }), [gltfs])
+  const d = useMemo(() => new THREE.Object3D(), [])
+  useFrame((_, dt) => {
+    sim.v.forEach((a, i) => {
+      const m = refs.current[a.m]
+      if (!m) return
+      a.s += a.dir * a.speed * Math.min(dt, 0.1)
+      if (a.s > a.r.len) { a.s = a.r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
+      let j = 1
+      while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++
+      const [ax, az] = a.r.p[j - 1]
+      const [bx, bz] = a.r.p[j]
+      const L = a.r.cum[j] - a.r.cum[j - 1] || 1
+      const t = (a.s - a.r.cum[j - 1]) / L
+      const ux = (bx - ax) / L
+      const uz = (bz - az) / L
+      const off = a.r.w / 4 * a.dir // keep to the left of travel
+      d.position.set(ax + (bx - ax) * t - uz * off, 0.02, az + (bz - az) * t + ux * off)
+      d.rotation.set(0, Math.atan2(-uz * a.dir, ux * a.dir) + Math.PI / 2, 0)
+      d.scale.setScalar(1)
+      d.updateMatrix()
+      const per = sim.v.filter((x) => x.m === a.m)
+      m.setMatrixAt(per.indexOf(a), d.matrix)
+    })
+    refs.current.forEach((m) => { if (m) m.instanceMatrix.needsUpdate = true })
+  })
+  if (!sim.v.length) return null
+  const counts = CAR_MODELS.map((_, mi) => sim.v.filter((x) => x.m === mi).length)
+  return (
+    <group>
+      {models.map((mm, mi) => counts[mi] > 0 && (
+        <instancedMesh key={mi} ref={(r) => { refs.current[mi] = r }} args={[mm.geo, mm.mat, counts[mi]]} frustumCulled={false} castShadow />
+      ))}
+    </group>
+  )
+}
 
 /** Generic local pedestrians: CC0 Quaternius GLB avatars (same roster as the player) walking footpath edges near the spawn. Not real people. */
 const WALKER_CHARS = ['designer', 'developer', 'founder', 'maker', 'creative', 'pm', 'rockstar', 'investor', 'hero', 'moonshot']
@@ -504,6 +586,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
       <Suspense fallback={null}><Walkers data={data} /></Suspense>
+      <Suspense fallback={null}><TrafficCars data={data} /></Suspense>
       <Signs data={data} />
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
