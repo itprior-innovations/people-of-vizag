@@ -392,14 +392,21 @@ function CityWalkers() {
     const px = player.pos.x, pz = player.pos.z
     if (Math.hypot(px - anchor.current.x, pz - anchor.current.z) > 70) {
       anchor.current = { x: px, z: pz }
-      const near: VRoad[] = []
-      for (const l of roadReg.values()) for (const r of l) if (r.p.some((q) => Math.hypot(q[0] - px, q[1] - pz) < 240)) near.push(r)
-      if (near.length) walks.current.forEach((a, i) => {
-        const r = near[(i * 5) % near.length]
+      const near: { r: VRoad; d: number }[] = []
+      for (const l of roadReg.values()) for (const r of l) {
+        let bd = 1e9
+        for (const q of r.p) bd = Math.min(bd, Math.hypot(q[0] - px, q[1] - pz))
+        if (bd < 200) near.push({ r, d: bd })
+      }
+      near.sort((x, y) => x.d - y.d)
+      const pool = near.slice(0, 6)
+      if (pool.length) walks.current.forEach((a, i) => {
+        // two thirds of walkers on the three nearest streets so the pavement around the player always has people
+        const r = (i % 3 === 2 && pool.length > 3 ? pool[3 + (i % (pool.length - 3))] : pool[i % Math.min(3, pool.length)]).r
         a.r = r
         let bi = 0, bd = 1e9
         r.p.forEach((q, k) => { const dd = Math.hypot(q[0] - px, q[1] - pz); if (dd < bd) { bd = dd; bi = k } })
-        a.s = Math.max(0, Math.min(r.len, r.cum[bi] + ((i * 17) % 90) - 45))
+        a.s = Math.max(0, Math.min(r.len, r.cum[bi] + ((i * 13) % 60) - 30))
       })
     }
     walks.current.forEach((a, i) => {
