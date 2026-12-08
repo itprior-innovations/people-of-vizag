@@ -387,9 +387,32 @@ function CityWalkers() {
     state: { current: { mode: 'walk', speed: 1.1, waveUntil: 0 } as AvatarState },
   })))
   const anchor = useRef({ x: 1e9, z: 1e9 })
+  // QA-only: &pedsdemo=<face> parks the 9 ring walkers in a wedge in front of that
+  // camera heading so a composed screenshot shows a crowd; normal play is unaffected
+  const demo = useRef<number | null>(null)
+  if (demo.current === null && typeof window !== 'undefined') {
+    const v = new URLSearchParams(window.location.search).get('pedsdemo')
+    demo.current = v === null ? -999 : parseFloat(v) || 0
+  }
   useFrame((st, dt) => {
     if (!player.pos) return
     const px = player.pos.x, pz = player.pos.z
+    const dm = demo.current as number
+    if (dm > -900) {
+      const t = st.clock.elapsedTime
+      for (let k = 0; k < 9 && k < walks.current.length; k++) {
+        const g = groups.current[k]
+        if (!g) continue
+        const a = walks.current[k]
+        const rad = 8 + (k % 3) * 3.2
+        const th = dm + Math.sin(t * (0.25 + (k % 4) * 0.11) + k * 2.1) * 0.2
+        g.position.set(px + Math.sin(th) * rad, 0, pz + Math.cos(th) * rad)
+        const sg = k % 2 ? 1 : -1
+        g.rotation.y = th + (Math.PI / 2) * sg
+        g.scale.setScalar(a.h)
+        a.state.current.speed = a.sp
+      }
+    }
     if (Math.hypot(px - anchor.current.x, pz - anchor.current.z) > 70) {
       anchor.current = { x: px, z: pz }
       const near: { r: VRoad; d: number }[] = []
@@ -422,6 +445,7 @@ function CityWalkers() {
       }
     }
     walks.current.forEach((a, i) => {
+      if (dm > -900 && i < 9) return
       const g = groups.current[i]
       if (!g || !a.r) return
       const r = a.r
