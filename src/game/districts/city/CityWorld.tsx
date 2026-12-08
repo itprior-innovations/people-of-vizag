@@ -266,8 +266,8 @@ function LandmarkBoards() {
           <mesh position={[0, 3, 0]} material={poleMat}>
             <cylinderGeometry args={[0.09, 0.12, 6, 6]} />
           </mesh>
-          <sprite ref={(r) => { sprites.current[i] = r }} position={[0, 6.8, 0]} scale={[12, 2.2, 1]}>
-            <spriteMaterial map={signTex(l.n)} depthWrite={false} />
+          <sprite ref={(r) => { sprites.current[i] = r }} position={[0, 6.8, 0]} scale={[12, 2.2, 1]} renderOrder={10}>
+            <spriteMaterial map={signTex(l.n)} depthWrite={false} depthTest={false} />
           </sprite>
         </group>
       ))}
