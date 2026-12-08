@@ -932,8 +932,10 @@ function RideCar() {
     if (!g || !player.pos) return
     // park the car once, on the far side of spawn from the bike
     if (!ride.carPlaced) {
-      ride.carPx = active.def.spawn.x - 3.4
-      ride.carPz = active.def.spawn.z + 2.2
+      // QA-only: &carat drops the car right in front of the player for screenshots
+      const qa = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('carat')
+      ride.carPx = active.def.spawn.x + (qa ? Math.sin(active.def.spawn.face) * 2.6 : -3.4)
+      ride.carPz = active.def.spawn.z + (qa ? Math.cos(active.def.spawn.face) * 2.6 : 2.2)
       ride.carH = active.def.spawn.face
       ride.carPlaced = true
     }
