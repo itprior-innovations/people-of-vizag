@@ -172,9 +172,16 @@ function TrafficCars({ data }: { data: DistrictData }) {
       for (let i = 1; i < r.p.length; i++) cum.push(cum[i - 1] + Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]))
       return { p: r.p, w: r.w, cum, len: cum[cum.length - 1] }
     }).filter((r) => r.len > 60 && r.p.some((q) => Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]) < 450))
-    const v = roads.length ? Array.from({ length: 30 }, (_, i) => {
-      const r = roads[(i * 7 + 3) % roads.length]
-      return { r, m: i % CAR_MODELS.length, s: ((i * 37) % 1000) / 1000 * r.len, dir: i % 2 ? 1 : -1, speed: 8 * (0.8 + ((i * 13) % 10) / 25) }
+      .map((r) => {
+        let bi = 0, bd = 1e9
+        r.p.forEach((q, k) => { const dd = Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]); if (dd < bd) { bd = dd; bi = k } })
+        return { ...r, at: r.cum[bi], bd }
+      }).sort((a, b) => a.bd - b.bd)
+    const v = roads.length ? Array.from({ length: 34 }, (_, i) => {
+      const close = i < 20
+      const r = close ? roads[i % Math.min(roads.length, 4)] : roads[(i * 7 + 3) % roads.length]
+      const s0v = close ? Math.max(0, Math.min(r.len, r.at + ((i * 23) % 90) - 45)) : ((i * 37) % 1000) / 1000 * r.len
+      return { r, m: i % CAR_MODELS.length, s: s0v, dir: i % 2 ? 1 : -1, speed: 8 * (0.8 + ((i * 13) % 10) / 25) }
     }) : []
     return { v }
   }, [data])
