@@ -127,6 +127,7 @@ function tileColliders(d: TileJson, ox: number, oz: number): AABB[] {
 /** White dashed centre lines on primary/secondary/tertiary/trunk roads. */
 function markingGeo(d: TileJson) {
   const g: THREE.BufferGeometry[] = []
+  const drivable = d.r.filter((r) => ['primary', 'secondary', 'tertiary', 'trunk', 'residential'].includes(r.k) && r.p.length >= 2)
   for (const r of d.r) {
     if (!['primary', 'secondary', 'tertiary', 'trunk', 'motorway'].includes(r.k)) continue
     for (let i = 1; i < r.p.length; i++) {
@@ -136,6 +137,49 @@ function markingGeo(d: TileJson) {
       const ux = (bx - ax) / L, uz = (bz - az) / L
       for (let t = 1; t + 2 < L; t += 7) {
         g.push(ribbon([[ax + ux * t, az + uz * t], [ax + ux * (t + 3), az + uz * (t + 3)]], 0.22, 0.09))
+      }
+      // edge lines: continuous white along both sides of bigger roads
+      const eo = r.w / 2 - 0.3
+      for (const sg of [1, -1]) {
+        g.push(ribbon([[ax - uz * eo * sg, az + ux * eo * sg], [bx - uz * eo * sg, bz + ux * eo * sg]], 0.15, 0.085))
+      }
+    }
+  }
+  // JUNCTION FURNITURE: where 3+ road arms meet (a shared OSM node), paint a stop
+  // line and a zebra crossing on every arm, like the real Jagadamba junction.
+  type Arm = { ux: number; uz: number; w: number; reach: number }
+  const nodes = new Map<string, { x: number; z: number; arms: Arm[] }>()
+  for (const r of drivable) {
+    const n = r.p.length
+    const add = (vi: number, dir: number) => {
+      const [x, z] = r.p[vi]
+      const q = r.p[vi + dir]
+      if (!q) return
+      const dx = q[0] - x, dz = q[1] - z
+      const L = Math.hypot(dx, dz)
+      if (L < 1) return
+      const key = x.toFixed(1) + '_' + z.toFixed(1)
+      let nd = nodes.get(key)
+      if (!nd) { nd = { x, z, arms: [] }; nodes.set(key, nd) }
+      nd.arms.push({ ux: dx / L, uz: dz / L, w: r.w, reach: L })
+    }
+    add(0, 1)
+    add(n - 1, -1)
+    for (let i = 1; i < n - 1; i++) { add(i, 1); add(i, -1) }
+  }
+  let done = 0
+  for (const nd of nodes.values()) {
+    if (nd.arms.length < 3 || done >= 24) continue
+    done++
+    for (const a of nd.arms) {
+      if (a.reach < 11) continue
+      const cx = -a.uz, cz = a.ux
+      const hw = a.w / 2
+      const sx = nd.x + a.ux * 4, sz = nd.z + a.uz * 4
+      g.push(ribbon([[sx - cx * hw, sz - cz * hw], [sx + cx * hw, sz + cz * hw]], 0.45, 0.095))
+      for (let st = 5.5; st <= 9.5 && st < a.reach - 1; st += 1.35) {
+        const zx = nd.x + a.ux * st, zz = nd.z + a.uz * st
+        g.push(ribbon([[zx - cx * hw, zz - cz * hw], [zx + cx * hw, zz + cz * hw]], 0.7, 0.095))
       }
     }
   }
@@ -565,7 +609,7 @@ function Vehicles() {
   const wheelMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }), [])
   const bikeMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#22384E', roughness: 0.45, metalness: 0.2 }), [])
   const riderMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3A3F46', roughness: 0.8 }), [])
-  const helmetMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#C23B2E', roughness: 0.4 }), [])
+  const helmetMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2E3138', roughness: 0.35 }), [])
   const tmp = useMemo(() => new THREE.Object3D(), [])
   const mm = useMemo(() => new THREE.Matrix4(), [])
   const CAR_COLORS = useMemo(() => ['#F2F2F0', '#C9CED4', '#C23333', '#3E6BB5', '#E4DCC8', '#7FA8A0', '#E8E8E8', '#B9BEC4'].map((c) => new THREE.Color(c)), [])
@@ -605,14 +649,14 @@ function Vehicles() {
   }
   /** Motorbike with rider: two thin wheels, tank, seat, bar, torso + helmet. */
   const bikeParts = (i: number) => {
-    put('bikeWheel', i * 2, 0.72, 0.3, 0, 0.3, 0.3, 0.14)
-    put('bikeWheel', i * 2 + 1, -0.72, 0.3, 0, 0.3, 0.3, 0.14)
+    put('bikeWheel', i * 2, 0.72, 0.3, 0, 0.3, 0.3, 0.1)
+    put('bikeWheel', i * 2 + 1, -0.72, 0.3, 0, 0.3, 0.3, 0.1)
     put('bikeFrame', i, 0, 0.52, 0, 1.15, 0.12, 0.1)
     put('bikeTank', i, 0.18, 0.72, 0, 0.48, 0.2, 0.22)
     put('bikeSeat', i, -0.38, 0.76, 0, 0.6, 0.09, 0.24)
     put('bikeBar', i, 0.6, 1.0, 0, 0.08, 0.1, 0.52)
     put('riderBody', i, -0.22, 1.16, 0, 0.34, 0.62, 0.28, -0.1)
-    put('riderHead', i, -0.16, 1.64, 0, 0.22, 0.26, 0.24)
+    put('riderHead', i, -0.16, 1.62, 0, 0.2, 0.22, 0.22)
   }
   /** City bus ~9m: body, full window band, windshield, 4 wheels. */
   const busParts = (i: number) => {
