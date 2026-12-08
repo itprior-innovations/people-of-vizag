@@ -1,0 +1,14 @@
+name,locality,official_site_or_booking_page,source_url,status,flags
+Sai Priya Beach Resort,"Chinna Rushikonda, Bheemili Beach Road",https://www.saipriyabeachresorts.com/,https://www.saipriyabeachresorts.com/,CONFIRMED,edge of city (Rushikonda)
+Suvira Beach Resort,"SOS Nagar, Bheemili",https://www.suvirabeachresort.com/,https://www.suvirabeachresort.com/,CONFIRMED,OUTSIDE CITY (Bheemunipatnam)
+Sea Breeze Resort,near Bheemili Beach (exact locality not stated),https://www.seabreeze.co.in/,https://www.seabreeze.co.in/,CONFIRMED,OUTSIDE CITY (Bheemili area); apartment-style resort
+Blue Jay Resort (The Bheemili House),Bheemili,https://bluejayresortbheemili.com/,https://bluejayresortbheemili.com/,CONFIRMED,OUTSIDE CITY (Bheemunipatnam); site uses two names: The Bheemili House / Blue Jay Resort
+Coral Beach Stay,"Kummari Palem, Bheemunipatnam",https://www.coralbeachstay.com/,https://www.coralbeachstay.com/,CONFIRMED,OUTSIDE CITY (Bheemunipatnam); beachfront villas
+Casa Beach Front,Bheemili beach coast,https://www.casahotels.in/hotel/casa-beach-front,https://www.casahotels.in/hotel/casa-beach-front,CONFIRMED,OUTSIDE CITY (Bheemunipatnam)
+Sunray Village Resort,"Savaravalli village, near Bhogapuram",https://www.sunrayvillageresort.com/,https://www.sunrayvillageresort.com/,CONFIRMED,OUTSIDE CITY (near Bhogapuram / new airport area)
+Vishwanadh Beachfront,Rushikonda Beach,https://vishwanadhgroup.com/beach-front/,https://vishwanadhgroup.com/beach-front/,CONFIRMED,edge of city (Rushikonda); page mixes in unrelated Florida template text; primarily a wedding/events venue with stays
+Pema Wellness Resort,"Rushikonda, Sagarnagar",https://www.pemawellness.com/,https://www.pemawellness.com/contact-us,CONFIRMED,edge of city (Rushikonda); wellness retreat
+Bay Leaf Ayurveda Spa & Resort,"Sagarnagar, Beach Road",https://www.bayleafspa.com/,https://www.bayleafspa.com/,CONFIRMED,edge of city (Sagarnagar)
+Rushikonda Beach Resorts LTD,Rushikonda (from name only),https://rushikondabeachresorts.com/,https://rushikondabeachresorts.com/,CONFIRMED,official site is login-walled: only company name and a LOGIN button visible (checked in browser); stopped at login per instructions; no property details
+Bay Breeze Resorts,Kapuluppada / Venkatapuram (per directory listings),,https://vizagtourism.org.in/resorts-in-vizag,PARTIAL,editorial list only (vizagtourism.org.in); otherwise only aggregator/directory listings; no official site found; two different localities listed
+Beaches and Hills Resort,Bheemunipatnam (per editorial),,https://vizagtourism.org.in/resorts-in-vizag,PARTIAL,editorial list only (vizagtourism.org.in); otherwise aggregator-only (incl. an OYO listing); no official site found; OUTSIDE CITY

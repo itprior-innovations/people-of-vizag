@@ -1,0 +1,7 @@
+name,locality,official_site_or_booking_page,source_url,status,flags
+Dwaraka Inn Visakhapatnam,Waltair Station Approach Road,https://www.dwarakainnvisakhapatnam.com/,https://www.dwarakainnvisakhapatnam.com/,CONFIRMED,none
+Cygnett Inn Ramachandra Vizag,"Kurmannapalem, NH-5",https://www.cygnetthotels.com/cygnett-inn-ramachandra-vizag/unit-overview,https://www.cygnetthotels.com/cygnett-inn-ramachandra-vizag/unit-overview,CONFIRMED,"'Ramachandra' name overlaps Best Western Plus Ramachandra (already in earlier files, different address); do not merge"
+Hotel Winsar Park,Maharanipeta (Collectors Office Road),https://winsarpark.com/,https://winsarpark.com/,CONFIRMED,none
+Supine Comfort,city centre (exact locality not stated on homepage),https://www.supinecomfort.com/,https://www.supinecomfort.com/,CONFIRMED,locality not stated precisely on site
+FabHotel Tanvi Grand,Daba Gardens,,https://www.fabhotels.com/hotels-in-visakhapatnam/fabhotel-tanvi-grand-rpuhwhdn.html,NOT FOUND,franchise brand; property page redirects to a Daba Gardens locality listing (checked in browser); no working official property page
+FabHotel Sri Lakshmi Sea Grand,Maharanipeta,,https://www.fabhotels.com/hotels-in-visakhapatnam/fabhotel-sri-lakshmi-sea-grand-xyvybhcb.html,NOT FOUND,franchise brand; property page redirects to a Maharanipeta locality listing (checked in browser); no working official property page
