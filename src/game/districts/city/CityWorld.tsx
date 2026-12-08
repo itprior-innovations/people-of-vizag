@@ -246,8 +246,10 @@ function LandmarkBoards() {
     const key = `${Math.floor(px / 150)}_${Math.floor(pz / 150)}_${all.length}`
     if ((LandmarkBoards as any)._k === key) return
     ;(LandmarkBoards as any)._k = key
+    ;(window as any).__lmdbg = { all: all.length, px: Math.round(px), pz: Math.round(pz) }
     setNear(all.filter((l) => Math.hypot(l.x - px, l.z - pz) < 350))
   })
+  ;(window as any).__lmnear = near.length
   return (
     <>
       {near.map((l, i) => (
