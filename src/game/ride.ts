@@ -22,3 +22,7 @@ export function nearestRide(x: number, z: number): 'bike' | 'car' | null {
   if (db > 3.5 && dc > 3.5) return null
   return db <= dc ? 'bike' : 'car'
 }
+
+if (typeof window !== 'undefined') {
+  ;(window as unknown as { __ride?: typeof ride }).__ride = ride
+}
