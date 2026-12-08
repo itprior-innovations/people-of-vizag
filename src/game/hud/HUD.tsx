@@ -64,7 +64,7 @@ export function HUD() {
           </span>
         </div>
         {wx && (
-          <div className="slant hud-weather" title={`Live weather in Vizag, Open-Meteo: ${weatherLabel(wx).toLowerCase()}`}>
+          <div className="slant hud-weather hud-weather--temp" title={`Live weather in Vizag, Open-Meteo: ${weatherLabel(wx).toLowerCase()}`}>
             <span className="unslant">
               {Math.round(wx.temp)}°C {weatherLabel(wx)}
             </span>

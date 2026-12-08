@@ -3068,6 +3068,9 @@ html.touch .find-chips {
   .hud-weather {
     display: none;
   }
+  .hud-weather--temp {
+    display: block;
+  }
 
   
   .hud-find {
