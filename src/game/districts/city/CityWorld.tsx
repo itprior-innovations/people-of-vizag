@@ -625,7 +625,7 @@ function makeNameTag(name: string, role: string) {
   s.position.y = 2.15
   return s
 }
-type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState } }
+type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState }; scare: number; sx: number; sz: number }
 function CityWalkers() {
   const N = 24
   const groups = useRef<(THREE.Group | null)[]>([])
@@ -642,6 +642,7 @@ function CityWalkers() {
     r: null, s: 0, dir: i % 2 ? 1 : -1, sp: 0.9 + ((i * 7) % 10) / 12,
     h: 0.92 + ((i * 3) % 6) / 40, side: i % 2 ? 1 : -1, char: WALK_CHARS[i % WALK_CHARS.length],
     state: { current: { mode: 'walk', speed: 1.1, waveUntil: 0 } as AvatarState },
+    scare: 0, sx: 0, sz: 0,
   })))
   const anchor = useRef({ x: 1e9, z: 1e9 })
   // QA-only: &pedsdemo=<face> parks the 9 ring walkers in a wedge in front of that
@@ -736,6 +737,24 @@ function CityWalkers() {
       g.rotation.y = Math.atan2(ux * a.dir, uz * a.dir)
       g.scale.setScalar(a.h)
       a.state.current.speed = a.sp
+      // GTA-style startle: sprint or ride through a crowd and people hop aside and watch you
+      const fast = ride.mounted ? Math.abs(ride.v) > 6 : player.anim === 'run'
+      const scareR = ride.mounted ? 3.0 : 1.8
+      const ddx = g.position.x - px
+      const ddz = g.position.z - pz
+      const dd = Math.hypot(ddx, ddz)
+      if (fast && dd < scareR && a.scare <= 0) {
+        a.scare = 1.5
+        a.sx = ddx / (dd || 1)
+        a.sz = ddz / (dd || 1)
+      }
+      if (a.scare > 0) {
+        a.scare -= dt
+        g.position.x += a.sx * dt * 2.4
+        g.position.z += a.sz * dt * 2.4
+        g.rotation.y = Math.atan2(px - g.position.x, pz - g.position.z)
+        a.state.current.speed = 2.2
+      }
     })
     // name tag LOD: visible within 34m of the player, fading from 22m
     for (let i = 0; i < N; i++) {
