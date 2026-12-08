@@ -309,7 +309,11 @@ function Signs({ data }: { data: DistrictData }) {
 }
 
 /** Renders any OSM district: footprints extruded, roads, parks, beach and sea. (c) OpenStreetMap contributors. */
+const seaTime = { value: 0 }
 export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x: number; z: number; face: number } }) {
+  useFrame((s) => {
+    seaTime.value = s.clock.elapsedTime
+  })
   const g = useMemo(() => {
     const roads = data.roads.filter((r) => !['footway', 'steps', 'cycleway', 'path'].includes(r.k))
     const paths = data.roads.filter((r) => ['footway', 'steps', 'cycleway', 'path'].includes(r.k))
@@ -491,6 +495,27 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
     }
     const shape = (k: string[], y: number) => merged(area(k).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), y)))
     const seaMat = new THREE.MeshStandardMaterial({ color: '#2E7EA6', roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
+    seaMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = seaTime
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform float uT;')
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          float wv = 0.0;
+          wv += sin(dot(vW.xz, vec2(0.93, 0.37)) * 0.31 + uT * 0.8) * 0.55;
+          wv += sin(dot(vW.xz, vec2(-0.41, 0.91)) * 0.53 + uT * 1.1) * 0.4;
+          wv += sin(dot(vW.xz, vec2(0.71, -0.71)) * 1.1 + uT * 1.7) * 0.28;
+          wv += sin(dot(vW.xz, vec2(0.2, 0.98)) * 2.3 + uT * 2.4) * 0.16;
+          wv += sin(dot(vW.xz, vec2(0.6, 0.8)) * 3.7 + uT * 3.1) * 0.08;
+          float far = clamp(distance(vW.xz, cameraPosition.xz) / 260.0, 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb * 0.82, diffuseColor.rgb * 1.22 + vec3(0.02, 0.06, 0.06), smoothstep(-0.9, 1.2, wv));
+          float sp = pow(max(wv - 0.55, 0.0), 2.0) * (1.0 - far * 0.7);
+          diffuseColor.rgb += vec3(0.9, 0.95, 1.0) * sp * 0.55;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.78, 0.86), far * 0.35);`,
+        )
+    }
     const sandMat = new THREE.MeshStandardMaterial({ map: sandMap(), roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
     return {
       sea,
