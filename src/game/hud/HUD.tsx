@@ -9,6 +9,7 @@ import { Guide } from './Guide'
 import { Visible } from './Visible'
 import { Places } from './Places'
 import { useClock } from '../scene/time'
+import { useWeather, weatherLabel } from '../scene/weather'
 import { clockText, phaseAt } from '../scene/daylight'
 
 function Keycap({ k, wide }: { k: string; wide?: boolean }) {
@@ -25,6 +26,7 @@ export function HUD() {
   const info = districtInfo(district)
   // Vizag's time, the same clock the light runs on
   const hour = useClock((s) => s.hour)
+  const wx = useWeather()
 
   if (phase !== 'play') return null
 
@@ -61,6 +63,13 @@ export function HUD() {
             {phaseAt(hour) === 'night' ? '☾' : '☀'} {clockText(hour)}
           </span>
         </div>
+        {wx && (
+          <div className="slant hud-weather" title={`Live weather in Vizag, Open-Meteo: ${weatherLabel(wx).toLowerCase()}`}>
+            <span className="unslant">
+              {Math.round(wx.temp)}°C {weatherLabel(wx)}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
