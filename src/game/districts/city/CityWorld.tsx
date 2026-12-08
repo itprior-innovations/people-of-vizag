@@ -378,6 +378,7 @@ function Vehicles() {
       }
     }
     ;(window as any).__vdbg = { reg: roadReg.size, sim: sim.current.length, cnt: cnt.join(','), px: Math.round(px), pz: Math.round(pz) }
+    ;(window as any).__vpos = sim.current.slice(0, 10).map((a) => { let j = 1; while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++; const [ax, az] = a.r.p[j - 1]; return [a.kind, Math.round(ax), Math.round(az), Math.round(a.s)] })
     refs.current.forEach((m, k) => { if (m) { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true } })
     if (autoRef.current) { autoRef.current.count = cnt[5]; autoRef.current.instanceMatrix.needsUpdate = true }
     if (busRef.current) { busRef.current.count = cnt[6]; busRef.current.instanceMatrix.needsUpdate = true }
