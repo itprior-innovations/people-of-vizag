@@ -232,6 +232,38 @@ function signList(d: TileJson) {
   })
 }
 
+/** Landmark name boards from the peer-sourced Vizag landmark CSV (OSM ODbL + Wikipedia CC BY-SA, UNVERIFIED). */
+type Lm = { n: string; c: string; x: number; z: number }
+let lmCache: Promise<Lm[]> | null = null
+const loadLandmarks = () => (lmCache ??= fetch(withBasePath('/landmarks.json')).then((r) => (r.ok ? r.json() : [])).catch(() => []))
+function LandmarkBoards() {
+  const [all, setAll] = useState<Lm[]>([])
+  const [near, setNear] = useState<Lm[]>([])
+  useEffect(() => { loadLandmarks().then(setAll) }, [])
+  useFrame(() => {
+    if (!player.pos || !all.length) return
+    const px = player.pos.x, pz = player.pos.z
+    const key = `${Math.floor(px / 150)}_${Math.floor(pz / 150)}_${all.length}`
+    if ((LandmarkBoards as any)._k === key) return
+    ;(LandmarkBoards as any)._k = key
+    setNear(all.filter((l) => Math.hypot(l.x - px, l.z - pz) < 350))
+  })
+  return (
+    <>
+      {near.map((l, i) => (
+        <group key={i} position={[l.x + 8, 0, l.z + 8]}>
+          <mesh position={[0, 4, 0]} material={poleMat}>
+            <cylinderGeometry args={[0.09, 0.12, 8, 6]} />
+          </mesh>
+          <sprite position={[0, 8.6, 0]} scale={[13, 2.4, 1]}>
+            <spriteMaterial map={signTex(l.n)} depthWrite={false} />
+          </sprite>
+        </group>
+      ))}
+    </>
+  )
+}
+
 /** Street lamps along primary/secondary/tertiary roads, ~35m apart, alternating sides. */
 const lampPole = new THREE.CylinderGeometry(0.07, 0.1, 6.5, 6)
 const lampHead = new THREE.BoxGeometry(1.1, 0.14, 0.4)
@@ -483,6 +515,7 @@ export function CityWorld() {
     <>
       <CityGround />
       <Suspense fallback={null}><Vehicles /></Suspense>
+      <LandmarkBoards />
       {keys.map((k) => <Tile key={k} tkey={k} />)}
     </>
   )
