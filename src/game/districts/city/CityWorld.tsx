@@ -287,6 +287,53 @@ function LandmarkBoards() {
   )
 }
 
+/** Real shop/amenity name boards from OSM nodes (ODbL), fetched for the Jagadamba area.
+    Fascia-style boards at awning height on slim poles; distance-capped so names never clip. */
+type Shop = { n: string; k: string; x: number; z: number }
+let shopCache: Promise<Shop[]> | null = null
+const loadShops = () => (shopCache ??= fetch(withBasePath('/shops_jagadamba.json')).then((r) => (r.ok ? r.json() : [])).catch(() => []))
+function ShopBoards() {
+  const [all, setAll] = useState<Shop[]>([])
+  const [near, setNear] = useState<Shop[]>([])
+  const sprites = useRef<(THREE.Sprite | null)[]>([])
+  useEffect(() => { loadShops().then(setAll) }, [])
+  useFrame(() => {
+    if (!player.pos || !all.length) return
+    const px = player.pos.x, pz = player.pos.z
+    const key = `${Math.floor(px / 120)}_${Math.floor(pz / 120)}_${all.length}`
+    if ((ShopBoards as any)._k !== key) {
+      ;(ShopBoards as any)._k = key
+      setNear(all
+        .filter((q) => Math.hypot(q.x - px, q.z - pz) < 170)
+        .sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz))
+        .slice(0, 48))
+    }
+    near.forEach((q, i) => {
+      const sp = sprites.current[i]
+      if (!sp) return
+      const d = Math.hypot(q.x - px, q.z - pz)
+      const big = /mall|multiplex|cinema|hospital|shopping/i.test(q.n)
+      const w = Math.min(big ? 10 : 7, Math.max(2.6, d * 0.24))
+      sp.scale.set(w, w * 0.19, 1)
+      sp.position.y = Math.min(big ? 6.5 : 4.6, Math.max(3, 2.2 + d * 0.1))
+    })
+  })
+  return (
+    <>
+      {near.map((q, i) => (
+        <group key={i} position={[q.x, 0, q.z]}>
+          <mesh position={[0, 1.6, 0]} material={poleMat}>
+            <cylinderGeometry args={[0.06, 0.09, 3.2, 6]} />
+          </mesh>
+          <sprite ref={(r) => { sprites.current[i] = r }} position={[0, 3.4, 0]} scale={[5.5, 1.05, 1]} renderOrder={9}>
+            <spriteMaterial map={signTex(q.n.split(';')[0].trim().slice(0, 30))} depthWrite={false} />
+          </sprite>
+        </group>
+      ))}
+    </>
+  )
+}
+
 /** Street lamps along primary/secondary/tertiary roads, ~35m apart, alternating sides. */
 const lampPole = new THREE.CylinderGeometry(0.07, 0.1, 6.5, 6)
 const lampHead = new THREE.BoxGeometry(1.1, 0.14, 0.4)
@@ -716,6 +763,7 @@ export function CityWorld() {
       <Suspense fallback={null}><Vehicles /></Suspense>
       <Suspense fallback={null}><CityWalkers /></Suspense>
       <LandmarkBoards />
+      <ShopBoards />
       {keys.map((k) => <Tile key={k} tkey={k} />)}
     </>
   )
