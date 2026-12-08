@@ -51,6 +51,7 @@ export function getWeather(): Weather | null {
   }
   return snap
 }
+if (typeof window !== 'undefined') (window as unknown as { __wxdbg?: () => Weather | null }).__wxdbg = getWeather
 /** true when Open-Meteo currently reports rain/drizzle/showers/thunder */
 export function isRaining(w: Weather | null): boolean {
   return !!w && ((w.code >= 51 && w.code <= 67) || w.code >= 80 || w.rain > 0)

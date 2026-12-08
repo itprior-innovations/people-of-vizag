@@ -6,6 +6,7 @@ import { useFrame } from '@react-three/fiber'
 import { canopyGeo } from '../geometry'
 import { SUN_DIR } from './Lighting'
 import { daylight } from './time'
+import { getWeather, isRaining } from './weather'
 
 /** Painted gradient sky with a soft sun glow (the moon and a few stars at night), on the city's clock. */
 export function SkyDome() {
@@ -22,6 +23,7 @@ export function SkyDome() {
           sunDir: { value: SUN_DIR },
           sunColor: { value: new THREE.Color(daylight.look.glow) },
           night: { value: daylight.look.night },
+          overcast: { value: 0 },
         },
         vertexShader: /* glsl */ `
           varying vec3 vDir;
@@ -35,6 +37,7 @@ export function SkyDome() {
           uniform vec3 sunDir;
           uniform vec3 sunColor;
           uniform float night;
+          uniform float overcast;
           varying vec3 vDir;
           float starHash(vec3 p) {
             p = fract(p * 0.3183099 + 0.1);
@@ -48,7 +51,9 @@ export function SkyDome() {
             float s = max(dot(d, normalize(sunDir)), 0.0);
             // by day a big soft sun; at night a small crisp moon with a faint halo
             float glow = mix(pow(s, 32.0) * 0.22 + pow(s, 4.0) * 0.08, pow(s, 120.0) * 0.12, night);
-            col += sunColor * (pow(s, mix(900.0, 2600.0, night)) * 3.0 + glow);
+            col += sunColor * (pow(s, mix(900.0, 2600.0, night)) * 3.0 + glow) * (1.0 - overcast * 0.92);
+            // overcast: flatten the whole dome toward a flat grey, day only
+            col = mix(col, vec3(0.60, 0.62, 0.65), overcast * (1.0 - night) * 0.8);
             // a few stars, only once it's dark, thinning toward the city haze
             vec3 cell = floor(d * 160.0);
             float star = step(0.9965, starHash(cell)) * smoothstep(0.08, 0.45, d.y);
@@ -61,6 +66,10 @@ export function SkyDome() {
     [],
   )
   useFrame(() => {
+    // LIVE WEATHER: overcast amount comes from Open-Meteo every frame (day only)
+    const wx = getWeather()
+    const cloudy = wx && wx.isDay ? Math.min(1, wx.cloud / 100 + (isRaining(wx) ? 0.2 : 0)) : 0
+    if (material.uniforms.overcast.value !== cloudy) material.uniforms.overcast.value = cloudy
     if (daylight.v === seen.current) return
     seen.current = daylight.v
     const l = daylight.look

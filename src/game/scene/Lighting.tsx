@@ -94,6 +94,8 @@ export function Lighting() {
       const rain = isRaining(wx)
       const cf = wx.isDay ? 1 - 0.55 * (wx.cloud / 100) - (rain ? 0.25 : 0) : 1
       s.intensity = lastLook.current.sunI * Math.max(0.2, cf)
+      hemi.current.intensity = lastLook.current.hemiI * (wx.isDay ? 1 - 0.3 * (wx.cloud / 100) : 1)
+      rim.current.intensity = lastLook.current.rimI * Math.max(0.3, cf)
       fogBase.copy(fogBase).lerpColors(fogBase.set(lastLook.current.fog), grey, wx.isDay ? (wx.cloud / 100) * 0.55 : 0)
       if (scene.fog) scene.fog.color.copy(fogBase)
       if (scene.background instanceof THREE.Color) scene.background.copy(fogBase)
@@ -150,7 +152,7 @@ export function Lighting() {
 
 /** Rain streaks around the player when Open-Meteo reports rain over Vizag.
  *  Instanced thin planes falling in a 34m cylinder, recycled to the top. */
-const RAIN_N = 420
+const RAIN_N = 600
 function WeatherRain() {
   const mesh = useRef<THREE.InstancedMesh>(null!)
   const seeds = useMemo(() => Array.from({ length: RAIN_N }, (_, i) => ({
@@ -160,7 +162,7 @@ function WeatherRain() {
     sp: 9 + ((i * 31) % 10) * 0.6,
   })), [])
   const o = useMemo(() => new THREE.Object3D(), [])
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#9DB4C8', transparent: true, opacity: 0.32, depthWrite: false }), [])
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#AEC6DA', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }), [])
   useFrame((_, dt) => {
     const m = mesh.current
     if (!m) return
@@ -181,7 +183,7 @@ function WeatherRain() {
   })
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, RAIN_N]} frustumCulled={false}>
-      <planeGeometry args={[0.02, 0.55]} />
+      <planeGeometry args={[0.05, 0.85]} />
       <primitive object={mat} attach="material" />
     </instancedMesh>
   )
