@@ -64,7 +64,8 @@ function buildTileGeometry(d: TileJson) {
     const wc = new THREE.Color(WALLS[Math.floor(hash(i + 77) * WALLS.length)])
     const f = 0.82 + hash(i * 3 + 5) * 0.28
     const col = new THREE.Color(Math.min(1, wc.r * f), Math.min(1, wc.g * f), Math.min(1, wc.b * f))
-    const roofCol = new THREE.Color('#9A9890').lerp(col, 0.25)
+    const ROOFS = ['#9A9890', '#A8654A', '#7E8590', '#B7B2A6', '#8C6F5A', '#6F8A74']
+    const roofCol = new THREE.Color(ROOFS[Math.floor(hash(i + 31) * ROOFS.length)]).lerp(col, 0.15)
     if (inferred) roofCol.multiplyScalar(0.96)
     let e: THREE.ExtrudeGeometry
     try {
@@ -229,6 +230,56 @@ function signList(d: TileJson) {
   })
 }
 
+/** Street lamps along primary/secondary/tertiary roads, ~35m apart, alternating sides. */
+const lampPole = new THREE.CylinderGeometry(0.07, 0.1, 6.5, 6)
+const lampHead = new THREE.BoxGeometry(1.1, 0.14, 0.4)
+const poleMat = new THREE.MeshStandardMaterial({ color: '#4A4F55', roughness: 0.8 })
+const headMat = new THREE.MeshStandardMaterial({ color: '#FFE9B0', emissive: '#FFD27A', emissiveIntensity: 0.6, roughness: 0.5 })
+function lampList(d: TileJson) {
+  const out: { x: number; z: number; r: number }[] = []
+  let n = 0
+  for (const r of d.r) {
+    if (!['primary', 'secondary', 'tertiary', 'trunk'].includes(r.k)) continue
+    let acc = 20
+    for (let i = 1; i < r.p.length; i++) {
+      const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i]
+      const L = Math.hypot(bx - ax, bz - az)
+      if (L < 0.5) continue
+      const ux = (bx - ax) / L, uz = (bz - az) / L
+      for (let t = 0; t < L; t += 1) {
+        acc += 1
+        if (acc < 35) continue
+        acc = 0
+        n++
+        const side = n % 2 ? 1 : -1
+        const off = r.w / 2 + 1.2
+        out.push({ x: ax + ux * t - uz * off * side, z: az + uz * t + ux * off * side, r: Math.atan2(-ux * side, -uz * side) })
+      }
+    }
+  }
+  return out.slice(0, 120)
+}
+function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
+  const set = (kind: 'p' | 'h') => (m: THREE.InstancedMesh | null) => {
+    if (!m) return
+    const o = new THREE.Object3D()
+    list.forEach((l, i) => {
+      o.position.set(l.x, kind === 'p' ? 3.25 : 6.5, l.z)
+      o.rotation.set(0, kind === 'p' ? 0 : l.r, 0)
+      o.updateMatrix()
+      m.setMatrixAt(i, o.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+  }
+  if (!list.length) return null
+  return (
+    <>
+      <instancedMesh ref={set('p')} args={[lampPole, poleMat, list.length]} frustumCulled={false} />
+      <instancedMesh ref={set('h')} args={[lampHead, headMat, list.length]} frustumCulled={false} />
+    </>
+  )
+}
+
 const tileCache = new Map<string, Promise<TileJson | null>>()
 function loadTile(key: string): Promise<TileJson | null> {
   let p = tileCache.get(key)
@@ -248,14 +299,14 @@ const roadMat = texFlat('asphalt_02', '#8A8C90', 4, 5)
 const groundMat = texFlat('concrete_pavement_02', '#B9AE92', 0, 7)
 
 function Tile({ tkey }: { tkey: string }) {
-  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null; trees: ReturnType<typeof treeList>; signs: ReturnType<typeof signList> }) | null>(null)
+  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null; trees: ReturnType<typeof treeList>; lamps: ReturnType<typeof lampList>; signs: ReturnType<typeof signList> }) | null>(null)
   const [tx, tz] = tkey.split('_').map(Number)
   useEffect(() => {
     let live = true
     let mine: AABB[] = []
     void loadTile(tkey).then((d) => {
       if (!live || !d) return
-      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), trees: treeList(d), signs: signList(d) })
+      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), trees: treeList(d), lamps: lampList(d), signs: signList(d) })
       mine = tileColliders(d, tx * TILE, tz * TILE)
       const arr = active.def.colliders
       for (const c of mine) arr.push(c)
@@ -273,6 +324,7 @@ function Tile({ tkey }: { tkey: string }) {
       {geo.roads && <mesh geometry={geo.roads} material={roadMat} receiveShadow />}
       {geo.marks && <mesh geometry={geo.marks} material={markMat} />}
       <TileTrees list={geo.trees} />
+      <TileLamps list={geo.lamps} />
       <TileSigns list={geo.signs} />
     </group>
   )
