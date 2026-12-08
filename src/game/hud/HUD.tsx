@@ -8,6 +8,7 @@ import { Missions } from './Missions'
 import { Guide } from './Guide'
 import { Visible } from './Visible'
 import { Places } from './Places'
+import { Minimap } from './Minimap'
 import { useClock } from '../scene/time'
 import { useWeather, weatherLabel } from '../scene/weather'
 import { clockText, phaseAt } from '../scene/daylight'
@@ -35,6 +36,7 @@ export function HUD() {
       <Guide />
       <Visible />
       <Places />
+      <Minimap />
       <div className="hud-location">
         <div className="slant panel">
           <div className="unslant">

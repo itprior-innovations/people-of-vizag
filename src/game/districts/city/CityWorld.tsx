@@ -557,6 +557,11 @@ function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
 /** Road registry: loaded tiles publish their drivable roads (global metres) so one Vehicles system can drive on them. */
 type VRoad = { p: V2[]; w: number; cum: number[]; len: number }
 const roadReg = new Map<string, VRoad[]>()
+
+/** Roads currently streamed in, in world metres (for the minimap radar). */
+export function cityRoads(): IterableIterator<VRoad[]> {
+  return roadReg.values()
+}
 function registerRoads(key: string, d: TileJson, ox: number, oz: number) {
   const list: VRoad[] = []
   for (const r of d.r) {
