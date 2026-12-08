@@ -8,6 +8,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { poly, ribbon, merged, texFlat, windowTex, wallPlaster } from '../osmkit/kit'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
+import { keys, stick } from '../../player/input'
+import { ride } from '../../ride'
 import { lights } from '../../materials'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { active } from '../active'
@@ -726,6 +728,110 @@ function CityWalkers() {
   )
 }
 
+/** The player's own motorbike: parked near spawn, F to mount/dismount (GTA-style).
+    Player.tsx runs the arcade physics while mounted; this renders the bike and the prompt. */
+function makePrompt(text: string) {
+  const c = document.createElement('canvas')
+  c.width = 256; c.height = 64
+  const g = c.getContext('2d')!
+  g.fillStyle = 'rgba(8,10,14,0.72)'
+  g.beginPath()
+  const rr = (g as CanvasRenderingContext2D & { roundRect?: (x: number, y: number, w: number, h: number, r: number) => void }).roundRect
+  if (rr) rr.call(g, 8, 6, 240, 52, 12); else g.rect(8, 6, 240, 52)
+  g.fill()
+  g.textAlign = 'center'
+  g.fillStyle = '#FFC24B'
+  g.font = '700 26px system-ui, sans-serif'
+  g.fillText(text, 128, 41)
+  const tex = new THREE.CanvasTexture(c)
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }))
+  s.scale.set(1.7, 0.43, 1)
+  s.position.y = 1.9
+  return s
+}
+function RideBike() {
+  const grp = useRef<THREE.Group>(null)
+  const rider = useRef<THREE.Group>(null)
+  const promptRide = useMemo(() => makePrompt('F  RIDE'), [])
+  const promptOff = useMemo(() => makePrompt('F  GET OFF'), [])
+  const prevF = useRef(false)
+  const mats = useMemo(() => ({
+    frame: new THREE.MeshStandardMaterial({ color: '#C23333', roughness: 0.4, metalness: 0.3 }),
+    dark: new THREE.MeshStandardMaterial({ color: '#1E1E1E', roughness: 0.7 }),
+    wheel: new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }),
+    rider: new THREE.MeshStandardMaterial({ color: '#3A3F46', roughness: 0.8 }),
+    helmet: new THREE.MeshStandardMaterial({ color: '#2E3138', roughness: 0.35 }),
+    head: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FFF3C8', emissiveIntensity: 3 }),
+    tail: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FF2A1A', emissiveIntensity: 2.4 }),
+  }), [])
+  const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
+  const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 0.6, 12).rotateX(Math.PI / 2), [])
+  useFrame(() => {
+    const g = grp.current
+    if (!g || !player.pos) return
+    // park the bike once, on the pavement beside spawn
+    if (!ride.placed) {
+      ride.px = active.def.spawn.x + 4.2
+      ride.pz = active.def.spawn.z + 2.6
+      ride.h = active.def.spawn.face
+      ride.placed = true
+    }
+    const f = !!keys.KeyF
+    const fEdge = f && !prevF.current
+    prevF.current = f
+    if (ride.mounted) {
+      g.position.set(player.pos.x, player.pos.y, player.pos.z)
+      g.rotation.y = ride.h
+      // lean into the turn
+      const steerIn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x
+      g.rotation.z = -steerIn * 0.28 * Math.min(Math.abs(ride.v) / 8, 1)
+      if (rider.current) rider.current.visible = true
+      if (fEdge && Math.abs(ride.v) < 2) {
+        // dismount: step off to the left, bike stays here
+        ride.mounted = false
+        ride.px = player.pos.x
+        ride.pz = player.pos.z
+        player.pos.x -= Math.cos(ride.h) * 1.1
+        player.pos.z += Math.sin(ride.h) * 1.1
+        ride.v = 0
+      }
+      promptRide.visible = false
+      promptOff.visible = Math.abs(ride.v) < 2
+    } else {
+      g.position.set(ride.px, 0, ride.pz)
+      g.rotation.y = ride.h
+      g.rotation.z = 0
+      if (rider.current) rider.current.visible = false
+      const d = Math.hypot(player.pos.x - ride.px, player.pos.z - ride.pz)
+      promptRide.visible = d < 5
+      promptOff.visible = false
+      if (fEdge && d < 3) {
+        ride.mounted = true
+        ride.h = player.facing
+        ride.v = 0
+      }
+    }
+  })
+  return (
+    <group ref={grp}>
+      <mesh geometry={wheelGeo} material={mats.wheel} position={[0.72, 0.3, 0]} scale={[0.3, 0.3, 0.1]} />
+      <mesh geometry={wheelGeo} material={mats.wheel} position={[-0.72, 0.3, 0]} scale={[0.3, 0.3, 0.1]} />
+      <mesh geometry={box} material={mats.frame} position={[0, 0.52, 0]} scale={[1.15, 0.12, 0.1]} />
+      <mesh geometry={box} material={mats.frame} position={[0.18, 0.72, 0]} scale={[0.48, 0.2, 0.22]} />
+      <mesh geometry={box} material={mats.dark} position={[-0.38, 0.76, 0]} scale={[0.6, 0.09, 0.24]} />
+      <mesh geometry={box} material={mats.dark} position={[0.6, 1.0, 0]} scale={[0.08, 0.1, 0.52]} />
+      <mesh geometry={box} material={mats.head} position={[0.78, 0.82, 0]} scale={[0.08, 0.12, 0.16]} />
+      <mesh geometry={box} material={mats.tail} position={[-0.72, 0.72, 0]} scale={[0.06, 0.1, 0.14]} />
+      <group ref={rider}>
+        <mesh geometry={box} material={mats.rider} position={[-0.22, 1.16, 0]} rotation={[0, 0, -0.1]} scale={[0.34, 0.62, 0.28]} />
+        <mesh geometry={box} material={mats.helmet} position={[-0.16, 1.62, 0]} scale={[0.2, 0.22, 0.22]} />
+      </group>
+      <primitive object={promptRide} />
+      <primitive object={promptOff} />
+    </group>
+  )
+}
+
 /** Indian city traffic, all code-built to real proportions (original geometry, no stock models):
     hatchbacks/sedans, Bajaj-style auto-rickshaws, motorbikes with riders, APSRTC-style buses.
     Every part is one InstancedMesh; vehicles are placed per frame from the road sim. Local X is forward. */
@@ -1054,6 +1160,7 @@ export function CityWorld() {
       <CityGround />
       <Suspense fallback={null}><Vehicles /></Suspense>
       <Suspense fallback={null}><CityWalkers /></Suspense>
+      <RideBike />
       <LandmarkBoards />
       <ShopBoards />
       {keys.map((k) => <Tile key={k} tkey={k} />)}

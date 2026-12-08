@@ -20,6 +20,7 @@ import { useAccess } from '../access'
 import { DraftPlate } from '../hud/DraftPlate'
 import { MyStatusBubble } from '../hud/MyStatusBubble'
 import { footstep } from '../audio/footsteps'
+import { ride } from '../ride'
 
 const RADIUS = 0.38
 const spawnOf = () => new THREE.Vector3(active.def.spawn.x, 0, active.def.spawn.z)
@@ -39,6 +40,7 @@ function dampAngle(a: number, b: number, rate: number, dt: number) {
 
 export function Player() {
   const root = useRef<THREE.Group>(null!)
+  const avatarHide = useRef<THREE.Group>(null)
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const scene = useThree((s) => s.scene)
   const gl = useThree((s) => s.gl)
@@ -216,12 +218,36 @@ export function Player() {
     const moving = v.wish.lengthSq() > 0
     // analog stick: a gentle push walks slowly (keyboard is always full speed)
     const analog = !running && (stick.x || stick.y) ? Math.min(1, Math.hypot(stick.x, stick.y)) : 1
+    if (ride.mounted) {
+      // --- motorbike: kinematic arcade layer (GTA-style: fake response, real weight) ---
+      const fwdIn = (keys.KeyW || keys.ArrowUp ? 1 : 0) + Math.max(0, stick.y)
+      const backIn = (keys.KeyS || keys.ArrowDown ? 1 : 0) + Math.max(0, -stick.y)
+      const steerIn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x
+      const boost = keys.ShiftLeft || keys.ShiftRight || stick.run
+      const vmax = boost ? 21 : 15
+      // throttle accelerates; opposing input is a brake; always light drag
+      if (fwdIn > 0) ride.v += (ride.v < 0 ? 14 : 8) * fwdIn * dt
+      if (backIn > 0) ride.v -= (ride.v > 0 ? 14 : 5) * backIn * dt
+      ride.v *= Math.exp(-0.45 * dt)
+      ride.v = THREE.MathUtils.clamp(ride.v, -4, vmax)
+      if (Math.abs(ride.v) < 0.02 && !fwdIn && !backIn) ride.v = 0
+      // speed-sensitive steering: full lock at walking pace, gentle at speed; no turn at a standstill
+      const yawRate = (2.6 / (1 + Math.abs(ride.v) * 0.16)) * Math.min(Math.abs(ride.v) / 3, 1)
+      ride.h += steerIn * yawRate * (ride.v >= 0 ? 1 : -1) * dt
+      s.vel.set(Math.sin(ride.h) * ride.v, 0, Math.cos(ride.h) * ride.v)
+      s.pos.addScaledVector(s.vel, dt)
+      s.facing = ride.h
+      // chase cam settles behind the bike (soft, mouse/touch can fight it)
+      look.yaw = dampAngle(look.yaw, ride.h + Math.PI, 2.5, dt)
+      s.manual = true
+    } else {
     if (moving) v.wish.normalize()
     v.target.copy(v.wish).multiplyScalar((running ? RUN : WALK) * analog)
     s.vel.lerp(v.target, 1 - Math.exp(-(moving ? 9 : 12) * dt))
     s.pos.addScaledVector(s.vel, dt)
     resolveBodies(s.pos, RADIUS)
     resolveCircle(s.pos, RADIUS)
+    }
     // never into open water: slide back to the last dry position
     if (active.def.blocked?.(s.pos.x, s.pos.z)) {
       if (s.lastDry.lengthSq() > 0 && !active.def.blocked(s.lastDry.x, s.lastDry.z)) {
@@ -237,7 +263,8 @@ export function Player() {
 
     const speed = Math.hypot(s.vel.x, s.vel.z)
     const since = (performance.now() - game.enteredAt) / 1000
-    if (speed > 0.15) s.facing = dampAngle(s.facing, Math.atan2(s.vel.x, s.vel.z), 12, dt)
+    if (ride.mounted) s.facing = ride.h
+    else if (speed > 0.15) s.facing = dampAngle(s.facing, Math.atan2(s.vel.x, s.vel.z), 12, dt)
     else if (talking) s.facing = dampAngle(s.facing, Math.atan2(talking.x - s.pos.x, talking.z - s.pos.z), 8, dt)
     else if (select) s.facing = dampAngle(s.facing, 0, 5, dt) // face the camera on the select screen
     else if (play && since < 1.6) s.facing = dampAngle(s.facing, Math.PI + yaw, 5, dt) // turn to face the street
@@ -336,7 +363,7 @@ export function Player() {
       v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
       s.camPos.lerp(v.goal, 1 - Math.exp(-rate * dt))
       s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
-      camera.fov = damp(camera.fov, running && speed > 4 ? 60 : 56, 4, dt)
+      camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 60 : 56, 4, dt)
       camera.updateProjectionMatrix()
     }
     camera.position.copy(s.camPos)
@@ -375,6 +402,7 @@ export function Player() {
   return (
     <group ref={root}>
       <Suspense fallback={null}>
+        {!ride.mounted && (
         <Avatar
           key={characterId}
           id={characterId}
@@ -384,6 +412,7 @@ export function Player() {
             footstep(charRef.current, p.x, p.y, p.z, avatar.current.mode === 'run', true)
           }}
         />
+        )}
       </Suspense>
       {phase === 'create' && (
         <Html position={[0, 2.2, 0]} center zIndexRange={[20, 0]} wrapperClass="np-wrap">
