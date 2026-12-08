@@ -754,7 +754,14 @@ function RideBike() {
   const rider = useRef<THREE.Group>(null)
   const promptRide = useMemo(() => makePrompt('R  RIDE'), [])
   const promptOff = useMemo(() => makePrompt('R  GET OFF'), [])
-  const prevR = useRef(false)
+  const wantToggle = useRef(false)
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.code === 'KeyR' && !e.repeat) wantToggle.current = true
+    }
+    window.addEventListener('keydown', down)
+    return () => window.removeEventListener('keydown', down)
+  }, [])
   const mats = useMemo(() => ({
     frame: new THREE.MeshStandardMaterial({ color: '#C23333', roughness: 0.4, metalness: 0.3 }),
     dark: new THREE.MeshStandardMaterial({ color: '#1E1E1E', roughness: 0.7 }),
@@ -776,9 +783,8 @@ function RideBike() {
       ride.h = active.def.spawn.face
       ride.placed = true
     }
-    const f = !!keys.KeyR
-    const fEdge = f && !prevR.current
-    prevR.current = f
+    const fEdge = wantToggle.current
+    wantToggle.current = false
     if (ride.mounted) {
       g.position.set(player.pos.x, player.pos.y, player.pos.z)
       g.rotation.y = ride.h
