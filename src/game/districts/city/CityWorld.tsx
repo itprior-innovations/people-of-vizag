@@ -256,6 +256,7 @@ function LandmarkBoards() {
       const d = Math.hypot(l.x + 8 - px, l.z + 8 - pz)
       const w = Math.min(12, Math.max(3.2, d * 0.3))
       sp.scale.set(w, w * 2.4 / 13, 1)
+      sp.position.y = Math.min(6.8, Math.max(3, 1.8 + d * 0.22))
     })
   })
   return (
