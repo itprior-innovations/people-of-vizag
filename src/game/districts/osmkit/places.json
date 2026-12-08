@@ -1473,6 +1473,21 @@
    "n": "more Supermarket - Akkayyapalem",
    "w": false,
    "c": "supermarket"
+  },
+  {
+   "n": "Ibaco, MVP Colony (Sector 7)",
+   "w": false,
+   "c": "cafe"
+  },
+  {
+   "n": "Sree Makeup Studio, Akkayyapalem (bridal)",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Zeeshan Restaurant, Maddilapalem",
+   "w": false,
+   "c": "restaurant"
   }
  ],
  "gajuwaka": [
@@ -2822,6 +2837,31 @@
    "n": "more Supermarket - Kanithi Road, Gajuwaka",
    "w": false,
    "c": "supermarket"
+  },
+  {
+   "n": "Ibaco, Gajuwaka (Chaitanya Nagar)",
+   "w": false,
+   "c": "cafe"
+  },
+  {
+   "n": "RAW Fitness & Boxing, Kanithi Road",
+   "w": false,
+   "c": "gym"
+  },
+  {
+   "n": "Green Trends Unisex Salon, Kurmannapalem",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Kalpana Makeovers, Sheela Nagar (by appointment)",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Zeeshan Restaurant, Gajuwaka",
+   "w": false,
+   "c": "restaurant"
   }
  ],
  "jagadamba": [
@@ -3870,6 +3910,41 @@
    "n": "more Supermarket - Railway New Colony",
    "w": false,
    "c": "supermarket"
+  },
+  {
+   "n": "Cafe Coffee Day, Chitralaya Mall",
+   "w": false,
+   "c": "cafe"
+  },
+  {
+   "n": "Dharani (Hotel Daspalla, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Vaisakhi (Hotel Daspalla, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Dakshin (Hotel Daspalla, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Dimple (Hotel Daspalla, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Horizon (Dolphin Hotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Cascades (Dolphin Hotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
   }
  ],
  "dwarakanagar": [
@@ -5002,6 +5077,31 @@
    "n": "more Supermarket - Balayya Sastry Layout (Seethammadhara)",
    "w": false,
    "c": "supermarket"
+  },
+  {
+   "n": "J Studio, VIP Road",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Sun Beauty's Clinic, Seethammadhara",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Yamini's Beauty Clinic, Balayya Sastri Layout",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Luna Beauty World, Balayya Sastri Layout",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Zodiac (Fortune Inn Sree Kanya, hotel dining)",
+   "w": false,
+   "c": "restaurant"
   }
  ],
  "siripuram": [
@@ -5848,6 +5948,16 @@
    "n": "more Supermarket - Siripuram (Dutt Island)",
    "w": false,
    "c": "supermarket"
+  },
+  {
+   "n": "Do-up Beauty Studio, Siripuram",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Ironhill Vizag (microbrewery), Siripuram",
+   "w": false,
+   "c": "restaurant"
   }
  ],
  "simhachalam": [
@@ -6555,6 +6665,21 @@
    "n": "more Supermarket - Pendurthi (outskirts)",
    "w": false,
    "c": "supermarket"
+  },
+  {
+   "n": "Naturals Salon, Sujathanagar",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Zeeshan Restaurant, Gopalapatnam",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Paradise Biryani, NAD Cross Road",
+   "w": false,
+   "c": "restaurant"
   }
  ],
  "araku": [
@@ -7105,6 +7230,41 @@
    "n": "Jan Aushadhi Kendra - Madhurawada",
    "w": false,
    "c": "pharmacy"
+  },
+  {
+   "n": "Cadieux Bakery, Pothinamallayya Palem",
+   "w": false,
+   "c": "bakery"
+  },
+  {
+   "n": "J Studio, PM Palem",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Pema Wellness, Healing Hills (residential retreat)",
+   "w": false,
+   "c": "spa"
+  },
+  {
+   "n": "Zeeshan Restaurant, Madhurawada",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "365 All-Day Dining (Radisson Blu, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Ethnic (Radisson Blu, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Upper Deck (Radisson Blu, hotel dining)",
+   "w": false,
+   "c": "restaurant"
   }
  ],
  "rkbeach": [
@@ -7141,6 +7301,76 @@
    "n": "more Supermarket - Beach Road",
    "w": false,
    "c": "supermarket"
+  },
+  {
+   "n": "Ibaco, RK Beach",
+   "w": false,
+   "c": "cafe"
+  },
+  {
+   "n": "In Balance Gym, Novotel (hotel gym; public access unclear)",
+   "w": false,
+   "c": "gym"
+  },
+  {
+   "n": "F45 Training, Pandurangapuram",
+   "w": false,
+   "c": "gym"
+  },
+  {
+   "n": "Calm Spa, Novotel Varun Beach",
+   "w": false,
+   "c": "spa"
+  },
+  {
+   "n": "Aura Spa, THE Park",
+   "w": false,
+   "c": "spa"
+  },
+  {
+   "n": "The Square (Novotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Zaffran (Novotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Red Bowl (Novotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Sugarr (Novotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Vista (The Park, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Bamboo Bay (The Park, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "WelcomCafe Oceanic (Welcomhotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "The Eatery (Four Points, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Harbour Vue bar (Novotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
   }
  ]
 }
