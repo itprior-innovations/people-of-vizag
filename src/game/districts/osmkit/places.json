@@ -333,7 +333,7 @@
    "w": false
   },
   {
-   "n": "DMart",
+   "n": "DMart MVP Colony",
    "w": false
   },
   {
@@ -844,10 +844,6 @@
    "w": false
   },
   {
-   "n": "More",
-   "w": false
-  },
-  {
    "n": "Muthoot Finance",
    "w": false
   },
@@ -1089,14 +1085,6 @@
   },
   {
    "n": "Southern Living PG Hostel",
-   "w": false
-  },
-  {
-   "n": "Spencer's Neighborhood Store, Ushodaya Circle (MVP Colony)",
-   "w": false
-  },
-  {
-   "n": "Spencer’s",
    "w": false
   },
   {
@@ -1470,6 +1458,21 @@
    "n": "Apollo Pharmacy - Visalakshi Nagar",
    "w": false,
    "c": "pharmacy"
+  },
+  {
+   "n": "Reliance Fresh - MVP Colony Sector 6 (weaker source)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Madhura Nagar (Shankaramatam Rd)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Akkayyapalem",
+   "w": false,
+   "c": "supermarket"
   }
  ],
  "gajuwaka": [
@@ -2799,6 +2802,26 @@
    "n": "Apollo Pharmacy - Kurmannapalem",
    "w": false,
    "c": "pharmacy"
+  },
+  {
+   "n": "DMart Sheela Nagar (news report)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "Reliance Fresh - Gajuwaka BC Road (weaker source)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Gajuwaka (near Mohini Theatre)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Kanithi Road, Gajuwaka",
+   "w": false,
+   "c": "supermarket"
   }
  ],
  "jagadamba": [
@@ -3837,6 +3860,16 @@
    "n": "Apollo Pharmacy - Railway New Colony",
    "w": false,
    "c": "pharmacy"
+  },
+  {
+   "n": "more Supermarket - Nowroji Road (Maharanipeta)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Railway New Colony",
+   "w": false,
+   "c": "supermarket"
   }
  ],
  "dwarakanagar": [
@@ -4954,6 +4987,21 @@
    "n": "Apollo Pharmacy - Santhi Puram",
    "w": false,
    "c": "pharmacy"
+  },
+  {
+   "n": "Reliance Fresh - Shantipuram (weaker source)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Murali Nagar",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Balayya Sastry Layout (Seethammadhara)",
+   "w": false,
+   "c": "supermarket"
   }
  ],
  "siripuram": [
@@ -5790,6 +5838,16 @@
    "n": "Jan Aushadhi Kendra - Waltair Main Road",
    "w": false,
    "c": "pharmacy"
+  },
+  {
+   "n": "Reliance Fresh - Chinna Waltair (weaker source)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Siripuram (Dutt Island)",
+   "w": false,
+   "c": "supermarket"
   }
  ],
  "simhachalam": [
@@ -6482,6 +6540,21 @@
    "n": "Apollo Pharmacy - Madhavadhara 3",
    "w": false,
    "c": "pharmacy"
+  },
+  {
+   "n": "Reliance Fresh - Marripalem (weaker source)",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Gopalapatnam",
+   "w": false,
+   "c": "supermarket"
+  },
+  {
+   "n": "more Supermarket - Pendurthi (outskirts)",
+   "w": false,
+   "c": "supermarket"
   }
  ],
  "araku": [
@@ -7063,6 +7136,11 @@
    "n": "Visakha Eye Hospital - Pedda Waltair",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "more Supermarket - Beach Road",
+   "w": false,
+   "c": "supermarket"
   }
  ]
 }
