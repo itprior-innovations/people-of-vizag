@@ -394,15 +394,18 @@
   },
   {
    "n": "Gatox Naturals - Jodugullapalem",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Gatox Naturals - MVP Double Road",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Gatox Naturals - PM Palem",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Gayatri Vidya Parishad",
@@ -434,11 +437,13 @@
   },
   {
    "n": "Green Trends Unisex Salon",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Green Trends Unisex Salon, MVP Colony",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "GVMC Indoor Sports Arena swimming pool",
@@ -646,11 +651,13 @@
   },
   {
    "n": "Lakme Salon For Him and Her",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Lakme Salon, MVP Colony",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Latte Cafe & Kitchen",
@@ -890,15 +897,18 @@
   },
   {
    "n": "Naturals",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Naturals Salon",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Naturals Salon, MVP Colony (Sector 5)",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "New Sri Sivarama Sweets",
@@ -942,7 +952,8 @@
   },
   {
    "n": "Pista House",
-   "w": false
+   "w": false,
+   "c": "restaurant"
   },
   {
    "n": "Pizza Hut",
@@ -1302,7 +1313,8 @@
   },
   {
    "n": "SSquare Salon - Maddilapalem",
-   "w": false
+   "w": false,
+   "c": "salon"
   }
  ],
  "gajuwaka": [
@@ -1716,7 +1728,8 @@
   },
   {
    "n": "Gatox Naturals - Kanithi Road",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Ginger Visakhapatnam, Gajuwaka",
@@ -2128,11 +2141,13 @@
   },
   {
    "n": "Naturals Salon",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Naturals Salon, Gajuwaka (Chinnagantyada)",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Padmaja Hospital (Gajuwaka)",
@@ -2572,15 +2587,18 @@
   },
   {
    "n": "Green Trends Unisex Salon - Gajuwaka",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Naturals Unisex Salon - Kurmannapalem",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Lakme Salon - Kurmannapalem",
-   "w": false
+   "w": false,
+   "c": "salon"
   }
  ],
  "jagadamba": [
@@ -3546,7 +3564,8 @@
   },
   {
    "n": "Wow! Momo - Inorbit Mall",
-   "w": false
+   "w": false,
+   "c": "restaurant"
   },
   {
    "n": "XII Additional District and Sessions Court, Visakhapatnam",
@@ -3566,11 +3585,13 @@
   },
   {
    "n": "Wow! Momo - Chitralaya Mall",
-   "w": false
+   "w": false,
+   "c": "restaurant"
   },
   {
    "n": "Kapils Salon - Inorbit Mall",
-   "w": false
+   "w": false,
+   "c": "salon"
   }
  ],
  "dwarakanagar": [
@@ -3900,7 +3921,8 @@
   },
   {
    "n": "Green Trends Unisex Salon",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "GVMC Primary School, Akkayapalem",
@@ -4520,23 +4542,63 @@
   },
   {
    "n": "AB's - Absolute Barbecues",
-   "w": false
+   "w": false,
+   "c": "restaurant"
   },
   {
    "n": "Green Trends Unisex Salon - Seethammadhara",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Lakme Salon - Seethammadhara",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Splash Beauty Lounge - Asilmetta",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "ABS Fitness Gym - Seethammadhara",
-   "w": false
+   "w": false,
+   "c": "gym"
+  },
+  {
+   "n": "Oliva Skin Hair & Body Clinic - Dwaraka Nagar",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Dr Batra's Hair Clinic - Dwaraka Nagar",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Labelle Clinic - Asilmetta",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Hiwaga Beauty Salon & Clinic - CBM Compound",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "iGrace Beauty Studio - VIP Road",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Meghavi Wellness Spa - Dondaparthy",
+   "w": false,
+   "c": "spa"
+  },
+  {
+   "n": "VCare Skin & Hair Clinic - Balaji Nagar",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "siripuram": [
@@ -4754,15 +4816,18 @@
   },
   {
    "n": "Gatox Naturals - Ramnagar Main Road",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Gatox Naturals - Seethammadhara",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Green Trends Unisex Salon",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Gurajada Kalakshetram",
@@ -4966,7 +5031,8 @@
   },
   {
    "n": "Naturals Salon",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Nova IVF Fertility, Visakhapatnam",
@@ -5302,15 +5368,33 @@
   },
   {
    "n": "Juice Salon - Siripuram",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Well Groom Saloon - Siripuram",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Bonchic Salon - Siripuram",
-   "w": false
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Bubbles Hair & Beauty Salon - Siripuram",
+   "w": false,
+   "c": "salon"
+  },
+  {
+   "n": "Meghavi Wellness Spa - Panduranga Puram",
+   "w": false,
+   "c": "spa"
+  },
+  {
+   "n": "Meghavi Wellness Spa - R&B Junction",
+   "w": false,
+   "c": "spa"
   }
  ],
  "simhachalam": [
@@ -5916,7 +6000,8 @@
   },
   {
    "n": "Green Trends Unisex Hair & Style Salon - Madhavadhara",
-   "w": false
+   "w": false,
+   "c": "salon"
   }
  ],
  "araku": [
@@ -6092,7 +6177,8 @@
   },
   {
    "n": "Gatox Naturals - Rushikonda",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Gayatri Engg College B.O",
@@ -6404,15 +6490,18 @@
   },
   {
    "n": "Naturals Salon - Madhurawada",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "Splash Beauty Lounge - Madhurawada",
-   "w": false
+   "w": false,
+   "c": "salon"
   },
   {
    "n": "MM Fitness Zone - Rushikonda",
-   "w": false
+   "w": false,
+   "c": "gym"
   }
  ],
  "rkbeach": [

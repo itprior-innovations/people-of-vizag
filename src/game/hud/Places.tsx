@@ -9,7 +9,7 @@ import landmarks from '../districts/osmkit/landmarks.json'
 export function Places() {
   const district = useGame((s) => s.district)
   const [open, setOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('places') === 'open')
-  const list = (places as Record<string, { n: string; w: boolean }[]>)[district]
+  const list = (places as Record<string, { n: string; w: boolean; c?: string }[]>)[district]
   const lm = (landmarks as Record<string, string[]>)[district] ?? []
   if (!list?.length) return null
   return (
@@ -24,6 +24,7 @@ export function Places() {
             {list.map((p) => (
               <div key={p.n} style={p.w ? { opacity: 0.65 } : undefined}>
                 {p.n}
+                {p.c ? ` (${p.c})` : ''}
                 {p.w ? ' (weaker source)' : ''}
               </div>
             ))}
