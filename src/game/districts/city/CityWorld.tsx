@@ -296,7 +296,7 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
 const markMat = new THREE.MeshStandardMaterial({ color: '#E9E6DA', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
 const roadMat = texFlat('asphalt_02', '#8A8C90', 4, 5)
-const groundMat = texFlat('concrete_pavement_02', '#B9AE92', 0, 7)
+const groundMat = texFlat('concrete_pavement_02', '#B9AE92', 0, 3)
 
 function Tile({ tkey }: { tkey: string }) {
   const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null; trees: ReturnType<typeof treeList>; lamps: ReturnType<typeof lampList>; signs: ReturnType<typeof signList> }) | null>(null)
