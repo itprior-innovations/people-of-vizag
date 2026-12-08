@@ -10,6 +10,8 @@ import { flag, quality, showQualityDebug, useDebugToggles } from '../device'
 import { daylight, tickDaylight, useClock } from './time'
 import { lights } from '../materials'
 import { lightsOn } from './daylight'
+import { getWeather, isRaining } from './weather'
+import { useMemo } from 'react'
 
 const SHADOWS = flag('shadows') // diagnostics: 'off' | 'static'
 
@@ -41,6 +43,9 @@ export function Lighting() {
   const envKey = useClock((s) => Math.floor(s.hour * 6))
   const look = daylight.look
   const seen = useRef(-1)
+  const lastLook = useRef(look)
+  const grey = useMemo(() => new THREE.Color('#9AA1A8'), [])
+  const fogBase = useMemo(() => new THREE.Color(), [])
 
   useLayoutEffect(() => {
     const s = sun.current
@@ -67,6 +72,7 @@ export function Lighting() {
     if (d.v !== seen.current) {
       seen.current = d.v
       const l = d.look
+      lastLook.current = l
       SUN_DIR.set(...l.sunDir).normalize()
       sunAxes()
       s.color.set(l.sun)
@@ -77,8 +83,20 @@ export function Lighting() {
       rim.current.color.set(l.rim)
       rim.current.intensity = l.rimI
       lights.value = lightsOn(l.night)
+      fogBase.set(l.fog)
       if (scene.fog) scene.fog.color.set(l.fog)
       if (scene.background instanceof THREE.Color) scene.background.set(l.fog)
+    }
+    // LIVE WEATHER SYNC (Open-Meteo): cloud cover dims the sun and greys the sky/fog;
+    // rain dims harder. Reads the module snapshot every frame, no re-render needed.
+    const wx = getWeather()
+    if (wx) {
+      const rain = isRaining(wx)
+      const cf = wx.isDay ? 1 - 0.55 * (wx.cloud / 100) - (rain ? 0.25 : 0) : 1
+      s.intensity = lastLook.current.sunI * Math.max(0.2, cf)
+      fogBase.copy(fogBase).lerpColors(fogBase.set(lastLook.current.fog), grey, wx.isDay ? (wx.cloud / 100) * 0.55 : 0)
+      if (scene.fog) scene.fog.color.copy(fogBase)
+      if (scene.background instanceof THREE.Color) scene.background.copy(fogBase)
     }
     const playing = SHADOWS !== 'static' && useGame.getState().phase !== 'intro' && player.pos
     const want = playing ? 34 : 62
@@ -118,6 +136,7 @@ export function Lighting() {
         shadow-radius={3}
       />
       <directionalLight ref={rim} position={[60, 25, -50]} color={look.rim} intensity={look.rimI} />
+      <WeatherRain />
       <Environment key={envKey} resolution={128} frames={1} environmentIntensity={look.envI}>
         <Lightformer form="rect" intensity={1.3} color={look.envTop} scale={[80, 80, 1]} position={[0, 40, 0]} rotation-x={Math.PI / 2} />
         <Lightformer form="rect" intensity={3 * (1 - look.night * 0.7)} color={look.sun} scale={[25, 25, 1]} position={SUN_DIR.clone().multiplyScalar(50)} target={[0, 0, 0]} />
@@ -125,5 +144,45 @@ export function Lighting() {
         <Lightformer form="rect" intensity={0.7} color={look.ground} scale={[80, 80, 1]} position={[0, -20, 0]} rotation-x={-Math.PI / 2} />
       </Environment>
     </>
+  )
+}
+
+
+/** Rain streaks around the player when Open-Meteo reports rain over Vizag.
+ *  Instanced thin planes falling in a 34m cylinder, recycled to the top. */
+const RAIN_N = 420
+function WeatherRain() {
+  const mesh = useRef<THREE.InstancedMesh>(null!)
+  const seeds = useMemo(() => Array.from({ length: RAIN_N }, (_, i) => ({
+    x: ((i * 137.5) % 34) * (i % 2 ? 1 : -1),
+    z: ((i * 91.7) % 34) * (i % 3 ? 1 : -1),
+    y: (i * 7.3) % 26,
+    sp: 9 + ((i * 31) % 10) * 0.6,
+  })), [])
+  const o = useMemo(() => new THREE.Object3D(), [])
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#9DB4C8', transparent: true, opacity: 0.32, depthWrite: false }), [])
+  useFrame((_, dt) => {
+    const m = mesh.current
+    if (!m) return
+    const rain = isRaining(getWeather())
+    m.visible = rain
+    if (!rain || !player.pos) return
+    const step = Math.min(dt, 0.1)
+    for (let i = 0; i < RAIN_N; i++) {
+      const sd = seeds[i]
+      sd.y -= sd.sp * step
+      if (sd.y < 0) sd.y += 26
+      o.position.set(player.pos.x + sd.x, sd.y, player.pos.z + sd.z)
+      o.rotation.set(0, 0, 0.08)
+      o.updateMatrix()
+      m.setMatrixAt(i, o.matrix)
+    }
+    m.instanceMatrix.needsUpdate = true
+  })
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, RAIN_N]} frustumCulled={false}>
+      <planeGeometry args={[0.02, 0.55]} />
+      <primitive object={mat} attach="material" />
+    </instancedMesh>
   )
 }
