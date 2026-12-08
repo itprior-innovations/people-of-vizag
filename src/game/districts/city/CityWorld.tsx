@@ -408,6 +408,18 @@ function CityWalkers() {
         r.p.forEach((q, k) => { const dd = Math.hypot(q[0] - px, q[1] - pz); if (dd < bd) { bd = dd; bi = k } })
         a.s = Math.max(0, Math.min(r.len, r.cum[bi] + ((i * 13) % 60) - 30))
       })
+      // six walkers cross a ring around the player (12-15m out, all headings), so people
+      // are near the player from any view, like the osmkit districts do
+      for (let k = 0; k < 6 && k < walks.current.length; k++) {
+        const th = (k / 6) * Math.PI * 2 + 0.5
+        const rr = 12 + (k % 2) * 3
+        const cx = px + Math.cos(th) * rr
+        const cz = pz + Math.sin(th) * rr
+        const tx = -Math.sin(th), tz = Math.cos(th)
+        const a = walks.current[k]
+        a.r = { p: [[cx - tx * 7, cz - tz * 7], [cx + tx * 7, cz + tz * 7]], w: 2, cum: [0, 14], len: 14 }
+        a.s = (k * 2.3) % 14
+      }
     }
     walks.current.forEach((a, i) => {
       const g = groups.current[i]
@@ -428,7 +440,6 @@ function CityWalkers() {
       g.scale.setScalar(a.h)
       a.state.current.speed = a.sp
     })
-    ;(window as any).__wdbg = { n: walks.current.filter((a) => a.r).length, reg: roadReg.size, pos: walks.current.slice(0, 8).map((a) => { const g = groups.current[walks.current.indexOf(a)]; return g ? [Math.round(g.position.x - px), Math.round(g.position.z - pz)] : null }) }
   })
   return (
     <group>
