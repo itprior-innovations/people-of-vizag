@@ -723,8 +723,8 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
   vec2 f = fract(vMapUv / 3.2);
   float inWin = step(0.27, f.x) * step(f.x, 0.73) * step(0.31, f.y) * step(f.y, 0.80);
   float hsh = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-  float lit = step(0.62, hsh);
-  vec3 room = mix(vec3(1.0, 0.76, 0.48) * 1.3, vec3(0.89, 0.93, 0.94) * 1.05, step(0.82, hsh));
+  float lit = 1.0; // QA: all windows lit
+  vec3 room = mix(vec3(1.0, 0.76, 0.48) * 2.2, vec3(0.89, 0.93, 0.94) * 1.05, step(0.82, hsh));
   totalEmissiveRadiance += room * (inWin * lit) * uLights;
 }`)
   }
