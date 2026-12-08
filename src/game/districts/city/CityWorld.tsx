@@ -815,6 +815,7 @@ function makePrompt(text: string) {
 }
 function RideBike() {
   const grp = useRef<THREE.Group>(null)
+  const lean = useRef<THREE.Group>(null)
   const rider = useRef<THREE.Group>(null)
   const promptRide = useMemo(() => makePrompt('R  RIDE'), [])
   const promptOff = useMemo(() => makePrompt('R  GET OFF'), [])
@@ -853,9 +854,9 @@ function RideBike() {
     if (ride.mounted && ride.kind === 'bike') {
       g.position.set(player.pos.x, player.pos.y, player.pos.z)
       g.rotation.y = ride.h
-      // lean into the turn
+      // lean into the turn (the lean group rolls about the travel axis)
       const steerIn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x
-      g.rotation.z = -steerIn * 0.28 * Math.min(Math.abs(ride.v) / 8, 1)
+      if (lean.current) lean.current.rotation.z = steerIn * 0.28 * Math.min(Math.abs(ride.v) / 8, 1)
       if (rider.current) rider.current.visible = true
       if (fEdge && Math.abs(ride.v) < 2) {
         // dismount: step off to the left, bike stays here
@@ -871,7 +872,7 @@ function RideBike() {
     } else {
       g.position.set(ride.px, 0, ride.pz)
       g.rotation.y = ride.h
-      g.rotation.z = 0
+      if (lean.current) lean.current.rotation.z = 0
       if (rider.current) rider.current.visible = false
       const d = Math.hypot(player.pos.x - ride.px, player.pos.z - ride.pz)
       promptRide.visible = !ride.mounted && d < 5
@@ -886,6 +887,9 @@ function RideBike() {
   })
   return (
     <group ref={grp}>
+      {/* meshes are built with local X forward; physics forward is (sin h, cos h), so yaw the content -90deg */}
+      <group ref={lean}>
+        <group rotation={[0, -Math.PI / 2, 0]}>
       <mesh geometry={wheelGeo} material={mats.wheel} position={[0.72, 0.3, 0]} scale={[0.3, 0.3, 0.1]} />
       <mesh geometry={wheelGeo} material={mats.wheel} position={[-0.72, 0.3, 0]} scale={[0.3, 0.3, 0.1]} />
       <mesh geometry={box} material={mats.frame} position={[0, 0.52, 0]} scale={[1.15, 0.12, 0.1]} />
@@ -897,6 +901,8 @@ function RideBike() {
       <group ref={rider}>
         <mesh geometry={box} material={mats.rider} position={[-0.22, 1.16, 0]} rotation={[0, 0, -0.1]} scale={[0.34, 0.62, 0.28]} />
         <mesh geometry={box} material={mats.helmet} position={[-0.16, 1.62, 0]} scale={[0.2, 0.22, 0.22]} />
+      </group>
+        </group>
       </group>
       <primitive object={promptRide} />
       <primitive object={promptOff} />
@@ -973,6 +979,7 @@ function RideCar() {
   return (
     <group ref={grp}>
       {/* local X is forward, same convention as the traffic */}
+      <group rotation={[0, -Math.PI / 2, 0]}>
       <mesh geometry={box} material={mats.body} position={[0, 0.62, 0]} scale={[4.0, 0.55, 1.75]} />
       <mesh geometry={box} material={mats.glass} position={[-0.2, 1.08, 0]} scale={[2.1, 0.48, 1.55]} />
       <mesh geometry={box} material={mats.body} position={[-0.2, 1.36, 0]} scale={[1.9, 0.08, 1.45]} />
@@ -986,6 +993,7 @@ function RideCar() {
       <mesh geometry={box} material={mats.tail} position={[-2.0, 0.66, -0.55]} scale={[0.06, 0.12, 0.3]} />
       <mesh geometry={box} material={mats.dark} position={[2.02, 0.42, 0]} scale={[0.1, 0.18, 1.75]} />
       <mesh geometry={box} material={mats.dark} position={[-2.02, 0.42, 0]} scale={[0.1, 0.18, 1.75]} />
+      </group>
       <primitive object={promptRide} />
       <primitive object={promptOff} />
     </group>
