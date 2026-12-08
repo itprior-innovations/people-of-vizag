@@ -239,17 +239,25 @@ const loadLandmarks = () => (lmCache ??= fetch(withBasePath('/landmarks.json')).
 function LandmarkBoards() {
   const [all, setAll] = useState<Lm[]>([])
   const [near, setNear] = useState<Lm[]>([])
+  const sprites = useRef<(THREE.Sprite | null)[]>([])
   useEffect(() => { loadLandmarks().then(setAll) }, [])
   useFrame(() => {
     if (!player.pos || !all.length) return
     const px = player.pos.x, pz = player.pos.z
     const key = `${Math.floor(px / 150)}_${Math.floor(pz / 150)}_${all.length}`
-    if ((LandmarkBoards as any)._k === key) return
-    ;(LandmarkBoards as any)._k = key
-    ;(window as any).__lmdbg = { all: all.length, px: Math.round(px), pz: Math.round(pz) }
-    setNear(all.filter((l) => Math.hypot(l.x - px, l.z - pz) < 350))
+    if ((LandmarkBoards as any)._k !== key) {
+      ;(LandmarkBoards as any)._k = key
+      setNear(all.filter((l) => Math.hypot(l.x - px, l.z - pz) < 350))
+    }
+    // Cap screen-space size: world width scales with distance so the full name always fits the frame.
+    near.forEach((l, i) => {
+      const sp = sprites.current[i]
+      if (!sp) return
+      const d = Math.hypot(l.x + 8 - px, l.z + 8 - pz)
+      const w = Math.min(12, Math.max(3.2, d * 0.3))
+      sp.scale.set(w, w * 2.4 / 13, 1)
+    })
   })
-  ;(window as any).__lmnear = near.length
   return (
     <>
       {near.map((l, i) => (
@@ -257,7 +265,7 @@ function LandmarkBoards() {
           <mesh position={[0, 3, 0]} material={poleMat}>
             <cylinderGeometry args={[0.09, 0.12, 6, 6]} />
           </mesh>
-          <sprite position={[0, 6.8, 0]} scale={[13, 2.4, 1]}>
+          <sprite ref={(r) => { sprites.current[i] = r }} position={[0, 6.8, 0]} scale={[12, 2.2, 1]}>
             <spriteMaterial map={signTex(l.n)} depthWrite={false} />
           </sprite>
         </group>

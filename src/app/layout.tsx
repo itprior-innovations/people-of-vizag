@@ -70,7 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {IS_PRODUCTION && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
         {children}
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" style={{ position: 'fixed', right: 8, bottom: 4, zIndex: 5, fontSize: 10, opacity: 0.6, color: '#fff', textShadow: '0 0 3px #000' }}>Map data © OpenStreetMap contributors · textures Poly Haven CC0 · landmarks Wikipedia CC BY-SA (unverified)</a>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" style={{ position: 'fixed', left: 8, bottom: 4, maxWidth: '52vw', zIndex: 5, fontSize: 10, lineHeight: 1.3, opacity: 0.6, color: '#fff', textShadow: '0 0 3px #000' }}>Map data © OpenStreetMap contributors · textures Poly Haven CC0 · landmarks Wikipedia CC BY-SA (unverified)</a>
       </body>
       {ANALYTICS_ON && <GoogleAnalytics gaId={GA_ID} />}
     </html>
