@@ -719,12 +719,14 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
       .replace('#include <common>', '#include <common>\nuniform float uLights;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {
-  vec2 cell = floor(vMapUv / 3.2);
-  vec2 f = fract(vMapUv / 3.2);
+  // vMapUv is already in texture space (windowTex repeat 1/3.2 is applied in the vertex
+  // shader): one unit of vMapUv is one 3.2m room cell, so the mask divides by nothing.
+  vec2 cell = floor(vMapUv);
+  vec2 f = fract(vMapUv);
   float inWin = step(0.27, f.x) * step(f.x, 0.73) * step(0.31, f.y) * step(f.y, 0.80);
   float hsh = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-  float lit = 1.0; // QA: all windows lit
-  vec3 room = mix(vec3(1.0, 0.76, 0.48) * 2.2, vec3(0.89, 0.93, 0.94) * 1.05, step(0.82, hsh));
+  float lit = step(0.62, hsh);
+  vec3 room = mix(vec3(1.0, 0.76, 0.48) * 1.6, vec3(0.89, 0.93, 0.94) * 1.05, step(0.82, hsh));
   totalEmissiveRadiance += room * (inWin * lit) * uLights;
 }`)
   }
