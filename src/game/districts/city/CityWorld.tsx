@@ -728,7 +728,7 @@ function CityWalkers() {
   )
 }
 
-/** The player's own motorbike: parked near spawn, F to mount/dismount (GTA-style).
+/** The player's own motorbike: parked near spawn, R to mount/dismount.
     Player.tsx runs the arcade physics while mounted; this renders the bike and the prompt. */
 function makePrompt(text: string) {
   const c = document.createElement('canvas')
@@ -752,9 +752,9 @@ function makePrompt(text: string) {
 function RideBike() {
   const grp = useRef<THREE.Group>(null)
   const rider = useRef<THREE.Group>(null)
-  const promptRide = useMemo(() => makePrompt('F  RIDE'), [])
-  const promptOff = useMemo(() => makePrompt('F  GET OFF'), [])
-  const prevF = useRef(false)
+  const promptRide = useMemo(() => makePrompt('R  RIDE'), [])
+  const promptOff = useMemo(() => makePrompt('R  GET OFF'), [])
+  const prevR = useRef(false)
   const mats = useMemo(() => ({
     frame: new THREE.MeshStandardMaterial({ color: '#C23333', roughness: 0.4, metalness: 0.3 }),
     dark: new THREE.MeshStandardMaterial({ color: '#1E1E1E', roughness: 0.7 }),
@@ -776,9 +776,9 @@ function RideBike() {
       ride.h = active.def.spawn.face
       ride.placed = true
     }
-    const f = !!keys.KeyF
-    const fEdge = f && !prevF.current
-    prevF.current = f
+    const f = !!keys.KeyR
+    const fEdge = f && !prevR.current
+    prevR.current = f
     if (ride.mounted) {
       g.position.set(player.pos.x, player.pos.y, player.pos.z)
       g.rotation.y = ride.h
