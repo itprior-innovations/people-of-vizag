@@ -5,6 +5,7 @@ import type { Status } from '../status'
 import { getDistrict } from '../districts/active'
 import { homeDistrict } from '../districts/registry'
 import { snapLand, active } from '../districts/active'
+import { CITY_PEOPLE } from '../districts/city/people'
 import { withGender } from '../characters/roster'
 
 // Who lives in the district: real approved profiles from Supabase + the
@@ -98,7 +99,9 @@ let samplesVisible = true
 export function getPeople(): Profile[] {
   const { real } = useDirectory.getState()
   samplesVisible = real.length < RETIRE_SAMPLES_AT
-  return samplesVisible ? [...SAMPLES.map((p, i) => ({ ...sampleOnLand(p, i), sample: true })), ...real] : real
+  const base = samplesVisible ? [...SAMPLES.map((p, i) => ({ ...sampleOnLand(p, i), sample: true })), ...real] : real
+  // whole-city Vizag: the walking crowd is focusable/openable too (demo people, sample-flagged)
+  return active.def?.id === 'cityvizag' ? [...base, ...CITY_PEOPLE] : base
 }
 
 export function usePeople(): Profile[] {

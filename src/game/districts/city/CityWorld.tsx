@@ -7,7 +7,8 @@ import { useGLTF } from '@react-three/drei'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { poly, ribbon, merged, texFlat, windowTex, wallPlaster } from '../osmkit/kit'
 import type { V2 } from '../rkbeach/osm'
-import { player } from '../../people/bodies'
+import { bodies, player } from '../../people/bodies'
+import { CITY_PEOPLE, CITY_WALK_CHARS, CITY_WALK_NAMES, CITY_WALK_ROLES } from './people'
 import { keys, stick } from '../../player/input'
 import { ride } from '../../ride'
 import { tickBikeEngine } from '../../audio/bikeEngine'
@@ -592,10 +593,10 @@ function carGeo(scene: THREE.Group) {
 }
 
 /** Pedestrians: CC0 Quaternius avatars walking the road edges near the player (pavement side, off the carriageway). Not real people. */
-const WALK_CHARS = ['designer', 'developer', 'founder', 'maker', 'creative', 'pm', 'rockstar', 'investor', 'hero', 'moonshot']
+const WALK_CHARS = CITY_WALK_CHARS
 /** Floating name + role tags over the walkers (PoB/GTA-style plates). DEMO people, not real residents. */
-const WALK_NAMES = ['ARJUN', 'BHAVYA', 'CHARAN', 'DIVYA', 'ESWAR', 'FARHANA', 'GANESH', 'HARSHA', 'INDU', 'JAGAN', 'KEERTHI', 'LOKESH', 'MOUNIKA', 'NITIN', 'PRANAV', 'SIREESHA', 'TEJA', 'UPENDRA', 'VARSHA', 'WILSON', 'YASHODA', 'ZUBAIR', 'ANITHA', 'BHARGAV']
-const WALK_ROLES: Record<string, string> = { designer: 'DESIGNER', developer: 'DEVELOPER', founder: 'FOUNDER', maker: 'MAKER', creative: 'ARTIST', pm: 'PRODUCT MGR', rockstar: 'MUSICIAN', investor: 'INVESTOR', hero: 'STUDENT', moonshot: 'ENGINEER' }
+const WALK_NAMES = CITY_WALK_NAMES
+const WALK_ROLES = CITY_WALK_ROLES
 function makeNameTag(name: string, role: string) {
   const c = document.createElement('canvas')
   c.width = 256; c.height = 96
@@ -623,7 +624,15 @@ type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; si
 function CityWalkers() {
   const N = 24
   const groups = useRef<(THREE.Group | null)[]>([])
-  const tags = useMemo(() => Array.from({ length: N }, (_, i) => makeNameTag(WALK_NAMES[i], WALK_ROLES[WALK_CHARS[i % WALK_CHARS.length]] ?? 'LOCAL')), [])
+  const tags = useMemo(() => Array.from({ length: N }, (_, i) => makeNameTag(WALK_NAMES[i], (WALK_ROLES[WALK_CHARS[i % WALK_CHARS.length]] ?? 'LOCAL').toUpperCase())), [])
+  // walkers are focusable: publish their positions as bodies so E VIEW PROFILE works
+  const walkerVecs = useMemo(() => Array.from({ length: N }, () => new THREE.Vector3()), [])
+  useEffect(() => {
+    return () => {
+      for (let i = 0; i < N; i++) bodies.delete(CITY_PEOPLE[i].id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const walks = useRef<Walk[]>(Array.from({ length: N }, (_, i) => ({
     r: null, s: 0, dir: i % 2 ? 1 : -1, sp: 0.9 + ((i * 7) % 10) / 12,
     h: 0.92 + ((i * 3) % 6) / 40, side: i % 2 ? 1 : -1, char: WALK_CHARS[i % WALK_CHARS.length],
@@ -712,6 +721,8 @@ function CityWalkers() {
       const g = groups.current[i]
       const tag = tags[i]
       if (!g) continue
+      walkerVecs[i].copy(g.position)
+      bodies.set(CITY_PEOPLE[i].id, walkerVecs[i])
       const d = Math.hypot(g.position.x - px, g.position.z - pz)
       tag.visible = d < 34
       if (tag.visible) (tag.material as THREE.SpriteMaterial).opacity = d < 22 ? 1 : Math.max(0, 1 - (d - 22) / 12)
