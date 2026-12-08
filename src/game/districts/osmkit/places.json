@@ -5994,6 +5994,11 @@
    "n": "MK Manor, Ramnagar",
    "w": false,
    "c": "homes"
+  },
+  {
+   "n": "Paradise Biryani, VIP Road (PARTIAL, re-verify)",
+   "w": false,
+   "c": "restaurant"
   }
  ],
  "simhachalam": [
@@ -6709,6 +6714,11 @@
   },
   {
    "n": "Zeeshan Restaurant, Gopalapatnam",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Paradise Biryani, NAD Cross Road (PARTIAL, re-verify)",
    "w": false,
    "c": "restaurant"
   }
@@ -7585,6 +7595,11 @@
   },
   {
    "n": "Harbour Vue bar (Novotel, hotel dining)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Paradise Vizag Food Court, NTR Beach Road (PARTIAL, re-verify)",
    "w": false,
    "c": "restaurant"
   }
