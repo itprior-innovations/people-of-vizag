@@ -125,6 +125,18 @@ function tileColliders(d: TileJson, ox: number, oz: number): AABB[] {
   return out
 }
 /** White dashed centre lines on primary/secondary/tertiary/trunk roads. */
+const MARK_YELLOW = new THREE.Color('#E8B93E')
+const MARK_WHITE = new THREE.Color('#E8E4DA')
+/** ribbon + per-vertex paint + dummy uv so mergedColored keeps the colour */
+function paintRibbon(pts: V2[], w: number, y: number, c: THREE.Color) {
+  const g = ribbon(pts, w, y).toNonIndexed()
+  const n = g.getAttribute('position').count
+  const col = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2))
+  return g
+}
 function markingGeo(d: TileJson) {
   const g: THREE.BufferGeometry[] = []
   const drivable = d.r.filter((r) => ['primary', 'secondary', 'tertiary', 'trunk', 'residential'].includes(r.k) && r.p.length >= 2)
@@ -135,13 +147,19 @@ function markingGeo(d: TileJson) {
       const L = Math.hypot(bx - ax, bz - az)
       if (L < 4) continue
       const ux = (bx - ax) / L, uz = (bz - az) / L
-      for (let t = 1; t + 2 < L; t += 7) {
-        g.push(ribbon([[ax + ux * t, az + uz * t], [ax + ux * (t + 3), az + uz * (t + 3)]], 0.22, 0.09))
+      // Indian style: solid YELLOW centre line on bigger roads, white lane dashes beyond it
+      g.push(paintRibbon([[ax + ux * 1, az + uz * 1], [bx - ux * 1, bz - uz * 1]], 0.24, 0.09, MARK_YELLOW))
+      if (r.w >= 12) {
+        for (const lo of [r.w / 4, -r.w / 4]) {
+          for (let t = 1; t + 2 < L; t += 7) {
+            g.push(paintRibbon([[ax + ux * t - uz * lo, az + uz * t + ux * lo], [ax + ux * (t + 3) - uz * lo, az + uz * (t + 3) + ux * lo]], 0.18, 0.09, MARK_WHITE))
+          }
+        }
       }
-      // edge lines: continuous white along both sides of bigger roads
+      // edge lines: yellow no-parking lines along both sides of bigger roads
       const eo = r.w / 2 - 0.3
       for (const sg of [1, -1]) {
-        g.push(ribbon([[ax - uz * eo * sg, az + ux * eo * sg], [bx - uz * eo * sg, bz + ux * eo * sg]], 0.15, 0.085))
+        g.push(paintRibbon([[ax - uz * eo * sg, az + ux * eo * sg], [bx - uz * eo * sg, bz + ux * eo * sg]], 0.15, 0.085, MARK_YELLOW))
       }
     }
   }
@@ -176,14 +194,14 @@ function markingGeo(d: TileJson) {
       const cx = -a.uz, cz = a.ux
       const hw = a.w / 2
       const sx = nd.x + a.ux * 4, sz = nd.z + a.uz * 4
-      g.push(ribbon([[sx - cx * hw, sz - cz * hw], [sx + cx * hw, sz + cz * hw]], 0.45, 0.095))
+      g.push(paintRibbon([[sx - cx * hw, sz - cz * hw], [sx + cx * hw, sz + cz * hw]], 0.45, 0.095, MARK_WHITE))
       for (let st = 5.5; st <= 9.5 && st < a.reach - 1; st += 1.35) {
         const zx = nd.x + a.ux * st, zz = nd.z + a.uz * st
-        g.push(ribbon([[zx - cx * hw, zz - cz * hw], [zx + cx * hw, zz + cz * hw]], 0.7, 0.095))
+        g.push(paintRibbon([[zx - cx * hw, zz - cz * hw], [zx + cx * hw, zz + cz * hw]], 0.7, 0.095, MARK_WHITE))
       }
     }
   }
-  return g.length ? merged(g) : null
+  return g.length ? mergedColored(g) : null
 }
 
 
@@ -816,8 +834,8 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
   sideMat.customProgramCacheKey = () => 'osm-night-windows'
 }
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
-const markMat = new THREE.MeshStandardMaterial({ color: '#D9D5C9', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
-const roadMat = texFlat('asphalt_02', '#6E7074', 4, 5)
+const markMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
+const roadMat = texFlat('asphalt_02', '#2E3134', 4, 5)
 // REAL ROAD WEAR (design audit vs Vizag street photos): tar repair patches, darker wheel
 // tracks where the traffic runs, and dust gathering at the edges. aLat/aLen come from ribbon().
 {
@@ -834,9 +852,9 @@ const roadMat = texFlat('asphalt_02', '#6E7074', 4, 5)
   float ph = fract(sin(dot(floor(vW.xz / 9.0), vec2(12.9898, 78.233))) * 43758.5453);
   diffuseColor.rgb *= 1.0 - 0.20 * step(0.78, ph); // tar repair patches
   float tr = exp(-pow((abs(vLat * 2.0 - 1.0) - 0.45) * 3.5, 2.0));
-  diffuseColor.rgb *= 1.0 - 0.12 * tr; // wheel tracks
+  diffuseColor.rgb *= 1.0 + 0.14 * tr; // polished wheel tracks read lighter on black asphalt
   float edge = smoothstep(0.62, 0.98, abs(vLat * 2.0 - 1.0));
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.50, 0.42), edge * 0.38); // dusty edges
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.38, 0.31), edge * 0.3); // dusty edges
 }`)
   }
   roadMat.customProgramCacheKey = () => 'road-wear'
