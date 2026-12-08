@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { poly, ribbon, merged } from '../osmkit/kit'
+import { poly, ribbon, merged, texFlat, windowTex, wallPlaster } from '../osmkit/kit'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
 import { active } from '../active'
@@ -17,17 +17,20 @@ function mergedColored(geoms: THREE.BufferGeometry[]) {
   const pos = new Float32Array(n * 3)
   const nor = new Float32Array(n * 3)
   const col = new Float32Array(n * 3)
+  const uv = new Float32Array(n * 2)
   let o = 0
   for (const g of nonIdx) {
     pos.set(g.getAttribute('position').array as Float32Array, o * 3)
     nor.set(g.getAttribute('normal').array as Float32Array, o * 3)
     col.set(g.getAttribute('color').array as Float32Array, o * 3)
+    uv.set(g.getAttribute('uv').array as Float32Array, o * 2)
     o += g.getAttribute('position').count
   }
   const out = new THREE.BufferGeometry()
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3))
   out.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
   out.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
   return out
 }
 
@@ -134,6 +137,98 @@ function markingGeo(d: TileJson) {
   return g.length ? merged(g) : null
 }
 
+
+/** Roadside trees (every third a coconut palm) along drivable roads, skipping spots inside footprints. Tile-local coords. */
+const treeTrunk = new THREE.CylinderGeometry(0.16, 0.22, 2.6, 6)
+const treeCrown = new THREE.IcosahedronGeometry(1.6, 1)
+const trunkMat = new THREE.MeshStandardMaterial({ color: '#6B4B2A', roughness: 1 })
+const crownMat = new THREE.MeshStandardMaterial({ color: '#4E8A3E', roughness: 0.95, flatShading: true })
+function treeList(d: TileJson) {
+  const boxes = d.b.map((b) => { const xs = b.p.map((q) => q[0]), zs = b.p.map((q) => q[1]); return [Math.min(...xs) - 2, Math.max(...xs) + 2, Math.min(...zs) - 2, Math.max(...zs) + 2] })
+  const out: { x: number; z: number; s: number; palm: boolean }[] = []
+  let n = 0
+  for (const r of d.r) {
+    if (!['primary', 'secondary', 'tertiary', 'residential', 'trunk'].includes(r.k)) continue
+    let acc = 0
+    for (let i = 1; i < r.p.length; i++) {
+      const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i]
+      const L = Math.hypot(bx - ax, bz - az)
+      if (L < 0.5) continue
+      const ux = (bx - ax) / L, uz = (bz - az) / L
+      for (let t = 0; t < L; t += 1) {
+        acc += 1
+        if (acc < 15) continue
+        acc = 0
+        n++
+        const side = n % 2 ? 1 : -1
+        const off = r.w / 2 + 3.5
+        const x = ax + ux * t - uz * off * side, z = az + uz * t + ux * off * side
+        if (boxes.some((q) => x > q[0] && x < q[1] && z > q[2] && z < q[3])) continue
+        out.push({ x, z, s: 0.8 + ((n * 37) % 10) / 25, palm: n % 3 === 0 })
+      }
+    }
+  }
+  return out.slice(0, 220)
+}
+function TileTrees({ list }: { list: { x: number; z: number; s: number; palm: boolean }[] }) {
+  const set = (kind: 't' | 'c') => (m: THREE.InstancedMesh | null) => {
+    if (!m) return
+    const o = new THREE.Object3D()
+    list.forEach((p, i) => {
+      o.position.set(p.x, kind === 't' ? (p.palm ? 3.1 : 1.3) * p.s : (p.palm ? 6.4 : 3.6) * p.s, p.z)
+      if (kind === 't') o.scale.set(p.s * (p.palm ? 0.8 : 1), p.s * (p.palm ? 2.4 : 1), p.s * (p.palm ? 0.8 : 1))
+      else if (p.palm) o.scale.set(p.s * 1.5, p.s * 0.4, p.s * 1.5)
+      else o.scale.setScalar(p.s)
+      o.updateMatrix()
+      m.setMatrixAt(i, o.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+  }
+  if (!list.length) return null
+  return (
+    <>
+      <instancedMesh ref={set('t')} args={[treeTrunk, trunkMat, list.length]} frustumCulled={false} />
+      <instancedMesh ref={set('c')} args={[treeCrown, crownMat, list.length]} frustumCulled={false} />
+    </>
+  )
+}
+
+/** Name boards from OSM name tags (real shop/brand names as mapped). Nearest 10 named buildings per tile. */
+const signCache = new Map<string, THREE.CanvasTexture>()
+function signTex(t: string) {
+  let tx = signCache.get(t)
+  if (tx) return tx
+  const c = document.createElement('canvas')
+  c.width = 512; c.height = 96
+  const g = c.getContext('2d')!
+  g.fillStyle = '#1B2236'; g.fillRect(0, 0, 512, 96)
+  g.fillStyle = '#F5B82E'; g.fillRect(0, 88, 512, 8)
+  g.fillStyle = '#FFFFFF'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText(t.toUpperCase(), 256, 44, 490)
+  tx = new THREE.CanvasTexture(c)
+  tx.colorSpace = THREE.SRGBColorSpace
+  signCache.set(t, tx)
+  return tx
+}
+function TileSigns({ list }: { list: { x: number; z: number; y: number; t: string }[] }) {
+  return (
+    <>
+      {list.map((p, i) => (
+        <sprite key={i} position={[p.x, p.y, p.z]} scale={[8, 1.5, 1]}>
+          <spriteMaterial map={signTex(p.t)} depthWrite={false} />
+        </sprite>
+      ))}
+    </>
+  )
+}
+function signList(d: TileJson) {
+  return d.b.filter((b) => b.n).slice(0, 10).map((b) => {
+    const xs = b.p.map((q) => q[0]), zs = b.p.map((q) => q[1])
+    const h = b.h ?? (b.l ? b.l * 3.2 : b.t === 'house' ? 6.4 : 8)
+    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, y: Math.min(h, 14) + 2.5, t: b.n.split(';')[0].trim().slice(0, 28) }
+  })
+}
+
 const tileCache = new Map<string, Promise<TileJson | null>>()
 function loadTile(key: string): Promise<TileJson | null> {
   let p = tileCache.get(key)
@@ -146,20 +241,21 @@ function loadTile(key: string): Promise<TileJson | null> {
   return p
 }
 
-const sideMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
+const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 }))
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
-const markMat = new THREE.MeshStandardMaterial({ color: '#E9E6DA', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
-const roadMat = new THREE.MeshStandardMaterial({ color: '#3A3F45', roughness: 0.98, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+const markMat = new THREE.MeshStandardMaterial({ color: '#E9E6DA', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
+const roadMat = texFlat('asphalt_02', '#8A8C90', 4, 5)
+const groundMat = texFlat('concrete_pavement_02', '#B9AE92', 0, 7)
 
 function Tile({ tkey }: { tkey: string }) {
-  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null }) | null>(null)
+  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null; trees: ReturnType<typeof treeList>; signs: ReturnType<typeof signList> }) | null>(null)
   const [tx, tz] = tkey.split('_').map(Number)
   useEffect(() => {
     let live = true
     let mine: AABB[] = []
     void loadTile(tkey).then((d) => {
       if (!live || !d) return
-      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d) })
+      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), trees: treeList(d), signs: signList(d) })
       mine = tileColliders(d, tx * TILE, tz * TILE)
       const arr = active.def.colliders
       for (const c of mine) arr.push(c)
@@ -176,6 +272,8 @@ function Tile({ tkey }: { tkey: string }) {
       {geo.roofs && <mesh geometry={geo.roofs} material={roofMat} receiveShadow />}
       {geo.roads && <mesh geometry={geo.roads} material={roadMat} receiveShadow />}
       {geo.marks && <mesh geometry={geo.marks} material={markMat} />}
+      <TileTrees list={geo.trees} />
+      <TileSigns list={geo.signs} />
     </group>
   )
 }
@@ -190,7 +288,7 @@ function CityGround() {
   return (
     <>
       <mesh geometry={g} position={[6000, -0.05, -5000]} receiveShadow>
-        <meshStandardMaterial color="#A9A084" roughness={1} />
+        <primitive object={groundMat} attach="material" />
       </mesh>
       <mesh position={[22000, 0.02, -5000]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[16000, 60000]} />
