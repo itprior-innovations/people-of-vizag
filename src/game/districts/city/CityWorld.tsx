@@ -379,7 +379,7 @@ function carGeo(scene: THREE.Group) {
 const WALK_CHARS = ['designer', 'developer', 'founder', 'maker', 'creative', 'pm', 'rockstar', 'investor', 'hero', 'moonshot']
 type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState } }
 function CityWalkers() {
-  const N = 14
+  const N = 16
   const groups = useRef<(THREE.Group | null)[]>([])
   const walks = useRef<Walk[]>(Array.from({ length: N }, (_, i) => ({
     r: null, s: 0, dir: i % 2 ? 1 : -1, sp: 0.9 + ((i * 7) % 10) / 12,
@@ -410,8 +410,8 @@ function CityWalkers() {
       })
       // six walkers cross a ring around the player (12-15m out, all headings), so people
       // are near the player from any view, like the osmkit districts do
-      for (let k = 0; k < 6 && k < walks.current.length; k++) {
-        const th = (k / 6) * Math.PI * 2 + 0.5
+      for (let k = 0; k < 9 && k < walks.current.length; k++) {
+        const th = (k / 9) * Math.PI * 2 + 0.5
         const rr = 12 + (k % 2) * 3
         const cx = px + Math.cos(th) * rr
         const cz = pz + Math.sin(th) * rr
