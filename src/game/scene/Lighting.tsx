@@ -103,6 +103,7 @@ export function Lighting() {
     s.position.copy(_center).addScaledVector(SUN_DIR, 130)
     s.target.position.copy(_center)
     s.target.updateMatrixWorld()
+    ;(window as any).__sundbg = { dir: SUN_DIR.toArray().map((v) => Math.round(v * 100) / 100), ext: Math.round(s.shadow.camera.right), int: Math.round(s.intensity * 100) / 100, cast: s.castShadow, pos: s.position.toArray().map((v) => Math.round(v)), tgt: s.target.position.toArray().map((v) => Math.round(v)), playing }
   })
 
   return (
