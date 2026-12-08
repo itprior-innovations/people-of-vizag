@@ -733,8 +733,31 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
   sideMat.customProgramCacheKey = () => 'osm-night-windows'
 }
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
-const markMat = new THREE.MeshStandardMaterial({ color: '#E9E6DA', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
-const roadMat = texFlat('asphalt_02', '#8A8C90', 4, 5)
+const markMat = new THREE.MeshStandardMaterial({ color: '#C6C1B2', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
+const roadMat = texFlat('asphalt_02', '#6E7074', 4, 5)
+// REAL ROAD WEAR (design audit vs Vizag street photos): tar repair patches, darker wheel
+// tracks where the traffic runs, and dust gathering at the edges. aLat/aLen come from ribbon().
+{
+  const prev = roadMat.onBeforeCompile as (sh: never, r: unknown) => void
+  roadMat.onBeforeCompile = (sh, r) => {
+    prev(sh as never, r)
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aLat;\nattribute float aLen;\nvarying float vLat;\nvarying float vLen;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvLat = aLat;\nvLen = aLen;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vLat;\nvarying float vLen;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{
+  float ph = fract(sin(dot(floor(vW.xz / 9.0), vec2(12.9898, 78.233))) * 43758.5453);
+  diffuseColor.rgb *= 1.0 - 0.20 * step(0.78, ph); // tar repair patches
+  float tr = exp(-pow((abs(vLat * 2.0 - 1.0) - 0.45) * 3.5, 2.0));
+  diffuseColor.rgb *= 1.0 - 0.12 * tr; // wheel tracks
+  float edge = smoothstep(0.62, 0.98, abs(vLat * 2.0 - 1.0));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.50, 0.42), edge * 0.38); // dusty edges
+}`)
+  }
+  roadMat.customProgramCacheKey = () => 'road-wear'
+}
 const groundMat = texFlat('concrete_pavement_02', '#B9AE92', 0, 3)
 
 function Tile({ tkey }: { tkey: string }) {

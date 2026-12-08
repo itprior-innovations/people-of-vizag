@@ -61,7 +61,10 @@ export const poly = (pts: V2[]) => new THREE.Shape(pts.map(([x, z]) => new THREE
 export function ribbon(pts: V2[], w: number, y: number): THREE.BufferGeometry {
   const pos: number[] = []
   const idx: number[] = []
+  const lat: number[] = []
+  const len: number[] = []
   const h = w / 2
+  let acc = 0
   for (let i = 1; i < pts.length; i++) {
     const [ax, az] = pts[i - 1]
     const [bx, bz] = pts[i]
@@ -72,10 +75,15 @@ export function ribbon(pts: V2[], w: number, y: number): THREE.BufferGeometry {
     const nz = (dx / L) * h
     const o = pos.length / 3
     pos.push(ax + nx, y, az + nz, ax - nx, y, az - nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz)
+    lat.push(0, 1, 0, 1)
+    len.push(acc, acc, acc + L, acc + L)
+    acc += L
     idx.push(o, o + 2, o + 1, o + 2, o + 3, o + 1)
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('aLat', new THREE.Float32BufferAttribute(lat, 1))
+  g.setAttribute('aLen', new THREE.Float32BufferAttribute(len, 1))
   g.setIndex(idx)
   g.computeVertexNormals()
   return g
@@ -87,15 +95,26 @@ export function merged(geoms: THREE.BufferGeometry[]) {
   for (const g of nonIdx) n += g.getAttribute('position').count
   const pos = new Float32Array(n * 3)
   const nor = new Float32Array(n * 3)
+  const hasLat = nonIdx.length > 0 && nonIdx.every((g) => g.getAttribute('aLat'))
+  const lat = hasLat ? new Float32Array(n) : null
+  const len = hasLat ? new Float32Array(n) : null
   let o = 0
   for (const g of nonIdx) {
     pos.set(g.getAttribute('position').array as Float32Array, o * 3)
     nor.set(g.getAttribute('normal').array as Float32Array, o * 3)
+    if (lat && len) {
+      lat.set(g.getAttribute('aLat').array as Float32Array, o)
+      len.set(g.getAttribute('aLen').array as Float32Array, o)
+    }
     o += g.getAttribute('position').count
   }
   const out = new THREE.BufferGeometry()
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3))
   out.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
+  if (lat && len) {
+    out.setAttribute('aLat', new THREE.BufferAttribute(lat, 1))
+    out.setAttribute('aLen', new THREE.BufferAttribute(len, 1))
+  }
   return out
 }
 
