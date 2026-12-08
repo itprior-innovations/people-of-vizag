@@ -34,7 +34,7 @@ function streetKit(data: DistrictData) {
           treeAcc = 0
           n++
           const side = n % 2 ? 1 : -1
-          const off = r.w / 2 + 3.2
+          const off = r.w / 2 + 4.5
           const x = ax + ux * t - uz * off * side
           const z = az + uz * t + ux * off * side
           if (!data.BUILDINGS.some((b) => x > b.bb[0] - 2 && x < b.bb[1] + 2 && z > b.bb[2] - 2 && z < b.bb[3] + 2) && !data.isSea(x, z)) trees.push({ x, z, s: 0.8 + ((n * 37) % 10) / 25 })
