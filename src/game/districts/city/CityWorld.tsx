@@ -733,7 +733,7 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
   sideMat.customProgramCacheKey = () => 'osm-night-windows'
 }
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
-const markMat = new THREE.MeshStandardMaterial({ color: '#C6C1B2', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
+const markMat = new THREE.MeshStandardMaterial({ color: '#D9D5C9', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
 const roadMat = texFlat('asphalt_02', '#6E7074', 4, 5)
 // REAL ROAD WEAR (design audit vs Vizag street photos): tar repair patches, darker wheel
 // tracks where the traffic runs, and dust gathering at the edges. aLat/aLen come from ribbon().
