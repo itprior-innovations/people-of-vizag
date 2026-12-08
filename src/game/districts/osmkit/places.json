@@ -1315,6 +1315,96 @@
    "n": "SSquare Salon - Maddilapalem",
    "w": false,
    "c": "salon"
+  },
+  {
+   "n": "Pinnacle Hospitals - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Narayana Medciti Hospital - Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "CARE Hospitals - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Omega Hospitals - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Q1 Hospitals - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Medcy Hospitals & IVF - Arilova",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "HCG Cancer Hospital - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Vrindaa Super Speciality Hospital - Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Varma Hospitals - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Sai Godavari Super Speciality Hospital - Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "M.B. Multi Speciality Hospital - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Star Pinnacle Heart Centre - Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Tirumala Vijaya Hospital - MVP Colony Sector 2",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Sri Krishna Hospital - MVP Colony Sector 11",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Vision Tree Super Speciality Eye Care - Visalakshinagar",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "LV Prasad Eye Institute - GMR Varalakshmi Campus",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Q1 Dental Hospital - Arilova",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Smile & Shine Dental - MVP Colony Sector 1",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "gajuwaka": [
@@ -2599,6 +2689,26 @@
    "n": "Lakme Salon - Kurmannapalem",
    "w": false,
    "c": "salon"
+  },
+  {
+   "n": "KIMS-ICON Hospital - Sheela Nagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "St. Ann's Jubilee Memorial Hospital - Malkapuram",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Visakha Eye Hospital - Gajuwaka",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "V Dental Clinic - Old Gajuwaka",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "jagadamba": [
@@ -3592,6 +3702,31 @@
    "n": "Kapils Salon - Inorbit Mall",
    "w": false,
    "c": "salon"
+  },
+  {
+   "n": "Andhra Hospitals Mother and Child - Maharani Peta",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Viswam Superspeciality Hospitals - Gokhale Road",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Sree Sivani Multispeciality Hospital - Maharanipeta",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Simhadri Hospitals - Maharanipeta",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Vijetha Hospital - KGH Down",
+   "w": false,
+   "c": "hospital"
   }
  ],
  "dwarakanagar": [
@@ -4599,6 +4734,61 @@
    "n": "VCare Skin & Hair Clinic - Balaji Nagar",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "ARKA Hospitals - Akkayyapalem",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "KIMS Hospitals - Seethammadhara",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Anupama Surgical & Children Hospital - Dwaraka Nagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Cancer Treatment & Research Centre - Seethammadhara",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Padmasree Hospital - Akkayapalem",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Kala Hospitals - Dwaraka Nagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Sree Shiridi Sai 4D's Dental & Poly Clinic - Akkayyapalem",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Maxivision Eye Hospitals - Dwaraka Nagar",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Sri Lasya Dental - Dwaraka Nagar",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Partha Dental - Rama Talkies",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Invodent International Dental Care - Siripuram",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "siripuram": [
@@ -5395,6 +5585,36 @@
    "n": "Meghavi Wellness Spa - R&B Junction",
    "w": false,
    "c": "spa"
+  },
+  {
+   "n": "Kanakadurga Hospital - Zilla Parishad Junction",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Giggles by Omni RK Hospital - Ramnagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Omni INCOR Hospital - Ramnagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Krishna IVF Clinic - Z.P. Junction",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Dr Agarwal's Eye Hospital - Waltair Main Road",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Vasan Eye Care Hospital - Ram Nagar",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "simhachalam": [
@@ -6002,6 +6222,41 @@
    "n": "Green Trends Unisex Hair & Style Salon - Madhavadhara",
    "w": false,
    "c": "salon"
+  },
+  {
+   "n": "Behara Hospital - Gopalapatnam",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "SR Hospital - Gopalapatnam",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Dr Demudubabu Kamala Nursing Home - Marripalem",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Rainbow Eye Hospital - Madhavadhara",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Sankar Foundation Eye Hospital - Vepagunta",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Smile Care Super Speciality Dental - NAD Kotha Road",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Krupavathi Multi Specialty Dental - Gopalapatnam",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "araku": [
@@ -6502,6 +6757,31 @@
    "n": "MM Fitness Zone - Rushikonda",
    "w": false,
    "c": "gym"
+  },
+  {
+   "n": "GITAM Hospital (GIMSR)",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Ariya Hospitals - Madhurawada",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Dr Balakrishnas Neo Vision Eye - Madhurawada",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Visakha Eye Hospital - PM Palem",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Malthamba Dental Hospital - PM Palem",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "rkbeach": [
@@ -6528,6 +6808,11 @@
   {
    "n": "State Bank of India Kohinoor Branch",
    "w": false
+  },
+  {
+   "n": "Visakha Eye Hospital - Pedda Waltair",
+   "w": false,
+   "c": "clinic"
   }
  ]
 }
