@@ -100,6 +100,7 @@ export function Lighting() {
     s.position.copy(_center).addScaledVector(SUN_DIR, 130)
     s.target.position.copy(_center)
     s.target.updateMatrixWorld()
+    ;(window as any).__sundbg = { pos: s.position.toArray().map((v) => Math.round(v)), tgt: s.target.position.toArray().map((v) => Math.round(v)), cast: s.castShadow, int: Math.round(s.intensity * 100) / 100, phase: useGame.getState().phase, pp: player.pos ? [Math.round(player.pos.x), Math.round(player.pos.z)] : null }
   })
 
   return (
