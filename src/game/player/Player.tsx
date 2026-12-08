@@ -220,25 +220,33 @@ export function Player() {
     // analog stick: a gentle push walks slowly (keyboard is always full speed)
     const analog = !running && (stick.x || stick.y) ? Math.min(1, Math.hypot(stick.x, stick.y)) : 1
     if (ride.mounted) {
-      // --- motorbike: kinematic arcade layer (GTA-style: fake response, real weight) ---
+      // --- ride: kinematic arcade layer (GTA-style: fake response, real weight) ---
+      const car = ride.kind === 'car'
       const fwdIn = (keys.KeyW || keys.ArrowUp ? 1 : 0) + Math.max(0, stick.y)
       const backIn = (keys.KeyS || keys.ArrowDown ? 1 : 0) + Math.max(0, -stick.y)
       const steerIn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x
       const boost = keys.ShiftLeft || keys.ShiftRight || stick.run
-      const vmax = boost ? 21 : 15
+      const vmax = boost ? (car ? 27 : 21) : car ? 19 : 15
       // throttle accelerates; opposing input is a brake; always light drag
-      if (fwdIn > 0) ride.v += (ride.v < 0 ? 14 : 8) * fwdIn * dt
-      if (backIn > 0) ride.v -= (ride.v > 0 ? 14 : 5) * backIn * dt
-      ride.v *= Math.exp(-0.45 * dt)
-      ride.v = THREE.MathUtils.clamp(ride.v, -4, vmax)
+      if (fwdIn > 0) ride.v += (ride.v < 0 ? 14 : car ? 9 : 8) * fwdIn * dt
+      if (backIn > 0) ride.v -= (ride.v > 0 ? (car ? 17 : 14) : car ? 5.5 : 5) * backIn * dt
+      ride.v *= Math.exp(-(car ? 0.32 : 0.45) * dt)
+      ride.v = THREE.MathUtils.clamp(ride.v, car ? -5.5 : -4, vmax)
       if (Math.abs(ride.v) < 0.02 && !fwdIn && !backIn) ride.v = 0
       // speed-sensitive steering: full lock at walking pace, gentle at speed; no turn at a standstill
-      const yawRate = (2.6 / (1 + Math.abs(ride.v) * 0.16)) * Math.min(Math.abs(ride.v) / 3, 1)
+      const yawRate = ((car ? 2.2 : 2.6) / (1 + Math.abs(ride.v) * (car ? 0.14 : 0.16))) * Math.min(Math.abs(ride.v) / 3, 1)
       ride.h += steerIn * yawRate * (ride.v >= 0 ? 1 : -1) * dt
       s.vel.set(Math.sin(ride.h) * ride.v, 0, Math.cos(ride.h) * ride.v)
       s.pos.addScaledVector(s.vel, dt)
+      // vehicles hit walls: a hard stop reads as a crash, a scrape just slows you
+      const ox = s.pos.x
+      const oz = s.pos.z
+      resolveCircle(s.pos, car ? 1.25 : 0.7)
+      const pushed = Math.hypot(s.pos.x - ox, s.pos.z - oz)
+      if (pushed > 0.4) ride.v *= 0.25
+      else if (pushed > 0.02) ride.v *= 0.9
       s.facing = ride.h
-      // chase cam settles behind the bike (soft, mouse/touch can fight it)
+      // chase cam settles behind the vehicle (soft, mouse/touch can fight it)
       look.yaw = dampAngle(look.yaw, ride.h + Math.PI, 2.5, dt)
       s.manual = true
     } else {

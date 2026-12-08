@@ -10,7 +10,7 @@ import type { V2 } from '../rkbeach/osm'
 import { bodies, player } from '../../people/bodies'
 import { CITY_PEOPLE, CITY_WALK_CHARS, CITY_WALK_NAMES, CITY_WALK_ROLES } from './people'
 import { keys, stick } from '../../player/input'
-import { ride } from '../../ride'
+import { nearestRide, ride } from '../../ride'
 import { tickBikeEngine } from '../../audio/bikeEngine'
 import { lights } from '../../materials'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
@@ -850,7 +850,7 @@ function RideBike() {
     }
     const fEdge = wantToggle.current
     wantToggle.current = false
-    if (ride.mounted) {
+    if (ride.mounted && ride.kind === 'bike') {
       g.position.set(player.pos.x, player.pos.y, player.pos.z)
       g.rotation.y = ride.h
       // lean into the turn
@@ -874,10 +874,11 @@ function RideBike() {
       g.rotation.z = 0
       if (rider.current) rider.current.visible = false
       const d = Math.hypot(player.pos.x - ride.px, player.pos.z - ride.pz)
-      promptRide.visible = d < 5
+      promptRide.visible = !ride.mounted && d < 5
       promptOff.visible = false
-      if (fEdge && d < 3.5) {
+      if (!ride.mounted && fEdge && nearestRide(player.pos.x, player.pos.z) === 'bike') {
         ride.mounted = true
+        ride.kind = 'bike'
         ride.h = player.facing
         ride.v = 0
       }
@@ -897,6 +898,92 @@ function RideBike() {
         <mesh geometry={box} material={mats.rider} position={[-0.22, 1.16, 0]} rotation={[0, 0, -0.1]} scale={[0.34, 0.62, 0.28]} />
         <mesh geometry={box} material={mats.helmet} position={[-0.16, 1.62, 0]} scale={[0.2, 0.22, 0.22]} />
       </group>
+      <primitive object={promptRide} />
+      <primitive object={promptOff} />
+    </group>
+  )
+}
+
+/** A parked car you can drive (R), same arcade layer as the bike with heavier tuning. */
+function RideCar() {
+  const grp = useRef<THREE.Group>(null)
+  const promptRide = useMemo(() => makePrompt('R  DRIVE'), [])
+  const promptOff = useMemo(() => makePrompt('R  GET OUT'), [])
+  const wantToggle = useRef(false)
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.code === 'KeyR' && !e.repeat) wantToggle.current = true
+    }
+    window.addEventListener('keydown', down)
+    return () => window.removeEventListener('keydown', down)
+  }, [])
+  const mats = useMemo(() => ({
+    body: new THREE.MeshStandardMaterial({ color: '#E8E8E6', roughness: 0.35, metalness: 0.4 }),
+    glass: new THREE.MeshStandardMaterial({ color: '#10151C', roughness: 0.15, metalness: 0.6 }),
+    wheel: new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }),
+    dark: new THREE.MeshStandardMaterial({ color: '#1E1E1E', roughness: 0.7 }),
+    head: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FFF3C8', emissiveIntensity: 3 }),
+    tail: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FF2A1A', emissiveIntensity: 2.4 }),
+  }), [])
+  const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
+  const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 0.7, 14).rotateX(Math.PI / 2), [])
+  useFrame(() => {
+    const g = grp.current
+    if (!g || !player.pos) return
+    // park the car once, on the far side of spawn from the bike
+    if (!ride.carPlaced) {
+      ride.carPx = active.def.spawn.x - 3.4
+      ride.carPz = active.def.spawn.z + 2.2
+      ride.carH = active.def.spawn.face
+      ride.carPlaced = true
+    }
+    const fEdge = wantToggle.current
+    wantToggle.current = false
+    if (ride.mounted && ride.kind === 'car') {
+      g.position.set(player.pos.x, player.pos.y, player.pos.z)
+      g.rotation.y = ride.h
+      promptRide.visible = false
+      promptOff.visible = Math.abs(ride.v) < 2
+      if (fEdge && Math.abs(ride.v) < 2) {
+        // get out: step off to the left, car stays here
+        ride.mounted = false
+        ride.carPx = player.pos.x
+        ride.carPz = player.pos.z
+        ride.carH = ride.h
+        player.pos.x -= Math.cos(ride.h) * 1.7
+        player.pos.z += Math.sin(ride.h) * 1.7
+        ride.v = 0
+      }
+    } else {
+      g.position.set(ride.carPx, 0, ride.carPz)
+      g.rotation.y = ride.carH
+      const d = Math.hypot(player.pos.x - ride.carPx, player.pos.z - ride.carPz)
+      promptRide.visible = !ride.mounted && d < 5
+      promptOff.visible = false
+      if (!ride.mounted && fEdge && nearestRide(player.pos.x, player.pos.z) === 'car') {
+        ride.mounted = true
+        ride.kind = 'car'
+        ride.h = ride.carH
+        ride.v = 0
+      }
+    }
+  })
+  return (
+    <group ref={grp}>
+      {/* local X is forward, same convention as the traffic */}
+      <mesh geometry={box} material={mats.body} position={[0, 0.62, 0]} scale={[4.0, 0.55, 1.75]} />
+      <mesh geometry={box} material={mats.glass} position={[-0.2, 1.08, 0]} scale={[2.1, 0.48, 1.55]} />
+      <mesh geometry={box} material={mats.body} position={[-0.2, 1.36, 0]} scale={[1.9, 0.08, 1.45]} />
+      <mesh geometry={wheelGeo} material={mats.wheel} position={[1.3, 0.33, 0.78]} scale={[0.33, 0.33, 0.25]} />
+      <mesh geometry={wheelGeo} material={mats.wheel} position={[1.3, 0.33, -0.78]} scale={[0.33, 0.33, 0.25]} />
+      <mesh geometry={wheelGeo} material={mats.wheel} position={[-1.3, 0.33, 0.78]} scale={[0.33, 0.33, 0.25]} />
+      <mesh geometry={wheelGeo} material={mats.wheel} position={[-1.3, 0.33, -0.78]} scale={[0.33, 0.33, 0.25]} />
+      <mesh geometry={box} material={mats.head} position={[2.0, 0.62, 0.55]} scale={[0.08, 0.14, 0.3]} />
+      <mesh geometry={box} material={mats.head} position={[2.0, 0.62, -0.55]} scale={[0.08, 0.14, 0.3]} />
+      <mesh geometry={box} material={mats.tail} position={[-2.0, 0.66, 0.55]} scale={[0.06, 0.12, 0.3]} />
+      <mesh geometry={box} material={mats.tail} position={[-2.0, 0.66, -0.55]} scale={[0.06, 0.12, 0.3]} />
+      <mesh geometry={box} material={mats.dark} position={[2.02, 0.42, 0]} scale={[0.1, 0.18, 1.75]} />
+      <mesh geometry={box} material={mats.dark} position={[-2.02, 0.42, 0]} scale={[0.1, 0.18, 1.75]} />
       <primitive object={promptRide} />
       <primitive object={promptOff} />
     </group>
@@ -1232,6 +1319,7 @@ export function CityWorld() {
       <Suspense fallback={null}><Vehicles /></Suspense>
       <Suspense fallback={null}><CityWalkers /></Suspense>
       <RideBike />
+      <RideCar />
       <LandmarkBoards />
       <ShopBoards />
       {keys.map((k) => <Tile key={k} tkey={k} />)}
