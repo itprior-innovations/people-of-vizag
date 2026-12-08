@@ -1,0 +1,30 @@
+name,locality,official_site_or_page,source_url,status,flags
+Anaya Medical Centre,MVP Colony (Sector 5),anayamedicalcentre.com,https://anayamedicalcentre.com/,CONFIRMED,
+SN Multispeciality Hospital,Kurmannapalem,snmultispecialityhospital.com,https://www.snmultispecialityhospital.com/,CONFIRMED,
+Aaradhya Hospital,Waltair (Rockdale Layout),aaradhyahospital.in,https://www.aaradhyahospital.in/,CONFIRMED,
+KIMS Renova Cancer Institute,,renovahospitals.com,https://renovahospitals.com/our-hospitals/kims-renova-cancer-institute-vizag,PARTIAL,locality not verified (page text mentions Simhachalam area)
+Asian Superspeciality ENT Hospital,Dwaraka Nagar (Seetamma Peta),asianenthospitalvizag.com,https://asianenthospitalvizag.com/,CONFIRMED,
+Susruta ENT Hospital,"Health City, Chinagadili",susrutaent.healthcare,https://www.susrutaent.healthcare/,CONFIRMED,
+Elite ENT Hospital,"Health City, Chinagadili",eliteenthospitals.com,https://www.eliteenthospitals.com/,CONFIRMED,
+SRS Ortho We Care Hospital,,srsortho.in,https://srsortho.in/,PARTIAL,locality not found on page
+4S Hospitals,Kurmannapalem (opp Steel Plant Arch),4shospitals.in,https://4shospitals.in/orthopedics/,CONFIRMED,
+Adarsha Orthopaedic Centre,Zilla Parishad Junction,adarshaorthopaediccentre.com,https://adarshaorthopaediccentre.com/,CONFIRMED,
+Waltair Kidney Centre,Waltair,wkc.co.in,https://www.wkc.co.in/,PARTIAL,street address not read
+Ravi Heart Centre,Ram Nagar,raviheartcentre.com,https://raviheartcentre.com/,CONFIRMED,
+Raju's V Care n Cure Polyclinic,,vcarencurepolyclinics.com,https://vcarencurepolyclinics.com/,PARTIAL,locality not found on page
+Kutumb IVF Centre,Maharanipeta,kutumbivf.in,https://kutumbivf.in/,CONFIRMED,
+Iswarya Fertility,,iswaryafertility.com,https://www.iswaryafertility.com/ivf-centers/andhra-pradesh/visakhapatnam,PARTIAL,locality unclear (Ram Nagar and NAD both appear)
+Akshaya IVF,,akshayaivf.com,https://akshayaivf.com/,PARTIAL,"sits in Akshya Hospital, Visakhapatnam; locality not named"
+Aaradhya Fertility Center,,aaradhyafertility.com,https://aaradhyafertility.com/,PARTIAL,locality not found on page
+London IVF Centre,,londonivfvizag.com,https://londonivfvizag.com/,PARTIAL,locality unclear (Maharani Peta and NAD appear)
+Visakha Skin Clinic,,visakhaskinclinic.com,https://www.visakhaskinclinic.com/,PARTIAL,Maharanipeta and Marripalem both appear; check branches
+Skinshine Skin & Hair Clinic,VIP Road,skinshineclinic.com,https://skinshineclinic.com/,CONFIRMED,
+Ayla Skin Clinic,,aylaskinclinics.com,https://aylaskinclinics.com/,PARTIAL,Dwaraka Nagar appears once; not confirmed as address
+Koncept Skin,MVP Colony,konceptskin.com,https://www.konceptskin.com/,PARTIAL,"locality repeated on page, street address not read"
+Prakrithi Skin Hair Laser Clinic,Yendada,prakrithiskinclinic.com,https://www.prakrithiskinclinic.com/,CONFIRMED,
+Orchard Skin & Hair Clinic,,orcharddermaclinic.com,https://orcharddermaclinic.com/,PARTIAL,Madhurawada appears once; not confirmed as address
+Siva Kameshwari Physiotherapy,,skphysiorehabvizag.com,https://skphysiorehabvizag.com/,PARTIAL,locality not found on page
+Reclaim Physio Home,Maddilapalem,reclaimphysiohome.com,https://www.reclaimphysiohome.com/,CONFIRMED,
+ReWalk Rehab,Vishalakshi Nagar,rewalkrehab.com,https://rewalkrehab.com/,CONFIRMED,
+Swasth Physiotherapy,CBM Compound,swasthphysio.com,https://www.swasthphysio.com/,CONFIRMED,
+ReYoWel Rehabilitation,"Health City, Chinagadili",reyowel.com,https://www.reyowel.com/,CONFIRMED,second branch at Gopalapatnam on same page; one row

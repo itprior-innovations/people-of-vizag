@@ -1,0 +1,26 @@
+name,locality,official_site_or_page,source_url,status,flags
+Vijaya Diagnostic Centre,Sujathanagar,vijayadiagnostic.com,https://www.vijayadiagnostic.com/find-a-centre/visakhapatnam/sujatha-nagar/sujathanagar,CONFIRMED,
+Vijaya Diagnostic Centre,Seethammadhara,vijayadiagnostic.com,https://www.vijayadiagnostic.com/find-a-centre/visakhapatnam/seethammadara/seethammadhra,CONFIRMED,
+Dr Lal PathLabs PSC,Maharanipeta,labs.lalpathlabs.com,https://labs.lalpathlabs.com/dr-lal-pathlabs-patient-service-centre-diagnostic-centre-maharanipeta-visakhapatnam-288531/Home,CONFIRMED,second Lal listing 'Maharani Peta' (id 288634) may be same or nearby centre; not listed separately
+Dr Lal PathLabs PSC,Sector 11,labs.lalpathlabs.com,https://labs.lalpathlabs.com/dr-lal-pathlabs-patient-service-centre-diagnostic-centre-sector-11-visakhapatnam-386966/Home,CONFIRMED,
+Dr Lal PathLabs PSC,Old Gajuwaka,labs.lalpathlabs.com,https://labs.lalpathlabs.com/dr-lal-pathlabs-patient-service-centre-diagnostic-centre-old-gajuwaka-visakhapatnam-424196/Home,CONFIRMED,
+Dr Lal PathLabs PSC,Pedagantyada,labs.lalpathlabs.com,https://labs.lalpathlabs.com/dr-lal-pathlabs-patient-service-centre-diagnostic-centre-pedagantyada-visakhapatnam-517287/Home,CONFIRMED,
+Dr Lal PathLabs PSC,Kurmannapalem,labs.lalpathlabs.com,https://labs.lalpathlabs.com/dr-lal-pathlabs-patient-service-centre-diagnostic-centre-kurmannapalem-visakhapatnam-441752/Home,CONFIRMED,
+Dr Lal PathLabs PSC,Arilova,labs.lalpathlabs.com,https://labs.lalpathlabs.com/dr-lal-pathlabs-patient-service-centre-diagnostic-centre-arilova-visakhapatnam-424311/Home,CONFIRMED,
+Dr Lal PathLabs PSC,Ramnagar,labs.lalpathlabs.com,https://labs.lalpathlabs.com/dr-lal-pathlabs-patient-service-centre-diagnostic-centre-ramnagar-visakhapatnam-289052/Home,CONFIRMED,
+Dr Lal PathLabs PSC,Madhurawada,labs.lalpathlabs.com,https://labs.lalpathlabs.com/dr-lal-pathlabs-patient-service-centre-blood-testing-service-madhurawada-visakhapatnam-342978/Home,CONFIRMED,
+Metropolis Healthcare,Steel Plant,metropolisindia.com,https://www.metropolisindia.com/lab/diagnostic-centre-in-steel-plant-vizag-steel-plant-visakhapatnam,CONFIRMED,
+Metropolis Healthcare,Maharanipeta (Krishna Nagar),metropolisindia.com,https://www.metropolisindia.com/lab/diagnostic-centre-in-maharaipeta-krishna-nagar-visakhapatnam,CONFIRMED,locality taken from official page title; may be near the already-covered Maharanipeta KGH centre
+Metropolis Healthcare,Hanumanthuwaka,metropolisindia.com,https://www.metropolisindia.com/lab/diagnostic-centre-in-near-apollo-medical-center-opp-l-v-prasad-eye-institute-visakhapatnam,CONFIRMED,
+Metropolis Healthcare,Kurmannapalem,metropolisindia.com,https://www.metropolisindia.com/lab/diagnostic-centre-in-kurmannapalem-kalyan-enclave-visakhapatnam/download-pdf,PARTIAL,official page returned only a short stub; locality from URL
+Neuberg Diagnostics,AMTZ Campus,neubergdiagnostics.com,https://www.neubergdiagnostics.com/labs/neuberg-in-andhra-pradesh-visakhapatnam-amtz-campus-90107/Home,PARTIAL,official page returned a thin stub; locality from URL
+Agilus Diagnostics,Seethammadara,labs.agilusdiagnostics.com,https://labs.agilusdiagnostics.com/location/andhra-pradesh,CONFIRMED,listed on AP locator page
+Agilus Diagnostics,High School Road,labs.agilusdiagnostics.com,https://labs.agilusdiagnostics.com/location/andhra-pradesh,CONFIRMED,listed on AP locator page
+Healthkure Diagnostics,MVP Colony (Sector 2),healthkurediagnostics.com,https://healthkurediagnostics.com/,CONFIRMED,
+Live Line Health Care,New Venkojipalem,livelinehealth.com,https://www.livelinehealth.com/locations/visakhapatnam/,CONFIRMED,
+Clearview Diagnostics,Old Gajuwaka,clearviewdiagnostics.in,https://www.clearviewdiagnostics.in/,CONFIRMED,
+Laya Diagnostics,Old Gajuwaka,layahealth.in,https://layahealth.in/,CONFIRMED,
+Laya Diagnostics,Maharanipeta (Krishna Nagar),layahealth.in,https://layahealth.in/,CONFIRMED,"site also lists Laya KGH UP Road and Gopalapatnam; addresses not read, not listed"
+Dolphin Diagnostic Services (incl. VIMS unit page),Maharani Peta,dolphindiagnostics.in,https://www.dolphindiagnostics.in/visakhapatnam-diagnostic-centre,CONFIRMED,VIMS Visakhapatnam page shows same address; one row
+Q Path Labs,Waltair Main Road (Rockdale Layout),qpathlabs.com,https://qpathlabs.com/,CONFIRMED,
+Aarthi Scans and Labs,,aarthiscan.com,https://aarthiscan.com/vizag/,PARTIAL,page says 3 Vizag centres but branch names/localities did not render; recheck in browser if wanted
