@@ -2,8 +2,9 @@ import { registerDistrict } from '../active'
 
 // Whole-city Vizag: every OSM building and road in the 17.60-17.90 x 83.05-83.45 grid,
 // streamed as 500m tiles. Data (c) OpenStreetMap contributors, ODbL, fetched 2026-12-08.
-// Building heights are INFERRED by type unless OSM tags levels/height. Colliders and sea
-// blocking are not wired yet (first render proof): walking through walls is a known gap.
+// Building heights are INFERRED by type unless OSM tags levels/height. Wall colliders come
+// from each streamed tile (CityWorld publishes them into def.colliders); sea blocking is
+// not wired yet.
 
 const KX = 111320 * Math.cos((17.7 * Math.PI) / 180)
 const KZ = 110574
