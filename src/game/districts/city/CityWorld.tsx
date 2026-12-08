@@ -372,11 +372,42 @@ function Vehicles() {
     return { geo: carGeo(g.scene), mat: mat ?? new THREE.MeshStandardMaterial() }
   }), [gltfs])
   const refs = useRef<(THREE.InstancedMesh | null)[]>([])
-  const autoRef = useRef<THREE.InstancedMesh>(null)
-  const busRef = useRef<THREE.InstancedMesh>(null)
+  const parts = useRef<Record<string, THREE.InstancedMesh | null>>({})
   const boxGeo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
+  const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 0.6, 10).rotateX(Math.PI / 2), [])
   const autoMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#F2C230', roughness: 0.6 }), [])
-  const busMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#C8372D', roughness: 0.6 }), [])
+  const roofMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2A2A2A', roughness: 0.7 }), [])
+  const busMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#C8372D', roughness: 0.55 }), [])
+  const glassMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1A2530', roughness: 0.25, metalness: 0.2 }), [])
+  const wheelMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }), [])
+  const tmp = useMemo(() => new THREE.Object3D(), [])
+  const mm = useMemo(() => new THREE.Matrix4(), [])
+  const put = (part: string, idx: number, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number) => {
+    const inst = parts.current[part]
+    if (!inst) return
+    tmp.position.set(cx, cy, cz); tmp.rotation.set(0, 0, 0); tmp.scale.set(sx, sy, sz); tmp.updateMatrix()
+    mm.multiplyMatrices(o.matrix, tmp.matrix)
+    inst.setMatrixAt(idx, mm)
+  }
+  /** City bus ~9m x 2.6m body, window band, windshield, 4 wheels. Local X is forward. */
+  const busParts = (i: number) => {
+    put('busBody', i, 0, 1.7, 0, 9, 2.6, 2.4)
+    put('busGlass', i, -0.2, 2.05, 0, 8.2, 0.85, 2.44)
+    put('busGlass', i + MAXV, 4.42, 1.95, 0, 0.18, 1.0, 2.2)
+    put('busWheel', i * 4, 3.0, 0.45, 1.05, 0.45, 0.45, 0.45)
+    put('busWheel', i * 4 + 1, 3.0, 0.45, -1.05, 0.45, 0.45, 0.45)
+    put('busWheel', i * 4 + 2, -3.0, 0.45, 1.05, 0.45, 0.45, 0.45)
+    put('busWheel', i * 4 + 3, -3.0, 0.45, -1.05, 0.45, 0.45, 0.45)
+  }
+  /** Auto-rickshaw ~2.6m: yellow body, dark canvas roof, windshield, 3 wheels. */
+  const autoParts = (i: number) => {
+    put('autoBody', i, 0, 0.8, 0, 2.6, 0.85, 1.3)
+    put('autoRoof', i, -0.1, 1.5, 0, 2.2, 0.7, 1.2)
+    put('autoGlass', i, 1.15, 1.35, 0, 0.12, 0.55, 1.1)
+    put('autoWheel', i * 3, 0.95, 0.26, 0, 0.26, 0.26, 0.26)
+    put('autoWheel', i * 3 + 1, -0.7, 0.26, 0.55, 0.26, 0.26, 0.26)
+    put('autoWheel', i * 3 + 2, -0.7, 0.26, -0.55, 0.26, 0.26, 0.26)
+  }
   const sim = useRef<{ r: VRoad; kind: number; s: number; dir: number; sp: number }[]>([])
   const built = useRef('')
   const o = useMemo(() => new THREE.Object3D(), [])
@@ -413,25 +444,32 @@ function Vehicles() {
         o.rotation.set(0, yaw + Math.PI / 2, 0); o.scale.setScalar(1); o.updateMatrix()
         refs.current[a.kind]?.setMatrixAt(cnt[a.kind]++, o.matrix)
       } else if (a.kind === 5) {
-        o.position.y = 0.85; o.rotation.set(0, yaw, 0); o.scale.set(2.6, 1.7, 1.4); o.updateMatrix()
-        autoRef.current?.setMatrixAt(cnt[5]++, o.matrix)
+        o.rotation.set(0, yaw, 0); o.scale.setScalar(1); o.updateMatrix()
+        autoParts(cnt[5]++)
       } else {
-        o.position.y = 1.7; o.rotation.set(0, yaw, 0); o.scale.set(10, 3.2, 2.5); o.updateMatrix()
-        busRef.current?.setMatrixAt(cnt[6]++, o.matrix)
+        o.rotation.set(0, yaw, 0); o.scale.setScalar(1); o.updateMatrix()
+        busParts(cnt[6]++)
       }
     }
     ;(window as any).__vdbg = { reg: roadReg.size, sim: sim.current.length, cnt: cnt.join(','), px: Math.round(px), pz: Math.round(pz) }
     ;(window as any).__vpos = sim.current.slice(0, 10).map((a) => { let j = 1; while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++; const [ax, az] = a.r.p[j - 1]; return [a.kind, Math.round(ax), Math.round(az), Math.round(a.s)] })
     ;(window as any).__vscr = sim.current.slice(0, 40).map((a) => { let j = 1; while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++; const [ax, az] = a.r.p[j - 1]; const [bx, bz] = a.r.p[j]; const L = a.r.cum[j] - a.r.cum[j - 1] || 1; const t = (a.s - a.r.cum[j - 1]) / L; const v = new THREE.Vector3(ax + (bx - ax) * t, 1, az + (bz - az) * t); const d = v.distanceTo(st.camera.position); v.project(st.camera); return [a.kind, Math.round(d), Math.round(v.x * 100) / 100, Math.round(v.y * 100) / 100, Math.round(v.z * 100) / 100] })
     refs.current.forEach((m, k) => { if (m) { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true } })
-    if (autoRef.current) { autoRef.current.count = cnt[5]; autoRef.current.instanceMatrix.needsUpdate = true }
-    if (busRef.current) { busRef.current.count = cnt[6]; busRef.current.instanceMatrix.needsUpdate = true }
+    const P = parts.current
+    if (P.autoBody) { P.autoBody.count = cnt[5]; P.autoRoof!.count = cnt[5]; P.autoGlass!.count = cnt[5]; P.autoWheel!.count = cnt[5] * 3 }
+    if (P.busBody) { P.busBody.count = cnt[6]; P.busGlass!.count = cnt[6] * 2; P.busWheel!.count = cnt[6] * 4 }
+    for (const k of Object.keys(P)) if (P[k]) P[k]!.instanceMatrix.needsUpdate = true
   })
   return (
     <group>
       {models.map((mm, mi) => <instancedMesh key={mi} ref={(r) => { refs.current[mi] = r }} args={[mm.geo, mm.mat, MAXV]} frustumCulled={false} castShadow />)}
-      <instancedMesh ref={autoRef} args={[boxGeo, autoMat, MAXV]} frustumCulled={false} castShadow />
-      <instancedMesh ref={busRef} args={[boxGeo, busMat, MAXV]} frustumCulled={false} castShadow />
+      <instancedMesh ref={(r) => { parts.current.autoBody = r }} args={[boxGeo, autoMat, MAXV]} frustumCulled={false} castShadow />
+      <instancedMesh ref={(r) => { parts.current.autoRoof = r }} args={[boxGeo, roofMat, MAXV]} frustumCulled={false} castShadow />
+      <instancedMesh ref={(r) => { parts.current.autoGlass = r }} args={[boxGeo, glassMat, MAXV]} frustumCulled={false} />
+      <instancedMesh ref={(r) => { parts.current.autoWheel = r }} args={[wheelGeo, wheelMat, MAXV * 3]} frustumCulled={false} />
+      <instancedMesh ref={(r) => { parts.current.busBody = r }} args={[boxGeo, busMat, MAXV]} frustumCulled={false} castShadow />
+      <instancedMesh ref={(r) => { parts.current.busGlass = r }} args={[boxGeo, glassMat, MAXV * 2]} frustumCulled={false} />
+      <instancedMesh ref={(r) => { parts.current.busWheel = r }} args={[wheelGeo, wheelMat, MAXV * 4]} frustumCulled={false} />
     </group>
   )
 }
