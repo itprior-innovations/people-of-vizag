@@ -388,6 +388,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
     // Rooftop water tanks: the uniform flat tops read as unfinished; a dark tank
     // on ~45% of taller roofs (nearest 220 to the spawn) breaks the silhouette.
     const tankG: THREE.BufferGeometry[] = []
+    const paraG: THREE.BufferGeometry[] = []
     {
       const tall = data.BUILDINGS.filter((b) => b.h >= 6)
         .map((b, i) => ({ b, i, d: Math.hypot((b.bb[0] + b.bb[1]) / 2 - data.spawn[0], (b.bb[2] + b.bb[3]) / 2 - data.spawn[1]) }))
@@ -406,6 +407,19 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
         const tank = new THREE.CylinderGeometry(r, r, 1.2, 10)
         tank.translate(tx, b.h + 0.6, tz)
         tankG.push(tank)
+      }
+      // Parapets: a thin raised rim along each roof edge sharpens the flat tops.
+      for (const { b } of tall) {
+        for (let k = 0; k < b.p.length; k++) {
+          const q = b.p[k]
+          const w = b.p[(k + 1) % b.p.length]
+          const L = Math.hypot(w[0] - q[0], w[1] - q[1])
+          if (L < 0.6) continue
+          const box = new THREE.BoxGeometry(L, 0.55, 0.3)
+          box.rotateY(-Math.atan2(w[1] - q[1], w[0] - q[0]))
+          box.translate((q[0] + w[0]) / 2, b.h + 0.28, (q[1] + w[1]) / 2)
+          paraG.push(box)
+        }
       }
     }
     const join = (arr: THREE.BufferGeometry[]) => {
@@ -448,6 +462,8 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       awnMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }),
       tanks: merged(tankG),
       tankMat: new THREE.MeshStandardMaterial({ color: '#2B2B33', roughness: 0.7 }),
+      paras: merged(paraG),
+      paraMat: new THREE.MeshStandardMaterial({ color: '#8A887F', roughness: 0.95 }),
       wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })),
       roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
     }
@@ -470,6 +486,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
       <mesh geometry={g.awnings} material={g.awnMat} castShadow />
       <mesh geometry={g.tanks} material={g.tankMat} castShadow />
+      <mesh geometry={g.paras} material={g.paraMat} castShadow />
       <Portal pose={portal} />
     </>
   )
