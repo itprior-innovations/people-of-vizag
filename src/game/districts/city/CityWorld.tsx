@@ -199,20 +199,37 @@ function TileTrees({ list }: { list: { x: number; z: number; s: number; palm: bo
 
 /** Name boards from OSM name tags (real shop/brand names as mapped). Nearest 10 named buildings per tile. */
 const signCache = new Map<string, THREE.CanvasTexture>()
-function signTex(t: string) {
-  let tx = signCache.get(t)
+function signTex(t: string, logoSrc?: string) {
+  const key = logoSrc ? `${t}|${logoSrc}` : t
+  let tx = signCache.get(key)
   if (tx) return tx
   const c = document.createElement('canvas')
   c.width = 512; c.height = 96
   const g = c.getContext('2d')!
-  g.fillStyle = '#1B2236'; g.fillRect(0, 0, 512, 96)
-  g.fillStyle = '#F5B82E'; g.fillRect(0, 88, 512, 8)
-  const fs = t.length > 30 ? 26 : t.length > 20 ? 32 : t.length > 14 ? 38 : 44
-  g.fillStyle = '#FFFFFF'; g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.fillText(t.toUpperCase(), 256, 44, 496)
+  const draw = (img?: HTMLImageElement) => {
+    g.fillStyle = '#1B2236'; g.fillRect(0, 0, 512, 96)
+    g.fillStyle = '#F5B82E'; g.fillRect(0, 88, 512, 8)
+    let tx0 = 256, tw = 496, align: CanvasTextAlign = 'center'
+    if (img) {
+      // real logo (verified source) on a white chip at the left, name beside it
+      g.fillStyle = '#FFFFFF'; g.beginPath(); g.roundRect(8, 10, 76, 76, 10); g.fill()
+      const sc = Math.min(64 / img.width, 64 / img.height)
+      g.drawImage(img, 46 - (img.width * sc) / 2, 48 - (img.height * sc) / 2, img.width * sc, img.height * sc)
+      tx0 = 96; tw = 404; align = 'left'
+    }
+    const fs = t.length > 30 ? 26 : t.length > 20 ? 32 : t.length > 14 ? 38 : 44
+    g.fillStyle = '#FFFFFF'; g.font = `bold ${fs}px sans-serif`; g.textAlign = align; g.textBaseline = 'middle'
+    g.fillText(t.toUpperCase(), align === 'left' ? tx0 : 256, 44, tw)
+  }
+  draw()
   tx = new THREE.CanvasTexture(c)
   tx.colorSpace = THREE.SRGBColorSpace
-  signCache.set(t, tx)
+  if (logoSrc) {
+    const img = new Image()
+    img.onload = () => { draw(img); tx!.needsUpdate = true }
+    img.src = withBasePath(`/${logoSrc}`)
+  }
+  signCache.set(key, tx)
   return tx
 }
 function TileSigns({ list }: { list: { x: number; z: number; y: number; t: string }[] }) {
@@ -292,11 +309,15 @@ function LandmarkBoards() {
 type Shop = { n: string; k: string; x: number; z: number }
 let shopCache: Promise<Shop[]> | null = null
 const loadShops = () => (shopCache ??= fetch(withBasePath('/shops_jagadamba.json')).then((r) => (r.ok ? r.json() : [])).catch(() => []))
+type LogoMap = Record<string, { src: string }>
+let logoCache: Promise<LogoMap> | null = null
+const loadLogos = () => (logoCache ??= fetch(withBasePath('/logos.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({})))
 function ShopBoards() {
   const [all, setAll] = useState<Shop[]>([])
   const [near, setNear] = useState<Shop[]>([])
+  const [logos, setLogos] = useState<LogoMap>({})
   const sprites = useRef<(THREE.Sprite | null)[]>([])
-  useEffect(() => { loadShops().then(setAll) }, [])
+  useEffect(() => { loadShops().then(setAll); loadLogos().then(setLogos) }, [])
   useFrame(() => {
     if (!player.pos || !all.length) return
     const px = player.pos.x, pz = player.pos.z
@@ -326,7 +347,7 @@ function ShopBoards() {
             <cylinderGeometry args={[0.06, 0.09, 3.2, 6]} />
           </mesh>
           <sprite ref={(r) => { sprites.current[i] = r }} position={[0, 3.4, 0]} scale={[5.5, 1.05, 1]} renderOrder={9}>
-            <spriteMaterial map={signTex(q.n.split(';')[0].trim().slice(0, 30))} depthWrite={false} />
+            <spriteMaterial map={signTex(q.n.split(';')[0].trim().slice(0, 30), logos[q.n]?.src)} depthWrite={false} />
           </sprite>
         </group>
       ))}
