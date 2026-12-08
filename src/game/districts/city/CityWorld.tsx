@@ -483,12 +483,17 @@ function lampList(d: TileJson) {
 /** Traffic signals at junction arms (street-view pass): pole + head + cycling R/A/G. */
 const sigPole = new THREE.CylinderGeometry(0.07, 0.09, 4.6, 8)
 const sigHead = new THREE.BoxGeometry(0.34, 1.05, 0.24)
-const sigLamp = new THREE.SphereGeometry(0.1, 10, 8)
+const sigLamp = new THREE.SphereGeometry(0.13, 10, 8)
 const sigPoleMat = new THREE.MeshStandardMaterial({ color: '#3A3D42', roughness: 0.6, metalness: 0.4 })
 const sigHeadMat = new THREE.MeshStandardMaterial({ color: '#16181C', roughness: 0.5 })
 const sigRed = new THREE.MeshStandardMaterial({ color: '#3B0F0C', emissive: '#FF2A1E', emissiveIntensity: 0.05 })
 const sigAmb = new THREE.MeshStandardMaterial({ color: '#3B2C0C', emissive: '#FFB51E', emissiveIntensity: 0.05 })
 const sigGrn = new THREE.MeshStandardMaterial({ color: '#0C3B18', emissive: '#27E05A', emissiveIntensity: 0.05 })
+// Additive halos around the active lamp so a signal reads from a street away, day and night.
+const sigGlowGeo = new THREE.SphereGeometry(0.3, 10, 8)
+const sigGlowR = new THREE.MeshBasicMaterial({ color: '#FF2A1E', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+const sigGlowA = new THREE.MeshBasicMaterial({ color: '#FFB51E', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+const sigGlowG = new THREE.MeshBasicMaterial({ color: '#27E05A', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
 function TileSignals({ d }: { d: Junction[] }) {
   const posts: { x: number; z: number; ry: number }[] = []
   for (const nd of d) for (const a of nd.arms) {
@@ -503,6 +508,10 @@ function TileSignals({ d }: { d: Junction[] }) {
     sigGrn.emissiveIntensity = t < 5 ? 2.4 : 0.05
     sigAmb.emissiveIntensity = t >= 5 && t < 6.5 ? 2.4 : 0.05
     sigRed.emissiveIntensity = t >= 6.5 ? 2.4 : 0.05
+    const glow = (on: boolean) => (on ? 0.35 + lights.value * 0.5 : 0)
+    sigGlowG.opacity = glow(t < 5)
+    sigGlowA.opacity = glow(t >= 5 && t < 6.5)
+    sigGlowR.opacity = glow(t >= 6.5)
   })
   const set = (kind: 'pole' | 'head' | 'r' | 'a' | 'g') => (m: THREE.InstancedMesh | null) => {
     if (!m) return
@@ -528,6 +537,9 @@ function TileSignals({ d }: { d: Junction[] }) {
       <instancedMesh ref={set('r')} args={[sigLamp, sigRed, posts.length]} frustumCulled={false} />
       <instancedMesh ref={set('a')} args={[sigLamp, sigAmb, posts.length]} frustumCulled={false} />
       <instancedMesh ref={set('g')} args={[sigLamp, sigGrn, posts.length]} frustumCulled={false} />
+      <instancedMesh ref={set('r')} args={[sigGlowGeo, sigGlowR, posts.length]} frustumCulled={false} />
+      <instancedMesh ref={set('a')} args={[sigGlowGeo, sigGlowA, posts.length]} frustumCulled={false} />
+      <instancedMesh ref={set('g')} args={[sigGlowGeo, sigGlowG, posts.length]} frustumCulled={false} />
     </>
   )
 }
