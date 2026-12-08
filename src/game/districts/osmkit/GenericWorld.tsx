@@ -14,6 +14,9 @@ import { player } from '../../people/bodies'
 /** Walker hair-cap colours (dark, natural). */
 const HAIR = ['#15130F', '#241A12', '#30221A', '#0E0E10']
 
+/** Saree/long-skirt tones for the women walkers. */
+const SAREE = ['#C22E5B', '#7A3FA0', '#D9702A', '#2E8B8B', '#C9A227', '#3F6FBF']
+
 /** Dashed centre line and roadside tree positions along the bigger roads. */
 function streetKit(data: DistrictData) {
   const dashes: V2[][] = []
@@ -138,7 +141,7 @@ function Traffic({ data }: { data: DistrictData }) {
 
 /** Generic local pedestrians walking footpath edges near the spawn. Not real people: low-poly figures (shirt, trousers, head) with a leg swing. */
 function Walkers({ data }: { data: DistrictData }) {
-  const refs = { torso: useRef<THREE.InstancedMesh>(null), head: useRef<THREE.InstancedMesh>(null), hair: useRef<THREE.InstancedMesh>(null), legA: useRef<THREE.InstancedMesh>(null), legB: useRef<THREE.InstancedMesh>(null) }
+  const refs = { torso: useRef<THREE.InstancedMesh>(null), head: useRef<THREE.InstancedMesh>(null), hair: useRef<THREE.InstancedMesh>(null), legA: useRef<THREE.InstancedMesh>(null), legB: useRef<THREE.InstancedMesh>(null), skirt: useRef<THREE.InstancedMesh>(null) }
   const sim = useMemo(() => {
     const near = (q: V2) => Math.hypot(q[0] - data.spawn[0], q[1] - data.spawn[1]) < 260
     const roads = data.roads.filter((r) => r.p.length > 1 && r.p.some(near)).map((r) => {
@@ -156,9 +159,9 @@ function Walkers({ data }: { data: DistrictData }) {
       const close = i < 38
       const r = close ? roads[i % Math.min(roads.length, 6)] : roads[(i * 11) % roads.length]
       const s0v = close ? Math.max(0, Math.min(r.len, r.at + ((i * 13) % 50) - 25)) : (((i * 53) % 1000) / 1000) * r.len
-      return { r: r as { p: V2[]; w: number; cum: number[]; len: number; bd: number; at: number }, sh: shirts[i % shirts.length], pa: pants[(i * 3) % pants.length], sk: skins[(i * 7) % skins.length], s: s0v, dir: i % 2 ? 1 : -1, sp: 1.0 + ((i * 7) % 10) / 14, h: 0.92 + ((i * 3) % 6) / 40, ph: i * 1.7, side: i % 3 === 0 ? -1 : 1 }
+      return { r: r as { p: V2[]; w: number; cum: number[]; len: number; bd: number; at: number }, sh: shirts[i % shirts.length], pa: pants[(i * 3) % pants.length], sk: skins[(i * 7) % skins.length], s: s0v, dir: i % 2 ? 1 : -1, sp: 1.0 + ((i * 7) % 10) / 14, h: 0.92 + ((i * 3) % 6) / 40, ph: i * 1.7, side: i % 3 === 0 ? -1 : 1, skirt: i % 5 < 2 }
     }) : []
-    return { v, torso: new THREE.BoxGeometry(0.42, 0.62, 0.24), head: new THREE.SphereGeometry(0.13, 10, 8), hair: new THREE.SphereGeometry(0.14, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18) }
+    return { v, torso: new THREE.BoxGeometry(0.42, 0.62, 0.24), head: new THREE.SphereGeometry(0.13, 10, 8), hair: new THREE.SphereGeometry(0.14, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), leg: new THREE.BoxGeometry(0.16, 0.8, 0.18), skirt: new THREE.ConeGeometry(0.26, 0.85, 10) }
   }, [data])
   const d = useMemo(() => new THREE.Object3D(), [])
   const col = useMemo(() => new THREE.Color(), [])
@@ -171,8 +174,9 @@ function Walkers({ data }: { data: DistrictData }) {
       refs.legA.current?.setColorAt(i, col.set(a.pa))
       refs.legB.current?.setColorAt(i, col.set(a.pa))
       refs.hair.current?.setColorAt(i, col.set(HAIR[i % HAIR.length]))
+      refs.skirt.current?.setColorAt(i, col.set(SAREE[i % SAREE.length]))
     })
-    ;[refs.torso, refs.head, refs.hair, refs.legA, refs.legB].forEach((r) => { if (r.current?.instanceColor) r.current.instanceColor.needsUpdate = true })
+    ;[refs.torso, refs.head, refs.hair, refs.legA, refs.legB, refs.skirt].forEach((r) => { if (r.current?.instanceColor) r.current.instanceColor.needsUpdate = true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sim])
   const anchor = useRef({ x: 0, z: 0, done: false })
@@ -221,8 +225,13 @@ function Walkers({ data }: { data: DistrictData }) {
       d.position.set(px, 0.8 * sc + 0.62 * sc + 0.16 * sc, pz); d.updateMatrix(); refs.head.current?.setMatrixAt(i, d.matrix)
       // hair cap on the crown
       d.position.set(px, 0.8 * sc + 0.62 * sc + 0.16 * sc + 0.03 * sc, pz); d.updateMatrix(); refs.hair.current?.setMatrixAt(i, d.matrix)
-      // legs swing about the hip
+      // legs swing about the hip (hidden under a skirt)
       for (const [k, ref] of [[1, refs.legA], [-1, refs.legB]] as const) {
+        if (a.skirt) {
+          d.position.set(px, -10, pz); d.scale.set(0.001, 0.001, 0.001); d.updateMatrix()
+          ref.current?.setMatrixAt(i, d.matrix)
+          continue
+        }
         tm.qx.setFromAxisAngle(new THREE.Vector3(1, 0, 0), swing * k)
         d.quaternion.copy(tm.q).multiply(tm.qx)
         const hip = new THREE.Vector3(0.1 * k * sc, 0.8 * sc, 0)
@@ -233,8 +242,19 @@ function Walkers({ data }: { data: DistrictData }) {
         d.updateMatrix()
         ref.current?.setMatrixAt(i, d.matrix)
       }
+      // skirt (saree): sways gently, hidden for trouser walkers
+      if (a.skirt) {
+        tm.qx.setFromAxisAngle(new THREE.Vector3(1, 0, 0), swing * 0.18)
+        d.quaternion.copy(tm.q).multiply(tm.qx)
+        d.position.set(px, 0.8 * sc - 0.42 * sc, pz)
+        d.scale.set(sc, sc, sc)
+      } else {
+        d.position.set(px, -10, pz)
+        d.scale.set(0.001, 0.001, 0.001)
+      }
+      d.updateMatrix(); refs.skirt.current?.setMatrixAt(i, d.matrix)
     })
-    ;[refs.torso, refs.head, refs.legA, refs.legB].forEach((r) => { if (r.current) r.current.instanceMatrix.needsUpdate = true })
+    ;[refs.torso, refs.head, refs.hair, refs.legA, refs.legB, refs.skirt].forEach((r) => { if (r.current) r.current.instanceMatrix.needsUpdate = true })
   })
   if (!sim.v.length) return null
   const n = sim.v.length
@@ -245,6 +265,7 @@ function Walkers({ data }: { data: DistrictData }) {
       <instancedMesh ref={refs.hair} args={[sim.hair, mat, n]} frustumCulled={false} castShadow />
       <instancedMesh ref={refs.legA} args={[sim.leg, mat, n]} frustumCulled={false} castShadow />
       <instancedMesh ref={refs.legB} args={[sim.leg, mat, n]} frustumCulled={false} castShadow />
+      <instancedMesh ref={refs.skirt} args={[sim.skirt, mat, n]} frustumCulled={false} castShadow />
     </group>
   )
 }
