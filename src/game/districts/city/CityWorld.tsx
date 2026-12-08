@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { poly, ribbon, merged, texFlat, windowTex, wallPlaster } from '../osmkit/kit'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
+import { lights } from '../../materials'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { active } from '../active'
 import type { AABB } from '../../layout'
@@ -385,6 +386,7 @@ function lampList(d: TileJson) {
   return out.slice(0, 120)
 }
 function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
+  useFrame(() => { headMat.emissiveIntensity = lights.value * 3.4 })
   const set = (kind: 'p' | 'h') => (m: THREE.InstancedMesh | null) => {
     if (!m) return
     const o = new THREE.Object3D()
@@ -705,6 +707,29 @@ function loadTile(key: string): Promise<TileJson | null> {
 }
 
 const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 }))
+// NIGHT WINDOWS: the same shared lights value as the lamps (lighting sets it from the clock).
+// vMapUv is in metres (windowTex repeats every 3.2m), so each 3.2m cell is one room: ~38% lit,
+// warm bulbs or white tube light, only the window glass of the texture emits.
+{
+  const prev = sideMat.onBeforeCompile as (sh: never, r: unknown) => void
+  sideMat.onBeforeCompile = (sh, r) => {
+    prev(sh as never, r)
+    sh.uniforms.uLights = lights
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uLights;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+{
+  vec2 cell = floor(vMapUv / 3.2);
+  vec2 f = fract(vMapUv / 3.2);
+  float inWin = step(0.27, f.x) * step(f.x, 0.73) * step(0.31, f.y) * step(f.y, 0.80);
+  float hsh = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+  float lit = step(0.62, hsh);
+  vec3 room = mix(vec3(1.0, 0.76, 0.48) * 1.3, vec3(0.89, 0.93, 0.94) * 1.05, step(0.82, hsh));
+  totalEmissiveRadiance += room * (inWin * lit) * uLights;
+}`)
+  }
+  sideMat.customProgramCacheKey = () => 'osm-night-windows'
+}
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
 const markMat = new THREE.MeshStandardMaterial({ color: '#E9E6DA', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
 const roadMat = texFlat('asphalt_02', '#8A8C90', 4, 5)
