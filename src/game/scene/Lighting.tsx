@@ -81,10 +81,8 @@ export function Lighting() {
       if (scene.background instanceof THREE.Color) scene.background.set(l.fog)
     }
     const playing = SHADOWS !== 'static' && useGame.getState().phase !== 'intro' && player.pos
-    // widen the box as the sun drops: a low sun squeezes the frustum's vertical
-    // coverage (extent * sun elevation), clipping buildings out of the shadow map
-    const want = playing ? Math.min(90, 34 / Math.max(SUN_DIR.y, 0.38)) : 62
-    if (Math.abs(want - extent.current) > 0.5) {
+    const want = playing ? 34 : 62
+    if (want !== extent.current) {
       extent.current = want
       const cam = s.shadow.camera
       cam.left = cam.bottom = -want
