@@ -377,6 +377,7 @@ function Vehicles() {
         busRef.current?.setMatrixAt(cnt[6]++, o.matrix)
       }
     }
+    ;(window as any).__vdbg = { reg: roadReg.size, sim: sim.current.length, cnt: cnt.join(','), px: Math.round(px), pz: Math.round(pz) }
     refs.current.forEach((m, k) => { if (m) { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true } })
     if (autoRef.current) { autoRef.current.count = cnt[5]; autoRef.current.instanceMatrix.needsUpdate = true }
     if (busRef.current) { busRef.current.count = cnt[6]; busRef.current.instanceMatrix.needsUpdate = true }
