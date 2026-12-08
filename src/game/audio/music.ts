@@ -1,5 +1,6 @@
 import { audioCtx, emitter, moveEmitter, mtof, noise, out, replaceSlot, type Emitter } from './engine'
 import { active } from '../districts/active'
+import { ride } from '../ride'
 import { MOTIF } from './sfx'
 
 // Generative lofi hip-hop, synthesized live — 100% original, no samples, no
@@ -11,8 +12,9 @@ import { MOTIF } from './sfx'
 //         create  — no kick/snare, soft rim + keys (become visible)
 //         explore — the beat leaks from the darshini's radio; the street stays
 //                   mostly city sound, with sparse quiet keys (§20 silence matters)
+//         drive   — GTA-style: the full beat while you are on the bike or in the car
 
-export type MusicMode = 'off' | 'title' | 'create' | 'explore'
+export type MusicMode = 'off' | 'title' | 'create' | 'explore' | 'drive'
 
 const BPM = 84
 const S16 = 60 / BPM / 4
@@ -371,6 +373,19 @@ function scheduleStep(i: number, t: number) {
 function tick() {
   const c = audioCtx()
   if (!c || mode === 'off') return
+  // Driving flips explore <-> drive (the car/bike radio) without restarting the beat
+  if (mode === 'explore' || mode === 'drive') {
+    const want: MusicMode = ride.mounted ? 'drive' : 'explore'
+    if (want !== applied) {
+      applied = want
+      mode = want
+      const L = LEVELS[want]
+      const t = c.currentTime
+      g.global.gain.setTargetAtTime(L.global, t, 0.4)
+      g.radio.gain.setTargetAtTime(want === 'explore' && active.def.radio ? L.radio : 0, t, 0.4)
+      g.crackle.gain.setTargetAtTime(L.crackle * 0.6, t, 0.3)
+    }
+  }
   if (next < c.currentTime - 0.2) next = c.currentTime + 0.05
   while (next < c.currentTime + 0.15) {
     scheduleStep(step, next)
@@ -384,7 +399,10 @@ const LEVELS: Record<MusicMode, { global: number; radio: number; crackle: number
   title: { global: 1, radio: 0, crackle: 0.9, drums: 1 },
   create: { global: 0.75, radio: 0, crackle: 0.6, drums: 0.8 },
   explore: { global: 0.08, radio: 1.5, crackle: 0, drums: 1 },
+  drive: { global: 0.7, radio: 0, crackle: 0.5, drums: 1 },
 }
+
+let applied: MusicMode | '' = ''
 
 export function setMusicMode(m: MusicMode) {
   const c = audioCtx()
@@ -392,6 +410,7 @@ export function setMusicMode(m: MusicMode) {
   if (!built) build()
   const was = mode
   mode = m
+  applied = m
   const L = LEVELS[m]
   const t = c.currentTime
   g.global.gain.setTargetAtTime(L.global, t, 0.6)
