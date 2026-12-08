@@ -519,8 +519,8 @@ function Vehicles() {
       lit headlights and red taillights; local Z is the car's forward axis. */
   const carParts = (i: number) => {
     put('carGlass', i, 0, 0.92, -0.15, 2.02, 0.4, 1.7)
-    put('carLightF', i * 2, 0.62, 0.55, 2.05, 0.3, 0.16, 0.14)
-    put('carLightF', i * 2 + 1, -0.62, 0.55, 2.05, 0.3, 0.16, 0.14)
+    put('carLightF', i * 2, 0.62, 0.5, 2.17, 0.3, 0.14, 0.1)
+    put('carLightF', i * 2 + 1, -0.62, 0.5, 2.17, 0.3, 0.14, 0.1)
     put('carLightR', i * 2, 0.62, 0.6, -2.05, 0.3, 0.16, 0.14)
     put('carLightR', i * 2 + 1, -0.62, 0.6, -2.05, 0.3, 0.16, 0.14)
   }
