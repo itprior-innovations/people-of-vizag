@@ -3,7 +3,7 @@ import { C } from '@/lib/palette'
 // The districts of the city (CLAUDE.md Phase 6). Built one at a time —
 // unbuilt districts show as "coming soon" at the portal.
 
-export type DistrictId = 'koramangala' | 'hsr' | 'bellandur' | 'whitefield' | 'domlur' | 'rkbeach' | 'jagadamba' | 'rushikonda' | 'araku' | 'mvpcolony' | 'siripuram' | 'dwarakanagar' | 'gajuwaka' | 'simhachalam'
+export type DistrictId = 'koramangala' | 'hsr' | 'bellandur' | 'whitefield' | 'domlur' | 'rkbeach' | 'jagadamba' | 'rushikonda' | 'araku' | 'mvpcolony' | 'siripuram' | 'dwarakanagar' | 'gajuwaka' | 'simhachalam' | 'cityvizag'
 
 export type DistrictInfo = {
   id: DistrictId
@@ -25,6 +25,7 @@ export const DISTRICTS: DistrictInfo[] = [
   { id: 'siripuram', name: 'Siripuram', title: 'SIRIPURAM', kn: 'సిరిపురం', identity: 'Central · Institutions', accent: '#6A4A8A', built: true },
   { id: 'dwarakanagar', name: 'Dwaraka Nagar', title: 'DWARAKA NAGAR', kn: 'ద్వారకా నగర్', identity: 'Commercial · Old city centre', accent: '#2E7EA6', built: true },
   { id: 'gajuwaka', name: 'Gajuwaka', title: 'GAJUWAKA', kn: 'గాజువాక', identity: 'Western suburb · Markets', accent: '#9A6B2E', built: true },
+  { id: 'cityvizag', name: 'Vizag City', title: 'VISAKHAPATNAM', kn: 'విశాఖపట్నం', identity: 'Whole city · every OSM street', accent: '#B03A2E', built: true },
   { id: 'simhachalam', name: 'Simhachalam', title: 'SIMHACHALAM', kn: 'సింహాచలం', identity: 'Hill temple district', accent: '#C2570A', built: true },
 ]
 
