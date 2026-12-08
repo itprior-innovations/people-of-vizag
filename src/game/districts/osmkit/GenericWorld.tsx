@@ -332,6 +332,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
     // Awnings: slanted canvas strips on the longest edge of OSM commercial buildings
     // (building=commercial only, nearest 140 to the spawn). Deterministic colours.
     const awnG: THREE.BufferGeometry[] = []
+    const shopG: THREE.BufferGeometry[] = []
     const AWN = ['#C8402A', '#2F5D8C', '#3F8F6B', '#D9783A', '#E3B341', '#7A9CC6']
     const commercial = data.BUILDINGS.filter((b) => b.t === 'commercial' && b.h >= 3.4)
       .map((b, i) => ({ b, i, d: Math.hypot((b.bb[0] + b.bb[1]) / 2 - data.spawn[0], (b.bb[2] + b.bb[3]) / 2 - data.spawn[1]) }))
@@ -391,6 +392,28 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(S * 12), 2))
       geo.setAttribute('color', new THREE.BufferAttribute(cols, 3))
       awnG.push(geo)
+      // shopfront band: solid-coloured ground floor just outside the wall line
+      const SHOP = ['#B84A39', '#33608C', '#3E7D5E', '#C77A35', '#D9C9A8', '#5E5480']
+      const sc = new THREE.Color(SHOP[i % SHOP.length])
+      for (let k = 0; k < b.p.length; k++) {
+        const e0 = b.p[k]
+        const e1 = b.p[(k + 1) % b.p.length]
+        const L = Math.hypot(e1[0] - e0[0], e1[1] - e0[1])
+        if (L < 0.6) continue
+        let bnx = -(e1[1] - e0[1]) / L
+        let bnz = (e1[0] - e0[0]) / L
+        const emx = (e0[0] + e1[0]) / 2
+        const emz = (e0[1] + e1[1]) / 2
+        if ((emx - cx) * bnx + (emz - cz) * bnz < 0) { bnx = -bnx; bnz = -bnz }
+        const band = new THREE.BoxGeometry(L, 3.0, 0.12)
+        band.rotateY(-Math.atan2(e1[1] - e0[1], e1[0] - e0[0]))
+        band.translate(emx + bnx * 0.07, 1.5, emz + bnz * 0.07)
+        const bc = new Float32Array(band.getAttribute('position').count * 3)
+        for (let m = 0; m < bc.length / 3; m++) bc.set([sc.r, sc.g, sc.b], m * 3)
+        band.setAttribute('color', new THREE.BufferAttribute(bc, 3))
+        band.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((bc.length / 3) * 2), 2))
+        shopG.push(band)
+      }
     }
     // Rooftop water tanks: the uniform flat tops read as unfinished; a dark tank
     // on ~45% of taller roofs (nearest 220 to the spawn) breaks the silhouette.
@@ -467,6 +490,8 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       roofs: join(roofG),
       awnings: join(awnG),
       awnMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }),
+      shops: join(shopG),
+      shopMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
       tanks: merged(tankG),
       tankMat: new THREE.MeshStandardMaterial({ color: '#2B2B33', roughness: 0.7 }),
       paras: merged(paraG),
@@ -492,6 +517,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
       <mesh geometry={g.awnings} material={g.awnMat} castShadow />
+      <mesh geometry={g.shops} material={g.shopMat} />
       <mesh geometry={g.tanks} material={g.tankMat} castShadow />
       <mesh geometry={g.paras} material={g.paraMat} castShadow />
       <Portal pose={portal} />
