@@ -142,6 +142,7 @@ function Traffic({ data }: { data: DistrictData }) {
 /** Moving cars: real CC0 KayKit city car models (sedan, hatchback, station wagon, taxi, police) as instanced meshes, one draw per model. */
 const CAR_MODELS = ['car_sedan', 'car_hatchback', 'car_stationwagon', 'car_taxi', 'car_police']
 const withBasePath = (f: string) => (process.env.NEXT_PUBLIC_BASE_PATH || '') + f
+const CAR_URLS = CAR_MODELS.map((m) => withBasePath(`/models/vehicles/${m}.gltf`))
 function carGeometry(scene: THREE.Group) {
   const geos: THREE.BufferGeometry[] = []
   scene.updateMatrixWorld(true)
@@ -164,7 +165,7 @@ function carGeometry(scene: THREE.Group) {
   return merged
 }
 function TrafficCars({ data }: { data: DistrictData }) {
-  const gltfs = useGLTF(CAR_MODELS.map((m) => withBasePath(`/models/vehicles/${m}.gltf`)))
+  const gltfs = useGLTF(CAR_URLS)
   const refs = useRef<(THREE.InstancedMesh | null)[]>([])
   const sim = useMemo(() => {
     const roads = data.roads.filter((r) => ['primary', 'secondary', 'tertiary'].includes(r.k) && r.p.length > 1).map((r) => {
