@@ -771,8 +771,8 @@ function RideBike() {
     if (!g || !player.pos) return
     // park the bike once, on the pavement beside spawn
     if (!ride.placed) {
-      ride.px = active.def.spawn.x + 4.2
-      ride.pz = active.def.spawn.z + 2.6
+      ride.px = active.def.spawn.x + 2.8
+      ride.pz = active.def.spawn.z + 1.6
       ride.h = active.def.spawn.face
       ride.placed = true
     }
@@ -805,7 +805,7 @@ function RideBike() {
       const d = Math.hypot(player.pos.x - ride.px, player.pos.z - ride.pz)
       promptRide.visible = d < 5
       promptOff.visible = false
-      if (fEdge && d < 3) {
+      if (fEdge && d < 3.5) {
         ride.mounted = true
         ride.h = player.facing
         ride.v = 0
