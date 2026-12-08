@@ -1299,6 +1299,10 @@
   {
    "n": "Yvr Agency (IOCL)",
    "w": false
+  },
+  {
+   "n": "SSquare Salon - Maddilapalem",
+   "w": false
   }
  ],
  "gajuwaka": [
@@ -2565,6 +2569,18 @@
   {
    "n": "Zudio - Abhiram TS Imperio",
    "w": true
+  },
+  {
+   "n": "Green Trends Unisex Salon - Gajuwaka",
+   "w": false
+  },
+  {
+   "n": "Naturals Unisex Salon - Kurmannapalem",
+   "w": false
+  },
+  {
+   "n": "Lakme Salon - Kurmannapalem",
+   "w": false
   }
  ],
  "jagadamba": [
@@ -3551,6 +3567,10 @@
   {
    "n": "Wow! Momo - Chitralaya Mall",
    "w": false
+  },
+  {
+   "n": "Kapils Salon - Inorbit Mall",
+   "w": false
   }
  ],
  "dwarakanagar": [
@@ -4501,6 +4521,22 @@
   {
    "n": "AB's - Absolute Barbecues",
    "w": false
+  },
+  {
+   "n": "Green Trends Unisex Salon - Seethammadhara",
+   "w": false
+  },
+  {
+   "n": "Lakme Salon - Seethammadhara",
+   "w": false
+  },
+  {
+   "n": "Splash Beauty Lounge - Asilmetta",
+   "w": false
+  },
+  {
+   "n": "ABS Fitness Gym - Seethammadhara",
+   "w": false
   }
  ],
  "siripuram": [
@@ -5263,6 +5299,18 @@
   {
    "n": "Zudio - Vizag (WS)",
    "w": true
+  },
+  {
+   "n": "Juice Salon - Siripuram",
+   "w": false
+  },
+  {
+   "n": "Well Groom Saloon - Siripuram",
+   "w": false
+  },
+  {
+   "n": "Bonchic Salon - Siripuram",
+   "w": false
   }
  ],
  "simhachalam": [
@@ -5865,6 +5913,10 @@
   {
    "n": "Yellapuvanipalem B.O",
    "w": false
+  },
+  {
+   "n": "Green Trends Unisex Hair & Style Salon - Madhavadhara",
+   "w": false
   }
  ],
  "araku": [
@@ -6348,6 +6400,18 @@
   },
   {
    "n": "Yendada B.O",
+   "w": false
+  },
+  {
+   "n": "Naturals Salon - Madhurawada",
+   "w": false
+  },
+  {
+   "n": "Splash Beauty Lounge - Madhurawada",
+   "w": false
+  },
+  {
+   "n": "MM Fitness Zone - Rushikonda",
    "w": false
   }
  ],
