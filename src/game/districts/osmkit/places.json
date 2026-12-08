@@ -1405,6 +1405,31 @@
    "n": "Smile & Shine Dental - MVP Colony Sector 1",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Partha Dental - MVP Double Road",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Sri Satya Dental Hospital - MVP Colony Sector 4",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Apple Dental Vizag - MVP Colony",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Ravi's Dental Care & Implant Centre - MVP Colony",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Suraksha Dental Clinic - MVP Double Road",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "gajuwaka": [
@@ -2707,6 +2732,11 @@
   },
   {
    "n": "V Dental Clinic - Old Gajuwaka",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Partha Dental - Gajuwaka",
    "w": false,
    "c": "clinic"
   }
@@ -4789,6 +4819,31 @@
    "n": "Invodent International Dental Care - Siripuram",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Smile Care Super Speciality Dental Hospital - Kancharapalem",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Dentie MultiSpecialty Dental Hospital - Ramatalkies",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "DENTCITY Dental Hospitals - Dwaraka Nagar",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Smile Care Dental Hospital - Seethammadhara",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Smile Vizag Dental - Seethammadhara",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "siripuram": [
@@ -5615,6 +5670,11 @@
    "n": "Vasan Eye Care Hospital - Ram Nagar",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "AP Superspeciality (APSS) Dental Hospital - Daspalla Hills",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "simhachalam": [
@@ -6257,6 +6317,21 @@
    "n": "Krupavathi Multi Specialty Dental - Gopalapatnam",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Clove Dental - NAD X Road",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Partha Dental - NAD Junction",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Partha Dental - Murali Nagar",
+   "w": false,
+   "c": "clinic"
   }
  ],
  "araku": [
@@ -6780,6 +6855,21 @@
   },
   {
    "n": "Malthamba Dental Hospital - PM Palem",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Partha Dental - Madhurawada",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "DENTCITY Dental Hospitals - Yendada",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Iconic Dental Hospital - Madhurawada",
    "w": false,
    "c": "clinic"
   }
