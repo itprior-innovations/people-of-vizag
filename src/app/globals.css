@@ -826,7 +826,7 @@ body:has(.minimap-wrap) .osm-credit {
 
 .minimap-credit {
   pointer-events: auto;
-  max-width: 132px;
+  max-width: 118px;
   font-size: 8px;
   line-height: 1.35;
   opacity: 0.55;

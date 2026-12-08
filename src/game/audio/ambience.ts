@@ -1,5 +1,6 @@
 import { audioCtx, emitter, env, noiseSource, out, ready, replaceSlot, type Emitter } from './engine'
 import { active } from '../districts/active'
+import { player } from '../people/bodies'
 
 // Stylized Bengaluru soundscape (sounddesign.md §2, §4, §20).
 // Synthesized, placed in the world. Rule: nothing audible without a visible
@@ -186,6 +187,59 @@ function park() {
   every(14, 32, () => crow(pick(trees).input), 9)
 }
 
+// --- Vizag: the sea ------------------------------------------------------------
+
+const SEA_X = 14000 // cityvizag: the Bay of Bengal starts east of the Beach Road line
+
+/** How close the player is to the sea: 1 on the sand, 0 about 700m inland. */
+function seaProx() {
+  const p = player.pos
+  if (!p) return 0
+  return Math.max(0, 1 - Math.max(0, SEA_X - p.x) / 700)
+}
+
+/** Non-positional wave wash that swells as you near the coast. */
+function vizagSea() {
+  if (active.def.id !== 'cityvizag') return
+  const c = audioCtx()!
+  const wash = noiseSource('brown')
+  const lp = c.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 480
+  const g = c.createGain()
+  g.gain.value = 0
+  wash.connect(lp).connect(g).connect(root)
+  track(wash).start()
+  let t = 0
+  every(0.4, 0.6, () => {
+    t += 0.5
+    const prox = seaProx()
+    const target = prox * (0.05 + 0.05 * (0.5 + 0.5 * Math.sin(t * 0.44)))
+    g.gain.setTargetAtTime(target, c.currentTime, 0.4)
+  }, 0.2)
+  every(18, 40, () => gull(), 12)
+}
+
+/** A couple of far-off gull cries, only when the sea is near. */
+function gull() {
+  if (seaProx() < 0.15) return
+  const c = audioCtx()!
+  const t0 = c.currentTime
+  const cries = Math.floor(rand(1, 3)) + 1
+  for (let i = 0; i < cries; i++) {
+    const t = t0 + i * rand(0.28, 0.4)
+    const o = c.createOscillator()
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(rand(1250, 1450), t)
+    o.frequency.exponentialRampToValueAtTime(rand(850, 950), t + 0.22)
+    const g2 = c.createGain()
+    o.connect(g2).connect(root)
+    env(g2.gain, t, 0.035, 0.03, 0.2)
+    o.start(t)
+    o.stop(t + 0.3)
+  }
+}
+
 /** An emitter routed through this module's root, so it can be torn down. */
 function place(x: number, y: number, z: number, ref: number, rolloff = 1.4) {
   const e = emitter(x, y, z, 'ambience', ref, rolloff)
@@ -247,5 +301,6 @@ export function startAmbience() {
   cityBed()
   park()
   portalHum()
+  vizagSea()
   every(7, 18, horn, 3)
 }
