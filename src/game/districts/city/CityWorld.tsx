@@ -125,6 +125,53 @@ function tileColliders(d: TileJson, ox: number, oz: number): AABB[] {
   return out
 }
 /** White dashed centre lines on primary/secondary/tertiary/trunk roads. */
+type Arm = { ux: number; uz: number; w: number; reach: number }
+type Junction = { x: number; z: number; arms: Arm[] }
+/** Shared OSM nodes where 3+ road arms meet = junctions (for markings and signals). */
+function junctionNodes(d: TileJson): Junction[] {
+  const drivable = d.r.filter((r) => ['primary', 'secondary', 'tertiary', 'trunk', 'residential'].includes(r.k) && r.p.length >= 2)
+  const nodes = new Map<string, Junction>()
+  for (const r of drivable) {
+    const n = r.p.length
+    const add = (vi: number, dir: number) => {
+      const [x, z] = r.p[vi]
+      const q = r.p[vi + dir]
+      if (!q) return
+      const dx = q[0] - x, dz = q[1] - z
+      const L = Math.hypot(dx, dz)
+      if (L < 1) return
+      const key = x.toFixed(1) + '_' + z.toFixed(1)
+      let nd = nodes.get(key)
+      if (!nd) { nd = { x, z, arms: [] }; nodes.set(key, nd) }
+      nd.arms.push({ ux: dx / L, uz: dz / L, w: r.w, reach: L })
+    }
+    add(0, 1)
+    add(n - 1, -1)
+    for (let i = 1; i < n - 1; i++) { add(i, 1); add(i, -1) }
+  }
+  const out: Junction[] = []
+  for (const nd of nodes.values()) if (nd.arms.length >= 3) out.push(nd)
+  return out.slice(0, 24)
+}
+/** Raised footpath ribbons along drivable roads (street-view pass): pale concrete, kerb step. */
+function sidewalkGeo(d: TileJson) {
+  const g: THREE.BufferGeometry[] = []
+  for (const r of d.r) {
+    if (!['primary', 'secondary', 'tertiary', 'trunk', 'residential'].includes(r.k) || r.p.length < 2) continue
+    const off = r.w / 2 + 2.0
+    for (let i = 1; i < r.p.length; i++) {
+      const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i]
+      const L = Math.hypot(bx - ax, bz - az)
+      if (L < 2) continue
+      const ux = (bx - ax) / L, uz = (bz - az) / L
+      for (const sg of [1, -1]) {
+        g.push(ribbon([[ax - uz * off * sg, az + ux * off * sg], [bx - uz * off * sg, bz + ux * off * sg]], 3.6, 0.12))
+      }
+    }
+  }
+  return g.length ? merged(g) : null
+}
+const sidewalkMat = texFlat('concrete_pavement_02', '#C9BC9E', 0, 3)
 const MARK_YELLOW = new THREE.Color('#E8B93E')
 const MARK_WHITE = new THREE.Color('#E8E4DA')
 /** ribbon + per-vertex paint + dummy uv so mergedColored keeps the colour */
@@ -139,7 +186,6 @@ function paintRibbon(pts: V2[], w: number, y: number, c: THREE.Color) {
 }
 function markingGeo(d: TileJson) {
   const g: THREE.BufferGeometry[] = []
-  const drivable = d.r.filter((r) => ['primary', 'secondary', 'tertiary', 'trunk', 'residential'].includes(r.k) && r.p.length >= 2)
   for (const r of d.r) {
     if (!['primary', 'secondary', 'tertiary', 'trunk', 'motorway'].includes(r.k)) continue
     for (let i = 1; i < r.p.length; i++) {
@@ -163,32 +209,7 @@ function markingGeo(d: TileJson) {
       }
     }
   }
-  // JUNCTION FURNITURE: where 3+ road arms meet (a shared OSM node), paint a stop
-  // line and a zebra crossing on every arm, like the real Jagadamba junction.
-  type Arm = { ux: number; uz: number; w: number; reach: number }
-  const nodes = new Map<string, { x: number; z: number; arms: Arm[] }>()
-  for (const r of drivable) {
-    const n = r.p.length
-    const add = (vi: number, dir: number) => {
-      const [x, z] = r.p[vi]
-      const q = r.p[vi + dir]
-      if (!q) return
-      const dx = q[0] - x, dz = q[1] - z
-      const L = Math.hypot(dx, dz)
-      if (L < 1) return
-      const key = x.toFixed(1) + '_' + z.toFixed(1)
-      let nd = nodes.get(key)
-      if (!nd) { nd = { x, z, arms: [] }; nodes.set(key, nd) }
-      nd.arms.push({ ux: dx / L, uz: dz / L, w: r.w, reach: L })
-    }
-    add(0, 1)
-    add(n - 1, -1)
-    for (let i = 1; i < n - 1; i++) { add(i, 1); add(i, -1) }
-  }
-  let done = 0
-  for (const nd of nodes.values()) {
-    if (nd.arms.length < 3 || done >= 24) continue
-    done++
+  for (const nd of junctionNodes(d)) {
     for (const a of nd.arms) {
       if (a.reach < 11) continue
       const cx = -a.uz, cz = a.ux
@@ -447,6 +468,58 @@ function lampList(d: TileJson) {
   }
   return out.slice(0, 120)
 }
+/** Traffic signals at junction arms (street-view pass): pole + head + cycling R/A/G. */
+const sigPole = new THREE.CylinderGeometry(0.07, 0.09, 4.6, 8)
+const sigHead = new THREE.BoxGeometry(0.34, 1.05, 0.24)
+const sigLamp = new THREE.SphereGeometry(0.1, 10, 8)
+const sigPoleMat = new THREE.MeshStandardMaterial({ color: '#3A3D42', roughness: 0.6, metalness: 0.4 })
+const sigHeadMat = new THREE.MeshStandardMaterial({ color: '#16181C', roughness: 0.5 })
+const sigRed = new THREE.MeshStandardMaterial({ color: '#3B0F0C', emissive: '#FF2A1E', emissiveIntensity: 0.05 })
+const sigAmb = new THREE.MeshStandardMaterial({ color: '#3B2C0C', emissive: '#FFB51E', emissiveIntensity: 0.05 })
+const sigGrn = new THREE.MeshStandardMaterial({ color: '#0C3B18', emissive: '#27E05A', emissiveIntensity: 0.05 })
+function TileSignals({ d }: { d: Junction[] }) {
+  const posts: { x: number; z: number; ry: number }[] = []
+  for (const nd of d) for (const a of nd.arms) {
+    if (a.reach < 11) continue
+    const px = nd.x + a.ux * 3.2 - a.uz * (a.w / 2 + 0.7)
+    const pz = nd.z + a.uz * 3.2 + a.ux * (a.w / 2 + 0.7)
+    posts.push({ x: px, z: pz, ry: Math.atan2(-a.ux, -a.uz) })
+  }
+  useFrame((st) => {
+    // 12s cycle: green 0-5s, amber 5-6.5s, red 6.5-12s (all junctions share a phase for now)
+    const t = st.clock.elapsedTime % 12
+    sigGrn.emissiveIntensity = t < 5 ? 2.4 : 0.05
+    sigAmb.emissiveIntensity = t >= 5 && t < 6.5 ? 2.4 : 0.05
+    sigRed.emissiveIntensity = t >= 6.5 ? 2.4 : 0.05
+  })
+  const set = (kind: 'pole' | 'head' | 'r' | 'a' | 'g') => (m: THREE.InstancedMesh | null) => {
+    if (!m) return
+    const o = new THREE.Object3D()
+    posts.forEach((q, i) => {
+      if (kind === 'pole') o.position.set(q.x, 2.3, q.z)
+      else {
+        const dy = kind === 'head' ? 0 : kind === 'r' ? 0.32 : kind === 'a' ? 0 : -0.32
+        const ox = Math.sin(q.ry) * 0.15, oz = Math.cos(q.ry) * 0.15
+        o.position.set(q.x + (kind === 'head' ? 0 : ox), 4.35 + dy, q.z + (kind === 'head' ? 0 : oz))
+      }
+      o.rotation.set(0, q.ry, 0)
+      o.updateMatrix()
+      m.setMatrixAt(i, o.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+  }
+  if (!posts.length) return null
+  return (
+    <>
+      <instancedMesh ref={set('pole')} args={[sigPole, sigPoleMat, posts.length]} frustumCulled={false} />
+      <instancedMesh ref={set('head')} args={[sigHead, sigHeadMat, posts.length]} frustumCulled={false} />
+      <instancedMesh ref={set('r')} args={[sigLamp, sigRed, posts.length]} frustumCulled={false} />
+      <instancedMesh ref={set('a')} args={[sigLamp, sigAmb, posts.length]} frustumCulled={false} />
+      <instancedMesh ref={set('g')} args={[sigLamp, sigGrn, posts.length]} frustumCulled={false} />
+    </>
+  )
+}
+
 function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
   useFrame(() => { headMat.emissiveIntensity = lights.value * 3.4 })
   const set = (kind: 'p' | 'h') => (m: THREE.InstancedMesh | null) => {
@@ -862,14 +935,14 @@ const roadMat = texFlat('asphalt_02', '#2E3134', 4, 5)
 const groundMat = texFlat('concrete_pavement_02', '#B9AE92', 0, 3)
 
 function Tile({ tkey }: { tkey: string }) {
-  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null; trees: ReturnType<typeof treeList>; lamps: ReturnType<typeof lampList>; signs: ReturnType<typeof signList> }) | null>(null)
+  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null; walks: THREE.BufferGeometry | null; junc: Junction[]; trees: ReturnType<typeof treeList>; lamps: ReturnType<typeof lampList>; signs: ReturnType<typeof signList> }) | null>(null)
   const [tx, tz] = tkey.split('_').map(Number)
   useEffect(() => {
     let live = true
     let mine: AABB[] = []
     void loadTile(tkey).then((d) => {
       if (!live || !d) return
-      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), trees: treeList(d), lamps: lampList(d), signs: signList(d) })
+      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), walks: sidewalkGeo(d), junc: junctionNodes(d), trees: treeList(d), lamps: lampList(d), signs: signList(d) })
       registerRoads(tkey, d, tx * TILE, tz * TILE)
       mine = tileColliders(d, tx * TILE, tz * TILE)
       const arr = active.def.colliders
@@ -888,6 +961,8 @@ function Tile({ tkey }: { tkey: string }) {
       {geo.roofs && <mesh geometry={geo.roofs} material={roofMat} receiveShadow />}
       {geo.roads && <mesh geometry={geo.roads} material={roadMat} receiveShadow />}
       {geo.marks && <mesh geometry={geo.marks} material={markMat} />}
+      {geo.walks && <mesh geometry={geo.walks} material={sidewalkMat} />}
+      <TileSignals d={geo.junc} />
       <TileTrees list={geo.trees} />
       <TileLamps list={geo.lamps} />
       <TileSigns list={geo.signs} />
