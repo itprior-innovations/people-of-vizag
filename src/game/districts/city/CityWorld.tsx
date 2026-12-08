@@ -337,7 +337,7 @@ function Vehicles() {
   const sim = useRef<{ r: VRoad; kind: number; s: number; dir: number; sp: number }[]>([])
   const built = useRef('')
   const o = useMemo(() => new THREE.Object3D(), [])
-  useFrame((_, dt) => {
+  useFrame((st, dt) => {
     if (!player.pos) return
     const px = player.pos.x, pz = player.pos.z
     const sig = `${Math.floor(px / 250)}_${Math.floor(pz / 250)}_${roadReg.size}`
@@ -379,6 +379,7 @@ function Vehicles() {
     }
     ;(window as any).__vdbg = { reg: roadReg.size, sim: sim.current.length, cnt: cnt.join(','), px: Math.round(px), pz: Math.round(pz) }
     ;(window as any).__vpos = sim.current.slice(0, 10).map((a) => { let j = 1; while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++; const [ax, az] = a.r.p[j - 1]; return [a.kind, Math.round(ax), Math.round(az), Math.round(a.s)] })
+    ;(window as any).__vscr = sim.current.slice(0, 40).map((a) => { let j = 1; while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++; const [ax, az] = a.r.p[j - 1]; const [bx, bz] = a.r.p[j]; const L = a.r.cum[j] - a.r.cum[j - 1] || 1; const t = (a.s - a.r.cum[j - 1]) / L; const v = new THREE.Vector3(ax + (bx - ax) * t, 1, az + (bz - az) * t); const d = v.distanceTo(st.camera.position); v.project(st.camera); return [a.kind, Math.round(d), Math.round(v.x * 100) / 100, Math.round(v.y * 100) / 100, Math.round(v.z * 100) / 100] })
     refs.current.forEach((m, k) => { if (m) { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true } })
     if (autoRef.current) { autoRef.current.count = cnt[5]; autoRef.current.instanceMatrix.needsUpdate = true }
     if (busRef.current) { busRef.current.count = cnt[6]; busRef.current.instanceMatrix.needsUpdate = true }
