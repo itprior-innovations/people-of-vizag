@@ -421,6 +421,7 @@ function CityWalkers() {
       g.scale.setScalar(a.h)
       a.state.current.speed = a.sp
     })
+    ;(window as any).__wdbg = { n: walks.current.filter((a) => a.r).length, reg: roadReg.size, pos: walks.current.slice(0, 8).map((a) => { const g = groups.current[walks.current.indexOf(a)]; return g ? [Math.round(g.position.x - px), Math.round(g.position.z - pz)] : null }) }
   })
   return (
     <group>
