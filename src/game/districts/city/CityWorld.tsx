@@ -536,6 +536,13 @@ function Vehicles() {
   const sim = useRef<{ r: VRoad; kind: number; s: number; dir: number; sp: number }[]>([])
   const built = useRef('')
   const o = useMemo(() => new THREE.Object3D(), [])
+  // QA-only: &cardemo=<face> stages three sedans in front of that camera heading
+  // (approaching, receding, side-on) so glass and lights can be checked up close
+  const cardemo = useRef<number>(-999)
+  if (cardemo.current === -999 && typeof window !== 'undefined') {
+    const v = new URLSearchParams(window.location.search).get('cardemo')
+    cardemo.current = v === null ? -998 : parseFloat(v) || 0
+  }
   useFrame((st, dt) => {
     if (!player.pos) return
     const px = player.pos.x, pz = player.pos.z
@@ -575,6 +582,22 @@ function Vehicles() {
       } else {
         o.rotation.set(0, yaw, 0); o.scale.setScalar(1); o.updateMatrix()
         busParts(cnt[6]++)
+      }
+    }
+    if (cardemo.current > -900 && models.length) {
+      const t = st.clock.elapsedTime
+      const fx = Math.sin(cardemo.current), fz = Math.cos(cardemo.current)
+      const rx = fz, rz = -fx
+      const stage = [
+        { d: 10, lat: -5 + Math.sin(t * 0.4) * 1.5, yaw: Math.atan2(fz, -fx) },       // approaching: headlights
+        { d: 13, lat: 4 + Math.sin(t * 0.3 + 2) * 1.5, yaw: Math.atan2(-fz, fx) },     // receding: taillights
+        { d: 9, lat: 9, yaw: Math.atan2(-( -fx), -(-fz)) + Math.PI / 2 },              // side-on: glass band
+      ]
+      for (const c of stage) {
+        o.position.set(px + fx * c.d + rx * c.lat, 0.02, pz + fz * c.d + rz * c.lat)
+        o.rotation.set(0, c.yaw + Math.PI / 2, 0); o.scale.setScalar(1); o.updateMatrix()
+        refs.current[0]?.setMatrixAt(cnt[0]++, o.matrix)
+        carParts(cnt[7]++)
       }
     }
     refs.current.forEach((m, k) => { if (m) { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true } })
