@@ -24,7 +24,7 @@ registerDistrict({
   ground: () => 0,
   surface: () => 'asphalt',
   landmarks: [
-    { x: spawn.x, z: spawn.z, r: 400, label: 'JAGADAMBA JUNCTION' },
+    { x: SPAWN.x, z: SPAWN.z, r: 400, label: 'JAGADAMBA JUNCTION' },
     { x: gx(83.3167), z: gz(17.7217), r: 300, label: 'SIRIPURAM' },
     { x: gx(83.3228), z: gz(17.7112), r: 300, label: 'RK BEACH ROAD' },
     { x: gx(83.2899), z: gz(17.6868), r: 400, label: 'DWARAKA NAGAR' },
