@@ -7,6 +7,7 @@ import { Portal } from '../../world/Portal'
 import { plane } from '../../geometry'
 import { poly, ribbon, merged, flat, texFlat, windowTex, wallPlaster, sandMap } from './kit'
 import type { DistrictData } from './data'
+import { inPoly } from './data'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
 
@@ -384,6 +385,29 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       geo.setAttribute('color', new THREE.BufferAttribute(cols, 3))
       awnG.push(geo)
     }
+    // Rooftop water tanks: the uniform flat tops read as unfinished; a dark tank
+    // on ~45% of taller roofs (nearest 220 to the spawn) breaks the silhouette.
+    const tankG: THREE.BufferGeometry[] = []
+    {
+      const tall = data.BUILDINGS.filter((b) => b.h >= 6)
+        .map((b, i) => ({ b, i, d: Math.hypot((b.bb[0] + b.bb[1]) / 2 - data.spawn[0], (b.bb[2] + b.bb[3]) / 2 - data.spawn[1]) }))
+        .sort((x, y) => x.d - y.d)
+        .slice(0, 220)
+      for (const { b, i } of tall) {
+        if (((i * 2654435761) >>> 0) % 100 >= 45) continue
+        let tx = b.p.reduce((s, p2) => s + p2[0], 0) / b.p.length
+        let tz = b.p.reduce((s, p2) => s + p2[1], 0) / b.p.length
+        if (!inPoly(tx, tz, b.p)) {
+          tx = (tx + (b.bb[0] + b.bb[1]) / 2) / 2
+          tz = (tz + (b.bb[2] + b.bb[3]) / 2) / 2
+          if (!inPoly(tx, tz, b.p)) continue
+        }
+        const r = 0.7 + (((i * 37) % 10) / 10) * 0.4
+        const tank = new THREE.CylinderGeometry(r, r, 1.2, 10)
+        tank.translate(tx, b.h + 0.6, tz)
+        tankG.push(tank)
+      }
+    }
     const join = (arr: THREE.BufferGeometry[]) => {
       let n = 0
       for (const x of arr) n += x.getAttribute('position').count
@@ -422,6 +446,8 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       roofs: join(roofG),
       awnings: join(awnG),
       awnMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }),
+      tanks: merged(tankG),
+      tankMat: new THREE.MeshStandardMaterial({ color: '#2B2B33', roughness: 0.7 }),
       wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })),
       roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
     }
@@ -443,6 +469,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
       <mesh geometry={g.awnings} material={g.awnMat} castShadow />
+      <mesh geometry={g.tanks} material={g.tankMat} castShadow />
       <Portal pose={portal} />
     </>
   )
