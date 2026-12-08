@@ -589,9 +589,9 @@ function Vehicles() {
       const fx = Math.sin(cardemo.current), fz = Math.cos(cardemo.current)
       const rx = fz, rz = -fx
       const stage = [
-        { d: 10, lat: -5 + Math.sin(t * 0.4) * 1.5, yaw: Math.atan2(fz, -fx) },       // approaching: headlights
-        { d: 13, lat: 4 + Math.sin(t * 0.3 + 2) * 1.5, yaw: Math.atan2(-fz, fx) },     // receding: taillights
-        { d: 9, lat: 9, yaw: Math.atan2(-( -fx), -(-fz)) + Math.PI / 2 },              // side-on: glass band
+        { d: 9, lat: -1.1 + Math.sin(t * 0.4) * 0.6, yaw: Math.atan2(fz, -fx) },      // approaching: headlights
+        { d: 13, lat: 1.1 + Math.sin(t * 0.3 + 2) * 0.6, yaw: Math.atan2(-fz, fx) },   // receding: taillights
+        { d: 11, lat: 2.4, yaw: Math.atan2(fx, fz) + Math.PI / 2 },                    // side-on: glass band
       ]
       for (const c of stage) {
         o.position.set(px + fx * c.d + rx * c.lat, 0.02, pz + fz * c.d + rz * c.lat)
