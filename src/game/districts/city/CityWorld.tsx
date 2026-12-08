@@ -6,6 +6,8 @@ import { useFrame } from '@react-three/fiber'
 import { poly, ribbon, merged } from '../osmkit/kit'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
+import { active } from '../active'
+import type { AABB } from '../../layout'
 
 /** merged() drops vertex colours; buildings need them kept. */
 function mergedColored(geoms: THREE.BufferGeometry[]) {
@@ -96,6 +98,42 @@ function buildTileGeometry(d: TileJson) {
   }
 }
 
+
+const area2 = (p: V2[]) => { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += p[j][0] * p[i][1] - p[i][0] * p[j][1]; return Math.abs(a) / 2 }
+const inP = (x: number, z: number, p: V2[]) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c } return c }
+/** Walls: one box for near-rectangular footprints, 5m cells for L/U shapes. World coords (tile offset applied). */
+function tileColliders(d: TileJson, ox: number, oz: number): AABB[] {
+  const out: AABB[] = []
+  for (const b of d.b) {
+    const xs = b.p.map((q) => q[0] + ox), zs = b.p.map((q) => q[1] + oz)
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs)
+    const bbA = (x1 - x0) * (z1 - z0)
+    if (bbA < 1) continue
+    if (area2(b.p) / bbA > 0.7 || bbA < 60) { out.push({ min: [x0, 0, z0], max: [x1, 30, z1] }); continue }
+    const C = 5
+    const wp = b.p.map((q) => [q[0] + ox, q[1] + oz] as V2)
+    for (let z = z0; z < z1; z += C) for (let x = x0; x < x1; x += C) if (inP(x + C / 2, z + C / 2, wp)) out.push({ min: [x, 0, z], max: [x + C, 30, z + C] })
+  }
+  return out
+}
+/** White dashed centre lines on primary/secondary/tertiary/trunk roads. */
+function markingGeo(d: TileJson) {
+  const g: THREE.BufferGeometry[] = []
+  for (const r of d.r) {
+    if (!['primary', 'secondary', 'tertiary', 'trunk', 'motorway'].includes(r.k)) continue
+    for (let i = 1; i < r.p.length; i++) {
+      const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i]
+      const L = Math.hypot(bx - ax, bz - az)
+      if (L < 4) continue
+      const ux = (bx - ax) / L, uz = (bz - az) / L
+      for (let t = 1; t + 2 < L; t += 7) {
+        g.push(ribbon([[ax + ux * t, az + uz * t], [ax + ux * (t + 3), az + uz * (t + 3)]], 0.22, 0.045))
+      }
+    }
+  }
+  return g.length ? merged(g) : null
+}
+
 const tileCache = new Map<string, Promise<TileJson | null>>()
 function loadTile(key: string): Promise<TileJson | null> {
   let p = tileCache.get(key)
@@ -110,25 +148,34 @@ function loadTile(key: string): Promise<TileJson | null> {
 
 const sideMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
+const markMat = new THREE.MeshStandardMaterial({ color: '#E9E6DA', roughness: 0.9 })
 const roadMat = new THREE.MeshStandardMaterial({ color: '#3A3F45', roughness: 0.98 })
 
 function Tile({ tkey }: { tkey: string }) {
-  const [geo, setGeo] = useState<ReturnType<typeof buildTileGeometry> | null>(null)
+  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null }) | null>(null)
   const [tx, tz] = tkey.split('_').map(Number)
   useEffect(() => {
     let live = true
+    let mine: AABB[] = []
     void loadTile(tkey).then((d) => {
       if (!live || !d) return
-      setGeo(buildTileGeometry(d))
+      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d) })
+      mine = tileColliders(d, tx * TILE, tz * TILE)
+      const arr = active.def.colliders
+      for (const c of mine) arr.push(c)
     })
-    return () => { live = false }
-  }, [tkey])
+    return () => {
+      live = false
+      if (mine.length) { const set = new Set(mine); const arr = active.def.colliders; for (let i = arr.length - 1; i >= 0; i--) if (set.has(arr[i])) arr.splice(i, 1) }
+    }
+  }, [tkey, tx, tz])
   if (!geo) return null
   return (
     <group position={[tx * TILE, 0, tz * TILE]}>
       {geo.sides && <mesh geometry={geo.sides} material={sideMat} castShadow receiveShadow />}
       {geo.roofs && <mesh geometry={geo.roofs} material={roofMat} receiveShadow />}
       {geo.roads && <mesh geometry={geo.roads} material={roadMat} receiveShadow />}
+      {geo.marks && <mesh geometry={geo.marks} material={markMat} />}
     </group>
   )
 }
