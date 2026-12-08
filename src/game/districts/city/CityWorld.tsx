@@ -225,10 +225,20 @@ function TileSigns({ list }: { list: { x: number; z: number; y: number; t: strin
   )
 }
 function signList(d: TileJson) {
+  // Shop-front boards: real OSM names on the road-facing side of the building, at awning height.
   return d.b.filter((b) => b.n).slice(0, 10).map((b) => {
     const xs = b.p.map((q) => q[0]), zs = b.p.map((q) => q[1])
-    const h = b.h ?? (b.l ? b.l * 3.2 : b.t === 'house' ? 6.4 : 8)
-    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, y: Math.min(h, 14) + 2.5, t: b.n.split(';')[0].trim().slice(0, 28) }
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2
+    let rad = 6
+    for (const q of b.p) rad = Math.max(rad, Math.hypot(q[0] - cx, q[1] - cz))
+    let bx = 0, bz = -1, bd = 1e9
+    for (const r of d.r) for (const q of r.p) {
+      const dd = Math.hypot(q[0] - cx, q[1] - cz)
+      if (dd < bd) { bd = dd; bx = q[0] - cx; bz = q[1] - cz }
+    }
+    const L = Math.hypot(bx, bz) || 1
+    const off = Math.min(rad + 1.2, bd)
+    return { x: cx + (bx / L) * off, z: cz + (bz / L) * off, y: 4.8, t: b.n.split(';')[0].trim().slice(0, 28) }
   })
 }
 
