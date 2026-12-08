@@ -242,7 +242,7 @@ export function useFontsReady() {
   fontPromise ??= Promise.all([
     document.fonts.load(`italic 800 64px ${fontVar('--font-display')}`, 'ABC'),
     document.fonts.load(`600 64px ${fontVar('--font-body')}`, 'ABC'),
-    document.fonts.load(`700 64px ${fontVar('--font-kannada')}`, 'ನಮ್ಮ'),
+    document.fonts.load(`700 64px ${fontVar('--font-kannada')}`, 'విశాఖ'),
   ]).then(
     () => {
       fontsReady = true
