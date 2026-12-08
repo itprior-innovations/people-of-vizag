@@ -578,30 +578,30 @@ function Vehicles() {
   }
   /** Hatchback ~4m: colored shell, dark glass band, roof, 4 wheels, lit lamps. */
   const carParts = (i: number) => {
-    put('carBody', i, 0, 0.62, 0, 4.05, 0.62, 1.72)
-    put('carGlassB', i, -0.3, 1.18, 0, 1.8, 0.42, 1.58)
-    put('carRoof', i, -0.3, 1.44, 0, 1.95, 0.1, 1.62)
+    put('carBody', i, 0, 0.58, 0, 4.05, 0.5, 1.72)
+    put('carGlassB', i, -0.3, 1.06, 0, 1.9, 0.36, 1.5)
+    put('carRoof', i, -0.3, 1.28, 0, 2.0, 0.09, 1.56)
     parts.current.carBody?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
     parts.current.carRoof?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
-    put('carWheel', i * 4, 1.32, 0.33, 0.8, 0.33, 0.33, 0.4)
-    put('carWheel', i * 4 + 1, 1.32, 0.33, -0.8, 0.33, 0.33, 0.4)
-    put('carWheel', i * 4 + 2, -1.32, 0.33, 0.8, 0.33, 0.33, 0.4)
-    put('carWheel', i * 4 + 3, -1.32, 0.33, -0.8, 0.33, 0.33, 0.4)
-    put('carLightF', i * 2, 2.0, 0.66, 0.55, 0.1, 0.14, 0.32)
-    put('carLightF', i * 2 + 1, 2.0, 0.66, -0.55, 0.1, 0.14, 0.32)
-    put('carLightR', i * 2, -2.0, 0.7, 0.55, 0.1, 0.16, 0.32)
-    put('carLightR', i * 2 + 1, -2.0, 0.7, -0.55, 0.1, 0.16, 0.32)
+    put('carWheel', i * 4, 1.32, 0.36, 0.84, 0.36, 0.36, 0.42)
+    put('carWheel', i * 4 + 1, 1.32, 0.36, -0.84, 0.36, 0.36, 0.42)
+    put('carWheel', i * 4 + 2, -1.32, 0.36, 0.84, 0.36, 0.36, 0.42)
+    put('carWheel', i * 4 + 3, -1.32, 0.36, -0.84, 0.36, 0.36, 0.42)
+    put('carLightF', i * 2, 1.98, 0.62, 0.55, 0.1, 0.14, 0.32)
+    put('carLightF', i * 2 + 1, 1.98, 0.62, -0.55, 0.1, 0.14, 0.32)
+    put('carLightR', i * 2, -1.98, 0.64, 0.55, 0.1, 0.16, 0.32)
+    put('carLightR', i * 2 + 1, -1.98, 0.64, -0.55, 0.1, 0.16, 0.32)
   }
   /** Bajaj auto-rickshaw ~2.6m: black lower, yellow upper, dark canvas canopy, slanted windshield, 3 wheels. */
   const autoParts = (i: number) => {
-    put('autoLow', i, 0, 0.62, 0, 2.5, 0.55, 1.3)
-    put('autoUp', i, -0.1, 1.14, 0, 2.3, 0.5, 1.28)
-    put('autoTop', i, -0.18, 1.5, 0, 2.3, 0.24, 1.3)
-    put('autoGlass', i, 1.0, 1.12, 0, 0.08, 0.55, 1.14, -0.32)
-    put('autoWheel', i * 3, 0.88, 0.26, 0, 0.26, 0.26, 0.24)
-    put('autoWheel', i * 3 + 1, -0.74, 0.26, 0.56, 0.26, 0.26, 0.24)
-    put('autoWheel', i * 3 + 2, -0.74, 0.26, -0.56, 0.26, 0.26, 0.24)
-    put('autoLightF', i, 1.26, 0.68, 0, 0.08, 0.12, 0.2)
+    put('autoLow', i, 0, 0.52, 0, 2.5, 0.45, 1.3)
+    put('autoUp', i, -0.12, 1.0, 0, 2.25, 0.42, 1.26)
+    put('autoTop', i, -0.2, 1.32, 0, 2.3, 0.2, 1.28)
+    put('autoGlass', i, 0.95, 1.0, 0, 0.07, 0.5, 1.1, -0.32)
+    put('autoWheel', i * 3, 0.88, 0.28, 0, 0.28, 0.28, 0.26)
+    put('autoWheel', i * 3 + 1, -0.74, 0.28, 0.58, 0.28, 0.28, 0.26)
+    put('autoWheel', i * 3 + 2, -0.74, 0.28, -0.58, 0.28, 0.28, 0.26)
+    put('autoLightF', i, 1.26, 0.6, 0, 0.08, 0.12, 0.2)
   }
   /** Motorbike with rider: two thin wheels, tank, seat, bar, torso + helmet. */
   const bikeParts = (i: number) => {
