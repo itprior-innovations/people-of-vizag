@@ -94,8 +94,9 @@ export function Lighting() {
       const texel = (want * 2) / quality.shadowMap
       const u = Math.round(p.dot(LIGHT_X) / texel) * texel
       const v = Math.round(p.dot(LIGHT_Y) / texel) * texel
-      // no component along the sun: depth values in the shadow map never drift
-      _center.copy(LIGHT_X).multiplyScalar(u).addScaledVector(LIGHT_Y, v)
+      // snap only the two sun-plane axes; keep the player's sun-depth so the box
+      // stays on the player even in districts far from the world origin
+      _center.copy(LIGHT_X).multiplyScalar(u).addScaledVector(LIGHT_Y, v).addScaledVector(SUN_DIR, p.dot(SUN_DIR))
     } else _center.set(0, 0, 0)
     s.position.copy(_center).addScaledVector(SUN_DIR, 130)
     s.target.position.copy(_center)
