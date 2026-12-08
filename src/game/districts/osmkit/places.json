@@ -2882,6 +2882,11 @@
    "n": "Green City Homes, Thungalam",
    "w": false,
    "c": "homes"
+  },
+  {
+   "n": "MK Grand, Sheela Nagar (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
   }
  ],
  "jagadamba": [
@@ -3974,6 +3979,11 @@
   {
    "n": "BAS Plaza by Vinayagar, Allipuram",
    "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Royale, Maharani Peta (PARTIAL, not on RERA register)",
+   "w": true,
    "c": "homes"
   }
  ],
@@ -5147,6 +5157,21 @@
    "n": "Burugupalli Surya, Resapuvanipalem",
    "w": false,
    "c": "homes"
+  },
+  {
+   "n": "MK Marvel, Seethammadhara (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Paradise, Seethammadhara (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Towers, Seethammadhara (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
   }
  ],
  "siripuram": [
@@ -6023,6 +6048,11 @@
   {
    "n": "Vishwanadh Avenues 20, Chinawaltair",
    "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Manor, Ramnagar (PARTIAL, not on RERA register)",
+   "w": true,
    "c": "homes"
   }
  ],
@@ -7665,6 +7695,131 @@
   {
    "n": "Vishwanadh Avenues 19, PM Palem",
    "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Gold Coast, Yendada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Icon, Yendada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Arena, Yendada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Prime, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Venus, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Villa, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Orchidz, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Sapphire, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Sunrise, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Homes, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Presidency, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Prestige, PM Palem (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Veda, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Lotus, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Vishnu, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Vista, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Greens, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Senate, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Vasathi, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MK Meadows, Rushikonda (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Fortune Nest, Yendada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "MVV & GV Sunrise, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "Aditya Iconic Towers, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "Aditya Ocean Heights, Rushikonda (PARTIAL, not on RERA register)",
+   "w": true,
+   "c": "homes"
+  },
+  {
+   "n": "Aditya Fortune Towers, Madhurawada (PARTIAL, not on RERA register)",
+   "w": true,
    "c": "homes"
   }
  ],
