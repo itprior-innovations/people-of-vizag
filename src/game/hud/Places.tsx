@@ -3,12 +3,14 @@
 import { useState } from 'react'
 import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
+import landmarks from '../districts/osmkit/landmarks.json'
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
   const district = useGame((s) => s.district)
   const [open, setOpen] = useState(false)
   const list = (places as Record<string, { n: string; w: boolean }[]>)[district]
+  const lm = (landmarks as Record<string, string[]>)[district] ?? []
   if (!list?.length) return null
   return (
     <div style={{ position: 'absolute', left: 16, bottom: 96, pointerEvents: 'auto', maxWidth: 300 }}>
@@ -25,6 +27,14 @@ export function Places() {
                 {p.w ? ' (weaker source)' : ''}
               </div>
             ))}
+            {lm.length > 0 && (
+              <>
+                <div style={{ opacity: 0.7, margin: '10px 0 6px' }}>Named on OpenStreetMap in this area. These are on the ground in the world.</div>
+                {lm.map((n) => (
+                  <div key={n} style={{ opacity: 0.9 }}>{n}</div>
+                ))}
+              </>
+            )}
           </div>
         </div>
       )}
