@@ -18,8 +18,8 @@ export function Places() {
         <span className="unslant">PLACES HERE ({list.length})</span>
       </button>
       {open && (
-        <div className="slant panel" style={{ marginTop: 6, maxHeight: 260, overflowY: 'auto' }}>
-          <div className="unslant" style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
+        <div className="panel" style={{ marginTop: 6, maxHeight: 260, overflowY: 'auto' }}>
+          <div style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
             <div style={{ opacity: 0.7, marginBottom: 6 }}>Named in verified research for this area. Not placed on the map.</div>
             {list.map((p) => (
               <div key={p.n} style={p.w ? { opacity: 0.65 } : undefined}>
