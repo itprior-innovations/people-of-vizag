@@ -122,6 +122,7 @@ export function Player() {
   useFrame((state, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
     const s = st.current
+    if (avatarHide.current) avatarHide.current.visible = !ride.mounted
     const game = useGame.getState()
     const talking = game.openId ? bodies.get(game.openId) : undefined
     const tracking = game.trackId ? bodies.get(game.trackId) : undefined
@@ -402,7 +403,7 @@ export function Player() {
   return (
     <group ref={root}>
       <Suspense fallback={null}>
-        {!ride.mounted && (
+        <group ref={avatarHide}>
         <Avatar
           key={characterId}
           id={characterId}
@@ -412,7 +413,7 @@ export function Player() {
             footstep(charRef.current, p.x, p.y, p.z, avatar.current.mode === 'run', true)
           }}
         />
-        )}
+        </group>
       </Suspense>
       {phase === 'create' && (
         <Html position={[0, 2.2, 0]} center zIndexRange={[20, 0]} wrapperClass="np-wrap">
