@@ -2862,6 +2862,11 @@
    "n": "Zeeshan Restaurant, Gajuwaka",
    "w": false,
    "c": "restaurant"
+  },
+  {
+   "n": "MK Grand, Sheela Nagar",
+   "w": false,
+   "c": "homes"
   }
  ],
  "jagadamba": [
@@ -3945,6 +3950,11 @@
    "n": "Cascades (Dolphin Hotel, hotel dining)",
    "w": false,
    "c": "restaurant"
+  },
+  {
+   "n": "MK Royale, Maharani Peta",
+   "w": false,
+   "c": "homes"
   }
  ],
  "dwarakanagar": [
@@ -5102,6 +5112,26 @@
    "n": "Zodiac (Fortune Inn Sree Kanya, hotel dining)",
    "w": false,
    "c": "restaurant"
+  },
+  {
+   "n": "MK Marvel, Seethammadhara",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Paradise, Seethammadhara",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Towers, Seethammadhara",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Satya Homes, Seethammadhara",
+   "w": false,
+   "c": "homes"
   }
  ],
  "siripuram": [
@@ -5958,6 +5988,16 @@
    "n": "Ironhill Vizag (microbrewery), Siripuram",
    "w": false,
    "c": "restaurant"
+  },
+  {
+   "n": "MVV The Peak, Siripuram",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Manor, Ramnagar",
+   "w": false,
+   "c": "homes"
   }
  ],
  "simhachalam": [
@@ -7265,6 +7305,191 @@
    "n": "Upper Deck (Radisson Blu, hotel dining)",
    "w": false,
    "c": "restaurant"
+  },
+  {
+   "n": "MK One, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Gold Coast, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Icon, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Arena, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Prime, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Venus, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Villa, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Orchidz, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Sapphire, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Sunrise, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Homes, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Presidency, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Prestige, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Veda, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Lotus, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Vishnu, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Vista, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Greens, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Senate, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Vasathi, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MK Meadows, Rushikonda",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV GV The Grand, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV & GV Sunrise, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Orion, Kommadi",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Meredian Home, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Fortune Nest, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Orchid, Bakkannapalem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV City, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Embassy Sierra, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Northstar Park Avenue, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Aditya Iconic Towers, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Aditya Ocean Heights, Rushikonda",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Aditya Fortune Towers, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "GCON The Prime, Satyam Junction",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "GCON 59 Select, Rushikonda",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Utkarsha Capital Towers, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "KVR Luxe, Yendada",
+   "w": false,
+   "c": "homes"
   }
  ],
  "rkbeach": [
