@@ -206,8 +206,9 @@ function signTex(t: string) {
   const g = c.getContext('2d')!
   g.fillStyle = '#1B2236'; g.fillRect(0, 0, 512, 96)
   g.fillStyle = '#F5B82E'; g.fillRect(0, 88, 512, 8)
-  g.fillStyle = '#FFFFFF'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.fillText(t.toUpperCase(), 256, 44, 490)
+  const fs = t.length > 30 ? 26 : t.length > 20 ? 32 : t.length > 14 ? 38 : 44
+  g.fillStyle = '#FFFFFF'; g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText(t.toUpperCase(), 256, 44, 496)
   tx = new THREE.CanvasTexture(c)
   tx.colorSpace = THREE.SRGBColorSpace
   signCache.set(t, tx)
@@ -238,7 +239,7 @@ function signList(d: TileJson) {
     }
     const L = Math.hypot(bx, bz) || 1
     const off = Math.min(rad + 1.2, bd)
-    return { x: cx + (bx / L) * off, z: cz + (bz / L) * off, y: 4.8, t: b.n.split(';')[0].trim().slice(0, 28) }
+    return { x: cx + (bx / L) * off, z: cz + (bz / L) * off, y: 4.8, t: b.n.split(';')[0].trim().slice(0, 44) }
   })
 }
 
