@@ -88,7 +88,7 @@ function buildTileGeometry(d: TileJson) {
   for (const r of d.r) {
     if (r.p.length < 2) continue
     try {
-      roadG.push(ribbon(r.p, r.w, ['footway', 'steps', 'cycleway', 'path'].includes(r.k) ? 0.035 : 0.025))
+      roadG.push(ribbon(r.p, r.w, ['footway', 'steps', 'cycleway', 'path'].includes(r.k) ? 0.07 : 0.06))
     } catch { /* skip degenerate */ }
   }
   return {
@@ -127,7 +127,7 @@ function markingGeo(d: TileJson) {
       if (L < 4) continue
       const ux = (bx - ax) / L, uz = (bz - az) / L
       for (let t = 1; t + 2 < L; t += 7) {
-        g.push(ribbon([[ax + ux * t, az + uz * t], [ax + ux * (t + 3), az + uz * (t + 3)]], 0.22, 0.045))
+        g.push(ribbon([[ax + ux * t, az + uz * t], [ax + ux * (t + 3), az + uz * (t + 3)]], 0.22, 0.09))
       }
     }
   }
@@ -148,8 +148,8 @@ function loadTile(key: string): Promise<TileJson | null> {
 
 const sideMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
-const markMat = new THREE.MeshStandardMaterial({ color: '#E9E6DA', roughness: 0.9 })
-const roadMat = new THREE.MeshStandardMaterial({ color: '#3A3F45', roughness: 0.98 })
+const markMat = new THREE.MeshStandardMaterial({ color: '#E9E6DA', roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
+const roadMat = new THREE.MeshStandardMaterial({ color: '#3A3F45', roughness: 0.98, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
 
 function Tile({ tkey }: { tkey: string }) {
   const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null }) | null>(null)
