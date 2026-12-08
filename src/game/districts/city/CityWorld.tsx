@@ -590,10 +590,37 @@ function carGeo(scene: THREE.Group) {
 
 /** Pedestrians: CC0 Quaternius avatars walking the road edges near the player (pavement side, off the carriageway). Not real people. */
 const WALK_CHARS = ['designer', 'developer', 'founder', 'maker', 'creative', 'pm', 'rockstar', 'investor', 'hero', 'moonshot']
+/** Floating name + role tags over the walkers (PoB/GTA-style plates). DEMO people, not real residents. */
+const WALK_NAMES = ['ARJUN', 'BHAVYA', 'CHARAN', 'DIVYA', 'ESWAR', 'FARHANA', 'GANESH', 'HARSHA', 'INDU', 'JAGAN', 'KEERTHI', 'LOKESH', 'MOUNIKA', 'NITIN', 'PRANAV', 'SIREESHA']
+const WALK_ROLES: Record<string, string> = { designer: 'DESIGNER', developer: 'DEVELOPER', founder: 'FOUNDER', maker: 'MAKER', creative: 'ARTIST', pm: 'PRODUCT MGR', rockstar: 'MUSICIAN', investor: 'INVESTOR', hero: 'STUDENT', moonshot: 'ENGINEER' }
+function makeNameTag(name: string, role: string) {
+  const c = document.createElement('canvas')
+  c.width = 256; c.height = 96
+  const g = c.getContext('2d')!
+  g.fillStyle = 'rgba(8,10,14,0.66)'
+  g.beginPath()
+  const rr = (g as CanvasRenderingContext2D & { roundRect?: (x: number, y: number, w: number, h: number, r: number) => void }).roundRect
+  if (rr) rr.call(g, 6, 10, 244, 76, 14); else g.rect(6, 10, 244, 76)
+  g.fill()
+  g.textAlign = 'center'
+  g.fillStyle = '#FFFFFF'
+  g.font = '700 30px system-ui, sans-serif'
+  g.fillText(name, 128, 45)
+  g.fillStyle = '#FFC24B'
+  g.font = '600 19px system-ui, sans-serif'
+  g.fillText(role, 128, 71)
+  const tex = new THREE.CanvasTexture(c)
+  tex.anisotropy = 2
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }))
+  s.scale.set(1.9, 0.71, 1)
+  s.position.y = 2.15
+  return s
+}
 type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState } }
 function CityWalkers() {
   const N = 16
   const groups = useRef<(THREE.Group | null)[]>([])
+  const tags = useMemo(() => Array.from({ length: N }, (_, i) => makeNameTag(WALK_NAMES[i], WALK_ROLES[WALK_CHARS[i % WALK_CHARS.length]] ?? 'LOCAL')), [])
   const walks = useRef<Walk[]>(Array.from({ length: N }, (_, i) => ({
     r: null, s: 0, dir: i % 2 ? 1 : -1, sp: 0.9 + ((i * 7) % 10) / 12,
     h: 0.92 + ((i * 3) % 6) / 40, side: i % 2 ? 1 : -1, char: WALK_CHARS[i % WALK_CHARS.length],
@@ -677,12 +704,22 @@ function CityWalkers() {
       g.scale.setScalar(a.h)
       a.state.current.speed = a.sp
     })
+    // name tag LOD: visible within 34m of the player, fading from 22m
+    for (let i = 0; i < N; i++) {
+      const g = groups.current[i]
+      const tag = tags[i]
+      if (!g) continue
+      const d = Math.hypot(g.position.x - px, g.position.z - pz)
+      tag.visible = d < 34
+      if (tag.visible) (tag.material as THREE.SpriteMaterial).opacity = d < 22 ? 1 : Math.max(0, 1 - (d - 22) / 12)
+    }
   })
   return (
     <group>
       {walks.current.map((a, i) => (
         <group key={i} ref={(g) => { groups.current[i] = g }}>
           <Avatar id={a.char} state={a.state} />
+          <primitive object={tags[i]} />
         </group>
       ))}
     </group>
