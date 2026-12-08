@@ -795,6 +795,15 @@ html.standalone .game-root {
   text-decoration: none;
 }
 
+/* Big overlays cover the fixed map credit (their backgrounds are opaque); panels
+   that cover it carry their own attribution line inside instead. */
+body:has(.pp) .osm-credit,
+body:has(.cn-tray-wrap) .osm-credit,
+body:has(.vz-sheet) .osm-credit,
+body:has(.vz-call) .osm-credit {
+  visibility: hidden;
+}
+
 @keyframes pp-in {
   from {
     transform: translateX(105%);
