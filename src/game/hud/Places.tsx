@@ -8,7 +8,7 @@ import landmarks from '../districts/osmkit/landmarks.json'
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
   const district = useGame((s) => s.district)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('places') === 'open')
   const list = (places as Record<string, { n: string; w: boolean }[]>)[district]
   const lm = (landmarks as Record<string, string[]>)[district] ?? []
   if (!list?.length) return null
