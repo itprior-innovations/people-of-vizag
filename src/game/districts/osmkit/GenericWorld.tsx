@@ -594,6 +594,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
       <Suspense fallback={null}><Walkers data={data} /></Suspense>
+      <Traffic data={data} />
       <Suspense fallback={null}><TrafficCars data={data} /></Suspense>
       <Signs data={data} />
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
