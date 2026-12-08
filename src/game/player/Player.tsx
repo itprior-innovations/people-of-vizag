@@ -365,7 +365,7 @@ export function Player() {
       const pitch = look.pitch
       v.head.set(s.pos.x, s.pos.y + 1.5, s.pos.z).addScaledVector(v.right, 0.55)
       v.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
-      const want = ride.mounted ? 4.4 + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
+      const want = ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
       const hit = rayDistance(v.head, v.dir, want + 0.4)
       const dist = Math.max(0.9, Math.min(want, hit - 0.35))
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
