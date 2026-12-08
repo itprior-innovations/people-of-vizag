@@ -1,8 +1,10 @@
 'use client'
 
 import * as THREE from 'three'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { useGLTF } from '@react-three/drei'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { poly, ribbon, merged, texFlat, windowTex, wallPlaster } from '../osmkit/kit'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
@@ -280,6 +282,114 @@ function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
   )
 }
 
+/** Road registry: loaded tiles publish their drivable roads (global metres) so one Vehicles system can drive on them. */
+type VRoad = { p: V2[]; w: number; cum: number[]; len: number }
+const roadReg = new Map<string, VRoad[]>()
+function registerRoads(key: string, d: TileJson, ox: number, oz: number) {
+  const list: VRoad[] = []
+  for (const r of d.r) {
+    if (!['primary', 'secondary', 'tertiary', 'trunk', 'residential'].includes(r.k) || r.p.length < 2) continue
+    const p = r.p.map((q) => [q[0] + ox, q[1] + oz] as V2)
+    const cum = [0]
+    for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]))
+    if (cum[cum.length - 1] > 25) list.push({ p, w: r.w, cum, len: cum[cum.length - 1] })
+  }
+  roadReg.set(key, list)
+}
+
+const CAR_MODELS = ['car_sedan', 'car_hatchback', 'car_stationwagon', 'car_taxi', 'car_police']
+const CAR_URLS = CAR_MODELS.map((m) => withBasePath(`/models/vehicles/${m}.gltf`))
+function carGeo(scene: THREE.Group) {
+  const geos: THREE.BufferGeometry[] = []
+  scene.updateMatrixWorld(true)
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (!m.isMesh) return
+    const g = m.geometry.clone().applyMatrix4(o.matrixWorld)
+    for (const key of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(key)) g.deleteAttribute(key)
+    geos.push(g)
+  })
+  const mg = mergeGeometries(geos, false)!
+  mg.computeBoundingBox()
+  const size = new THREE.Vector3()
+  mg.boundingBox!.getSize(size)
+  const s = 4.3 / Math.max(size.x, size.z)
+  mg.scale(s, s, s)
+  mg.computeBoundingBox()
+  mg.translate(0, -mg.boundingBox!.min.y + 0.02, 0)
+  return mg
+}
+/** Moving cars (CC0 KayKit models), autos and buses driving the loaded roads near the player, left of travel. */
+const MAXV = 40
+function Vehicles() {
+  const gltfs = useGLTF(CAR_URLS)
+  const models = useMemo(() => gltfs.map((g) => {
+    let mat: THREE.Material | undefined
+    g.scene.traverse((o) => { const m = o as THREE.Mesh; if (!mat && m.isMesh) mat = m.material as THREE.Material })
+    return { geo: carGeo(g.scene), mat: mat ?? new THREE.MeshStandardMaterial() }
+  }), [gltfs])
+  const refs = useRef<(THREE.InstancedMesh | null)[]>([])
+  const autoRef = useRef<THREE.InstancedMesh>(null)
+  const busRef = useRef<THREE.InstancedMesh>(null)
+  const boxGeo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
+  const autoMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#F2C230', roughness: 0.6 }), [])
+  const busMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#C8372D', roughness: 0.6 }), [])
+  const sim = useRef<{ r: VRoad; kind: number; s: number; dir: number; sp: number }[]>([])
+  const built = useRef('')
+  const o = useMemo(() => new THREE.Object3D(), [])
+  useFrame((_, dt) => {
+    if (!player.pos) return
+    const px = player.pos.x, pz = player.pos.z
+    const sig = `${Math.floor(px / 250)}_${Math.floor(pz / 250)}_${roadReg.size}`
+    if (sig !== built.current) {
+      built.current = sig
+      const near: VRoad[] = []
+      for (const l of roadReg.values()) for (const r of l) if (r.p.some((q) => Math.hypot(q[0] - px, q[1] - pz) < 320)) near.push(r)
+      near.sort((a, b) => b.w - a.w)
+      const v: typeof sim.current = []
+      for (let i = 0; i < MAXV && near.length; i++) {
+        const r = near[(i * 5) % Math.min(near.length, 40)]
+        v.push({ r, kind: i % 6 === 5 ? 6 : i % 4 === 3 ? 5 : i % 5, s: (((i * 97) % 1000) / 1000) * r.len, dir: i % 2 ? 1 : -1, sp: 6 + ((i * 13) % 10) * 0.7 })
+      }
+      sim.current = v
+    }
+    const cnt = new Array(7).fill(0)
+    for (const a of sim.current) {
+      a.s += a.dir * a.sp * Math.min(dt, 0.1)
+      if (a.s > a.r.len) { a.s = a.r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
+      let j = 1
+      while (j < a.r.cum.length - 1 && a.r.cum[j] < a.s) j++
+      const [ax, az] = a.r.p[j - 1], [bx, bz] = a.r.p[j]
+      const L = a.r.cum[j] - a.r.cum[j - 1] || 1
+      const t = (a.s - a.r.cum[j - 1]) / L
+      const ux = (bx - ax) / L, uz = (bz - az) / L
+      const off = (a.r.w / 4) * a.dir
+      o.position.set(ax + (bx - ax) * t - uz * off, 0.02, az + (bz - az) * t + ux * off)
+      const yaw = Math.atan2(-uz * a.dir, ux * a.dir)
+      if (a.kind < 5) {
+        o.rotation.set(0, yaw + Math.PI / 2, 0); o.scale.setScalar(1); o.updateMatrix()
+        refs.current[a.kind]?.setMatrixAt(cnt[a.kind]++, o.matrix)
+      } else if (a.kind === 5) {
+        o.position.y = 0.85; o.rotation.set(0, yaw, 0); o.scale.set(2.6, 1.7, 1.4); o.updateMatrix()
+        autoRef.current?.setMatrixAt(cnt[5]++, o.matrix)
+      } else {
+        o.position.y = 1.7; o.rotation.set(0, yaw, 0); o.scale.set(10, 3.2, 2.5); o.updateMatrix()
+        busRef.current?.setMatrixAt(cnt[6]++, o.matrix)
+      }
+    }
+    refs.current.forEach((m, k) => { if (m) { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true } })
+    if (autoRef.current) { autoRef.current.count = cnt[5]; autoRef.current.instanceMatrix.needsUpdate = true }
+    if (busRef.current) { busRef.current.count = cnt[6]; busRef.current.instanceMatrix.needsUpdate = true }
+  })
+  return (
+    <group>
+      {models.map((mm, mi) => <instancedMesh key={mi} ref={(r) => { refs.current[mi] = r }} args={[mm.geo, mm.mat, MAXV]} frustumCulled={false} castShadow />)}
+      <instancedMesh ref={autoRef} args={[boxGeo, autoMat, MAXV]} frustumCulled={false} castShadow />
+      <instancedMesh ref={busRef} args={[boxGeo, busMat, MAXV]} frustumCulled={false} castShadow />
+    </group>
+  )
+}
+
 const tileCache = new Map<string, Promise<TileJson | null>>()
 function loadTile(key: string): Promise<TileJson | null> {
   let p = tileCache.get(key)
@@ -307,12 +417,14 @@ function Tile({ tkey }: { tkey: string }) {
     void loadTile(tkey).then((d) => {
       if (!live || !d) return
       setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), trees: treeList(d), lamps: lampList(d), signs: signList(d) })
+      registerRoads(tkey, d, tx * TILE, tz * TILE)
       mine = tileColliders(d, tx * TILE, tz * TILE)
       const arr = active.def.colliders
       for (const c of mine) arr.push(c)
     })
     return () => {
       live = false
+      roadReg.delete(tkey)
       if (mine.length) { const set = new Set(mine); const arr = active.def.colliders; for (let i = arr.length - 1; i >= 0; i--) if (set.has(arr[i])) arr.splice(i, 1) }
     }
   }, [tkey, tx, tz])
@@ -367,6 +479,7 @@ export function CityWorld() {
   return (
     <>
       <CityGround />
+      <Suspense fallback={null}><Vehicles /></Suspense>
       {keys.map((k) => <Tile key={k} tkey={k} />)}
     </>
   )

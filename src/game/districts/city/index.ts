@@ -11,7 +11,7 @@ const gx = (lon: number) => (lon - 83.2) * KX
 const gz = (lat: number) => -(lat - 17.7) * KZ
 
 // Spawn on the road at Jagadamba Junction.
-const SPAWN = { x: gx(83.2999), z: gz(17.7109), face: Math.PI / 2 }
+const SPAWN = { x: gx(83.3030038), z: gz(17.7123784), face: Math.PI / 2 }
 
 const at = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('at') : null
 const atv = at ? at.split(',').map(Number) : null
