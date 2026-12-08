@@ -568,7 +568,7 @@ function Vehicles() {
   const helmetMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#C23B2E', roughness: 0.4 }), [])
   const tmp = useMemo(() => new THREE.Object3D(), [])
   const mm = useMemo(() => new THREE.Matrix4(), [])
-  const CAR_COLORS = useMemo(() => ['#E8E8E8', '#B9BEC4', '#B02020', '#24457A', '#16181C', '#D8D3C8', '#5A6E5E', '#7A2E4E'].map((c) => new THREE.Color(c)), [])
+  const CAR_COLORS = useMemo(() => ['#F2F2F0', '#C9CED4', '#C23333', '#3E6BB5', '#E4DCC8', '#7FA8A0', '#E8E8E8', '#B9BEC4'].map((c) => new THREE.Color(c)), [])
   const put = (part: string, idx: number, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, rz = 0) => {
     const inst = parts.current[part]
     if (!inst) return
@@ -583,10 +583,10 @@ function Vehicles() {
     put('carRoof', i, -0.3, 1.28, 0, 2.0, 0.09, 1.56)
     parts.current.carBody?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
     parts.current.carRoof?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
-    put('carWheel', i * 4, 1.32, 0.36, 0.84, 0.36, 0.36, 0.42)
-    put('carWheel', i * 4 + 1, 1.32, 0.36, -0.84, 0.36, 0.36, 0.42)
-    put('carWheel', i * 4 + 2, -1.32, 0.36, 0.84, 0.36, 0.36, 0.42)
-    put('carWheel', i * 4 + 3, -1.32, 0.36, -0.84, 0.36, 0.36, 0.42)
+    put('carWheel', i * 4, 1.32, 0.33, 0.8, 0.33, 0.33, 0.34)
+    put('carWheel', i * 4 + 1, 1.32, 0.33, -0.8, 0.33, 0.33, 0.34)
+    put('carWheel', i * 4 + 2, -1.32, 0.33, 0.8, 0.33, 0.33, 0.34)
+    put('carWheel', i * 4 + 3, -1.32, 0.33, -0.8, 0.33, 0.33, 0.34)
     put('carLightF', i * 2, 1.98, 0.62, 0.55, 0.1, 0.14, 0.32)
     put('carLightF', i * 2 + 1, 1.98, 0.62, -0.55, 0.1, 0.14, 0.32)
     put('carLightR', i * 2, -1.98, 0.64, 0.55, 0.1, 0.16, 0.32)
