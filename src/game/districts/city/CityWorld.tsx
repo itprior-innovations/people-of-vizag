@@ -186,6 +186,9 @@ function paintRibbon(pts: V2[], w: number, y: number, c: THREE.Color) {
 }
 function markingGeo(d: TileJson) {
   const g: THREE.BufferGeometry[] = []
+  const juncs = junctionNodes(d)
+  const jx = (x: number, z: number) => juncs.some((nd) => Math.hypot(nd.x - x, nd.z - z) < 2)
+  const TRIM = 7.5 // no paint inside the junction box: markings stop short of the node
   for (const r of d.r) {
     if (!['primary', 'secondary', 'tertiary', 'trunk', 'motorway'].includes(r.k)) continue
     for (let i = 1; i < r.p.length; i++) {
@@ -193,19 +196,24 @@ function markingGeo(d: TileJson) {
       const L = Math.hypot(bx - ax, bz - az)
       if (L < 4) continue
       const ux = (bx - ax) / L, uz = (bz - az) / L
+      const t0 = jx(ax, az) ? TRIM : 1
+      const t1 = jx(bx, bz) ? L - TRIM : L - 1
+      if (t1 - t0 < 2) continue
+      const sx = ax + ux * t0, sz = az + uz * t0, ex = ax + ux * t1, ez = az + uz * t1
+      const SL = t1 - t0
       // Indian style: solid YELLOW centre line on bigger roads, white lane dashes beyond it
-      g.push(paintRibbon([[ax + ux * 1, az + uz * 1], [bx - ux * 1, bz - uz * 1]], 0.24, 0.09, MARK_YELLOW))
+      g.push(paintRibbon([[sx, sz], [ex, ez]], 0.24, 0.09, MARK_YELLOW))
       if (r.w >= 12) {
         for (const lo of [r.w / 4, -r.w / 4]) {
-          for (let t = 1; t + 2 < L; t += 7) {
-            g.push(paintRibbon([[ax + ux * t - uz * lo, az + uz * t + ux * lo], [ax + ux * (t + 3) - uz * lo, az + uz * (t + 3) + ux * lo]], 0.18, 0.09, MARK_WHITE))
+          for (let t = 1; t + 2 < SL; t += 7) {
+            g.push(paintRibbon([[sx + ux * t - uz * lo, sz + uz * t + ux * lo], [sx + ux * Math.min(t + 3, SL) - uz * lo, sz + uz * Math.min(t + 3, SL) + ux * lo]], 0.18, 0.09, MARK_WHITE))
           }
         }
       }
       // edge lines: yellow no-parking lines along both sides of bigger roads
       const eo = r.w / 2 - 0.3
       for (const sg of [1, -1]) {
-        g.push(paintRibbon([[ax - uz * eo * sg, az + ux * eo * sg], [bx - uz * eo * sg, bz + ux * eo * sg]], 0.15, 0.085, MARK_YELLOW))
+        g.push(paintRibbon([[sx - uz * eo * sg, sz + ux * eo * sg], [ex - uz * eo * sg, ez + ux * eo * sg]], 0.15, 0.085, MARK_YELLOW))
       }
     }
   }
