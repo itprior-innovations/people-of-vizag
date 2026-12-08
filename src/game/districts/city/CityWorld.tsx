@@ -594,7 +594,7 @@ function carGeo(scene: THREE.Group) {
 /** Pedestrians: CC0 Quaternius avatars walking the road edges near the player (pavement side, off the carriageway). Not real people. */
 const WALK_CHARS = ['designer', 'developer', 'founder', 'maker', 'creative', 'pm', 'rockstar', 'investor', 'hero', 'moonshot']
 /** Floating name + role tags over the walkers (PoB/GTA-style plates). DEMO people, not real residents. */
-const WALK_NAMES = ['ARJUN', 'BHAVYA', 'CHARAN', 'DIVYA', 'ESWAR', 'FARHANA', 'GANESH', 'HARSHA', 'INDU', 'JAGAN', 'KEERTHI', 'LOKESH', 'MOUNIKA', 'NITIN', 'PRANAV', 'SIREESHA']
+const WALK_NAMES = ['ARJUN', 'BHAVYA', 'CHARAN', 'DIVYA', 'ESWAR', 'FARHANA', 'GANESH', 'HARSHA', 'INDU', 'JAGAN', 'KEERTHI', 'LOKESH', 'MOUNIKA', 'NITIN', 'PRANAV', 'SIREESHA', 'TEJA', 'UPENDRA', 'VARSHA', 'WILSON', 'YASHODA', 'ZUBAIR', 'ANITHA', 'BHARGAV']
 const WALK_ROLES: Record<string, string> = { designer: 'DESIGNER', developer: 'DEVELOPER', founder: 'FOUNDER', maker: 'MAKER', creative: 'ARTIST', pm: 'PRODUCT MGR', rockstar: 'MUSICIAN', investor: 'INVESTOR', hero: 'STUDENT', moonshot: 'ENGINEER' }
 function makeNameTag(name: string, role: string) {
   const c = document.createElement('canvas')
@@ -621,7 +621,7 @@ function makeNameTag(name: string, role: string) {
 }
 type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState } }
 function CityWalkers() {
-  const N = 16
+  const N = 24
   const groups = useRef<(THREE.Group | null)[]>([])
   const tags = useMemo(() => Array.from({ length: N }, (_, i) => makeNameTag(WALK_NAMES[i], WALK_ROLES[WALK_CHARS[i % WALK_CHARS.length]] ?? 'LOCAL')), [])
   const walks = useRef<Walk[]>(Array.from({ length: N }, (_, i) => ({
