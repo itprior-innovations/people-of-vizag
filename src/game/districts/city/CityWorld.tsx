@@ -493,6 +493,8 @@ function Vehicles() {
   const roofMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2A2A2A', roughness: 0.7 }), [])
   const busMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#C8372D', roughness: 0.55 }), [])
   const glassMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1A2530', roughness: 0.25, metalness: 0.2 }), [])
+  const headMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FFF3C8', emissiveIntensity: 3 }), [])
+  const tailMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FF2A1A', emissiveIntensity: 2.4 }), [])
   const wheelMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }), [])
   const tmp = useMemo(() => new THREE.Object3D(), [])
   const mm = useMemo(() => new THREE.Matrix4(), [])
@@ -512,6 +514,15 @@ function Vehicles() {
     put('busWheel', i * 4 + 1, 3.0, 0.45, -1.05, 0.45, 0.45, 0.45)
     put('busWheel', i * 4 + 2, -3.0, 0.45, 1.05, 0.45, 0.45, 0.45)
     put('busWheel', i * 4 + 3, -3.0, 0.45, -1.05, 0.45, 0.45, 0.45)
+  }
+  /** KayKit car extras: glossy window band (slightly proud of the body, same trick as the bus),
+      lit headlights and red taillights; local Z is the car's forward axis. */
+  const carParts = (i: number) => {
+    put('carGlass', i, 0, 0.92, -0.15, 2.02, 0.4, 1.7)
+    put('carLightF', i * 2, 0.62, 0.55, 2.05, 0.3, 0.16, 0.14)
+    put('carLightF', i * 2 + 1, -0.62, 0.55, 2.05, 0.3, 0.16, 0.14)
+    put('carLightR', i * 2, 0.62, 0.6, -2.05, 0.3, 0.16, 0.14)
+    put('carLightR', i * 2 + 1, -0.62, 0.6, -2.05, 0.3, 0.16, 0.14)
   }
   /** Auto-rickshaw ~2.6m: yellow body, dark canvas roof, windshield, 3 wheels. */
   const autoParts = (i: number) => {
@@ -541,7 +552,7 @@ function Vehicles() {
       }
       sim.current = v
     }
-    const cnt = new Array(7).fill(0)
+    const cnt = new Array(8).fill(0)
     for (const a of sim.current) {
       a.s += a.dir * a.sp * Math.min(dt, 0.1)
       if (a.s > a.r.len) { a.s = a.r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
@@ -557,6 +568,7 @@ function Vehicles() {
       if (a.kind < 5) {
         o.rotation.set(0, yaw + Math.PI / 2, 0); o.scale.setScalar(1); o.updateMatrix()
         refs.current[a.kind]?.setMatrixAt(cnt[a.kind]++, o.matrix)
+        carParts(cnt[7]++)
       } else if (a.kind === 5) {
         o.rotation.set(0, yaw, 0); o.scale.setScalar(1); o.updateMatrix()
         autoParts(cnt[5]++)
@@ -569,11 +581,15 @@ function Vehicles() {
     const P = parts.current
     if (P.autoBody) { P.autoBody.count = cnt[5]; P.autoRoof!.count = cnt[5]; P.autoGlass!.count = cnt[5]; P.autoWheel!.count = cnt[5] * 3 }
     if (P.busBody) { P.busBody.count = cnt[6]; P.busGlass!.count = cnt[6] * 2; P.busWheel!.count = cnt[6] * 4 }
+    if (P.carGlass) { P.carGlass.count = cnt[7]; P.carLightF!.count = cnt[7] * 2; P.carLightR!.count = cnt[7] * 2 }
     for (const k of Object.keys(P)) if (P[k]) P[k]!.instanceMatrix.needsUpdate = true
   })
   return (
     <group>
       {models.map((mm, mi) => <instancedMesh key={mi} ref={(r) => { refs.current[mi] = r }} args={[mm.geo, mm.mat, MAXV]} frustumCulled={false} castShadow />)}
+      <instancedMesh ref={(r) => { parts.current.carGlass = r }} args={[boxGeo, glassMat, MAXV]} frustumCulled={false} />
+      <instancedMesh ref={(r) => { parts.current.carLightF = r }} args={[boxGeo, headMat, MAXV * 2]} frustumCulled={false} />
+      <instancedMesh ref={(r) => { parts.current.carLightR = r }} args={[boxGeo, tailMat, MAXV * 2]} frustumCulled={false} />
       <instancedMesh ref={(r) => { parts.current.autoBody = r }} args={[boxGeo, autoMat, MAXV]} frustumCulled={false} castShadow />
       <instancedMesh ref={(r) => { parts.current.autoRoof = r }} args={[boxGeo, roofMat, MAXV]} frustumCulled={false} castShadow />
       <instancedMesh ref={(r) => { parts.current.autoGlass = r }} args={[boxGeo, glassMat, MAXV]} frustumCulled={false} />
