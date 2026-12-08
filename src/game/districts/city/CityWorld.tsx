@@ -254,10 +254,10 @@ function LandmarkBoards() {
     <>
       {near.map((l, i) => (
         <group key={i} position={[l.x + 8, 0, l.z + 8]}>
-          <mesh position={[0, 4, 0]} material={poleMat}>
-            <cylinderGeometry args={[0.09, 0.12, 8, 6]} />
+          <mesh position={[0, 3, 0]} material={poleMat}>
+            <cylinderGeometry args={[0.09, 0.12, 6, 6]} />
           </mesh>
-          <sprite position={[0, 8.6, 0]} scale={[13, 2.4, 1]}>
+          <sprite position={[0, 6.8, 0]} scale={[13, 2.4, 1]}>
             <spriteMaterial map={signTex(l.n)} depthWrite={false} />
           </sprite>
         </group>
