@@ -10,6 +10,7 @@ import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
 import { keys, stick } from '../../player/input'
 import { ride } from '../../ride'
+import { tickBikeEngine } from '../../audio/bikeEngine'
 import { lights } from '../../materials'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { active } from '../active'
@@ -775,6 +776,7 @@ function RideBike() {
   const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 0.6, 12).rotateX(Math.PI / 2), [])
   useFrame(() => {
     const g = grp.current
+    tickBikeEngine()
     if (!g || !player.pos) return
     // park the bike once, on the pavement beside spawn
     if (!ride.placed) {
