@@ -351,20 +351,36 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       const y0 = Math.min(b.h - 0.4, 3.6)
       const y1 = y0 - 1.0
       const out = 2.0
-      const pos = new Float32Array([
-        q[0], y0, q[1], w[0], y0, w[1], w[0] + nx * out, y1, w[1] + nz * out,
-        q[0], y0, q[1], w[0] + nx * out, y1, w[1] + nz * out, q[0] + nx * out, y1, q[1] + nz * out,
-      ])
+      // striped canvas: segments along the front alternate colour / off-white
+      const S = Math.max(3, Math.min(10, Math.floor(bl / 2.2)))
+      const main = new THREE.Color(AWN[i % AWN.length])
+      const pale = new THREE.Color('#F0E9DA')
+      const pos = new Float32Array(S * 18)
+      const cols = new Float32Array(S * 18)
+      const nrm = new Float32Array(S * 18)
       const anx = nx * 0.45
       const anz = nz * 0.45
-      const nrm = new Float32Array(18).map((_, k) => (k % 3 === 0 ? anx : k % 3 === 1 ? 0.89 : anz))
-      const col = new THREE.Color(AWN[i % AWN.length])
-      const cols = new Float32Array(18)
-      for (let k = 0; k < 6; k++) cols.set([col.r, col.g, col.b], k * 3)
+      for (let s = 0; s < S; s++) {
+        const t0 = s / S
+        const t1 = (s + 1) / S
+        const ax0 = q[0] + (w[0] - q[0]) * t0
+        const az0 = q[1] + (w[1] - q[1]) * t0
+        const ax1 = q[0] + (w[0] - q[0]) * t1
+        const az1 = q[1] + (w[1] - q[1]) * t1
+        pos.set([
+          ax0, y0, az0, ax1, y0, az1, ax1 + nx * out, y1, az1 + nz * out,
+          ax0, y0, az0, ax1 + nx * out, y1, az1 + nz * out, ax0 + nx * out, y1, az0 + nz * out,
+        ], s * 18)
+        const c = s % 2 ? pale : main
+        for (let k = 0; k < 6; k++) {
+          cols.set([c.r, c.g, c.b], s * 18 + k * 3)
+          nrm.set([anx, 0.89, anz], s * 18 + k * 3)
+        }
+      }
       const geo = new THREE.BufferGeometry()
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
       geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3))
-      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(12), 2))
+      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(S * 12), 2))
       geo.setAttribute('color', new THREE.BufferAttribute(cols, 3))
       awnG.push(geo)
     }
