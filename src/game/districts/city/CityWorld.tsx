@@ -491,6 +491,9 @@ const sigAmb = new THREE.MeshStandardMaterial({ color: '#3B2C0C', emissive: '#FF
 const sigGrn = new THREE.MeshStandardMaterial({ color: '#0C3B18', emissive: '#27E05A', emissiveIntensity: 0.05 })
 // Additive halos around the active lamp so a signal reads from a street away, day and night.
 const sigGlowGeo = new THREE.SphereGeometry(0.3, 10, 8)
+// Headlight pools on the asphalt for the rideable vehicles (night only, additive).
+const beamGeo = new THREE.PlaneGeometry(7, 4.6).rotateX(-Math.PI / 2)
+const beamBikeGeo = new THREE.PlaneGeometry(4.5, 2.6).rotateX(-Math.PI / 2)
 const sigGlowR = new THREE.MeshBasicMaterial({ color: '#FF2A1E', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
 const sigGlowA = new THREE.MeshBasicMaterial({ color: '#FFB51E', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
 const sigGlowG = new THREE.MeshBasicMaterial({ color: '#27E05A', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
@@ -835,6 +838,7 @@ function RideBike() {
     helmet: new THREE.MeshStandardMaterial({ color: '#2E3138', roughness: 0.35 }),
     head: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FFF3C8', emissiveIntensity: 3 }),
     tail: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FF2A1A', emissiveIntensity: 2.4 }),
+    beam: new THREE.MeshBasicMaterial({ color: '#FFE9B8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }),
   }), [])
   const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
   const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 0.6, 12).rotateX(Math.PI / 2), [])
@@ -857,6 +861,7 @@ function RideBike() {
       // lean into the turn (the lean group rolls about the travel axis)
       const steerIn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x
       if (lean.current) lean.current.rotation.z = steerIn * 0.28 * Math.min(Math.abs(ride.v) / 8, 1)
+      mats.beam.opacity = lights.value * 0.22
       if (rider.current) rider.current.visible = true
       if (fEdge && Math.abs(ride.v) < 2) {
         // dismount: step off to the left, bike stays here
@@ -873,6 +878,7 @@ function RideBike() {
       g.position.set(ride.px, 0, ride.pz)
       g.rotation.y = ride.h
       if (lean.current) lean.current.rotation.z = 0
+      mats.beam.opacity = 0
       if (rider.current) rider.current.visible = false
       const d = Math.hypot(player.pos.x - ride.px, player.pos.z - ride.pz)
       promptRide.visible = !ride.mounted && d < 5
@@ -902,6 +908,7 @@ function RideBike() {
         <mesh geometry={box} material={mats.rider} position={[-0.22, 1.16, 0]} rotation={[0, 0, -0.1]} scale={[0.34, 0.62, 0.28]} />
         <mesh geometry={box} material={mats.helmet} position={[-0.16, 1.62, 0]} scale={[0.2, 0.22, 0.22]} />
       </group>
+      <mesh geometry={beamBikeGeo} material={mats.beam} position={[3.4, 0.07, 0]} />
         </group>
       </group>
       <primitive object={promptRide} />
@@ -930,6 +937,7 @@ function RideCar() {
     dark: new THREE.MeshStandardMaterial({ color: '#1E1E1E', roughness: 0.7 }),
     head: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FFF3C8', emissiveIntensity: 3 }),
     tail: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FF2A1A', emissiveIntensity: 2.4 }),
+    beam: new THREE.MeshBasicMaterial({ color: '#FFE9B8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }),
   }), [])
   const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
   const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 0.7, 14).rotateX(Math.PI / 2), [])
@@ -950,6 +958,7 @@ function RideCar() {
     if (ride.mounted && ride.kind === 'car') {
       g.position.set(player.pos.x, player.pos.y, player.pos.z)
       g.rotation.y = ride.h
+      mats.beam.opacity = lights.value * 0.26
       promptRide.visible = false
       promptOff.visible = Math.abs(ride.v) < 2
       if (fEdge && Math.abs(ride.v) < 2) {
@@ -965,6 +974,7 @@ function RideCar() {
     } else {
       g.position.set(ride.carPx, 0, ride.carPz)
       g.rotation.y = ride.carH
+      mats.beam.opacity = 0
       const d = Math.hypot(player.pos.x - ride.carPx, player.pos.z - ride.carPz)
       promptRide.visible = !ride.mounted && d < 5
       promptOff.visible = false
@@ -993,6 +1003,7 @@ function RideCar() {
       <mesh geometry={box} material={mats.tail} position={[-2.0, 0.66, -0.55]} scale={[0.06, 0.12, 0.3]} />
       <mesh geometry={box} material={mats.dark} position={[2.02, 0.42, 0]} scale={[0.1, 0.18, 1.75]} />
       <mesh geometry={box} material={mats.dark} position={[-2.02, 0.42, 0]} scale={[0.1, 0.18, 1.75]} />
+      <mesh geometry={beamGeo} material={mats.beam} position={[5.6, 0.08, 0]} />
       </group>
       <primitive object={promptRide} />
       <primitive object={promptOff} />
