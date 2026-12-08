@@ -1488,6 +1488,16 @@
    "n": "Zeeshan Restaurant, Maddilapalem",
    "w": false,
    "c": "restaurant"
+  },
+  {
+   "n": "Ashiyana Manchukonda Royal, Pedda Waltair",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Manchukonda Bliss, Venkojipalem",
+   "w": false,
+   "c": "homes"
   }
  ],
  "gajuwaka": [
@@ -2864,7 +2874,12 @@
    "c": "restaurant"
   },
   {
-   "n": "MK Grand, Sheela Nagar",
+   "n": "MVV & MK Park, Kurmannapalem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Green City Homes, Thungalam",
    "w": false,
    "c": "homes"
   }
@@ -3952,7 +3967,12 @@
    "c": "restaurant"
   },
   {
-   "n": "MK Royale, Maharani Peta",
+   "n": "Srirama Vinayagar Avenue, Allipuram",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "BAS Plaza by Vinayagar, Allipuram",
    "w": false,
    "c": "homes"
   }
@@ -5114,22 +5134,17 @@
    "c": "restaurant"
   },
   {
-   "n": "MK Marvel, Seethammadhara",
+   "n": "GCON The Prime, Resapuvanipalem",
    "w": false,
    "c": "homes"
   },
   {
-   "n": "MK Paradise, Seethammadhara",
+   "n": "Vaisakhi Ekasila, Resapuvanipalem",
    "w": false,
    "c": "homes"
   },
   {
-   "n": "MK Towers, Seethammadhara",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MVV Satya Homes, Seethammadhara",
+   "n": "Burugupalli Surya, Resapuvanipalem",
    "w": false,
    "c": "homes"
   }
@@ -5991,14 +6006,24 @@
    "c": "homes"
   },
   {
-   "n": "MK Manor, Ramnagar",
+   "n": "Paradise Biryani, VIP Road (PARTIAL, re-verify)",
+   "w": false,
+   "c": "restaurant"
+  },
+  {
+   "n": "Manchukonda Marvel, Chinawaltair",
    "w": false,
    "c": "homes"
   },
   {
-   "n": "Paradise Biryani, VIP Road (PARTIAL, re-verify)",
+   "n": "Manchukonda Pride, Chinawaltair",
    "w": false,
-   "c": "restaurant"
+   "c": "homes"
+  },
+  {
+   "n": "Vishwanadh Avenues 20, Chinawaltair",
+   "w": false,
+   "c": "homes"
   }
  ],
  "simhachalam": [
@@ -6721,6 +6746,91 @@
    "n": "Paradise Biryani, NAD Cross Road (PARTIAL, re-verify)",
    "w": false,
    "c": "restaurant"
+  },
+  {
+   "n": "Ramky One Krystal, Narava",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Ramky Krystal Villas, Narava",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Kanaka Castle, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Kiran Paradise, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Krishna Castle, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Laxmi Castle, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Nivas Castle, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Prasanna Towers, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Shiva Enclave, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Simhadri Hills, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Simhadri Plaza, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Tirumala Heights, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sri Sai Paradise, Vepagunta",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sita Rama Gardens Phase 4, Narava",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sita Rama Gardens Phase 6, Narava",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sita Rama Gardens Phase 6 Ext, Narava",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vishwanadh Avenues 25, Chinamushidivada",
+   "w": false,
+   "c": "homes"
   }
  ],
  "araku": [
@@ -7313,112 +7423,7 @@
    "c": "homes"
   },
   {
-   "n": "MK Gold Coast, Yendada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Icon, Yendada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Arena, Yendada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Prime, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Venus, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Villa, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Orchidz, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Sapphire, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Sunrise, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Homes, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Presidency, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Prestige, PM Palem",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Veda, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Lotus, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Vishnu, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Vista, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Greens, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Senate, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Vasathi, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MK Meadows, Rushikonda",
-   "w": false,
-   "c": "homes"
-  },
-  {
    "n": "MVV GV The Grand, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "MVV & GV Sunrise, Madhurawada",
    "w": false,
    "c": "homes"
   },
@@ -7433,11 +7438,6 @@
    "c": "homes"
   },
   {
-   "n": "MVV Fortune Nest, Yendada",
-   "w": false,
-   "c": "homes"
-  },
-  {
    "n": "MVV Orchid, Bakkannapalem",
    "w": false,
    "c": "homes"
@@ -7448,7 +7448,7 @@
    "c": "homes"
   },
   {
-   "n": "Embassy Sierra, Madhurawada",
+   "n": "Indiabulls Sierra, Madhurawada",
    "w": false,
    "c": "homes"
   },
@@ -7458,37 +7458,212 @@
    "c": "homes"
   },
   {
-   "n": "Aditya Iconic Towers, Madhurawada",
+   "n": "GCON 59 Select, Madhurawada",
    "w": false,
    "c": "homes"
   },
   {
-   "n": "Aditya Ocean Heights, Rushikonda",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "Aditya Fortune Towers, Madhurawada",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "GCON The Prime, Satyam Junction",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "GCON 59 Select, Rushikonda",
-   "w": false,
-   "c": "homes"
-  },
-  {
-   "n": "Utkarsha Capital Towers, Madhurawada",
+   "n": "Utkarsha Capital Towers, Bakkannapalem",
    "w": false,
    "c": "homes"
   },
   {
    "n": "KVR Luxe, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Satya Homes, Adiviram",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Green Gardens, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Silver Homes, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "MVV Pinnacle Homes, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Shriram Panorama Hills, Chinagadila",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vaisakhi Skylounge, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vaisakhi Skypark, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vaisakhi Pearl, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vaisakhi Prime, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "The Crown by Iconica, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sri Venkata YSV Madhuram, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Nanda Castle, Adiviram",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sai Vihar Castle, Adiviram",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Burugupalli Aadhi, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Burugupalli Aira, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Burugupalli Bhuvi, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Burugupalli Bodhi, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Burugupalli Devi, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Burugupalli Sagar, Yendada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Burugupalli Vibha, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Chanukya Residence, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Geethika Residence, Bakkannapalem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Jalanidhi Residence, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "M S Residency, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Manasa Residence, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sri Krishna Residence, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sri Lalitha Residency, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Sri Srinivasa Residence, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Visista Enclave, Bakkannapalem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Garden Green Apartment, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Swathi Twin Towers, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Swathi Twin Towers-II, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vinayagar Estates-II, Paradesipalem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vishwanadh Avenues 8, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vishwanadh Avenues 18, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vishwanadh Avenues 14, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vishwanadh Avenues 5, Madhurawada",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vishwanadh Avenues 15, PM Palem",
+   "w": false,
+   "c": "homes"
+  },
+  {
+   "n": "Vishwanadh Avenues 19, PM Palem",
    "w": false,
    "c": "homes"
   }
