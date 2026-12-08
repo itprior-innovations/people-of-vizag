@@ -147,7 +147,7 @@ function Walkers({ data }: { data: DistrictData }) {
     const shirts = ['#C94B3B', '#2F5D8C', '#E3B341', '#3F8F6B', '#F0E9DA', '#8A4F9E', '#D9783A', '#7A9CC6']
     const pants = ['#2B2B33', '#3A3F55', '#4B3B2B', '#1F2A44', '#5A5A60']
     const skins = ['#8D5A3B', '#A56B45', '#6F4429', '#B9805A', '#7B4B30']
-    // Walkers 0-7 get re-anchored onto a crossing ring around the player's live position at runtime (see useFrame); the rest walk real road edges near the spawn.
+    // Walkers 0-11 get re-anchored onto a crossing ring around the player's live position at runtime (see useFrame); the rest walk real road edges near the spawn.
     const v = roads.length ? Array.from({ length: 60 }, (_, i) => {
       const close = i < 38
       const r = close ? roads[i % Math.min(roads.length, 6)] : roads[(i * 11) % roads.length]
@@ -173,14 +173,14 @@ function Walkers({ data }: { data: DistrictData }) {
   const anchor = useRef({ x: 0, z: 0, done: false })
   useFrame((st, dt) => {
     const t = st.clock.elapsedTime
-    // Anchor 8 crossing walkers around where the player actually is (entry or after a teleport), 8-16 m out, all headings.
+    // Anchor 12 crossing walkers around where the player actually is (entry or after a teleport), 8-16 m out, all headings.
     if (player.pos) {
       const dx = player.pos.x - anchor.current.x
       const dz = player.pos.z - anchor.current.z
       if (!anchor.current.done || Math.hypot(dx, dz) > 60) {
         anchor.current = { x: player.pos.x, z: player.pos.z, done: true }
-        for (let k = 0; k < 8 && k < sim.v.length; k++) {
-          const th = (k / 8) * Math.PI * 2 + 0.35
+        for (let k = 0; k < 12 && k < sim.v.length; k++) {
+          const th = (k / 12) * Math.PI * 2 + 0.35
           const rr = 9 + (k % 3) * 3
           const cx = anchor.current.x + Math.cos(th) * rr
           const cz = anchor.current.z + Math.sin(th) * rr
