@@ -369,6 +369,44 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       const ez = (dz / L) * 4000
       sea = rot(new THREE.ShapeGeometry(poly([[a[0] - ex, a[1] - ez], ...C, [b[0] + ex, b[1] + ez], [b[0] + ex + nx, b[1] + ez + nz], [a[0] - ex + nx, a[1] - ez + nz]] as V2[])), 0.03)
     }
+    // Animated foam ribbon hugging the coastline: a strip from just landward of the
+    // coast polyline to ~7m seaward, alpha pulsing along its length like surf.
+    let foam: THREE.BufferGeometry | null = null
+    if (C.length > 2) {
+      const fpos: number[] = []
+      const faT: number[] = []
+      const faV: number[] = []
+      const fidx: number[] = []
+      let dist = 0
+      for (let i = 0; i < C.length; i++) {
+        const p = C[i]
+        const q = C[Math.min(i + 1, C.length - 1)]
+        const r = C[Math.max(i - 1, 0)]
+        let ddx = q[0] - r[0]
+        let ddz = q[1] - r[1]
+        const LL = Math.hypot(ddx, ddz) || 1
+        ddx /= LL
+        ddz /= LL
+        const fnx = -ddz // seaward side, matching the sea polygon above
+        const fnz = ddx
+        if (i > 0) dist += Math.hypot(p[0] - C[i - 1][0], p[1] - C[i - 1][1])
+        fpos.push(p[0] - fnx * 1.5, 0, p[1] - fnz * 1.5)
+        fpos.push(p[0] + fnx * 7, 0, p[1] + fnz * 7)
+        faT.push(dist, dist)
+        faV.push(0, 1)
+        if (i > 0) {
+          const b2 = i * 2
+          fidx.push(b2 - 2, b2 - 1, b2, b2 - 1, b2 + 1, b2)
+        }
+      }
+      const fg = new THREE.BufferGeometry()
+      fg.setAttribute('position', new THREE.Float32BufferAttribute(fpos, 3))
+      fg.setAttribute('aT', new THREE.Float32BufferAttribute(faT, 1))
+      fg.setAttribute('aV', new THREE.Float32BufferAttribute(faV, 1))
+      fg.setIndex(fidx)
+      fg.translate(0, 0.045, 0)
+      foam = fg
+    }
     const kit = streetKit(data)
     const sideG: THREE.BufferGeometry[] = []
     const roofG: THREE.BufferGeometry[] = []
@@ -553,10 +591,30 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
         )
     }
     const sandMat = new THREE.MeshStandardMaterial({ map: sandMap(), roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+    // Standard material so the foam dims with the city's clock, like the sea.
+    const foamMat = new THREE.MeshStandardMaterial({ color: '#F4FAFC', roughness: 0.85, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
+    foamMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = seaTime
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float aT; attribute float aV; varying float vFT; varying float vFV;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFT = aT; vFV = aV;')
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uT; varying float vFT; varying float vFV;')
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          float fph = 0.5 + 0.5 * sin(uT * 1.15 - vFT * 0.055);
+          float fph2 = 0.5 + 0.5 * sin(uT * 2.1 - vFT * 0.13 + 1.7);
+          float fband = smoothstep(1.0, 0.08, vFV);
+          diffuseColor.a *= fband * (0.16 + 0.5 * fph * fph + 0.18 * fph2);`,
+        )
+    }
     return {
       sea,
       seaMat,
       sandMat,
+      foam,
+      foamMat,
       baseMat: texFlat('concrete_pavement_02', '#B8B2A3', 0, 7),
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
@@ -598,6 +656,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <Suspense fallback={null}><TrafficCars data={data} /></Suspense>
       <Signs data={data} />
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
+      {g.foam && <mesh geometry={g.foam} material={g.foamMat} renderOrder={2} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
       <mesh geometry={g.awnings} material={g.awnMat} castShadow />
