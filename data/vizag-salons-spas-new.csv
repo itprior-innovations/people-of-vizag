@@ -1,0 +1,21 @@
+name,locality,official_site_or_venue_page,source_url,status,flags
+Celebrity Cuts,Madhurawada,celebritycuts.in,https://celebritycuts.in/,CONFIRMED,unisex salon; own site lists Madhurawada
+Inari Beauty Salon,"MMTC Colony, Seethammadhara",inaribeautysalon.com,https://inaribeautysalon.com/,CONFIRMED,beauty salon
+VNV Salon (MVP branch),MVP Colony (MVP Double Road),vnvsalon.bhavicreations.com,https://vnvsalon.bhavicreations.com/branchs.php,CONFIRMED,"own branch page; also Kakinada branch (outside city, not listed)"
+VNV Salon (Madhurawada branch),PM Palem / Madhurawada,vnvsalon.bhavicreations.com,https://vnvsalon.bhavicreations.com/branchs.php,CONFIRMED,"second Visakhapatnam branch, same venue brand"
+Velvet Unisex Salon & Spa,Not stated (city level),velvetsalonspa.in,https://velvetsalonspa.in/,CONFIRMED,unisex salon plus spa services; page gives no locality; spa flag
+"Aldy's Hair, Skin & Makeup Studio",Kurmannapalem (Gajuwaka),aldysalon.com,https://www.aldysalon.com/,CONFIRMED,"own site also lists Atchutapuram branch (outside city, not listed); skin services"
+Mahi Beauty Care,"Madhurawada (PM Palem, Revallapalem)",mahibeautycare.com,https://mahibeautycare.com/,CONFIRMED,"beauty, skin and hair services"
+Sujana's Beauty Parlour & Training Institute,NAD Junction (Buchirajupalem),sibtvsp.com,https://sibtvsp.com/,CONFIRMED,beauty parlour; also runs training institute
+Temple Spa,Seethammadhara and Asilmetta (CBM Compound),templespavizag.wixsite.com,https://templespavizag.wixsite.com/templespa,CONFIRMED,SPA; page also mentions haircuts; two branches on own page; Wix site
+Kohinoor Wellness Spa,Siripuram,kohinoorwellnessandspa.com,https://kohinoorwellnessandspa.com/,CONFIRMED,SPA (day spa/massage)
+MG Thai Spa (Mojo Grand Thai Spa),Not stated (city level),mgthaispa.com,https://www.mgthaispa.com/,CONFIRMED,SPA; page gives no locality
+Kyra Wellness & Spa,Madhurawada (PM Palem),kyraspaandwellness.com,https://kyraspaandwellness.com/,CONFIRMED,SPA
+Vintage Spa,Seethammadhara,vintagespa.in,https://www.vintagespa.in/,CONFIRMED,SPA (massage)
+Sree Sowmya Makeup Artist,Hanuman Temple Road (near gurudwara),sreesowmyamakeupartist.com,https://sreesowmyamakeupartist.com/,CONFIRMED,"bridal/makeup studio; separate site from Sree Makeup Studio already in earlier files, possible same business, unverified"
+Image Makeup Studio & Training Academy,Dondaparthy (Railway New Colony),imagemakeupstudio.com,https://imagemakeupstudio.com/,CONFIRMED,bridal/party makeup studio; also training academy
+SminkUp Makeup Studio,Visakhapatnam (travels in),sminkup.com,https://www.sminkup.com/visakhapatnam/,CONFLICT,"bridal makeup; own page says team travels from Hyderabad to Vizag weddings, so base is outside city; no Vizag venue"
+Hibaa Aesthetics,RK Beach,hibaaesthetics.com,https://hibaaesthetics.com/,CONFIRMED,CLINIC/aesthetics (cosmetic); also lists mehandi
+Sree's Beauty & Hair Clinic,Not stated (city level),sreesbeautyclinic.clientura.org,https://sreesbeautyclinic.clientura.org/,CONFIRMED,CLINIC (beauty/hair clinic); page on a hosted-platform subdomain; no locality
+Headz Hair Fixing (Vizag),"Chinna Waltair (Library Gate, near Andhra University)",headzhairfixing.com,https://headzhairfixing.com/branches/,CONFIRMED,"hair-fixing/replacement studio, not a regular salon; national chain branch page"
+AyurBay Wellness Centre (The Bheemili Resort),Bheemili (outside city),yovizag.com article (not venue page),https://www.yovizag.com/ayurbay-wellness-centre-the-bheemili-resort-vizag/,PARTIAL,"OUTSIDE CITY; SPA/ayurveda; editorial article dated 2020, current status unknown"
