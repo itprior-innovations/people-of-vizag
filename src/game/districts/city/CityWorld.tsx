@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { poly, ribbon, merged, texFlat, windowTex, wallPlaster } from '../osmkit/kit'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
+import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { active } from '../active'
 import type { AABB } from '../../layout'
 
@@ -373,6 +374,65 @@ function carGeo(scene: THREE.Group) {
   mg.translate(0, -mg.boundingBox!.min.y + 0.02, 0)
   return mg
 }
+
+/** Pedestrians: CC0 Quaternius avatars walking the road edges near the player (pavement side, off the carriageway). Not real people. */
+const WALK_CHARS = ['designer', 'developer', 'founder', 'maker', 'creative', 'pm', 'rockstar', 'investor', 'hero', 'moonshot']
+type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState } }
+function CityWalkers() {
+  const N = 14
+  const groups = useRef<(THREE.Group | null)[]>([])
+  const walks = useRef<Walk[]>(Array.from({ length: N }, (_, i) => ({
+    r: null, s: 0, dir: i % 2 ? 1 : -1, sp: 0.9 + ((i * 7) % 10) / 12,
+    h: 0.92 + ((i * 3) % 6) / 40, side: i % 2 ? 1 : -1, char: WALK_CHARS[i % WALK_CHARS.length],
+    state: { current: { mode: 'walk', speed: 1.1, waveUntil: 0 } as AvatarState },
+  })))
+  const anchor = useRef({ x: 1e9, z: 1e9 })
+  useFrame((st, dt) => {
+    if (!player.pos) return
+    const px = player.pos.x, pz = player.pos.z
+    if (Math.hypot(px - anchor.current.x, pz - anchor.current.z) > 70) {
+      anchor.current = { x: px, z: pz }
+      const near: VRoad[] = []
+      for (const l of roadReg.values()) for (const r of l) if (r.p.some((q) => Math.hypot(q[0] - px, q[1] - pz) < 240)) near.push(r)
+      if (near.length) walks.current.forEach((a, i) => {
+        const r = near[(i * 5) % near.length]
+        a.r = r
+        let bi = 0, bd = 1e9
+        r.p.forEach((q, k) => { const dd = Math.hypot(q[0] - px, q[1] - pz); if (dd < bd) { bd = dd; bi = k } })
+        a.s = Math.max(0, Math.min(r.len, r.cum[bi] + ((i * 17) % 90) - 45))
+      })
+    }
+    walks.current.forEach((a, i) => {
+      const g = groups.current[i]
+      if (!g || !a.r) return
+      const r = a.r
+      a.s += a.dir * a.sp * Math.min(dt, 0.1)
+      if (a.s > r.len) { a.s = r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
+      let j = 1
+      while (j < r.cum.length - 1 && r.cum[j] < a.s) j++
+      const [ax, az] = r.p[j - 1]
+      const [bx, bz] = r.p[j]
+      const L = r.cum[j] - r.cum[j - 1] || 1
+      const tt = (a.s - r.cum[j - 1]) / L
+      const ux = (bx - ax) / L, uz = (bz - az) / L
+      const off = (r.w / 2 + 1.3) * a.side
+      g.position.set(ax + (bx - ax) * tt - uz * off, 0, az + (bz - az) * tt + ux * off)
+      g.rotation.y = Math.atan2(ux * a.dir, uz * a.dir)
+      g.scale.setScalar(a.h)
+      a.state.current.speed = a.sp
+    })
+  })
+  return (
+    <group>
+      {walks.current.map((a, i) => (
+        <group key={i} ref={(g) => { groups.current[i] = g }}>
+          <Avatar id={a.char} state={a.state} />
+        </group>
+      ))}
+    </group>
+  )
+}
+
 /** Moving cars (CC0 KayKit models), autos and buses driving the loaded roads near the player, left of travel. */
 const MAXV = 40
 function Vehicles() {
@@ -572,6 +632,7 @@ export function CityWorld() {
     <>
       <CityGround />
       <Suspense fallback={null}><Vehicles /></Suspense>
+      <Suspense fallback={null}><CityWalkers /></Suspense>
       <LandmarkBoards />
       {keys.map((k) => <Tile key={k} tkey={k} />)}
     </>
