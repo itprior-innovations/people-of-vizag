@@ -69,10 +69,10 @@ const MORNING: Look = {
 const GOLDEN: Look = {
   sunDir: [-0.82, 0.3, 0.5],
   sun: '#FFB46B',
-  sunI: 2.8,
+  sunI: 3.5,
   sky: '#EBD3B4',
   ground: '#C98F64',
-  hemiI: 1.25,
+  hemiI: 0.6,
   rim: '#9FB8E0',
   rimI: 0.6,
   skyTop: '#6A9ED4',
@@ -81,7 +81,7 @@ const GOLDEN: Look = {
   envTop: '#A3B4C6',
   fog: '#F2C792',
   clouds: '#FFDDB4',
-  envI: 0.65,
+  envI: 0.45,
   night: 0,
 }
 
