@@ -1430,6 +1430,46 @@
    "n": "Suraksha Dental Clinic - MVP Double Road",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Hanumanthavaka",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Saince Pharmacy - HB Colony",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Saince Pharmacy - MVP Colony Sector 5",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Saince Pharmacy - Ushodaya Colony",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Anand Medicals - Maddilapalem",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Arilova",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Isuka Thota",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Visalakshi Nagar",
+   "w": false,
+   "c": "pharmacy"
   }
  ],
  "gajuwaka": [
@@ -2739,6 +2779,26 @@
    "n": "Partha Dental - Gajuwaka",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Steel Plant",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Gajuwaka BC Road",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Vadlapudi",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Kurmannapalem",
+   "w": false,
+   "c": "pharmacy"
   }
  ],
  "jagadamba": [
@@ -3757,6 +3817,26 @@
    "n": "Vijetha Hospital - KGH Down",
    "w": false,
    "c": "hospital"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Visakhapatnam Railway Station",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Maharanipeta",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Collector Office Jn (KGH)",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Railway New Colony",
+   "w": false,
+   "c": "pharmacy"
   }
  ],
  "dwarakanagar": [
@@ -4844,6 +4924,36 @@
    "n": "Smile Vizag Dental - Seethammadhara",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Nakkavanipalem",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Kancharapalem",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Dondaparthy",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Kailasa Puram",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Resapuvani Palem",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Santhi Puram",
+   "w": false,
+   "c": "pharmacy"
   }
  ],
  "siripuram": [
@@ -5675,6 +5785,11 @@
    "n": "AP Superspeciality (APSS) Dental Hospital - Daspalla Hills",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Waltair Main Road",
+   "w": false,
+   "c": "pharmacy"
   }
  ],
  "simhachalam": [
@@ -6332,6 +6447,41 @@
    "n": "Partha Dental - Murali Nagar",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Nethaji Nagar",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Sujatha Nagar",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Baji Junction",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Bucchi Raju Palem",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Karasa",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Kotha Road",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Apollo Pharmacy - Madhavadhara 3",
+   "w": false,
+   "c": "pharmacy"
   }
  ],
  "araku": [
@@ -6872,6 +7022,16 @@
    "n": "Iconic Dental Hospital - Madhurawada",
    "w": false,
    "c": "clinic"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Marikavalasa",
+   "w": false,
+   "c": "pharmacy"
+  },
+  {
+   "n": "Jan Aushadhi Kendra - Madhurawada",
+   "w": false,
+   "c": "pharmacy"
   }
  ],
  "rkbeach": [
