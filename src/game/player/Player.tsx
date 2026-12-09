@@ -25,6 +25,11 @@ import { ride } from '../ride'
 const RADIUS = 0.38
 const spawnOf = () => new THREE.Vector3(active.def.spawn.x, 0, active.def.spawn.z)
 const TALK_RANGE = 2.7
+// QA-only showcase camera: &cam=x,y,z,tx,ty,tz
+const camPin =
+  typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('cam')?.split(',').map(Number) ?? null)
+    : null
 const ARRIVE = 2.3
 const FLY = 2.4 // seconds: camera arcs over the city to them
 const HOLD = 1.6 // seconds: camera holds on them
@@ -377,6 +382,11 @@ export function Player() {
     }
     camera.position.copy(s.camPos)
     camera.lookAt(s.lookAt)
+    // QA-only: &cam=x,y,z,tx,ty,tz pins the camera for showcase shots
+    if (camPin) {
+      camera.position.set(camPin[0], camPin[1], camPin[2])
+      camera.lookAt(camPin[3], camPin[4], camPin[5])
+    }
 
     // --- who can I talk to? (closest person roughly in front of you) -----
     if (play) {
