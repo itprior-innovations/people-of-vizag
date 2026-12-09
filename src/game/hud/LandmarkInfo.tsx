@@ -74,7 +74,7 @@ export function LandmarkInfo() {
   return (
     <>
       {showPrompt && (
-        <button className="prompt prompt--person slant" onClick={() => setOpen(true)} aria-label={`Read about ${near.n}`}>
+        <button className="prompt prompt--person prompt--lm slant" onClick={() => setOpen(true)} aria-label={`Read about ${near.n}`}>
           <span className="unslant prompt-body">
             <span className="prompt-action">
               <span className="keycap">E</span> ABOUT {near.n.toUpperCase().slice(0, 26)}

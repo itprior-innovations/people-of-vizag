@@ -708,6 +708,11 @@ html.standalone .game-root {
   }
 }
 
+/* landmark ABOUT prompt sits above the minimap zone on phones */
+.prompt--lm {
+  bottom: 230px;
+}
+
 .prompt-body {
   display: flex;
   flex-direction: column;
