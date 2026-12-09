@@ -12,6 +12,7 @@ import { CITY_PEOPLE, CITY_WALK_CHARS, CITY_WALK_NAMES, CITY_WALK_ROLES } from '
 import { keys, stick } from '../../player/input'
 import { nearestRide, ride } from '../../ride'
 import { tickBikeEngine } from '../../audio/bikeEngine'
+import { ParkGreens } from './ParkGreens'
 import { lights } from '../../materials'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { active } from '../active'
@@ -1448,6 +1449,7 @@ export function CityWorld() {
       <RideCar />
       <LandmarkBoards />
       <ShopBoards />
+      <Suspense fallback={null}><ParkGreens /></Suspense>
       {keys.map((k) => <Tile key={k} tkey={k} />)}
     </>
   )
