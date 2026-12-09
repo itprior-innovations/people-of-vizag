@@ -1177,6 +1177,21 @@ function Vehicles() {
   const parts = useRef<Record<string, THREE.InstancedMesh | null>>({})
   const boxGeo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
   const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 0.6, 12).rotateX(Math.PI / 2), [])
+  // wedge: box whose top slopes down toward +X (hoods, tanks) - kills the pure-box read
+  const wedgeGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry()
+    const v = new Float32Array([
+      -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5,
+      -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.08, -0.5, 0.5, 0.08, 0.5,
+    ])
+    g.setAttribute('position', new THREE.BufferAttribute(v, 3))
+    g.setIndex([0, 2, 1, 0, 3, 2, 0, 4, 5, 0, 5, 3, 1, 6, 7, 1, 7, 2, 0, 1, 6, 0, 6, 4, 3, 5, 7, 3, 7, 2, 4, 6, 7, 4, 7, 5])
+    g.computeVertexNormals()
+    return g
+  }, [])
+  // rounded loaf tube: squashed full cylinder reads as the auto's canvas canopy from any angle
+  const canopyGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 1, 12).rotateZ(Math.PI / 2), [])
+  const cowlGeo = useMemo(() => new THREE.SphereGeometry(1, 10, 8), [])
   const bodyMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.35, metalness: 0.25 }), [])
   const glassMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#16222E', roughness: 0.18, metalness: 0.35 }), [])
   const autoYellow = useMemo(() => new THREE.MeshStandardMaterial({ color: '#F2C230', roughness: 0.55 }), [])
@@ -1225,7 +1240,8 @@ function Vehicles() {
   const autoParts = (i: number) => {
     put('autoLow', i, 0, 0.52, 0, 2.5, 0.45, 1.3)
     put('autoUp', i, -0.12, 1.0, 0, 2.25, 0.42, 1.26)
-    put('autoTop', i, -0.2, 1.32, 0, 2.3, 0.2, 1.28)
+    put('autoTop', i, -0.2, 1.38, 0, 2.3, 0.34, 0.62)
+    put('autoCowl', i, 1.08, 0.78, 0, 0.36, 0.34, 0.58)
     put('autoGlass', i, 0.95, 1.0, 0, 0.07, 0.5, 1.1, 0.32)
     put('autoDriver', i, 0.32, 1.0, 0, 0.3, 0.48, 0.26, -0.08)
     put('autoHelmet', i, 0.38, 1.34, 0, 0.18, 0.2, 0.2)
@@ -1336,7 +1352,7 @@ function Vehicles() {
     const P = parts.current
     const set = (k: string, n: number) => { const m = P[k]; if (m) { m.count = n; m.instanceMatrix.needsUpdate = true } }
     set('carBody', cnt[0]); set('carGlassB', cnt[0]); set('carGlassF', cnt[0]); set('carGlassR', cnt[0]); set('carHood', cnt[0]); set('carRoof', cnt[0]); set('carWheel', cnt[0] * 4); set('carBump', cnt[0] * 2)
-    set('autoLow', cnt[1]); set('autoUp', cnt[1]); set('autoTop', cnt[1]); set('autoGlass', cnt[1]); set('autoWheel', cnt[1] * 3); set('autoDriver', cnt[1]); set('autoHelmet', cnt[1]); set('autoBar', cnt[1])
+    set('autoLow', cnt[1]); set('autoUp', cnt[1]); set('autoTop', cnt[1]); set('autoCowl', cnt[1]); set('autoGlass', cnt[1]); set('autoWheel', cnt[1] * 3); set('autoDriver', cnt[1]); set('autoHelmet', cnt[1]); set('autoBar', cnt[1])
     set('bikeWheel', cnt[2] * 2); set('bikeFrame', cnt[2]); set('bikeTank', cnt[2]); set('bikeSeat', cnt[2]); set('bikeBar', cnt[2]); set('bikeLamp', cnt[2]); set('bikeTail', cnt[2]); set('riderBody', cnt[2]); set('riderHead', cnt[2])
     set('busBody', cnt[3]); set('busGlass', cnt[3] * 2); set('busWheel', cnt[3] * 4); set('busLight', cnt[3] * 2); set('busTail', cnt[3] * 2)
     set('carLightF', cnt[0] * 2); set('carLightR', cnt[0] * 2); set('autoLightF', cnt[1])
@@ -1347,7 +1363,7 @@ function Vehicles() {
   return (
     <group>
       {im('carBody', boxGeo, bodyMat, MAXV, true)}
-      {im('carHood', boxGeo, bodyMat.clone(), MAXV)}
+      {im('carHood', wedgeGeo, bodyMat.clone(), MAXV)}
       {im('carGlassB', boxGeo, glassMat, MAXV)}
       {im('carGlassF', boxGeo, glassMat, MAXV)}
       {im('carGlassR', boxGeo, glassMat, MAXV)}
@@ -1359,7 +1375,8 @@ function Vehicles() {
       {im('autoLightF', boxGeo, headMat, MAXV)}
       {im('autoLow', boxGeo, autoBlack, MAXV, true)}
       {im('autoUp', boxGeo, autoYellow, MAXV, true)}
-      {im('autoTop', boxGeo, canvasMat, MAXV)}
+      {im('autoTop', canopyGeo, canvasMat, MAXV)}
+      {im('autoCowl', cowlGeo, autoYellow, MAXV)}
       {im('autoGlass', boxGeo, glassMat, MAXV)}
       {im('autoDriver', boxGeo, riderMat, MAXV)}
       {im('autoHelmet', boxGeo, helmetMat, MAXV)}
@@ -1367,7 +1384,7 @@ function Vehicles() {
       {im('autoWheel', wheelGeo, wheelMat, MAXV * 3)}
       {im('bikeWheel', wheelGeo, wheelMat, MAXV * 2)}
       {im('bikeFrame', boxGeo, bikeMat, MAXV)}
-      {im('bikeTank', boxGeo, bikeMat, MAXV, true)}
+      {im('bikeTank', wedgeGeo, bikeMat, MAXV, true)}
       {im('bikeSeat', boxGeo, autoBlack, MAXV)}
       {im('bikeBar', boxGeo, bikeMat, MAXV)}
       {im('bikeLamp', boxGeo, headMat, MAXV)}
