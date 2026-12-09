@@ -28,6 +28,7 @@ import { Session } from './Session'
 import { Net } from './net/Net'
 import { LiveElsewhere } from './hud/LiveElsewhere'
 import { Interaction } from './hud/Interaction'
+import { LandmarkInfo } from './hud/LandmarkInfo'
 import { Search } from './hud/Search'
 import { Tracker } from './hud/Tracker'
 import { Trail } from './world/Trail'
@@ -97,6 +98,7 @@ export default function Game() {
       {showQualityDebug && <QualityDebug />}
       <TouchControls />
       <Interaction />
+      <LandmarkInfo />
       <Tracker />
       <Search />
       <PortalPicker />
