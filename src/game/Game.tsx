@@ -2,8 +2,8 @@
 
 import './districts' // registers every built district (must load first)
 import * as THREE from 'three'
-import { Suspense, useEffect } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useEffect, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Lighting } from './scene/Lighting'
 import { daylight } from './scene/time'
 import { Clouds, SkyDome } from './scene/Sky'
@@ -15,6 +15,24 @@ import { Travel } from './hud/Travel'
 import { Player } from './player/Player'
 import { People } from './people/People'
 import { requestLook } from './player/input'
+
+/** PERF-1: re-render the shadow map every 3rd frame instead of every frame. The sun
+    crawls and casters move slowly enough that the eye can't tell; the shadow pass is
+    a full second draw of every caster, so this cuts that pass by ~2/3. */
+function ShadowThrottle() {
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false
+    return () => {
+      gl.shadowMap.autoUpdate = true
+    }
+  }, [gl])
+  const n = useRef(0)
+  useFrame(() => {
+    if (n.current++ % 3 === 0) gl.shadowMap.needsUpdate = true
+  })
+  return null
+}
 import { HUD } from './hud/HUD'
 import { Intro } from './hud/Intro'
 import { Create } from './hud/Create'
@@ -73,6 +91,7 @@ export default function Game() {
         {/* adaptive quality: step down if this device can't hold ~45fps, back up when it can */}
         {/* renderer counters always collected (cheap); exposed read-only for QA as window.__perf */}
         <RenderStats />
+        <ShadowThrottle />
         <PerformanceMonitor
           bounds={() => [32, 55]}
           flipflops={2}
