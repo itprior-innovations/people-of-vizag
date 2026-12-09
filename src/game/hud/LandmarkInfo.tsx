@@ -57,13 +57,19 @@ export function LandmarkInfo() {
     return () => window.removeEventListener('keydown', onKey)
   }, [near])
 
+  const nearPortal = useGame((s) => s.nearPortal)
+  const focusId = useGame((s) => s.focusId)
+  const openId = useGame((s) => s.openId)
+  const searchOpen = useGame((s) => s.searchOpen)
+  const statusOpen = useGame((s) => s.statusOpen)
+  const paused = useGame((s) => s.paused)
+
   useEffect(() => {
-    ;(window as unknown as { __lm?: unknown }).__lm = { near: near?.n ?? null, count: all.length, pos: player.pos ? [player.pos.x, player.pos.z] : null }
-  }, [near, all])
+    ;(window as unknown as { __lm?: unknown }).__lm = { near: near?.n ?? null, count: all.length, pos: player.pos ? [player.pos.x, player.pos.z] : null, gates: { focusId, openId, nearPortal, searchOpen, statusOpen, paused } }
+  }, [near, all, focusId, openId, nearPortal, searchOpen, statusOpen, paused])
 
   if (phase !== 'play') return null
-  const busy = useGame.getState()
-  const showPrompt = near && !open && !busy.focusId && !busy.openId && !busy.nearPortal && !busy.searchOpen && !busy.statusOpen && !busy.paused
+  const showPrompt = near && !open && !focusId && !openId && !nearPortal && !searchOpen && !statusOpen && !paused
 
   return (
     <>
