@@ -705,7 +705,7 @@ function makeNameTag(name: string, role: string) {
   s.position.y = 2.15
   return s
 }
-type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState }; scare: number; sx: number; sz: number; cross: { path: V2[]; d: number; total: number } | null; lastCross: number }
+type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState }; scare: number; sx: number; sz: number; cross: { path: V2[]; d: number; total: number; keep?: boolean } | null; lastCross: number }
 function CityWalkers() {
   const N = 24
   const groups = useRef<(THREE.Group | null)[]>([])
@@ -755,8 +755,9 @@ function CityWalkers() {
         a.state.current.speed = a.sp
       }
     }
-    if (Math.hypot(px - anchor.current.x, pz - anchor.current.z) > 70) {
-      anchor.current = { x: px, z: pz }
+    if (Math.hypot(px - anchor.current.x, pz - anchor.current.z) > 70 || roadReg.size !== (anchor.current as unknown as { rs?: number }).rs) {
+      ;(anchor.current as unknown as { rs?: number }).rs = roadReg.size
+      anchor.current = { ...(anchor.current as object), x: px, z: pz }
       const near: { r: VRoad; d: number }[] = []
       for (const l of roadReg.values()) for (const r of l) {
         let bd = 1e9
@@ -822,9 +823,10 @@ function CityWalkers() {
         g.position.set(A[0] + (B[0] - A[0]) * t, 0, A[1] + (B[1] - A[1]) * t)
         g.rotation.y = Math.atan2(B[0] - A[0], B[1] - A[1])
         if (a.cross.d >= a.cross.total) {
+          const keep = a.cross.keep
           a.cross = null
           a.side = -a.side
-          a.dir = -a.dir
+          if (!keep) a.dir = -a.dir
           a.lastCross = st.clock.elapsedTime
         }
       } else {
@@ -874,6 +876,24 @@ function CityWalkers() {
         const off = (r.w / 2 + 1.3) * a.side
         g.position.set(ax + (bx - ax) * tt - uz * off, 0, az + (bz - az) * tt + ux * off)
         g.rotation.y = Math.atan2(ux * a.dir, uz * a.dir)
+        // mid-block: passing a junction, sometimes cross over the zebra and keep walking
+        // the same direction on the opposite sidewalk (checked a few times a second per walker)
+        if (r.len > 20 && st.clock.elapsedTime - a.lastCross > 20 && (Math.floor(st.clock.elapsedTime * 2) * 7 + i * 13) % 31 === 0) {
+          let jn2: { x: number; z: number } | null = null
+          for (const l of juncReg.values()) {
+            for (const q of l) {
+              if (Math.hypot(q.x - g.position.x, q.z - g.position.z) < 9) { jn2 = q; break }
+            }
+            if (jn2) break
+          }
+          if (jn2 && ((i * 17 + Math.floor(st.clock.elapsedTime)) % 10) < 4) {
+            const path: V2[] = [[g.position.x, g.position.z], [jn2.x, jn2.z], [2 * jn2.x - g.position.x, 2 * jn2.z - g.position.z]]
+            let total = 0
+            for (let k = 0; k < path.length - 1; k++) total += Math.hypot(path[k + 1][0] - path[k][0], path[k + 1][1] - path[k][1])
+            a.cross = { path, d: 0, total, keep: true }
+            ;((window as unknown as { __walk?: { started: number; active: number } }).__walk ??= { started: 0, active: 0 }).started++
+          }
+        }
       }
       g.scale.setScalar(a.h)
       a.state.current.speed = a.sp
@@ -907,8 +927,22 @@ function CityWalkers() {
       tag.visible = d < 34
       if (tag.visible) (tag.material as THREE.SpriteMaterial).opacity = d < 22 ? 1 : Math.max(0, 1 - (d - 22) / 12)
     }
-    const wdbg = (window as unknown as { __walk?: { started: number; active: number } }).__walk
-    if (wdbg) wdbg.active = walks.current.filter((a) => a.cross).length
+    const wdbg = ((window as unknown as { __walk?: { started: number; active: number; junc?: number; minD?: number } }).__walk ??= { started: 0, active: 0 })
+    {
+      wdbg.active = walks.current.filter((a) => a.cross).length
+      let jn = 0
+      for (const l of juncReg.values()) jn += l.length
+      wdbg.junc = jn
+      const w0 = walks.current.find((a) => a.r && a.r.len > 20)
+      if (w0 && w0.r) {
+        const g0 = groups.current[walks.current.indexOf(w0)]
+        if (g0) {
+          let md = 1e9
+          for (const l of juncReg.values()) for (const q of l) md = Math.min(md, Math.hypot(q.x - g0.position.x, q.z - g0.position.z))
+          wdbg.minD = Math.round(md)
+        }
+      }
+    }
   })
   return (
     <group>
