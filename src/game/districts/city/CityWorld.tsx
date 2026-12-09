@@ -423,6 +423,52 @@ const loadShops = () => (shopCache ??= fetch(withBasePath('/shops_jagadamba.json
 type LogoMap = Record<string, { src: string }>
 let logoCache: Promise<LogoMap> | null = null
 const loadLogos = () => (logoCache ??= fetch(withBasePath('/logos.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({})))
+/** Street-stall kit: under the small shop boards, a kiosk counter + striped awning + goods
+    crates, so the named shops read as street commerce. Nearest few only, draw-call capped. */
+const stallBox = new THREE.BoxGeometry(1, 1, 1)
+const stallPost = new THREE.CylinderGeometry(0.04, 0.05, 1, 6)
+const stallWood = new THREE.MeshStandardMaterial({ color: '#8A6A48', roughness: 0.8 })
+const stallDark = new THREE.MeshStandardMaterial({ color: '#2E2A24', roughness: 0.8 })
+const goodsMats = ['#D94F30', '#E8B93B', '#4F8F3F', '#D9D3C5', '#7A4A2B'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 }))
+const awnCache = new Map<string, THREE.CanvasTexture>()
+function awningTex(seed: string) {
+  let t = awnCache.get(seed)
+  if (t) return t
+  const combos: [string, string][] = [['#C8372D', '#F2EDE2'], ['#2F6B3A', '#F2EDE2'], ['#28518F', '#E8B93B'], ['#D97B29', '#F2EDE2']]
+  let h = 0
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) | 0
+  const [a, b] = combos[Math.abs(h) % combos.length]
+  const cv = document.createElement('canvas')
+  cv.width = 64; cv.height = 32
+  const g = cv.getContext('2d')!
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * 8, 0, 8, 32) }
+  t = new THREE.CanvasTexture(cv)
+  awnCache.set(seed, t)
+  return t
+}
+const STALL_KINDS = new Set(['bakery', 'fast_food', 'restaurant', 'cafe', 'clothes', 'shoes', 'books', 'gift', 'mobile_phone', 'stationery', 'tailor', 'bar', 'pet', 'furniture', 'appliance', 'electrical', 'car_parts', 'motorcycle_repair', 'optician', 'copyshop', 'tattoo'])
+function StallKit({ q, d }: { q: Shop; d: number }) {
+  const awn = useMemo(() => new THREE.MeshStandardMaterial({ map: awningTex(q.n), roughness: 0.7, side: THREE.DoubleSide }), [q.n])
+  const goods = useMemo(() => {
+    let h = 7
+    for (const c of q.n) h = (h * 31 + c.charCodeAt(0)) | 0
+    return [goodsMats[Math.abs(h) % 5], goodsMats[Math.abs(h >> 3) % 5], goodsMats[Math.abs(h >> 5) % 5]]
+  }, [q.n])
+  const fade = d > 50 ? 0 : 1
+  if (!fade) return null
+  return (
+    <group position={[1.9, 0, 0.6]}>
+      <mesh geometry={stallBox} material={stallWood} position={[0, 0.55, 0]} scale={[2.2, 1.0, 1.1]} />
+      <mesh geometry={stallBox} material={stallDark} position={[0, 1.08, 0]} scale={[2.3, 0.08, 1.2]} />
+      <mesh geometry={stallBox} material={awn} position={[0, 1.75, 0.75]} rotation={[0.42, 0, 0]} scale={[2.5, 0.05, 1.3]} />
+      <mesh geometry={stallPost} material={stallDark} position={[1.1, 1.15, 1.25]} scale={[1, 1.5, 1]} />
+      <mesh geometry={stallPost} material={stallDark} position={[-1.1, 1.15, 1.25]} scale={[1, 1.5, 1]} />
+      <mesh geometry={stallBox} material={goods[0]} position={[-0.6, 1.25, 0]} scale={[0.5, 0.28, 0.5]} />
+      <mesh geometry={stallBox} material={goods[1]} position={[0.1, 1.22, 0.1]} scale={[0.42, 0.22, 0.42]} />
+      <mesh geometry={stallBox} material={goods[2]} position={[0.75, 1.26, -0.05]} scale={[0.46, 0.3, 0.46]} />
+    </group>
+  )
+}
 function ShopBoards() {
   const [all, setAll] = useState<Shop[]>([])
   const [near, setNear] = useState<Shop[]>([])
@@ -460,6 +506,7 @@ function ShopBoards() {
           <sprite ref={(r) => { sprites.current[i] = r }} position={[0, 3.4, 0]} scale={[5.5, 1.05, 1]} renderOrder={9}>
             <spriteMaterial map={signTex(q.n.split(';')[0].trim().slice(0, 30), logos[q.n]?.src)} depthWrite={false} />
           </sprite>
+          {i < 8 && STALL_KINDS.has(q.k) && <StallKit q={q} d={Math.hypot(q.x - (player.pos?.x ?? 0), q.z - (player.pos?.z ?? 0))} />}
         </group>
       ))}
     </>
