@@ -838,7 +838,7 @@ function RideBike() {
     rider: new THREE.MeshStandardMaterial({ color: '#3A3F46', roughness: 0.8 }),
     helmet: new THREE.MeshStandardMaterial({ color: '#2E3138', roughness: 0.3, metalness: 0.2 }),
     head: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FFF3C8', emissiveIntensity: 3 }),
-    tail: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FF2A1A', emissiveIntensity: 2.4 }),
+    tail: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#C01710', emissiveIntensity: 1.8 }),
     beam: new THREE.MeshBasicMaterial({ color: '#FFE9B8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }),
   }), [])
   const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
@@ -919,19 +919,19 @@ function RideBike() {
       <mesh geometry={box} material={mats.frame} position={[-0.35, 0.6, 0.12]} scale={[0.3, 0.16, 0.03]} />
       <mesh geometry={box} material={mats.frame} position={[-0.35, 0.6, -0.12]} scale={[0.3, 0.16, 0.03]} />
       <mesh geometry={box} material={mats.dark} position={[-0.3, 0.77, 0]} rotation={[0, 0, 0.03]} scale={[0.62, 0.09, 0.25]} />
-      <mesh geometry={box} material={mats.frame} position={[-0.66, 0.68, 0]} rotation={[0, 0, 0.12]} scale={[0.32, 0.1, 0.2]} />
+      <mesh geometry={box} material={mats.frame} position={[-0.66, 0.68, 0]} rotation={[0, 0, 0.12]} scale={[0.32, 0.09, 0.17]} />
       {/* handlebar, mirrors, round headlamp */}
-      <mesh geometry={box} material={mats.dark} position={[0.5, 0.95, 0]} scale={[0.06, 0.16, 0.06]} />
-      <mesh geometry={box} material={mats.dark} position={[0.52, 1.04, 0]} scale={[0.05, 0.05, 0.58]} />
-      <mesh geometry={box} material={mats.wheel} position={[0.52, 1.04, 0.33]} scale={[0.06, 0.06, 0.12]} />
-      <mesh geometry={box} material={mats.wheel} position={[0.52, 1.04, -0.33]} scale={[0.06, 0.06, 0.12]} />
-      <mesh geometry={box} material={mats.dark} position={[0.54, 1.14, 0.26]} rotation={[0.3, 0, 0]} scale={[0.02, 0.14, 0.02]} />
-      <mesh geometry={box} material={mats.dark} position={[0.54, 1.14, -0.26]} rotation={[-0.3, 0, 0]} scale={[0.02, 0.14, 0.02]} />
-      <mesh geometry={box} material={mats.dark} position={[0.55, 1.21, 0.29]} scale={[0.03, 0.09, 0.13]} />
-      <mesh geometry={box} material={mats.dark} position={[0.55, 1.21, -0.29]} scale={[0.03, 0.09, 0.13]} />
+      <mesh geometry={box} material={mats.dark} position={[0.5, 0.95, 0]} scale={[0.05, 0.14, 0.05]} />
+      <mesh geometry={box} material={mats.dark} position={[0.52, 1.03, 0]} scale={[0.035, 0.035, 0.56]} />
+      <mesh geometry={box} material={mats.wheel} position={[0.52, 1.03, 0.32]} scale={[0.05, 0.05, 0.1]} />
+      <mesh geometry={box} material={mats.wheel} position={[0.52, 1.03, -0.32]} scale={[0.05, 0.05, 0.1]} />
+      <mesh geometry={box} material={mats.dark} position={[0.54, 1.12, 0.25]} rotation={[0.3, 0, 0]} scale={[0.015, 0.13, 0.015]} />
+      <mesh geometry={box} material={mats.dark} position={[0.54, 1.12, -0.25]} rotation={[-0.3, 0, 0]} scale={[0.015, 0.13, 0.015]} />
+      <mesh geometry={box} material={mats.dark} position={[0.55, 1.19, 0.28]} scale={[0.025, 0.07, 0.1]} />
+      <mesh geometry={box} material={mats.dark} position={[0.55, 1.19, -0.28]} scale={[0.025, 0.07, 0.1]} />
       <mesh geometry={cylX} material={mats.frame} position={[0.62, 0.9, 0]} scale={[0.14, 0.115, 0.115]} />
       <mesh geometry={cylX} material={mats.head} position={[0.7, 0.9, 0]} scale={[0.03, 0.1, 0.1]} />
-      <mesh geometry={box} material={mats.tail} position={[-0.84, 0.66, 0]} scale={[0.05, 0.08, 0.13]} />
+      <mesh geometry={box} material={mats.tail} position={[-0.84, 0.66, 0]} scale={[0.04, 0.07, 0.1]} />
       {/* kickstand down while parked */}
       <mesh geometry={box} material={mats.dark} position={[-0.1, 0.18, 0.16]} rotation={[0.35, 0, 0]} scale={[0.03, 0.36, 0.03]} />
       <group ref={rider}>
@@ -977,7 +977,7 @@ function RideCar() {
     dark: new THREE.MeshStandardMaterial({ color: '#1E1E1E', roughness: 0.7 }),
     plate: new THREE.MeshStandardMaterial({ color: '#F2F2EE', roughness: 0.5 }),
     head: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FFF3C8', emissiveIntensity: 3 }),
-    tail: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FF2A1A', emissiveIntensity: 2.4 }),
+    tail: new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#C01710', emissiveIntensity: 1.8 }),
     beam: new THREE.MeshBasicMaterial({ color: '#FFE9B8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }),
   }), [])
   const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
@@ -1040,7 +1040,7 @@ function RideCar() {
       {/* windshield, roof, rear glass, side glass, pillars */}
       <mesh geometry={box} material={mats.glass} position={[0.72, 1.1, 0]} rotation={[0, 0, -0.55]} scale={[0.06, 0.78, 1.5]} />
       <mesh geometry={box} material={mats.body} position={[-0.15, 1.42, 0]} scale={[1.75, 0.1, 1.5]} />
-      <mesh geometry={box} material={mats.glass} position={[-0.98, 1.12, 0]} rotation={[0, 0, 0.6]} scale={[0.06, 0.72, 1.44]} />
+      <mesh geometry={box} material={mats.glass} position={[-0.98, 1.12, 0]} rotation={[0, 0, 0.6]} scale={[0.06, 0.68, 1.2]} />
       <mesh geometry={box} material={mats.glass} position={[-0.02, 1.12, 0.78]} scale={[0.78, 0.42, 0.05]} />
       <mesh geometry={box} material={mats.glass} position={[-0.02, 1.12, -0.78]} scale={[0.78, 0.42, 0.05]} />
       <mesh geometry={box} material={mats.glass} position={[-0.78, 1.12, 0.78]} scale={[0.55, 0.42, 0.05]} />
@@ -1063,8 +1063,8 @@ function RideCar() {
       <mesh geometry={box} material={mats.head} position={[1.84, 0.76, -0.58]} scale={[0.14, 0.14, 0.34]} />
       <mesh geometry={box} material={mats.dark} position={[1.92, 0.32, 0.55]} scale={[0.06, 0.08, 0.16]} />
       <mesh geometry={box} material={mats.dark} position={[1.92, 0.32, -0.55]} scale={[0.06, 0.08, 0.16]} />
-      <mesh geometry={box} material={mats.tail} position={[-1.86, 0.82, 0.62]} scale={[0.06, 0.32, 0.18]} />
-      <mesh geometry={box} material={mats.tail} position={[-1.86, 0.82, -0.62]} scale={[0.06, 0.32, 0.18]} />
+      <mesh geometry={box} material={mats.tail} position={[-1.86, 0.84, 0.64]} scale={[0.05, 0.24, 0.16]} />
+      <mesh geometry={box} material={mats.tail} position={[-1.86, 0.84, -0.64]} scale={[0.05, 0.24, 0.16]} />
       <mesh geometry={box} material={mats.body} position={[0.5, 1.02, 0.9]} scale={[0.07, 0.11, 0.15]} />
       <mesh geometry={box} material={mats.body} position={[0.5, 1.02, -0.9]} scale={[0.07, 0.11, 0.15]} />
       <mesh geometry={box} material={mats.plate} position={[1.96, 0.5, 0]} scale={[0.03, 0.13, 0.42]} />
