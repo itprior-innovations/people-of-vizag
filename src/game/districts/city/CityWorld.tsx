@@ -1038,9 +1038,9 @@ function RideCar() {
       <mesh geometry={box} material={mats.dark} position={[-1.88, 0.4, 0]} scale={[0.2, 0.3, 1.72]} />
       <mesh geometry={box} material={mats.dark} position={[1.92, 0.62, 0]} scale={[0.06, 0.16, 0.72]} />
       {/* windshield, roof, rear glass, side glass, pillars */}
-      <mesh geometry={box} material={mats.glass} position={[0.72, 1.1, 0]} rotation={[0, 0, -0.55]} scale={[0.06, 0.78, 1.5]} />
+      <mesh geometry={box} material={mats.glass} position={[0.72, 1.08, 0]} rotation={[0, 0, 0.52]} scale={[0.06, 0.6, 1.5]} />
       <mesh geometry={box} material={mats.body} position={[-0.15, 1.42, 0]} scale={[1.75, 0.1, 1.5]} />
-      <mesh geometry={box} material={mats.glass} position={[-0.96, 1.14, 0]} rotation={[0, 0, 0.6]} scale={[0.06, 0.62, 1.0]} />
+      <mesh geometry={box} material={mats.glass} position={[-0.96, 1.12, 0]} rotation={[0, 0, -0.58]} scale={[0.06, 0.6, 1.0]} />
       <mesh geometry={box} material={mats.body} position={[-0.95, 1.1, 0.72]} rotation={[0, 0, 0.3]} scale={[0.12, 0.55, 0.1]} />
       <mesh geometry={box} material={mats.body} position={[-0.95, 1.1, -0.72]} rotation={[0, 0, 0.3]} scale={[0.12, 0.55, 0.1]} />
       <mesh geometry={box} material={mats.glass} position={[-0.02, 1.12, 0.78]} scale={[0.78, 0.42, 0.05]} />
@@ -1123,9 +1123,9 @@ function Vehicles() {
   const carParts = (i: number) => {
     put('carBody', i, 0, 0.58, 0, 3.8, 0.5, 1.7)
     put('carHood', i, 1.32, 0.7, 0, 1.1, 0.22, 1.6, -0.06)
-    put('carGlassF', i, 0.68, 1.04, 0, 0.06, 0.62, 1.44, -0.5)
+    put('carGlassF', i, 0.68, 1.04, 0, 0.06, 0.62, 1.44, 0.5)
     put('carGlassB', i, -0.25, 1.08, 0, 1.35, 0.32, 1.52)
-    put('carGlassR', i, -1.2, 1.04, 0, 0.06, 0.55, 1.35, 0.55)
+    put('carGlassR', i, -1.2, 1.04, 0, 0.06, 0.55, 1.35, -0.55)
     put('carRoof', i, -0.28, 1.3, 0, 1.6, 0.08, 1.5)
     parts.current.carBody?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
     parts.current.carHood?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
@@ -1146,7 +1146,7 @@ function Vehicles() {
     put('autoLow', i, 0, 0.52, 0, 2.5, 0.45, 1.3)
     put('autoUp', i, -0.12, 1.0, 0, 2.25, 0.42, 1.26)
     put('autoTop', i, -0.2, 1.32, 0, 2.3, 0.2, 1.28)
-    put('autoGlass', i, 0.95, 1.0, 0, 0.07, 0.5, 1.1, -0.32)
+    put('autoGlass', i, 0.95, 1.0, 0, 0.07, 0.5, 1.1, 0.32)
     put('autoDriver', i, 0.32, 1.0, 0, 0.3, 0.48, 0.26, -0.08)
     put('autoHelmet', i, 0.38, 1.34, 0, 0.18, 0.2, 0.2)
     put('autoBar', i, 0.64, 0.95, 0, 0.05, 0.06, 0.5)
