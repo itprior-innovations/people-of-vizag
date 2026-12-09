@@ -329,10 +329,24 @@ function signTex(t: string, logoSrc?: string) {
   signCache.set(key, tx)
   return tx
 }
-function TileSigns({ list }: { list: { x: number; z: number; y: number; t: string }[] }) {
+function TileSigns({ list, ox, oz }: { list: { x: number; z: number; y: number; t: string }[]; ox: number; oz: number }) {
+  // Distance-gated: signs past ~140m are unreadable but each sprite is a draw call + a
+  // canvas texture, so only the near set renders. Re-picked on a 600ms throttle.
+  const [near, setNear] = useState(list)
+  const tick = useRef(0)
+  useFrame(() => {
+    if (!player.pos) return
+    const now = Date.now()
+    if (now - tick.current < 600) return
+    tick.current = now
+    const px = player.pos.x
+    const pz = player.pos.z
+    const next = list.filter((p) => Math.hypot(p.x + ox - px, p.z + oz - pz) < 140)
+    setNear((prev) => (prev.length === next.length && prev.every((p, i) => p === next[i]) ? prev : next))
+  })
   return (
     <>
-      {list.map((p, i) => (
+      {near.map((p, i) => (
         <sprite key={i} position={[p.x, p.y, p.z]} scale={[8, 1.5, 1]}>
           <spriteMaterial map={signTex(p.t)} depthWrite={false} />
         </sprite>
@@ -1401,7 +1415,7 @@ function Tile({ tkey }: { tkey: string }) {
       <TileSignals d={geo.junc} />
       <TileTrees list={geo.trees} />
       <TileLamps list={geo.lamps} />
-      <TileSigns list={geo.signs} />
+      <TileSigns list={geo.signs} ox={tx * TILE} oz={tz * TILE} />
     </group>
   )
 }
