@@ -7383,3 +7383,10 @@ html.touch .pause-row--primary:focus-visible {
 .vz-again{background:none;border:0;color:#ffc23a;font-size:18px;font-weight:600}
 .vz-submit{font-family:var(--font-display),sans-serif;font-weight:800;font-style:italic;font-size:19px;letter-spacing:.04em;color:#08202c;background:#ffc23a;border:0;padding:16px 26px;transform:skewX(-8deg);box-shadow:3px 3px 0 #000}
 .vz-submit:disabled{opacity:.35}
+
+@media (max-width: 820px), (max-height: 520px) {
+  /* landmark ABOUT prompt clears the minimap zone on phones */
+  .prompt--lm {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 200px);
+  }
+}
