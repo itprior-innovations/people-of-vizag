@@ -1407,21 +1407,49 @@ function Tile({ tkey }: { tkey: string }) {
 }
 
 /** City ground: warm dust on land, open sea east of the Beach Road line. Coarse, refined per-tile later. */
+let coastCache: Promise<[number, number][] | null> | null = null
+const loadCoast = () =>
+  (coastCache ??= fetch(withBasePath('/coast.json'))
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null))
+
 function CityGround() {
   const g = useMemo(() => {
     const land = new THREE.PlaneGeometry(60000, 60000)
     land.rotateX(-Math.PI / 2)
     return land
   }, [])
+  const [seaGeo, setSeaGeo] = useState<THREE.ShapeGeometry | null>(null)
+  useEffect(() => {
+    loadCoast().then((chain) => {
+      if (!chain || chain.length < 3) return
+      // Sea = OSM coastline polyline closed far to the east. Data (c) OSM contributors, ODbL.
+      const shape = new THREE.Shape()
+      shape.moveTo(chain[0][0], -chain[0][1])
+      for (let i = 1; i < chain.length; i++) shape.lineTo(chain[i][0], -chain[i][1])
+      shape.lineTo(45000, -chain[chain.length - 1][1])
+      shape.lineTo(45000, -chain[0][1])
+      shape.closePath()
+      const geo = new THREE.ShapeGeometry(shape)
+      geo.rotateX(-Math.PI / 2)
+      setSeaGeo(geo)
+    })
+  }, [])
   return (
     <>
       <mesh geometry={g} position={[6000, -0.05, -5000]} receiveShadow>
         <primitive object={groundMat} attach="material" />
       </mesh>
-      <mesh position={[22000, 0.02, -5000]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[16000, 60000]} />
-        <meshStandardMaterial color="#2E6E8E" roughness={0.55} metalness={0.1} />
-      </mesh>
+      {seaGeo ? (
+        <mesh geometry={seaGeo} position={[0, 0.02, 0]}>
+          <meshStandardMaterial color="#2E6E8E" roughness={0.55} metalness={0.1} />
+        </mesh>
+      ) : (
+        <mesh position={[22000, 0.02, -5000]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[16000, 60000]} />
+          <meshStandardMaterial color="#2E6E8E" roughness={0.55} metalness={0.1} />
+        </mesh>
+      )}
     </>
   )
 }
