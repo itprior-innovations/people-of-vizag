@@ -588,6 +588,9 @@ function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
 type VRoad = { p: V2[]; w: number; cum: number[]; len: number }
 const roadReg = new Map<string, VRoad[]>()
 
+/** Junction nodes (world metres) from streamed tiles, so walkers can cross at junctions. */
+const juncReg = new Map<string, { x: number; z: number }[]>()
+
 /** Roads currently streamed in, in world metres (for the minimap radar). */
 export function cityRoads(): IterableIterator<VRoad[]> {
   return roadReg.values()
@@ -655,7 +658,7 @@ function makeNameTag(name: string, role: string) {
   s.position.y = 2.15
   return s
 }
-type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState }; scare: number; sx: number; sz: number }
+type Walk = { r: VRoad | null; s: number; dir: number; sp: number; h: number; side: number; char: string; state: { current: AvatarState }; scare: number; sx: number; sz: number; cross: { path: V2[]; d: number; total: number } | null; lastCross: number }
 function CityWalkers() {
   const N = 24
   const groups = useRef<(THREE.Group | null)[]>([])
@@ -672,7 +675,7 @@ function CityWalkers() {
     r: null, s: 0, dir: i % 2 ? 1 : -1, sp: 0.9 + ((i * 7) % 10) / 12,
     h: 0.92 + ((i * 3) % 6) / 40, side: i % 2 ? 1 : -1, char: WALK_CHARS[i % WALK_CHARS.length],
     state: { current: { mode: 'walk', speed: 1.1, waveUntil: 0 } as AvatarState },
-    scare: 0, sx: 0, sz: 0,
+    scare: 0, sx: 0, sz: 0, cross: null, lastCross: 0,
   })))
   const anchor = useRef({ x: 1e9, z: 1e9 })
   // QA-only: &pedsdemo=<face> parks the 9 ring walkers in a wedge in front of that
@@ -753,18 +756,78 @@ function CityWalkers() {
       const g = groups.current[i]
       if (!g || !a.r) return
       const r = a.r
-      a.s += a.dir * a.sp * Math.min(dt, 0.1)
-      if (a.s > r.len) { a.s = r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
-      let j = 1
-      while (j < r.cum.length - 1 && r.cum[j] < a.s) j++
-      const [ax, az] = r.p[j - 1]
-      const [bx, bz] = r.p[j]
-      const L = r.cum[j] - r.cum[j - 1] || 1
-      const tt = (a.s - r.cum[j - 1]) / L
-      const ux = (bx - ax) / L, uz = (bz - az) / L
-      const off = (r.w / 2 + 1.3) * a.side
-      g.position.set(ax + (bx - ax) * tt - uz * off, 0, az + (bz - az) * tt + ux * off)
-      g.rotation.y = Math.atan2(ux * a.dir, uz * a.dir)
+      if (a.cross) {
+        // mid-crossing: walk the path through the junction zebra, no sidewalk offset
+        a.cross.d += a.sp * Math.min(dt, 0.1)
+        const path = a.cross.path
+        let rem = Math.min(a.cross.d, a.cross.total)
+        let seg = 0
+        while (seg < path.length - 2) {
+          const sl = Math.hypot(path[seg + 1][0] - path[seg][0], path[seg + 1][1] - path[seg][1])
+          if (rem <= sl) break
+          rem -= sl
+          seg++
+        }
+        const A = path[seg]
+        const B = path[seg + 1]
+        const sl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1
+        const t = Math.min(1, rem / sl)
+        g.position.set(A[0] + (B[0] - A[0]) * t, 0, A[1] + (B[1] - A[1]) * t)
+        g.rotation.y = Math.atan2(B[0] - A[0], B[1] - A[1])
+        if (a.cross.d >= a.cross.total) {
+          a.cross = null
+          a.side = -a.side
+          a.dir = -a.dir
+          a.lastCross = st.clock.elapsedTime
+        }
+      } else {
+        a.s += a.dir * a.sp * Math.min(dt, 0.1)
+        const end = a.s > r.len ? 1 : a.s < 0 ? -1 : 0
+        if (end) {
+          a.s = end > 0 ? r.len : 0
+          // crosswalk-aware: reaching a junction, often cross the road over the zebra
+          // and come back on the opposite sidewalk instead of a plain U-turn
+          const ep = end > 0 ? r.p[r.p.length - 1] : r.p[0]
+          let jn: { x: number; z: number } | null = null
+          if (r.len > 40 && st.clock.elapsedTime - a.lastCross > 20) {
+            for (const l of juncReg.values()) {
+              for (const q of l) {
+                if (Math.hypot(q.x - ep[0], q.z - ep[1]) < 14) { jn = q; break }
+              }
+              if (jn) break
+            }
+          }
+          if (jn && ((i * 31 + Math.floor(st.clock.elapsedTime)) % 10) < 6) {
+            const offMag = r.w / 2 + 1.3
+            const np = end > 0 ? r.p[r.p.length - 2] : r.p[1]
+            let ux = ep[0] - np[0]
+            let uz = ep[1] - np[1]
+            const ul = Math.hypot(ux, uz) || 1
+            ux /= ul
+            uz /= ul
+            const p3: V2 = [ep[0] + -uz * offMag * -a.side, ep[1] + ux * offMag * -a.side]
+            const path: V2[] = [[g.position.x, g.position.z], [jn.x, jn.z], p3]
+            let total = 0
+            for (let k = 0; k < path.length - 1; k++) total += Math.hypot(path[k + 1][0] - path[k][0], path[k + 1][1] - path[k][1])
+            a.cross = { path, d: 0, total }
+            ;((window as unknown as { __walk?: { started: number; active: number } }).__walk ??= { started: 0, active: 0 }).started++
+          } else {
+            a.dir = -a.dir
+          }
+        }
+      }
+      if (!a.cross) {
+        let j = 1
+        while (j < r.cum.length - 1 && r.cum[j] < a.s) j++
+        const [ax, az] = r.p[j - 1]
+        const [bx, bz] = r.p[j]
+        const L = r.cum[j] - r.cum[j - 1] || 1
+        const tt = (a.s - r.cum[j - 1]) / L
+        const ux = (bx - ax) / L, uz = (bz - az) / L
+        const off = (r.w / 2 + 1.3) * a.side
+        g.position.set(ax + (bx - ax) * tt - uz * off, 0, az + (bz - az) * tt + ux * off)
+        g.rotation.y = Math.atan2(ux * a.dir, uz * a.dir)
+      }
       g.scale.setScalar(a.h)
       a.state.current.speed = a.sp
       // GTA-style startle: sprint or ride through a crowd and people hop aside and watch you
@@ -797,6 +860,8 @@ function CityWalkers() {
       tag.visible = d < 34
       if (tag.visible) (tag.material as THREE.SpriteMaterial).opacity = d < 22 ? 1 : Math.max(0, 1 - (d - 22) / 12)
     }
+    const wdbg = (window as unknown as { __walk?: { started: number; active: number } }).__walk
+    if (wdbg) wdbg.active = walks.current.filter((a) => a.cross).length
   })
   return (
     <group>
@@ -1394,6 +1459,7 @@ function Tile({ tkey }: { tkey: string }) {
       if (!live || !d) return
       setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), walks: sidewalkGeo(d), junc: junctionNodes(d), trees: treeList(d), lamps: lampList(d), signs: signList(d) })
       registerRoads(tkey, d, tx * TILE, tz * TILE)
+      juncReg.set(tkey, junctionNodes(d).map((j) => ({ x: j.x + tx * TILE, z: j.z + tz * TILE })))
       mine = tileColliders(d, tx * TILE, tz * TILE)
       const arr = active.def.colliders
       for (const c of mine) arr.push(c)
@@ -1401,6 +1467,7 @@ function Tile({ tkey }: { tkey: string }) {
     return () => {
       live = false
       roadReg.delete(tkey)
+      juncReg.delete(tkey)
       if (mine.length) { const set = new Set(mine); const arr = active.def.colliders; for (let i = arr.length - 1; i >= 0; i--) if (set.has(arr[i])) arr.splice(i, 1) }
     }
   }, [tkey, tx, tz])
