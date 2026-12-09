@@ -1,0 +1,956 @@
+[
+ {
+  "n": "Icici ATM",
+  "k": "atm",
+  "x": 10948.6,
+  "z": -1337.8
+ },
+ {
+  "n": "Jagadamba Clock Tower",
+  "k": "artwork",
+  "x": 10924.5,
+  "z": -1372.0
+ },
+ {
+  "n": "Vishal Tattooz",
+  "k": "tattoo",
+  "x": 10897.7,
+  "z": -1317.6
+ },
+ {
+  "n": "Lawrance and Mayo Hospital",
+  "k": "hospital",
+  "x": 10888.9,
+  "z": -1375.0
+ },
+ {
+  "n": "Bakers Den",
+  "k": "bakery",
+  "x": 10884.4,
+  "z": -1368.2
+ },
+ {
+  "n": "Fashion Life",
+  "k": "clothes",
+  "x": 10893.4,
+  "z": -1298.1
+ },
+ {
+  "n": "Siddharth Hospital",
+  "k": "hospital",
+  "x": 11018.1,
+  "z": -1309.8
+ },
+ {
+  "n": "SR Shopping Mall",
+  "k": "clothes",
+  "x": 10864.8,
+  "z": -1281.5
+ },
+ {
+  "n": "Kankatala",
+  "k": "clothes",
+  "x": 10857.8,
+  "z": -1273.4
+ },
+ {
+  "n": "Hyderabad Irani Chai",
+  "k": "cafe",
+  "x": 10849.2,
+  "z": -1415.4
+ },
+ {
+  "n": "Jagadamba - Ramadevi - Sharada Multiplex",
+  "k": "cinema",
+  "x": 10823.5,
+  "z": -1360.3
+ },
+ {
+  "n": "Seventh Day",
+  "k": "school",
+  "x": 10850.2,
+  "z": -1426.1
+ },
+ {
+  "n": "Bata",
+  "k": "shoes",
+  "x": 10828.2,
+  "z": -1296.1
+ },
+ {
+  "n": "Dolls N Chiq",
+  "k": "clothes",
+  "x": 10937.3,
+  "z": -1475.7
+ },
+ {
+  "n": "Jagadamba Cinemas;Jagamdaba multiplex",
+  "k": "cinema",
+  "x": 10813.5,
+  "z": -1365.3
+ },
+ {
+  "n": "Alpha",
+  "k": "restaurant",
+  "x": 10792.5,
+  "z": -1347.1
+ },
+ {
+  "n": "Indus Hospitals",
+  "k": "hospital",
+  "x": 10882.4,
+  "z": -1200.8
+ },
+ {
+  "n": "Trinity Lutheran Church",
+  "k": "place_of_worship",
+  "x": 10788.7,
+  "z": -1310.6
+ },
+ {
+  "n": "MyCure Hospital",
+  "k": "hospital",
+  "x": 10856.2,
+  "z": -1207.9
+ },
+ {
+  "n": "Lucky Shopping Mall",
+  "k": "mall",
+  "x": 10837.8,
+  "z": -1216.8
+ },
+ {
+  "n": "CMR Fashions",
+  "k": "clothes",
+  "x": 10800.1,
+  "z": -1262.0
+ },
+ {
+  "n": "Helapuri",
+  "k": "restaurant",
+  "x": 10779.8,
+  "z": -1321.1
+ },
+ {
+  "n": "Vijetha Hospital",
+  "k": "hospital",
+  "x": 10926.2,
+  "z": -1174.3
+ },
+ {
+  "n": "Central Reserve Police Force ( CRPF) 198 Betallion Headquarters",
+  "k": "police",
+  "x": 11091.0,
+  "z": -1228.7
+ },
+ {
+  "n": "Madhus Boutique",
+  "k": "clothes",
+  "x": 10960.6,
+  "z": -1529.8
+ },
+ {
+  "n": "Chandana Brothers",
+  "k": "mall",
+  "x": 10789.5,
+  "z": -1242.6
+ },
+ {
+  "n": "Reliance Trends",
+  "k": "clothes",
+  "x": 10762.9,
+  "z": -1383.0
+ },
+ {
+  "n": "Zeeshan Restaurant",
+  "k": "restaurant",
+  "x": 10760.8,
+  "z": -1308.1
+ },
+ {
+  "n": "Dolls n Chic Shop",
+  "k": "clothes",
+  "x": 10942.1,
+  "z": -1543.8
+ },
+ {
+  "n": "Srikanth's Speech & Hearing Clinic",
+  "k": "clinic",
+  "x": 10845.8,
+  "z": -1174.5
+ },
+ {
+  "n": "Chitralaya Complex",
+  "k": "cinema",
+  "x": 10751.6,
+  "z": -1380.2
+ },
+ {
+  "n": "Jai Jagannath Parlor",
+  "k": "restaurant",
+  "x": 10930.1,
+  "z": -1144.1
+ },
+ {
+  "n": "Samudra Hospitals",
+  "k": "hospital",
+  "x": 11002.3,
+  "z": -1149.8
+ },
+ {
+  "n": "Sri Amrutha Hospital",
+  "k": "hospital",
+  "x": 10908.5,
+  "z": -1141.9
+ },
+ {
+  "n": "Ramya Hospital",
+  "k": "hospital",
+  "x": 11061.3,
+  "z": -1165.9
+ },
+ {
+  "n": "INOX Leisure",
+  "k": "cinema",
+  "x": 10740.1,
+  "z": -1395.6
+ },
+ {
+  "n": "Silverline shop",
+  "k": "shoes",
+  "x": 10957.2,
+  "z": -1561.0
+ },
+ {
+  "n": "Shivashanthi Restaurant",
+  "k": "restaurant",
+  "x": 10730.6,
+  "z": -1343.3
+ },
+ {
+  "n": "HP Fuel Station",
+  "k": "fuel",
+  "x": 10774.1,
+  "z": -1206.0
+ },
+ {
+  "n": "Sona Dona",
+  "k": "clothes",
+  "x": 11134.9,
+  "z": -1472.8
+ },
+ {
+  "n": "KFC",
+  "k": "fast_food",
+  "x": 10724.7,
+  "z": -1393.8
+ },
+ {
+  "n": "South India Shopping Mall",
+  "k": "mall",
+  "x": 10748.9,
+  "z": -1217.4
+ },
+ {
+  "n": "V MAX",
+  "k": "cinema",
+  "x": 10714.2,
+  "z": -1280.9
+ },
+ {
+  "n": "Visakha Hospital",
+  "k": "hospital",
+  "x": 11067.5,
+  "z": -1121.7
+ },
+ {
+  "n": "Bank of India",
+  "k": "bank",
+  "x": 10756.2,
+  "z": -1175.6
+ },
+ {
+  "n": "LG Hospitals",
+  "k": "hospital",
+  "x": 11091.7,
+  "z": -1125.0
+ },
+ {
+  "n": "Sri Vignesh Dormitory",
+  "k": "hostel",
+  "x": 11046.5,
+  "z": -1099.6
+ },
+ {
+  "n": "Sri Ram Silks",
+  "k": "clothes",
+  "x": 10975.0,
+  "z": -1608.1
+ },
+ {
+  "n": "Dr. Mangamma Hospital",
+  "k": "hospital",
+  "x": 11086.5,
+  "z": -1116.2
+ },
+ {
+  "n": "Raymond",
+  "k": "clothes",
+  "x": 10748.1,
+  "z": -1164.7
+ },
+ {
+  "n": "Aditya Multi Care Hospital",
+  "k": "hospital",
+  "x": 11101.4,
+  "z": -1111.0
+ },
+ {
+  "n": "Shri Venkateshwara Theatre",
+  "k": "cinema",
+  "x": 10685.8,
+  "z": -1439.2
+ },
+ {
+  "n": "CMR Shopping Mall",
+  "k": "mall",
+  "x": 10987.8,
+  "z": -1630.4
+ },
+ {
+  "n": "Melody Theatre",
+  "k": "cinema",
+  "x": 10664.0,
+  "z": -1252.4
+ },
+ {
+  "n": "ICICI Bank",
+  "k": "bank",
+  "x": 10642.4,
+  "z": -1377.2
+ },
+ {
+  "n": "Police Club",
+  "k": "community_centre",
+  "x": 10729.0,
+  "z": -1111.1
+ },
+ {
+  "n": "Indian Overseas Bank",
+  "k": "bank",
+  "x": 10845.6,
+  "z": -1655.2
+ },
+ {
+  "n": "Sukhibhava Medicals",
+  "k": "pharmacy",
+  "x": 11155.5,
+  "z": -1087.7
+ },
+ {
+  "n": "Hirawats",
+  "k": "clothes",
+  "x": 10799.5,
+  "z": -1643.5
+ },
+ {
+  "n": "Rhea Hospital",
+  "k": "hospital",
+  "x": 11048.1,
+  "z": -1021.9
+ },
+ {
+  "n": "Rams Furniture",
+  "k": "furniture",
+  "x": 10715.6,
+  "z": -1588.2
+ },
+ {
+  "n": "Punjab National Bank",
+  "k": "bank",
+  "x": 10717.8,
+  "z": -1593.2
+ },
+ {
+  "n": "Alakpuri Family Restaurant",
+  "k": "restaurant",
+  "x": 10691.5,
+  "z": -1568.2
+ },
+ {
+  "n": "Craftsmen's Comfort Shoppe",
+  "k": "bed",
+  "x": 10714.5,
+  "z": -1595.6
+ },
+ {
+  "n": "Rao's Furniture Paradise",
+  "k": "furniture",
+  "x": 10699.8,
+  "z": -1581.9
+ },
+ {
+  "n": "Aarif Opticians",
+  "k": "optician",
+  "x": 10749.2,
+  "z": -1064.2
+ },
+ {
+  "n": "ICICI Bank",
+  "k": "bank",
+  "x": 10689.0,
+  "z": -1572.9
+ },
+ {
+  "n": "Tatiyas",
+  "k": "clothes",
+  "x": 10744.2,
+  "z": -1061.3
+ },
+ {
+  "n": "Care Hospital - Maharanipet",
+  "k": "hospital",
+  "x": 11183.5,
+  "z": -1078.2
+ },
+ {
+  "n": "Banyan Tree",
+  "k": "clothes",
+  "x": 11007.3,
+  "z": -1702.7
+ },
+ {
+  "n": "Visakhapatnam Central",
+  "k": "mall",
+  "x": 10703.2,
+  "z": -1070.8
+ },
+ {
+  "n": "MM Khan",
+  "k": "clothes",
+  "x": 11011.5,
+  "z": -1713.9
+ },
+ {
+  "n": "He & She",
+  "k": "clothes",
+  "x": 10700.4,
+  "z": -1062.7
+ },
+ {
+  "n": "HDFC Bank",
+  "k": "bank",
+  "x": 10617.7,
+  "z": -1155.9
+ },
+ {
+  "n": "HP",
+  "k": "fuel",
+  "x": 10707.2,
+  "z": -1049.5
+ },
+ {
+  "n": "Wood Styles",
+  "k": "furniture",
+  "x": 10688.3,
+  "z": -1623.9
+ },
+ {
+  "n": "Vinayak Foods",
+  "k": "fast_food",
+  "x": 10693.2,
+  "z": -1628.7
+ },
+ {
+  "n": "SBM Fabric World",
+  "k": "clothes",
+  "x": 10742.2,
+  "z": -1667.1
+ },
+ {
+  "n": "Alkapuri",
+  "k": "restaurant",
+  "x": 10575.6,
+  "z": -1429.7
+ },
+ {
+  "n": "PEN School",
+  "k": "school",
+  "x": 10727.5,
+  "z": -1658.2
+ },
+ {
+  "n": "Sujatha Law House",
+  "k": "books",
+  "x": 11012.4,
+  "z": -1724.3
+ },
+ {
+  "n": "IDBI Bank",
+  "k": "bank",
+  "x": 10697.7,
+  "z": -1635.5
+ },
+ {
+  "n": "Rasora Restaurant",
+  "k": "restaurant",
+  "x": 10714.7,
+  "z": -1650.3
+ },
+ {
+  "n": "The New India Assurance Company Ltd.",
+  "k": "insurance",
+  "x": 10703.6,
+  "z": -1641.6
+ },
+ {
+  "n": "Sheesham Wood Gallery",
+  "k": "furniture",
+  "x": 10670.4,
+  "z": -1611.9
+ },
+ {
+  "n": "Andhra Law House",
+  "k": "books",
+  "x": 11014.1,
+  "z": -1730.6
+ },
+ {
+  "n": "Canara Bank",
+  "k": "bank",
+  "x": 10848.1,
+  "z": -1726.1
+ },
+ {
+  "n": "Sri Venkatasai Speedometer Works",
+  "k": "motorcycle_repair",
+  "x": 10663.8,
+  "z": -1624.0
+ },
+ {
+  "n": "Nelluru Vaari Mess",
+  "k": "restaurant",
+  "x": 10766.7,
+  "z": -1701.0
+ },
+ {
+  "n": "Sharma Sports",
+  "k": "shoes",
+  "x": 10800.1,
+  "z": -1717.8
+ },
+ {
+  "n": "manjeera",
+  "k": "restaurant",
+  "x": 10711.6,
+  "z": -1674.3
+ },
+ {
+  "n": "Sri Sai Surya Signage Point",
+  "k": "copyshop",
+  "x": 10641.9,
+  "z": -1611.4
+ },
+ {
+  "n": "Judge Court",
+  "k": "courthouse",
+  "x": 11159.5,
+  "z": -1701.6
+ },
+ {
+  "n": "Hotel Blue Moon",
+  "k": "hotel",
+  "x": 10547.0,
+  "z": -1443.3
+ },
+ {
+  "n": "Tamilnad Mercantile Bank Limited",
+  "k": "bank",
+  "x": 10675.9,
+  "z": -1657.1
+ },
+ {
+  "n": "Sri Durga Medicals",
+  "k": "pharmacy",
+  "x": 10632.5,
+  "z": -1613.0
+ },
+ {
+  "n": "Bata",
+  "k": "shoes",
+  "x": 10673.5,
+  "z": -1031.6
+ },
+ {
+  "n": "Shiv Shakti Scooter & Automobiles",
+  "k": "car_parts",
+  "x": 10648.0,
+  "z": -1634.6
+ },
+ {
+  "n": "Sri Sai Durga Venkateswara Laser Cutting And Stickering",
+  "k": "copyshop",
+  "x": 10624.7,
+  "z": -1613.7
+ },
+ {
+  "n": "Hotel Rajdhani Grand",
+  "k": "hotel",
+  "x": 10577.6,
+  "z": -1549.1
+ },
+ {
+  "n": "Mugdha",
+  "k": "clothes",
+  "x": 11021.9,
+  "z": -1764.8
+ },
+ {
+  "n": "Tamilnad Mercantile Bank Limited",
+  "k": "bank",
+  "x": 10648.5,
+  "z": -1652.9
+ },
+ {
+  "n": "Hotel Sai Central",
+  "k": "hotel",
+  "x": 10678.7,
+  "z": -1681.6
+ },
+ {
+  "n": "Hotel Orange",
+  "k": "hotel",
+  "x": 10586.9,
+  "z": -1583.0
+ },
+ {
+  "n": "Vinod Law House",
+  "k": "books",
+  "x": 11040.9,
+  "z": -1770.5
+ },
+ {
+  "n": "Andhra Pradesh Grammena Bank",
+  "k": "bank",
+  "x": 10642.0,
+  "z": -1653.2
+ },
+ {
+  "n": "st. anthony primary and high school",
+  "k": "school",
+  "x": 11325.5,
+  "z": -1578.8
+ },
+ {
+  "n": "Kesari",
+  "k": "travel_agency",
+  "x": 10559.3,
+  "z": -1553.3
+ },
+ {
+  "n": "Ganapati Durga Auto Stand",
+  "k": "taxi",
+  "x": 10655.1,
+  "z": -1686.8
+ },
+ {
+  "n": "Union Bank of India",
+  "k": "bank",
+  "x": 11043.4,
+  "z": -1787.6
+ },
+ {
+  "n": "King George Hospital",
+  "k": "hospital",
+  "x": 11111.2,
+  "z": -921.5
+ },
+ {
+  "n": "Jai Bhavani Gift Centre",
+  "k": "gift",
+  "x": 10682.8,
+  "z": -1711.3
+ },
+ {
+  "n": "Sri Srinivasa Guest House",
+  "k": "hotel",
+  "x": 11026.7,
+  "z": -1794.2
+ },
+ {
+  "n": "Vijaya Luke College Of Nursing",
+  "k": "college",
+  "x": 10628.0,
+  "z": -1679.3
+ },
+ {
+  "n": "Prabha Clinic and Nursing Home",
+  "k": "hospital",
+  "x": 11040.2,
+  "z": -1801.5
+ },
+ {
+  "n": "P.E.N. School",
+  "k": "school",
+  "x": 10692.6,
+  "z": -1737.2
+ },
+ {
+  "n": "Janapriya Footwear",
+  "k": "shoes",
+  "x": 10660.2,
+  "z": -1717.1
+ },
+ {
+  "n": "Muthoot Finance",
+  "k": "financial",
+  "x": 10541.9,
+  "z": -1584.1
+ },
+ {
+  "n": "Sri Geetha Seva Trust",
+  "k": "ngo",
+  "x": 11055.6,
+  "z": -1808.9
+ },
+ {
+  "n": "Annapurna",
+  "k": "restaurant",
+  "x": 10497.4,
+  "z": -1194.8
+ },
+ {
+  "n": "Supraja Veterniary Medicals",
+  "k": "veterinary_pharmacy",
+  "x": 11060.7,
+  "z": -1809.4
+ },
+ {
+  "n": "Green Park",
+  "k": "hotel",
+  "x": 11269.3,
+  "z": -1700.1
+ },
+ {
+  "n": "Uma Book Center",
+  "k": "books",
+  "x": 10490.3,
+  "z": -1204.6
+ },
+ {
+  "n": "RK Gift Centre",
+  "k": "gift",
+  "x": 10691.6,
+  "z": -1755.3
+ },
+ {
+  "n": "Saraswathi Theatre",
+  "k": "cinema",
+  "x": 10481.1,
+  "z": -1476.2
+ },
+ {
+  "n": "Alpha Power Systems & Agencies",
+  "k": "electrical",
+  "x": 10505.7,
+  "z": -1546.4
+ },
+ {
+  "n": "Lord ganesh temple",
+  "k": "place_of_worship",
+  "x": 11433.1,
+  "z": -1430.5
+ },
+ {
+  "n": "Santosh Pet Needs & Clinic",
+  "k": "pet",
+  "x": 11066.9,
+  "z": -1824.1
+ },
+ {
+  "n": "Vizag Central",
+  "k": "mall",
+  "x": 10624.8,
+  "z": -971.4
+ },
+ {
+  "n": "Pantaloons",
+  "k": "mall",
+  "x": 10842.0,
+  "z": -1832.9
+ },
+ {
+  "n": "Hotel New Prince",
+  "k": "hotel",
+  "x": 10582.2,
+  "z": -1684.7
+ },
+ {
+  "n": "Gayatri Home Appliances",
+  "k": "appliance",
+  "x": 11057.2,
+  "z": -1836.2
+ },
+ {
+  "n": "Visaalandhra Book House",
+  "k": "books",
+  "x": 10654.5,
+  "z": -936.7
+ },
+ {
+  "n": "Lakshmi Books & Stationery",
+  "k": "stationery",
+  "x": 10511.5,
+  "z": -1594.0
+ },
+ {
+  "n": "Leela Mahal Theatre",
+  "k": "cinema",
+  "x": 10471.0,
+  "z": -1524.1
+ },
+ {
+  "n": "Federation Of Andhra Pradesh Chamber Of Commerce And Industry",
+  "k": "company",
+  "x": 10702.3,
+  "z": -1795.1
+ },
+ {
+  "n": "Vysaki Jalaudyanavanam",
+  "k": "events_venue",
+  "x": 10557.4,
+  "z": -1013.1
+ },
+ {
+  "n": "MedPlus",
+  "k": "pharmacy",
+  "x": 11083.3,
+  "z": -1845.3
+ },
+ {
+  "n": "Sniper Facility Management Man Power",
+  "k": "security",
+  "x": 10587.0,
+  "z": -1721.0
+ },
+ {
+  "n": "Hotel Rajdhani",
+  "k": "hotel",
+  "x": 10557.9,
+  "z": -1694.1
+ },
+ {
+  "n": "Ravus Security And Housekeeping Agency",
+  "k": "security",
+  "x": 10588.1,
+  "z": -1728.0
+ },
+ {
+  "n": "Sri Venkateshwara Nursing Hospital",
+  "k": "hospital",
+  "x": 11391.3,
+  "z": -1634.3
+ },
+ {
+  "n": "Airtel",
+  "k": "mobile_phone",
+  "x": 10851.1,
+  "z": -1868.3
+ },
+ {
+  "n": "Office of The Principal Commissioner Of Income Tax - 1",
+  "k": "government",
+  "x": 10658.9,
+  "z": -1791.4
+ },
+ {
+  "n": "Mahadev Restaurant",
+  "k": "restaurant",
+  "x": 10516.2,
+  "z": -1655.0
+ },
+ {
+  "n": "Marshals Pet Zone & Spa",
+  "k": "pet",
+  "x": 11087.7,
+  "z": -1860.5
+ },
+ {
+  "n": "VRL Logistics",
+  "k": "post_office",
+  "x": 10574.7,
+  "z": -1725.7
+ },
+ {
+  "n": "Zenin Pharmacy",
+  "k": "pharmacy",
+  "x": 10484.8,
+  "z": -1610.1
+ },
+ {
+  "n": "Ashoka Residency",
+  "k": "hotel",
+  "x": 10518.3,
+  "z": -1665.1
+ },
+ {
+  "n": "Hotel Taj Mahal",
+  "k": "hotel",
+  "x": 10410.1,
+  "z": -1383.5
+ },
+ {
+  "n": "Jai Krishna Residency",
+  "k": "hotel",
+  "x": 10523.7,
+  "z": -1682.3
+ },
+ {
+  "n": "In Style Tailors",
+  "k": "tailor",
+  "x": 10492.3,
+  "z": -1639.4
+ },
+ {
+  "n": "Shree Sticker Palace",
+  "k": "copyshop",
+  "x": 10489.0,
+  "z": -1652.5
+ },
+ {
+  "n": "Honda BigWing Service",
+  "k": "motorcycle_repair",
+  "x": 10547.9,
+  "z": -1731.3
+ },
+ {
+  "n": "Sree Surya Residency",
+  "k": "hotel",
+  "x": 10532.0,
+  "z": -1730.5
+ },
+ {
+  "n": "HDFC Bank",
+  "k": "bank",
+  "x": 11400.7,
+  "z": -1766.5
+ },
+ {
+  "n": "Ravi Reddy Bar and Restaurant",
+  "k": "bar",
+  "x": 11440.0,
+  "z": -1732.5
+ },
+ {
+  "n": "Federal Bank",
+  "k": "bank",
+  "x": 11377.9,
+  "z": -1801.0
+ },
+ {
+  "n": "Central Pharmacy",
+  "k": "pharmacy",
+  "x": 11427.7,
+  "z": -895.1
+ }
+]
