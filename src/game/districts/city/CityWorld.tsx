@@ -922,6 +922,17 @@ function RideBike() {
     beam: new THREE.MeshBasicMaterial({ color: '#FFE9B8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }),
   }), [])
   const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
+  const wedge = useMemo(() => {
+    const g = new THREE.BufferGeometry()
+    const v = new Float32Array([
+      -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5,
+      -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.02, -0.5, 0.5, 0.02, 0.5,
+    ])
+    g.setAttribute('position', new THREE.BufferAttribute(v, 3))
+    g.setIndex([0, 2, 1, 0, 3, 2, 0, 4, 5, 0, 5, 3, 1, 6, 7, 1, 7, 2, 0, 1, 6, 0, 6, 4, 3, 5, 7, 3, 7, 2, 4, 6, 7, 4, 7, 5])
+    g.computeVertexNormals()
+    return g
+  }, [])
   const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 1, 16).rotateX(Math.PI / 2), [])
   const cylX = useMemo(() => new THREE.CylinderGeometry(1, 1, 1, 10).rotateZ(Math.PI / 2), [])
   const sphere = useMemo(() => new THREE.SphereGeometry(1, 12, 9), [])
@@ -995,7 +1006,7 @@ function RideBike() {
       <mesh geometry={cylX} material={mats.chrome} position={[-0.18, 0.26, 0.14]} scale={[0.72, 0.03, 0.03]} />
       <mesh geometry={cylX} material={mats.chrome} position={[-0.6, 0.28, 0.15]} scale={[0.36, 0.075, 0.075]} />
       {/* fuel tank, side panels, stepped seat, tail cowl */}
-      <mesh geometry={box} material={mats.frame} position={[0.15, 0.72, 0]} rotation={[0, 0, -0.06]} scale={[0.5, 0.21, 0.27]} />
+      <mesh geometry={wedge} material={mats.frame} position={[0.15, 0.74, 0]} rotation={[0, 0, -0.06]} scale={[0.5, 0.24, 0.27]} />
       <mesh geometry={box} material={mats.frame} position={[-0.35, 0.6, 0.12]} scale={[0.3, 0.16, 0.03]} />
       <mesh geometry={box} material={mats.frame} position={[-0.35, 0.6, -0.12]} scale={[0.3, 0.16, 0.03]} />
       <mesh geometry={box} material={mats.dark} position={[-0.3, 0.77, 0]} rotation={[0, 0, 0.03]} scale={[0.62, 0.09, 0.25]} />
@@ -1244,6 +1255,8 @@ function Vehicles() {
     put('autoUp', i, -0.12, 1.0, 0, 2.25, 0.42, 1.26)
     put('autoTop', i, -0.2, 1.38, 0, 2.3, 0.34, 0.62)
     put('autoCowl', i, 1.08, 0.78, 0, 0.36, 0.34, 0.58)
+    put('autoPillar', i * 2, 0.72, 1.18, 0.52, 0.05, 0.42, 0.05)
+    put('autoPillar', i * 2 + 1, 0.72, 1.18, -0.52, 0.05, 0.42, 0.05)
     put('autoGlass', i, 0.95, 1.0, 0, 0.07, 0.5, 1.1, 0.32)
     put('autoDriver', i, 0.32, 1.0, 0, 0.3, 0.48, 0.26, -0.08)
     put('autoHelmet', i, 0.38, 1.34, 0, 0.18, 0.2, 0.2)
@@ -1376,7 +1389,7 @@ function Vehicles() {
     const P = parts.current
     const set = (k: string, n: number) => { const m = P[k]; if (m) { m.count = n; m.instanceMatrix.needsUpdate = true } }
     set('carBody', cnt[0]); set('carGlassB', cnt[0]); set('carGlassF', cnt[0]); set('carGlassR', cnt[0]); set('carHood', cnt[0]); set('carRoof', cnt[0]); set('carWheel', cnt[0] * 4); set('carBump', cnt[0] * 2)
-    set('autoLow', cnt[1]); set('autoUp', cnt[1]); set('autoTop', cnt[1]); set('autoCowl', cnt[1]); set('autoGlass', cnt[1]); set('autoWheel', cnt[1] * 3); set('autoDriver', cnt[1]); set('autoHelmet', cnt[1]); set('autoBar', cnt[1])
+    set('autoLow', cnt[1]); set('autoUp', cnt[1]); set('autoTop', cnt[1]); set('autoCowl', cnt[1]); set('autoPillar', cnt[1] * 2); set('autoGlass', cnt[1]); set('autoWheel', cnt[1] * 3); set('autoDriver', cnt[1]); set('autoHelmet', cnt[1]); set('autoBar', cnt[1])
     set('bikeWheel', cnt[2] * 2); set('bikeFrame', cnt[2]); set('bikeTank', cnt[2]); set('bikeSeat', cnt[2]); set('bikeBar', cnt[2]); set('bikeLamp', cnt[2]); set('bikeTail', cnt[2]); set('riderBody', cnt[2]); set('riderHead', cnt[2])
     set('busBody', cnt[3]); set('busGlass', cnt[3] * 2); set('busWheel', cnt[3] * 4); set('busLight', cnt[3] * 2); set('busTail', cnt[3] * 2)
     set('truckCab', cnt[4]); set('truckGlass', cnt[4]); set('truckBed', cnt[4]); set('truckRail', cnt[4] * 2); set('truckGate', cnt[4]); set('truckWheel', cnt[4] * 6); set('truckLight', cnt[4] * 2); set('truckTail', cnt[4] * 2)
@@ -1402,6 +1415,7 @@ function Vehicles() {
       {im('autoUp', boxGeo, autoYellow, MAXV, true)}
       {im('autoTop', canopyGeo, canvasMat, MAXV)}
       {im('autoCowl', cowlGeo, autoYellow, MAXV)}
+      {im('autoPillar', boxGeo, autoBlack, MAXV * 2)}
       {im('autoGlass', boxGeo, glassMat, MAXV)}
       {im('autoDriver', boxGeo, riderMat, MAXV)}
       {im('autoHelmet', boxGeo, helmetMat, MAXV)}
