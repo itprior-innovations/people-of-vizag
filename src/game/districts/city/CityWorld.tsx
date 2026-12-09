@@ -1235,6 +1235,14 @@ function Vehicles() {
     put('carGlassB', i, -0.25, 1.08, 0, 1.35, 0.32, 1.52)
     put('carGlassR', i, -1.2, 1.04, 0, 0.06, 0.55, 1.35, -0.55)
     put('carRoof', i, -0.28, 1.3, 0, 1.6, 0.08, 1.5)
+    put('carPillar', i * 4, 0.4, 1.1, 0.74, 0.08, 0.48, 0.06)
+    put('carPillar', i * 4 + 1, 0.4, 1.1, -0.74, 0.08, 0.48, 0.06)
+    put('carPillar', i * 4 + 2, -0.95, 1.1, 0.74, 0.09, 0.46, 0.06)
+    put('carPillar', i * 4 + 3, -0.95, 1.1, -0.74, 0.09, 0.46, 0.06)
+    put('carArch', i * 4, 1.32, 0.6, 0.84, 0.66, 0.07, 0.05)
+    put('carArch', i * 4 + 1, 1.32, 0.6, -0.84, 0.66, 0.07, 0.05)
+    put('carArch', i * 4 + 2, -1.32, 0.6, 0.84, 0.66, 0.07, 0.05)
+    put('carArch', i * 4 + 3, -1.32, 0.6, -0.84, 0.66, 0.07, 0.05)
     parts.current.carBody?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
     parts.current.carHood?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
     parts.current.carRoof?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
@@ -1343,9 +1351,11 @@ function Vehicles() {
         parts.current.carBody?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
         parts.current.carHood?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
         parts.current.carRoof?.setColorAt(i, CAR_COLORS[i % CAR_COLORS.length])
+        for (let k = 0; k < 4; k++) parts.current.carPillar?.setColorAt(i * 4 + k, CAR_COLORS[i % CAR_COLORS.length])
       }
       if (parts.current.carBody?.instanceColor) parts.current.carBody.instanceColor.needsUpdate = true
       if (parts.current.carRoof?.instanceColor) parts.current.carRoof.instanceColor.needsUpdate = true
+      if (parts.current.carPillar?.instanceColor) parts.current.carPillar.instanceColor.needsUpdate = true
     }
     const cnt = [0, 0, 0, 0, 0]
     for (const a of sim.current) {
@@ -1388,7 +1398,7 @@ function Vehicles() {
     }
     const P = parts.current
     const set = (k: string, n: number) => { const m = P[k]; if (m) { m.count = n; m.instanceMatrix.needsUpdate = true } }
-    set('carBody', cnt[0]); set('carGlassB', cnt[0]); set('carGlassF', cnt[0]); set('carGlassR', cnt[0]); set('carHood', cnt[0]); set('carRoof', cnt[0]); set('carWheel', cnt[0] * 4); set('carBump', cnt[0] * 2)
+    set('carBody', cnt[0]); set('carGlassB', cnt[0]); set('carGlassF', cnt[0]); set('carGlassR', cnt[0]); set('carHood', cnt[0]); set('carRoof', cnt[0]); set('carWheel', cnt[0] * 4); set('carBump', cnt[0] * 2); set('carPillar', cnt[0] * 4); set('carArch', cnt[0] * 4)
     set('autoLow', cnt[1]); set('autoUp', cnt[1]); set('autoTop', cnt[1]); set('autoCowl', cnt[1]); set('autoPillar', cnt[1] * 2); set('autoGlass', cnt[1]); set('autoWheel', cnt[1] * 3); set('autoDriver', cnt[1]); set('autoHelmet', cnt[1]); set('autoBar', cnt[1])
     set('bikeWheel', cnt[2] * 2); set('bikeFrame', cnt[2]); set('bikeTank', cnt[2]); set('bikeSeat', cnt[2]); set('bikeBar', cnt[2]); set('bikeLamp', cnt[2]); set('bikeTail', cnt[2]); set('riderBody', cnt[2]); set('riderHead', cnt[2])
     set('busBody', cnt[3]); set('busGlass', cnt[3] * 2); set('busWheel', cnt[3] * 4); set('busLight', cnt[3] * 2); set('busTail', cnt[3] * 2)
@@ -1406,6 +1416,8 @@ function Vehicles() {
       {im('carGlassF', boxGeo, glassMat, MAXV)}
       {im('carGlassR', boxGeo, glassMat, MAXV)}
       {im('carRoof', boxGeo, bodyMat.clone(), MAXV)}
+      {im('carPillar', boxGeo, bodyMat.clone(), MAXV * 4)}
+      {im('carArch', boxGeo, autoBlack, MAXV * 4)}
       {im('carBump', boxGeo, autoBlack, MAXV * 2)}
       {im('carWheel', wheelGeo, wheelMat, MAXV * 4)}
       {im('carLightF', boxGeo, headMat, MAXV * 4)}
