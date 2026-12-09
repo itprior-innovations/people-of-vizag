@@ -1198,6 +1198,8 @@ function Vehicles() {
   const autoBlack = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1E1E1E', roughness: 0.7 }), [])
   const canvasMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2E2A24', roughness: 0.85 }), [])
   const busMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#C8372D', roughness: 0.55 }), [])
+  const truckMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#D97B29', roughness: 0.6 }), [])
+  const truckBedMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5C4A33', roughness: 0.8 }), [])
   const headMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FFF3C8', emissiveIntensity: 3 }), [])
   const tailMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111111', emissive: '#FF2A1A', emissiveIntensity: 2.4 }), [])
   const wheelMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }), [])
@@ -1264,6 +1266,25 @@ function Vehicles() {
     put('riderBody', i, -0.22, 1.16, 0, 0.34, 0.62, 0.28, -0.1)
     put('riderHead', i, -0.16, 1.62, 0, 0.2, 0.22, 0.22)
   }
+  /** Tata-class cargo truck ~7.4m: orange cab with slanted windshield, open wooden bed with side rails, 6 wheels. */
+  const truckParts = (i: number) => {
+    put('truckCab', i, 2.5, 1.3, 0, 1.9, 1.8, 2.3)
+    put('truckGlass', i, 3.42, 1.55, 0, 0.08, 0.85, 2.05, 0.18)
+    put('truckBed', i, -0.95, 1.0, 0, 4.8, 0.28, 2.3)
+    put('truckRail', i * 2, -0.95, 1.55, 1.08, 4.8, 0.85, 0.1)
+    put('truckRail', i * 2 + 1, -0.95, 1.55, -1.08, 4.8, 0.85, 0.1)
+    put('truckGate', i, -3.32, 1.55, 0, 0.1, 0.85, 2.25)
+    put('truckWheel', i * 6, 2.6, 0.5, 1.05, 0.5, 0.5, 0.4)
+    put('truckWheel', i * 6 + 1, 2.6, 0.5, -1.05, 0.5, 0.5, 0.4)
+    put('truckWheel', i * 6 + 2, -0.1, 0.5, 1.05, 0.5, 0.5, 0.4)
+    put('truckWheel', i * 6 + 3, -0.1, 0.5, -1.05, 0.5, 0.5, 0.4)
+    put('truckWheel', i * 6 + 4, -2.4, 0.5, 1.05, 0.5, 0.5, 0.4)
+    put('truckWheel', i * 6 + 5, -2.4, 0.5, -1.05, 0.5, 0.5, 0.4)
+    put('truckLight', i * 2, 3.47, 0.8, 0.8, 0.12, 0.22, 0.3)
+    put('truckLight', i * 2 + 1, 3.47, 0.8, -0.8, 0.12, 0.22, 0.3)
+    put('truckTail', i * 2, -3.42, 0.9, 0.9, 0.08, 0.25, 0.18)
+    put('truckTail', i * 2 + 1, -3.42, 0.9, -0.9, 0.08, 0.25, 0.18)
+  }
   /** City bus ~9m: body, full window band, windshield, lamps, 4 wheels. */
   const busParts = (i: number) => {
     put('busBody', i, 0, 1.7, 0, 9, 2.6, 2.4)
@@ -1300,8 +1321,8 @@ function Vehicles() {
       for (let i = 0; i < MAXV && near.length; i++) {
         const r = near[(i * 5) % Math.min(near.length, 40)]
         // Indian traffic mix: 40% cars, 20% autos, 30% bikes, 10% buses; bikes a touch faster
-        const kind = i % 10 < 4 ? 0 : i % 10 < 6 ? 1 : i % 10 < 9 ? 2 : 3
-        v.push({ r, kind, s: (((i * 97) % 1000) / 1000) * r.len, dir: i % 2 ? 1 : -1, sp: (kind === 2 ? 8 : 6) + ((i * 13) % 10) * 0.7 })
+        const kind = i % 10 < 4 ? 0 : i % 10 < 6 ? 1 : i % 10 < 9 ? 2 : i % 20 < 10 ? 3 : 4
+        v.push({ r, kind, s: (((i * 97) % 1000) / 1000) * r.len, dir: i % 2 ? 1 : -1, sp: (kind === 2 ? 8 : kind >= 3 ? 5.5 : 6) + ((i * 13) % 10) * 0.7 })
       }
       sim.current = v
       // paint the car palette once per rebuild (instanceColor is per-index)
@@ -1313,7 +1334,7 @@ function Vehicles() {
       if (parts.current.carBody?.instanceColor) parts.current.carBody.instanceColor.needsUpdate = true
       if (parts.current.carRoof?.instanceColor) parts.current.carRoof.instanceColor.needsUpdate = true
     }
-    const cnt = [0, 0, 0, 0]
+    const cnt = [0, 0, 0, 0, 0]
     for (const a of sim.current) {
       a.s += a.dir * a.sp * Math.min(dt, 0.1)
       if (a.s > a.r.len) { a.s = a.r.len; a.dir = -1 } else if (a.s < 0) { a.s = 0; a.dir = 1 }
@@ -1329,7 +1350,8 @@ function Vehicles() {
       if (a.kind === 0) carParts(cnt[0]++)
       else if (a.kind === 1) autoParts(cnt[1]++)
       else if (a.kind === 2) bikeParts(cnt[2]++)
-      else busParts(cnt[3]++)
+      else if (a.kind === 3) busParts(cnt[3]++)
+      else truckParts(cnt[4]++)
     }
     if (cardemo.current > -900) {
       const t = st.clock.elapsedTime
@@ -1340,12 +1362,14 @@ function Vehicles() {
         { d: 13, lat: 1.1 + Math.sin(t * 0.3 + 2) * 0.6, yaw: Math.atan2(-fz, fx), k: 0 },
         { d: 11, lat: 2.6, yaw: Math.atan2(fx, fz) + Math.PI / 2, k: 1 },
         { d: 8, lat: 3.4, yaw: Math.atan2(fx, fz) + Math.PI / 2, k: 2 },
+        { d: 18, lat: -0.5, yaw: Math.atan2(fz, -fx), k: 4 },
       ]
       for (const c of stage) {
         o.position.set(px + fx * c.d + rx * c.lat, 0.02, pz + fz * c.d + rz * c.lat)
         o.rotation.set(0, c.yaw, 0); o.scale.setScalar(1); o.updateMatrix()
         if (c.k === 0) carParts(cnt[0]++)
         else if (c.k === 1) autoParts(cnt[1]++)
+        else if (c.k === 4) truckParts(cnt[4]++)
         else bikeParts(cnt[2]++)
       }
     }
@@ -1355,6 +1379,7 @@ function Vehicles() {
     set('autoLow', cnt[1]); set('autoUp', cnt[1]); set('autoTop', cnt[1]); set('autoCowl', cnt[1]); set('autoGlass', cnt[1]); set('autoWheel', cnt[1] * 3); set('autoDriver', cnt[1]); set('autoHelmet', cnt[1]); set('autoBar', cnt[1])
     set('bikeWheel', cnt[2] * 2); set('bikeFrame', cnt[2]); set('bikeTank', cnt[2]); set('bikeSeat', cnt[2]); set('bikeBar', cnt[2]); set('bikeLamp', cnt[2]); set('bikeTail', cnt[2]); set('riderBody', cnt[2]); set('riderHead', cnt[2])
     set('busBody', cnt[3]); set('busGlass', cnt[3] * 2); set('busWheel', cnt[3] * 4); set('busLight', cnt[3] * 2); set('busTail', cnt[3] * 2)
+    set('truckCab', cnt[4]); set('truckGlass', cnt[4]); set('truckBed', cnt[4]); set('truckRail', cnt[4] * 2); set('truckGate', cnt[4]); set('truckWheel', cnt[4] * 6); set('truckLight', cnt[4] * 2); set('truckTail', cnt[4] * 2)
     set('carLightF', cnt[0] * 2); set('carLightR', cnt[0] * 2); set('autoLightF', cnt[1])
   })
   const im = (part: string, geo: THREE.BufferGeometry, mat: THREE.Material, n: number, shadow = false) => (
@@ -1396,6 +1421,14 @@ function Vehicles() {
       {im('busWheel', wheelGeo, wheelMat, MAXV * 4)}
       {im('busLight', boxGeo, headMat, MAXV * 2)}
       {im('busTail', boxGeo, tailMat, MAXV * 2)}
+      {im('truckCab', boxGeo, truckMat, MAXV, true)}
+      {im('truckGlass', boxGeo, glassMat, MAXV)}
+      {im('truckBed', boxGeo, truckBedMat, MAXV)}
+      {im('truckRail', boxGeo, truckBedMat, MAXV * 2)}
+      {im('truckGate', boxGeo, truckBedMat, MAXV)}
+      {im('truckWheel', wheelGeo, wheelMat, MAXV * 6)}
+      {im('truckLight', boxGeo, headMat, MAXV * 2)}
+      {im('truckTail', boxGeo, tailMat, MAXV * 2)}
     </group>
   )
 }
