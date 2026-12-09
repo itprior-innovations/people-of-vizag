@@ -79,7 +79,7 @@ export function tickBikeEngine() {
     if (car) {
       const base = 42 + v * 5.2
       osc.frequency.setTargetAtTime(base * 2, c.currentTime, 0.08)
-      sub.frequency.setTargetAtTime(base, c.currentTime, 0.08)
+      sub?.frequency.setTargetAtTime(base, c.currentTime, 0.08)
       const g = v < 0.3 ? 0.017 : Math.min(0.075, 0.02 + v * 0.0021)
       gain!.gain.setTargetAtTime(g, c.currentTime, 0.1)
       lp!.frequency.setTargetAtTime(230 + v * 40, c.currentTime, 0.1)
@@ -87,7 +87,7 @@ export function tickBikeEngine() {
     } else {
       const base = 46 + v * 8.5
       osc.frequency.setTargetAtTime(base, c.currentTime, 0.06)
-      sub.frequency.setTargetAtTime(base / 2, c.currentTime, 0.06)
+      sub?.frequency.setTargetAtTime(base / 2, c.currentTime, 0.06)
       const g = v < 0.3 ? 0.013 : Math.min(0.06, 0.015 + v * 0.002)
       gain!.gain.setTargetAtTime(g, c.currentTime, 0.1)
       lp!.frequency.setTargetAtTime(340 + v * 58, c.currentTime, 0.1)
