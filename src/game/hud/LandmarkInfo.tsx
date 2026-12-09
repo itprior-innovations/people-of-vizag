@@ -57,6 +57,10 @@ export function LandmarkInfo() {
     return () => window.removeEventListener('keydown', onKey)
   }, [near])
 
+  useEffect(() => {
+    ;(window as unknown as { __lm?: unknown }).__lm = { near: near?.n ?? null, count: all.length, pos: player.pos ? [player.pos.x, player.pos.z] : null }
+  }, [near, all])
+
   if (phase !== 'play') return null
   const busy = useGame.getState()
   const showPrompt = near && !open && !busy.focusId && !busy.openId && !busy.nearPortal && !busy.searchOpen && !busy.statusOpen && !busy.paused
