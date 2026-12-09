@@ -1040,11 +1040,13 @@ function RideCar() {
       {/* windshield, roof, rear glass, side glass, pillars */}
       <mesh geometry={box} material={mats.glass} position={[0.72, 1.1, 0]} rotation={[0, 0, -0.55]} scale={[0.06, 0.78, 1.5]} />
       <mesh geometry={box} material={mats.body} position={[-0.15, 1.42, 0]} scale={[1.75, 0.1, 1.5]} />
-      <mesh geometry={box} material={mats.glass} position={[-0.98, 1.12, 0]} rotation={[0, 0, 0.6]} scale={[0.06, 0.68, 1.2]} />
+      <mesh geometry={box} material={mats.glass} position={[-0.96, 1.14, 0]} rotation={[0, 0, 0.6]} scale={[0.06, 0.62, 1.0]} />
+      <mesh geometry={box} material={mats.body} position={[-0.95, 1.1, 0.72]} rotation={[0, 0, 0.3]} scale={[0.12, 0.55, 0.1]} />
+      <mesh geometry={box} material={mats.body} position={[-0.95, 1.1, -0.72]} rotation={[0, 0, 0.3]} scale={[0.12, 0.55, 0.1]} />
       <mesh geometry={box} material={mats.glass} position={[-0.02, 1.12, 0.78]} scale={[0.78, 0.42, 0.05]} />
       <mesh geometry={box} material={mats.glass} position={[-0.02, 1.12, -0.78]} scale={[0.78, 0.42, 0.05]} />
-      <mesh geometry={box} material={mats.glass} position={[-0.78, 1.12, 0.78]} scale={[0.55, 0.42, 0.05]} />
-      <mesh geometry={box} material={mats.glass} position={[-0.78, 1.12, -0.78]} scale={[0.55, 0.42, 0.05]} />
+      <mesh geometry={box} material={mats.glass} position={[-0.72, 1.12, 0.78]} scale={[0.42, 0.42, 0.05]} />
+      <mesh geometry={box} material={mats.glass} position={[-0.72, 1.12, -0.78]} scale={[0.42, 0.42, 0.05]} />
       <mesh geometry={box} material={mats.body} position={[0.42, 1.12, 0.79]} scale={[0.09, 0.5, 0.06]} />
       <mesh geometry={box} material={mats.body} position={[0.42, 1.12, -0.79]} scale={[0.09, 0.5, 0.06]} />
       <mesh geometry={box} material={mats.body} position={[-0.44, 1.12, 0.79]} scale={[0.08, 0.5, 0.06]} />
@@ -1058,6 +1060,12 @@ function RideCar() {
       <mesh geometry={wheelGeo} material={mats.chrome} position={[-1.15, 0.3, 0.8]} scale={[0.16, 0.16, 0.21]} />
       <mesh geometry={wheelGeo} material={mats.wheel} position={[-1.15, 0.3, -0.79]} scale={[0.3, 0.3, 0.2]} />
       <mesh geometry={wheelGeo} material={mats.chrome} position={[-1.15, 0.3, -0.8]} scale={[0.16, 0.16, 0.21]} />
+      {/* wheel arch trims + roof spoiler lip */}
+      <mesh geometry={box} material={mats.dark} position={[1.15, 0.62, 0.84]} scale={[0.72, 0.07, 0.05]} />
+      <mesh geometry={box} material={mats.dark} position={[1.15, 0.62, -0.84]} scale={[0.72, 0.07, 0.05]} />
+      <mesh geometry={box} material={mats.dark} position={[-1.15, 0.62, 0.84]} scale={[0.72, 0.07, 0.05]} />
+      <mesh geometry={box} material={mats.dark} position={[-1.15, 0.62, -0.84]} scale={[0.72, 0.07, 0.05]} />
+      <mesh geometry={box} material={mats.body} position={[-1.06, 1.45, 0]} rotation={[0, 0, 0.12]} scale={[0.24, 0.05, 1.3]} />
       {/* lamps, mirrors, plates, handles */}
       <mesh geometry={box} material={mats.head} position={[1.84, 0.76, 0.58]} scale={[0.14, 0.14, 0.34]} />
       <mesh geometry={box} material={mats.head} position={[1.84, 0.76, -0.58]} scale={[0.14, 0.14, 0.34]} />
