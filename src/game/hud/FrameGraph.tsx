@@ -20,6 +20,7 @@ export function RenderStats() {
     renderStats.geos = i.memory.geometries
     renderStats.progs = i.programs?.length ?? 0
     i.reset()
+    ;(window as unknown as { __perf?: typeof renderStats }).__perf = renderStats
   })
   return null
 }

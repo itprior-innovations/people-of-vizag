@@ -71,7 +71,8 @@ export default function Game() {
         <color attach="background" args={[daylight.look.fog]} />
         <fog attach="fog" args={[daylight.look.fog, 170, 1100]} />
         {/* adaptive quality: step down if this device can't hold ~45fps, back up when it can */}
-        {showQualityDebug && <RenderStats />}
+        {/* renderer counters always collected (cheap); exposed read-only for QA as window.__perf */}
+        <RenderStats />
         <PerformanceMonitor
           bounds={() => [32, 55]}
           flipflops={2}
