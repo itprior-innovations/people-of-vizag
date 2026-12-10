@@ -3,7 +3,7 @@ import { C } from '@/lib/palette'
 // The districts of the city (CLAUDE.md Phase 6). Built one at a time —
 // unbuilt districts show as "coming soon" at the portal.
 
-export type DistrictId = 'koramangala' | 'hsr' | 'bellandur' | 'whitefield' | 'domlur' | 'rkbeach' | 'jagadamba' | 'rushikonda' | 'araku' | 'mvpcolony' | 'siripuram' | 'dwarakanagar' | 'gajuwaka' | 'simhachalam' | 'cityvizag'
+export type DistrictId = 'koramangala' | 'hsr' | 'bellandur' | 'whitefield' | 'domlur' | 'rkbeach' | 'jagadamba' | 'rushikonda' | 'lawsonsbay' | 'araku' | 'mvpcolony' | 'siripuram' | 'dwarakanagar' | 'gajuwaka' | 'simhachalam' | 'cityvizag'
 
 export type DistrictInfo = {
   id: DistrictId
@@ -20,6 +20,7 @@ export const DISTRICTS: DistrictInfo[] = [
   { id: 'rkbeach', name: 'RK Beach', title: 'RK BEACH', kn: 'ఆర్.కే. బీచ్', identity: 'Seafront · Promenade district', accent: '#2E7EA6', built: true },
   { id: 'jagadamba', name: 'Jagadamba Junction', title: 'JAGADAMBA JUNCTION', kn: 'జగదాంబ జంక్షన్', identity: 'Shopping · Cinema district', accent: C.FLAME, built: true },
   { id: 'rushikonda', name: 'Rushikonda', title: 'RUSHIKONDA', kn: 'రుషికొండ', identity: 'Beach · Hills district', accent: '#1F8A70', built: true },
+  { id: 'lawsonsbay', name: 'Lawsons Bay', title: 'LAWSONS BAY', kn: 'లాసన్స్ బే', identity: 'Beach · Colony district', accent: '#0E7C86', built: true },
   { id: 'araku', name: 'Araku Valley', title: 'ARAKU VALLEY', kn: 'అరకు లోయ', identity: 'Coffee · Hills getaway', accent: '#8A5A3C', built: true },
   { id: 'mvpcolony', name: 'MVP Colony', title: 'MVP COLONY', kn: 'ఎంవీపీ కాలనీ', identity: 'Residential · Food streets', accent: '#B5651D', built: true },
   { id: 'siripuram', name: 'Siripuram', title: 'SIRIPURAM', kn: 'సిరిపురం', identity: 'Central · Institutions', accent: '#6A4A8A', built: true },
