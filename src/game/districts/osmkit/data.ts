@@ -4,9 +4,9 @@ import type { V2 } from '../rkbeach/osm'
 // Generic OSM district data (ODbL, (c) OpenStreetMap contributors). Built by scripts/osm2district.py.
 // Building heights use OSM levels/height when tagged, otherwise they are INFERRED from the building type.
 
-type RawB = { p: V2[]; l: number | null; h: number | null; t: string; n: string }
+type RawB = { p: V2[]; l: number | null; h: number | null; t: string; n: string; s?: string[] }
 export type Raw = { origin: [number, number]; roads: { k: string; w: number; n: string; p: V2[] }[]; buildings: RawB[]; areas: { k: string; n: string; p: V2[] }[]; coast: V2[]; spawn: V2; face?: number }
-export type Bld = { p: V2[]; h: number; color: string; inferred: boolean; name: string; t: string; bb: [number, number, number, number] }
+export type Bld = { p: V2[]; h: number; color: string; inferred: boolean; name: string; t: string; shops: string[]; bb: [number, number, number, number] }
 
 const WALLS = ['#E8D9BC', '#E2B88A', '#C98F6E', '#B7CBB5', '#9DB9CC', '#E0C873', '#D8D2C4', '#C77B63', '#D8B3C4', '#EFE6CA', '#A8584A', '#7F9C8E', '#D9A441', '#8FA3B8', '#C9C2B2', '#BE6F4E']
 const hash = (i: number) => {
@@ -24,15 +24,43 @@ export function inPoly(x: number, z: number, p: V2[]) {
   return c
 }
 
+const STOREY = 3.2
+/** Footprint area in m² (shoelace). */
+function footprint(p: V2[]) {
+  let a = 0
+  for (let i = 0; i < p.length; i++) {
+    const [x1, z1] = p[i]
+    const [x2, z2] = p[(i + 1) % p.length]
+    a += x1 * z2 - x2 * z1
+  }
+  return Math.abs(a) / 2
+}
+
+/** How many storeys a building type scales a plot to (1 = the footprint's own base). */
+const TYPE_SCALE: Record<string, number> = { house: 0.7, apartments: 1.9, commercial: 1.3, hotel: 1.8, hospital: 1.5, school: 0.9, industrial: 0.45, worship: 0.55, shed: 0.4, construction: 0.5, kiosk: 0.35, transport: 0.9, government: 1.2 }
+
+/**
+ * Storeys when OSM has neither building:levels nor height. The footprint sets the base (a 60 m² plot and a
+ * 900 m² apartment block are not the same building) and the type scales it, so a lane of houses stays low
+ * and the apartment blocks stand up out of it instead of every box landing on the same 2-4 floors.
+ */
+function storeysFor(b: RawB, r: number) {
+  const a = footprint(b.p)
+  const base = a < 60 ? 2 : a < 110 ? 2.6 : a < 180 ? 3.4 : a < 300 ? 4.2 : a < 600 ? 5 : 5.6
+  const scale = TYPE_SCALE[b.t] ?? 1
+  const jitter = r < 0.25 ? -1 : r > 0.82 ? 1 : 0
+  return Math.max(1, Math.min(14, Math.round(base * scale) + jitter))
+}
+
 export function buildData(raw: Raw) {
   const BUILDINGS: Bld[] = raw.buildings.map((b, i) => {
     const r = hash(i)
     const inferred = !b.h && !b.l
-    let h = b.h ?? (b.l ? b.l * 3.2 : 0)
-    if (!h) h = b.t === 'kiosk' ? 3 : b.t === 'house' ? 6.4 : b.t === 'apartments' ? 3.2 * (5 + Math.floor(r * 4)) : 3.2 * (2 + Math.floor(r * 3))
+    let h = b.h ?? (b.l ? b.l * STOREY : 0)
+    if (!h) h = storeysFor(b, r) * (b.t === 'industrial' || b.t === 'shed' ? 4.2 : STOREY)
     const xs = b.p.map((q) => q[0])
     const zs = b.p.map((q) => q[1])
-    return { p: b.p, h, color: '#' + [0, 1, 2].map((k) => { const c = parseInt(WALLS[Math.floor(hash(i + 77) * WALLS.length)].slice(1 + k * 2, 3 + k * 2), 16); return Math.max(0, Math.min(255, Math.round(c * (0.82 + hash(i * 3 + k + 5) * 0.28)))).toString(16).padStart(2, '0') }).join(''), inferred, name: b.n, t: b.t, bb: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }
+    return { p: b.p, h, color: '#' + [0, 1, 2].map((k) => { const c = parseInt(WALLS[Math.floor(hash(i + 77) * WALLS.length)].slice(1 + k * 2, 3 + k * 2), 16); return Math.max(0, Math.min(255, Math.round(c * (0.82 + hash(i * 3 + k + 5) * 0.28)))).toString(16).padStart(2, '0') }).join(''), inferred, name: b.n, t: b.t, shops: b.s ?? [], bb: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }
   })
   const colliders: AABB[] = []
   const CELL = 2.5
