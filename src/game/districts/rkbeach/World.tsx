@@ -202,14 +202,31 @@ function ribbonUV(pts: V2[], w: number, y: number, dz = 0): THREE.BufferGeometry
   const uv: number[] = []
   const idx: number[] = []
   let run = 0
+  // Mitred offset: at a bend, offset along the average normal and stretch it by
+  // 1/cos(half angle) so the strip keeps its width and the segments meet without a
+  // wedge. Without that stretch the shoreline reads as a staircase of steps.
+  const normalAt = (i: number): [number, number] => {
+    const dir = (k: number): [number, number] => {
+      const a = q[Math.max(0, k - 1)]
+      const b = q[Math.min(q.length - 1, k + 1)]
+      const dx = b[0] - a[0]
+      const dzz = b[1] - a[1]
+      const L = Math.hypot(dx, dzz) || 1
+      return [-dzz / L, dx / L]
+    }
+    const [ax, az] = dir(i)
+    const [bx, bz] = dir(Math.min(q.length - 1, i + 1))
+    const [px, pz] = dir(Math.max(0, i - 1))
+    const mx = ax + (i === 0 ? 0 : (bx + px) / 2 - ax) * 0.5
+    const mz = az + (i === 0 ? 0 : (bz + pz) / 2 - az) * 0.5
+    const L = Math.hypot(mx, mz) || 1
+    const ux = mx / L
+    const uz = mz / L
+    const cos = Math.max(0.35, ux * ax + uz * az)
+    return [(ux * h) / cos, (uz * h) / cos]
+  }
   for (let i = 0; i < q.length; i++) {
-    const a = q[Math.max(0, i - 1)]
-    const b = q[Math.min(q.length - 1, i + 1)]
-    const dx = b[0] - a[0]
-    const dzz = b[1] - a[1]
-    const L = Math.hypot(dx, dzz) || 1
-    const nx = (-dzz / L) * h
-    const nz = (dx / L) * h
+    const [nx, nz] = normalAt(i)
     if (i > 0) run += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])
     pos.push(q[i][0] + nx, y, q[i][1] + nz, q[i][0] - nx, y, q[i][1] - nz)
     uv.push(run / 6, 0, run / 6, 1)
