@@ -225,6 +225,97 @@ function LotCar({ x, z, rot, color }: { x: number; z: number; rot: number; color
   )
 }
 
+/**
+ * RK Beach Run bus bay: the curved slatted canopy the 2024 photos show, with bench seating and
+ * planters under it, on the seaward footpath. Local +Z faces the road.
+ * Nothing here is borrowed from another district: no twin-arm poles, no railings.
+ */
+function BusBay({ x, z, rot }: { x: number; z: number; rot: number }) {
+  const LEN = 13
+  const slats = 27
+  const posts = [-5.4, -1.8, 1.8, 5.4]
+  return (
+    <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
+      {/* kerb slab the bay sits on */}
+      <Box s={[LEN + 1.6, 0.1, 3.9]} p={[0, 0.05, 0.15]} c={C.CONCRETE_AGED} rough={0.95} />
+      {posts.map((px) => (
+        <group key={px}>
+          <Box s={[0.16, 2.95, 0.16]} p={[px, 1.48, -1.35]} c="#3A4046" rough={0.5} metal={0.35} grade={false} />
+          <Box s={[0.13, 2.7, 0.13]} p={[px, 1.35, 1.25]} c="#3A4046" rough={0.5} metal={0.35} grade={false} />
+        </group>
+      ))}
+      {/* the canopy: a shallow arc of timber slats, high in the middle, dropping at both ends */}
+      {Array.from({ length: slats }, (_, i) => {
+        const t = (i / (slats - 1) - 0.5) * 2 // -1 .. 1
+        const cx = (t * LEN) / 2
+        const y = 3.28 - 0.62 * t * t
+        const slope = Math.atan((-2 * 0.62 * t * 2) / LEN)
+        return <Box key={i} s={[0.3, 0.09, 3.5]} p={[cx, y, -0.05]} r={[0, 0, slope]} c={i % 2 ? C.WOOD : '#B08450'} rough={0.85} grade={false} />
+      })}
+      {/* two purlins under the slats */}
+      {[-1.15, 0.95].map((pz) => (
+        <Box key={pz} s={[LEN, 0.14, 0.14]} p={[0, 2.72, pz]} c="#3A4046" rough={0.5} metal={0.35} grade={false} />
+      ))}
+      {/* back panel and the route board */}
+      <Box s={[LEN - 0.6, 1.15, 0.06]} p={[0, 1.2, -1.42]} c="#9FB0B8" rough={0.3} metal={0.3} grade={false} />
+      <Sign
+        p={[-3.2, 2.05, -1.4]}
+        w={2.6}
+        h={0.72}
+        spec={{ title: 'RK BEACH RUN', kn: 'ఆర్‌కే బీచ్ రన్', sub: 'APSRTC', bg: C.WALL_WHITE, fg: '#1E3A5F' }}
+        frame="#3A4046"
+        depth={0.06}
+      />
+      {/* benches facing the road */}
+      {[-3.6, 0, 3.6].map((bx) => (
+        <group key={bx}>
+          <Box s={[2.5, 0.1, 0.5]} p={[bx, 0.62, -0.85]} c={C.WOOD} rough={0.8} />
+          <Box s={[2.5, 0.5, 0.09]} p={[bx, 0.86, -1.12]} r={[-0.16, 0, 0]} c={C.WOOD} rough={0.8} />
+          {[-1, 1].map((sx) => (
+            <Box key={sx} s={[0.09, 0.6, 0.45]} p={[bx + sx * 1.0, 0.3, -0.9]} c="#3A4046" rough={0.5} metal={0.3} grade={false} />
+          ))}
+        </group>
+      ))}
+      {/* planters at both ends, and one between the benches */}
+      {[-6.9, 6.9, 1.9].map((px) => (
+        <group key={px}>
+          <Box s={[1.5, 0.62, 1.5]} p={[px, 0.31, 1.0]} c={C.CONCRETE_AGED} rough={0.95} />
+          <Box s={[1.34, 0.46, 1.34]} p={[px, 0.82, 1.0]} c={C.LEAF_MID} rough={0.95} />
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/**
+ * Four-head signal mast at the bus-bay junction: one pole, one arm over the carriageway,
+ * four heads hanging from it, each with red, amber and green. Local +Z faces the road.
+ */
+function SignalMast({ x, z, rot }: { x: number; z: number; rot: number }) {
+  const heads = [1.3, 2.6, 3.9, 5.2]
+  return (
+    <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
+      <Box s={[0.72, 0.34, 0.72]} p={[0, 0.17, 0]} c={C.CONCRETE_AGED} rough={0.95} />
+      <Cyl rt={0.12} rb={0.17} h={6.9} p={[0, 3.5, 0]} c="#2E3339" rough={0.5} metal={0.3} />
+      {/* arm out over the carriageway, with a brace back to the pole */}
+      <Box s={[0.16, 0.16, 6.1]} p={[0, 6.62, 3.0]} c="#2E3339" rough={0.5} metal={0.3} grade={false} />
+      <Box s={[0.1, 0.1, 2.4]} p={[0, 6.05, 1.05]} r={[0.42, 0, 0]} c="#2E3339" rough={0.5} metal={0.3} grade={false} />
+      {heads.map((hz) => (
+        <group key={hz} position={[0, 0, hz]}>
+          <Box s={[0.1, 0.42, 0.1]} p={[0, 6.3, 0]} c="#2E3339" rough={0.5} metal={0.3} grade={false} />
+          <Box s={[0.34, 1.02, 0.3]} p={[0, 5.62, 0]} c="#1F2429" rough={0.6} grade={false} />
+          <Box s={[0.4, 0.06, 0.36]} p={[0, 6.15, 0]} c="#1F2429" rough={0.6} grade={false} />
+          {(['#C0392B', '#D9A32B', '#2E8B57'] as const).map((col, i) => (
+            <Cyl key={col} rt={0.11} rb={0.11} h={0.05} p={[-0.18, 5.94 - i * 0.3, 0]} r={[0, 0, Math.PI / 2]} c={col} rough={0.35} grade={false} />
+          ))}
+        </group>
+      ))}
+      {/* controller cabinet at the base */}
+      <Box s={[0.52, 1.1, 0.42]} p={[0.62, 0.55, -0.35]} c="#8C9499" rough={0.6} metal={0.2} grade={false} />
+    </group>
+  )
+}
+
 /** The row, plus the street's light furniture: median lamps, hedge, kiosks, carts, parked bikes. */
 export function FrontageRow() {
   const lamps: { x: number; z: number; rot: number }[] = []
@@ -233,6 +324,19 @@ export function FrontageRow() {
   const carts: { x: number; z: number; rot: number }[] = []
   const bikes: { x: number; z: number; rot: number; color: string }[] = []
   const LIMIT = Math.min(ROAD_LEN, 1300)
+  // bus bay on the seaward footpath, and the signal mast at the junction it serves
+  const bayAt = atS(508)
+  const bay = {
+    x: bayAt.x - bayAt.nx * (MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.6),
+    z: bayAt.z - bayAt.nz * (MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.6),
+    rot: bayAt.rot + Math.PI,
+  }
+  const mastAt = atS(531)
+  const mast = {
+    x: mastAt.x - mastAt.nx * (MEDIAN / 2 + LANE + 1.0),
+    z: mastAt.z - mastAt.nz * (MEDIAN / 2 + LANE + 1.0),
+    rot: mastAt.rot + Math.PI,
+  }
   const r = rng(4242)
   const COLS = [C.SIGN_RED, C.BMTC_BLUE, '#2E3238', C.AUTO_GREEN, C.WALL_BUTTER]
   for (let s = 12; s < LIMIT; s += 30) {
@@ -321,6 +425,9 @@ export function FrontageRow() {
       {bikes.map((b, i) => (
         <ParkedBike key={`b${i}`} x={b.x} z={b.z} rot={b.rot} color={b.color} />
       ))}
+      {/* the RK Beach Run bus bay and the four-head signal mast at its junction */}
+      <BusBay x={bay.x} z={bay.z} rot={bay.rot} />
+      <SignalMast x={mast.x} z={mast.z} rot={mast.rot} />
     </>
   )
 }
