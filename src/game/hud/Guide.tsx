@@ -18,7 +18,7 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
   const tracking = useGame((s) => !!s.trackId)
   const busy = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen || s.statusOpen || s.portalOpen || !!s.travel)
   const [step, setStep] = useState(0)
-  const progress = useRef<WalkProgress>({ next: 0, needsExit: true })
+  const progress = useRef<WalkProgress>({ next: 0, needsExit: false })
   const arrow = useRef<HTMLSpanElement>(null)
   const dist = useRef<HTMLSpanElement>(null)
   const stop = stops[step]
