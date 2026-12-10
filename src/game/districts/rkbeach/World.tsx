@@ -20,7 +20,7 @@ import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
 import { Portal } from '../../world/Portal'
 import { AREAS, BUILDINGS, COAST, PALMS, POIS, PORTAL, ROADS, SUB, roadZ, type V2 } from './osm'
-import { FRONTAGE_OSM } from './frontage'
+import { FRONTAGE_OSM, LANE, MEDIAN, FOOTPATH } from './frontage'
 import { FrontageRow } from './Frontage'
 
 const EXT = 120
@@ -277,6 +277,66 @@ function edgeTex(kind: 'foam' | 'wet' | 'shallow') {
 const edgeMat = (kind: 'foam' | 'wet' | 'shallow', layer: number) =>
   new THREE.MeshBasicMaterial({ map: edgeTex(kind), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
 
+/** Offset a polyline sideways: + is landward on Beach Road, - is the sea side. */
+function offsetLine(pts: V2[], d: number): V2[] {
+  const out: V2[] = []
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)]
+    const b = pts[Math.min(pts.length - 1, i + 1)]
+    const dx = b[0] - a[0]
+    const dz = b[1] - a[1]
+    const L = Math.hypot(dx, dz) || 1
+    out.push([pts[i][0] + (dz / L) * d, pts[i][1] - (dx / L) * d])
+  }
+  return out
+}
+
+/** Beach Road's paving: red-and-cream chequer flags, or a painted black-and-white kerb band. */
+function chequerTex(a: string, b: string, n = 2) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')!
+  const q = 64 / n
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      g.fillStyle = (x + y) % 2 ? a : b
+      g.fillRect(x * q, y * q, q, q)
+    }
+  }
+  g.strokeStyle = 'rgba(0,0,0,0.16)'
+  g.lineWidth = 1
+  for (let i = 0; i <= n; i++) {
+    g.beginPath()
+    g.moveTo(i * q, 0)
+    g.lineTo(i * q, 64)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(0, i * q)
+    g.lineTo(64, i * q)
+    g.stroke()
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.anisotropy = 4
+  return t
+}
+
+/** A world-space tiled material from any texture, for the merged road ribbons (they carry no UVs). */
+function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: number) {
+  const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.94, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTex = { value: tex }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb *= texture2D(uTex, vW.xz / ${metres.toFixed(1)}).rgb * 1.25;`)
+  }
+  return m
+}
+
+
+
 function chaikin(pts: V2[], n = 3): V2[] {
   let q = pts
   for (let k = 0; k < n; k++) {
@@ -361,6 +421,7 @@ function OsmGround() {
     const roads = ROADS.filter((r) => r.k !== 'footway' && r.k !== 'steps' && r.k !== 'cycleway')
     const paths = ROADS.filter((r) => r.k === 'footway' || r.k === 'steps' || r.k === 'cycleway')
     const wide = roads.filter((r) => r.k === 'primary' || r.k === 'tertiary')
+    const beach = roads.filter((r) => r.k === 'primary')
     const area = (k: string[]) => AREAS.filter((a) => k.includes(a.k) && a.p.length > 3)
     const sandG = AREAS.filter((a) => a.k === "beach").map((a) => new THREE.ShapeGeometry(poly(a.p)))
     const rot = (g: THREE.BufferGeometry, y: number) => (g.rotateX(-Math.PI / 2), g.translate(0, y, 0), g)
@@ -395,6 +456,10 @@ function OsmGround() {
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
+      footMat: texWorldMat(chequerTex('#A83A2C', '#E9E2D2', 2), '#FFFFFF', 6, 3.2),
+      kerbMat: texWorldMat(chequerTex('#2B2B2B', '#EFEADA', 2), '#FFFFFF', 7, 1.6),
+      medianCurbMat: texFlat('concrete_pavement_02', '#CFC7B6', 5, 3),
+      medianMat: flat('#6E9C4E', 6, 0.95),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
       foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
@@ -403,9 +468,14 @@ function OsmGround() {
       foamMat: edgeMat('foam', 8),
       wetMat: edgeMat('wet', 6),
       shallowMat: edgeMat('shallow', 7),
-      pave: merged([...wide.map((r) => ribbon(r.p, r.w + 5, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
+      pave: merged([...wide.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w + 5, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
       road: merged(roads.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w, 0.04))),
-      primary: merged(roads.filter((r) => r.k === 'primary').map((r) => ribbon(r.p, r.w, 0.05))),
+      // Beach Road: two carriageways, a raised planted median, painted kerbs and chequer footpaths
+      lanes: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE / 2), LANE, 0.05), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE / 2)), LANE, 0.05)])),
+      medianCurb: merged(beach.map((r) => ribbon(r.p, MEDIAN + 0.36, 0.15))),
+      median: merged(beach.map((r) => ribbon(r.p, MEDIAN - 0.1, 0.24))),
+      foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.03), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.03)])),
+      kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
       parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.03))),
       pool: merged(area(['swimming_pool']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.035))),
@@ -421,8 +491,14 @@ function OsmGround() {
       <mesh geometry={m.parking} material={flat('#8D8F92', 2)} receiveShadow />
       <mesh geometry={m.pool} material={flat('#4FB0D0', 2, 0.3)} />
       <mesh geometry={m.pave} material={m.paveMat} receiveShadow />
+      <mesh geometry={m.foot} material={m.footMat} receiveShadow />
+      <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
+      <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
+      <mesh geometry={m.median} material={m.medianMat} receiveShadow />
+      <mesh geometry={m.lanes} material={m.primaryMat} receiveShadow />
       <mesh geometry={m.road} material={m.roadMat} receiveShadow />
-      <mesh geometry={m.primary} material={m.primaryMat} receiveShadow />
+      {/* main's sea tint is kept; the single primary ribbon is not, because the two carriageway
+          ribbons above already paint the same ground at the same height with the same material */}
       <SeaTint mat={m.seaMat} />
       <mesh geometry={m.sea} material={m.seaMat} />
       <mesh geometry={m.wet} material={m.wetMat} />

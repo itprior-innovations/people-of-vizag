@@ -5,7 +5,8 @@ import { C } from '@/lib/palette'
 import { BASE, FH } from '../../layout'
 import { glassMat } from '../../materials'
 import { Awning, Box, Cyl, Shutter, Sign } from '../../world/kit'
-import { FRONTAGE, atS, ROAD_LEN, type FrontagePlot } from './frontage'
+import { FRONTAGE, atS, ROAD_LEN, LANE, MEDIAN, FOOTPATH, type FrontagePlot } from './frontage'
+import { rng } from '../../textures'
 
 /**
  * Beach Road, built block by block: the landward row of the RK Beach frontage.
@@ -102,7 +103,7 @@ function TileRoof({ p }: { p: FrontagePlot }) {
 function Plot({ p }: { p: FrontagePlot }) {
   const H = p.floors * FH
   const y0 = p.stilt ? FH : 0
-  const bays = Math.max(1, Math.round(p.w / 4))
+  const bays = Math.max(1, Math.round(p.w / (p.plain ? 6 : 4)))
   const win: ReactElement[] = []
   for (let f = 1; f < p.floors; f++) {
     for (let i = 0; i < bays; i++) {
@@ -141,23 +142,101 @@ function Plot({ p }: { p: FrontagePlot }) {
   )
 }
 
-/** Street lamp on the landward footpath, like the ones that line Beach Road. */
+/** Beach Road's lamp columns: tall dark poles with a flat disc head, standing on the median. */
 function Lamp({ x, z, rot }: { x: number; z: number; rot: number }) {
   return (
     <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
-      <Box s={[0.34, 0.24, 0.34]} p={[0, 0.12, 0]} c={C.CONCRETE_AGED} grade={false} />
-      <Cyl rt={0.09} rb={0.13} h={7.4} p={[0, 3.7, 0]} c="#BDB2A0" rough={0.8} />
-      <Box s={[0.1, 0.1, 1.7]} p={[0, 7.3, 0.85]} c={C.GRILLE} metal={0.4} rough={0.5} grade={false} />
-      <Box s={[0.3, 0.14, 0.62]} p={[0, 7.24, 1.7]} c="#FFF3D0" grade={false} />
+      <Box s={[0.42, 0.3, 0.42]} p={[0, 0.15, 0]} c={C.CONCRETE_AGED} grade={false} />
+      <Cyl rt={0.11} rb={0.17} h={9.2} p={[0, 4.7, 0]} c="#2C3036" rough={0.55} metal={0.25} />
+      <Cyl rt={0.62} rb={0.5} h={0.16} p={[0, 9.36, 0]} c="#33383F" rough={0.5} metal={0.3} />
+      <Cyl rt={0.44} rb={0.44} h={0.07} p={[0, 9.24, 0]} c="#FFF3D0" grade={false} />
     </group>
   )
 }
 
+/** A thatched kiosk on the footpath: four posts, a counter and a palm-thatch roof. Nothing dug in. */
+function Kiosk({ x, z, rot }: { x: number; z: number; rot: number }) {
+  const R = 1.9
+  return (
+    <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
+      {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b], i) => (
+        <Box key={i} s={[0.09, 2.25, 0.09]} p={[a * (R - 0.35), 1.12, b * (R - 0.35)]} c={C.TRUNK} rough={0.85} />
+      ))}
+      <Box s={[R * 1.6, 0.9, 0.5]} p={[0, 0.45, R - 0.45]} c={C.WOOD} rough={0.8} />
+      <Box s={[R * 1.55, 0.06, 0.58]} p={[0, 0.92, R - 0.45]} c={C.WALL_WHITE} grade={false} />
+      <Box s={[R * 2.1, 0.14, R * 1.7]} p={[0, 2.3, 0]} r={[0.12, 0, 0]} c="#B98A46" rough={0.95} />
+      <Box s={[R * 1.6, 0.1, R * 1.2]} p={[0, 2.5, -0.15]} c="#A9782F" rough={0.95} />
+    </group>
+  )
+}
+
+/** A vendor cart: a shallow body on two wheels with a canvas canopy. */
+function Cart({ x, z, rot }: { x: number; z: number; rot: number }) {
+  return (
+    <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
+      <Box s={[1.9, 0.55, 1.0]} p={[0, 0.75, 0]} c={C.STEEL} rough={0.6} metal={0.2} />
+      <Box s={[1.95, 0.07, 1.05]} p={[0, 1.04, 0]} c={C.WALL_WHITE} grade={false} />
+      <Cyl rt={0.34} rb={0.34} h={0.09} p={[0.5, 0.34, 0.55]} r={[Math.PI / 2, 0, 0]} c="#2E3238" rough={0.7} />
+      <Cyl rt={0.34} rb={0.34} h={0.09} p={[0.5, 0.34, -0.55]} r={[Math.PI / 2, 0, 0]} c="#2E3238" rough={0.7} />
+      <Box s={[0.07, 1.5, 0.07]} p={[-0.85, 1.6, 0.4]} c={C.STEEL} metal={0.3} rough={0.5} />
+      <Box s={[0.07, 1.5, 0.07]} p={[-0.85, 1.6, -0.4]} c={C.STEEL} metal={0.3} rough={0.5} />
+      <Box s={[2.0, 0.08, 1.2]} p={[-0.2, 2.32, 0]} c={C.AUTO_GREEN} rough={0.9} />
+      {[0, 1, 2].map((i) => (
+        <Box key={i} s={[0.36, 0.2, 0.34]} p={[-0.6 + i * 0.55, 1.18, 0.1]} c={[C.KERB_YELLOW, C.FLAME, C.LEAF_MID][i]} grade={false} shadow={false} />
+      ))}
+    </group>
+  )
+}
+
+/** A two-wheeler parked along the footpath edge. */
+function ParkedBike({ x, z, rot, color }: { x: number; z: number; rot: number; color: string }) {
+  return (
+    <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
+      <Cyl rt={0.3} rb={0.3} h={0.08} p={[0.58, 0.3, 0]} r={[0, 0, Math.PI / 2]} c="#2E3238" rough={0.7} />
+      <Cyl rt={0.3} rb={0.3} h={0.08} p={[-0.58, 0.3, 0]} r={[0, 0, Math.PI / 2]} c="#2E3238" rough={0.7} />
+      <Box s={[1.1, 0.3, 0.34]} p={[0, 0.62, 0]} c={color} rough={0.5} metal={0.2} />
+      <Box s={[0.42, 0.2, 0.3]} p={[-0.16, 0.9, 0]} c="#23262B" rough={0.7} />
+      <Box s={[0.5, 0.1, 0.36]} p={[-0.05, 1.02, 0]} c="#23262B" rough={0.7} />
+      <Box s={[0.06, 0.55, 0.06]} p={[0.52, 0.8, 0]} c={C.STEEL} metal={0.5} rough={0.4} />
+      <Box s={[0.06, 0.06, 0.62]} p={[0.52, 1.06, 0]} c={C.STEEL} metal={0.5} rough={0.4} />
+      <Box s={[0.42, 0.06, 0.3]} p={[-0.5, 0.86, 0]} c={C.WOOD} rough={0.8} />
+    </group>
+  )
+}
+
+/** The row, plus the street's light furniture: median lamps, hedge, kiosks, carts, parked bikes. */
 export function FrontageRow() {
   const lamps: { x: number; z: number; rot: number }[] = []
-  for (let s = 12; s < Math.min(ROAD_LEN, 1300); s += 28) {
+  const hedge: { x: number; z: number; rot: number }[] = []
+  const kiosks: { x: number; z: number; rot: number }[] = []
+  const carts: { x: number; z: number; rot: number }[] = []
+  const bikes: { x: number; z: number; rot: number; color: string }[] = []
+  const LIMIT = Math.min(ROAD_LEN, 1300)
+  const r = rng(4242)
+  const COLS = [C.SIGN_RED, C.BMTC_BLUE, '#2E3238', C.AUTO_GREEN, C.WALL_BUTTER]
+  for (let s = 12; s < LIMIT; s += 30) {
     const a = atS(s)
-    lamps.push({ x: a.x + a.nx * 9.4, z: a.z + a.nz * 9.4, rot: Math.atan2(-a.nx, -a.nz) })
+    lamps.push({ x: a.x, z: a.z, rot: a.rot })
+  }
+  for (let s = 18; s < LIMIT; s += 9.5) {
+    const a = atS(s)
+    const off = MEDIAN / 2 + LANE + FOOTPATH + 0.8
+    hedge.push({ x: a.x + a.nx * off, z: a.z + a.nz * off, rot: a.rot })
+  }
+  for (let s = 40; s < LIMIT; s += 118) {
+    const a = atS(s)
+    const off = MEDIAN / 2 + LANE + FOOTPATH - 1.0
+    kiosks.push({ x: a.x + a.nx * off, z: a.z + a.nz * off, rot: a.rot + Math.PI })
+  }
+  for (let s = 96; s < LIMIT; s += 63) {
+    const a = atS(s)
+    const off = MEDIAN / 2 + LANE + FOOTPATH - 1.6
+    carts.push({ x: a.x + a.nx * off, z: a.z + a.nz * off, rot: a.rot + Math.PI / 2 + (r() - 0.5) * 0.4 })
+  }
+  for (let s = 26; s < LIMIT; s += 21) {
+    const a = atS(s)
+    const off = MEDIAN / 2 + LANE + FOOTPATH - 0.45
+    bikes.push({ x: a.x + a.nx * off, z: a.z + a.nz * off, rot: a.rot + Math.PI / 2 + (r() - 0.5) * 0.25, color: COLS[Math.floor(r() * COLS.length)] })
   }
   return (
     <>
@@ -165,7 +244,19 @@ export function FrontageRow() {
         <Plot key={`${p.s}-${p.x}`} p={p} />
       ))}
       {lamps.map((l, i) => (
-        <Lamp key={i} x={l.x} z={l.z} rot={l.rot} />
+        <Lamp key={`l${i}`} x={l.x} z={l.z} rot={l.rot} />
+      ))}
+      {hedge.map((h, i) => (
+        <Box key={`h${i}`} s={[6.2, 0.72, 0.62]} p={[h.x, BASE + 0.36, h.z]} r={[0, h.rot, 0]} c={C.LEAF_MID} rough={0.95} />
+      ))}
+      {kiosks.map((k, i) => (
+        <Kiosk key={`k${i}`} x={k.x} z={k.z} rot={k.rot} />
+      ))}
+      {carts.map((c, i) => (
+        <Cart key={`c${i}`} x={c.x} z={c.z} rot={c.rot} />
+      ))}
+      {bikes.map((b, i) => (
+        <ParkedBike key={`b${i}`} x={b.x} z={b.z} rot={b.rot} color={b.color} />
       ))}
     </>
   )
