@@ -250,14 +250,18 @@ function edgeTex(kind: 'foam' | 'wet' | 'shallow') {
   const g = c.getContext('2d')!
   const r = rng(kind.length * 77)
   const col = kind === 'foam' ? '255,252,245' : kind === 'wet' ? '120,98,64' : '120,200,210'
-  for (let x = 0; x < 128; x++) {
-    const v = x / 127 // 0 seaward .. 1 landward
+  // The profile runs ACROSS the strip, so it has to live on the texture's V axis:
+  // uv.y is across the ribbon and uv.x is the distance along it. Drawing the
+  // profile on X repeated it every six metres of coastline and that is what read
+  // as a staircase of flat water quads.
+  for (let y = 0; y < 64; y++) {
+    const v = y / 63 // 0 seaward .. 1 landward
     let a = 0
     if (kind === 'foam') a = Math.exp(-Math.pow((v - 0.35) / 0.2, 2)) * 0.85
-    if (kind === 'wet') a = Math.pow(1 - v, 1.4) * 0.55
-    if (kind === 'shallow') a = Math.pow(v, 1.6) * 0.75
-    for (let y = 0; y < 64; y++) {
-      const n = kind === 'foam' ? 0.55 + r() * 0.45 : 0.85 + r() * 0.15
+    if (kind === 'wet') a = Math.pow(1 - v, 1.4) * 0.5
+    if (kind === 'shallow') a = Math.pow(v, 1.5) * 0.55
+    for (let x = 0; x < 128; x++) {
+      const n = kind === 'foam' ? 0.55 + r() * 0.45 : kind === 'shallow' ? 1 : 0.85 + r() * 0.15
       g.fillStyle = `rgba(${col},${(a * n).toFixed(3)})`
       g.fillRect(x, y, 1, 1)
     }
@@ -392,7 +396,7 @@ function OsmGround() {
       seaMat: sea,
       foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
       wet: ribbonUV(COAST_S, 22, 0.045, -9),
-      shallow: ribbonUV(COAST_S, 26, 0.04, 11),
+      shallow: ribbonUV(COAST_S, 12, 0.04, 6),
       foamMat: edgeMat('foam', 8),
       wetMat: edgeMat('wet', 6),
       shallowMat: edgeMat('shallow', 7),
