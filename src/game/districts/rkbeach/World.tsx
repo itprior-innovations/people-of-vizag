@@ -595,7 +595,7 @@ function OsmGround() {
     // The promenade sits on the seaward edge of the footpath, in metres from the road centre, and rides
     // the same offset line the footpath ribbon uses so it cannot drift off the paving it belongs to.
     const EDGE = MEDIAN / 2 + LANE + FOOTPATH + 0.25
-    const PROM_H = 0.5 // assumption, not a measurement: no source gives a height for this parapet
+    const PROM_H = 0.9 // derived from the lean height of the people in the 2019 photos, not a measured dimension
     const prom = beach.reduce((a, b) => (a.p[0][0] < b.p[0][0] ? a : b)).p
     const promRun = (s0: number, s1: number, d: number) => offsetLine(arcSlice(prom, s0, s1), d)
     return {
@@ -611,6 +611,7 @@ function OsmGround() {
       kerbMat: texFlat('concrete_pavement_02', '#B9B2A0', 8, 2),
       medianCurbMat: texFlat('concrete_pavement_02', '#CFC7B6', 5, 3),
       medianMat: flat('#6E7554', 6, 0.95),
+      medianSoilMat: flat('#8A7C63', 5),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
       foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
@@ -624,7 +625,15 @@ function OsmGround() {
       // Beach Road: two carriageways, a raised planted median, painted kerbs and chequer footpaths
       lanes: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE / 2), LANE, 0.05), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE / 2)), LANE, 0.05)])),
       medianCurb: merged(beach.map((r) => ribbon(r.p, MEDIAN + 0.36, 0.15))),
-      median: merged(beach.map((r) => ribbon(r.p, MEDIAN - 0.1, 0.24))),
+      // planting broken into runs with bare soil between them, so the verge is not one green ribbon
+      medianSoil: merged(beach.map((r) => ribbon(r.p, MEDIAN - 0.1, 0.225))),
+      median: merged(beach.flatMap((r) => {
+        const out: THREE.BufferGeometry[] = []
+        let run = 0
+        for (let i = 1; i < r.p.length; i++) run += Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1])
+        for (let s = 8; s + 9 < run; s += 15) out.push(ribbon(arcSlice(r.p, s, s + 9), MEDIAN - 0.1, 0.24))
+        return out
+      })),
       foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.03), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.03)])),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
       footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
@@ -656,7 +665,7 @@ function OsmGround() {
       promKerbMat: texFlat('concrete_pavement_02', '#B3AC9C', 5, 2),
       promEarthMat: flat('#6A5B47', 3),
       parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.02))),
-      parkingMat: texWorldMat(worldTex('asphalt_02'), '#A9A18E', 3, 7),
+      parkingMat: texWorldMat(worldTex('asphalt_02'), '#C2B9A4', 3, 7),
       // a kerbed edge and painted bays, so a car park reads as a car park and not a slab dropped on the sand
       parkingKerb: merged(area(['parking']).map((a) => {
         const ring = new THREE.Shape(expand(a.p, 1.0).map(([x, z]) => new THREE.Vector2(x, -z)))
@@ -681,7 +690,7 @@ function OsmGround() {
         }
         return out
       })),
-      parkingBayMat: deepOffset(flat('#D6CEBA', 9)),
+      parkingBayMat: deepOffset(flat('#DDD6C2', 9)),
       pool: merged(area(['swimming_pool']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.035))),
     }
   }, [])
@@ -711,6 +720,7 @@ function OsmGround() {
       <mesh geometry={m.footEdge} material={m.edgeMat} receiveShadow />
       <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
       <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
+      <mesh geometry={m.medianSoil} material={m.medianSoilMat} receiveShadow />
       <mesh geometry={m.median} material={m.medianMat} receiveShadow />
       <mesh geometry={m.lanes} material={m.primaryMat} receiveShadow />
       <mesh geometry={m.road} material={m.roadMat} receiveShadow />

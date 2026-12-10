@@ -41,8 +41,9 @@ export function Intro() {
   const autoEnter = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('enter')
   useEffect(() => {
     if (!autoEnter || !ready) return
-    const t = setTimeout(() => useGame.getState().enter(), 400)
+    const t = setTimeout(() => void start(), 400)
     return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoEnter, ready])
 
   const start = async () => {
@@ -53,8 +54,6 @@ export function Intro() {
     requestLook() // still inside the click, so the browser grants the mouse
     const ok = await landing
     if (!ok) { setEntering(false); setEntryError(true); return }
-    enter()
-  }
     enter()
   }
 
