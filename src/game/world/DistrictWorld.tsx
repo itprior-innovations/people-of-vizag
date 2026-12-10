@@ -16,7 +16,7 @@ export function DistrictWorld() {
   if (district === 'rkbeach') return <RKBeachWorld key="rkbeach" />
   if (district === 'cityvizag') return <CityWorld key="cityvizag" />
   const osm = getOsm(district)
-  if (osm) return <GenericWorld key={district} data={osm.data} portal={osm.portal} />
+  if (osm) return <GenericWorld key={district} data={osm.data} portal={osm.portal} zone={osm.zone} />
   if (district === 'hsr') return <HSRWorld key="hsr" />
   return <KoramangalaWorld key="koramangala" />
 }
