@@ -4,6 +4,13 @@ All notable changes to the People of City foundation are recorded here. The form
 
 ## [Unreleased]
 
+### Added
+- Dwaraka Nagar zone: street-facing shop boards with the real OSM shop names, per-shop awnings,
+  upper-floor and roof detail, lane boards, footpaths and crossings, Diamond Park built out,
+  and the APSRTC Dwaraka bus station forecourt. Real OSM building levels override inferred
+  heights inside the zone. The Dwaraka Nagar district now spawns in Dwaraka Nagar.
+- `?zonedebug=1` QA hook: logs what the zone built and exposes the look state for screenshots.
+
 ## [0.1.0] - 2026-11-23
 
 The first public release: the open foundation of People of Bengaluru, as of 10 November 2026.

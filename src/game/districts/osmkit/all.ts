@@ -34,5 +34,7 @@ export const getOsm = (slug: string) => loaded.get(slug)
 export async function loadOsm(slug: string): Promise<void> {
   if (!isOsmSlug(slug) || loaded.has(slug)) return
   const m = await LOADERS[slug]()
-  loaded.set(slug, makeOsmDistrict(slug as DistrictId, m.default, LABELS[slug]))
+  // The Dwaraka Nagar zone ships its own block plan (real shop names, levels, the park and the bus station).
+  const zone = slug === 'dwarakanagar' ? (await import('../dwarakanagar/zone')).DWARAKA_ZONE : undefined
+  loaded.set(slug, makeOsmDistrict(slug as DistrictId, m.default, LABELS[slug], zone))
 }

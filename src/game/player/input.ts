@@ -12,6 +12,11 @@ export const isTyping = (e: KeyboardEvent) => {
 }
 export const look = { yaw: 0, pitch: 0.22, dragging: false }
 
+// QA: ?zonedebug exposes the look state, so a screenshot pass can aim the camera at a block.
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('zonedebug')) {
+  ;(window as unknown as { __look?: typeof look }).__look = look
+}
+
 /** Virtual joystick (touch): x = strafe, y = forward, both -1..1; run when pushed far. */
 export const stick = { x: 0, y: 0, run: false }
 
