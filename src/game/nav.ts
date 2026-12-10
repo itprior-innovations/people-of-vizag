@@ -1,39 +1,75 @@
 import { active } from './districts/active'
+import { BOUNDS } from './layout'
 
-// Walkability grid + A* over the district, for "take me to them".
-// Districts can span kilometres, so the grid is a local window around the
-// path's endpoints instead of one global square (the old +/-440 BOUNDS grid
-// silently dropped anything past 440 m in the big OSM districts).
+// Walkability grid + A* over the district, for "take me to them" and for the
+// residents' wandering. PERF: the grid used to be rebuilt for every search,
+// on a window sized by the endpoints, which allocated megabytes per call and
+// stalled the tab. It is now built once per district and reused, with the A*
+// scratch arrays stamped by generation instead of refilled.
 
-const CELL = 0.75
+const CELL_MIN = 0.75
 const INFLATE = 0.45
-const PAD = 200 // window margin around the endpoints
-const MAXSIDE = 1200 // longest routable span; further targets return null
+/** Cells per side cap: keeps the one-off build bounded in kilometre-wide districts. */
+const MAX_CELLS = 1200
+/** Give up rather than explore a whole district for one walker. */
+const MAX_EXPANSIONS = 12000
 
-type Grid = { g: Uint8Array; ox: number; oz: number; n: number }
-const grids = new Map<string, Grid>()
-
-function build(ox: number, oz: number, n: number): Grid {
-  const g = new Uint8Array(n * n)
-  const cell = (v: number, o: number) => Math.floor((v - o) / CELL)
-  for (const b of active.def.colliders) {
-    if (b.min[1] > 1.6 || b.max[1] < 0.3) continue
-    const i0 = Math.max(0, cell(b.min[0] - INFLATE, ox))
-    const i1 = Math.min(n - 1, cell(b.max[0] + INFLATE, ox))
-    const j0 = Math.max(0, cell(b.min[2] - INFLATE, oz))
-    const j1 = Math.min(n - 1, cell(b.max[2] + INFLATE, oz))
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j * n + i] = 1
-  }
-  const center = (i: number, o: number) => o + (i + 0.5) * CELL
-  const blocked = active.def.blocked
-  if (blocked) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (blocked(center(i, ox), center(j, oz))) g[j * n + i] = 1
-  return { g, ox, oz, n }
+type Grid = {
+  g: Uint8Array
+  ox: number
+  oz: number
+  n: number
+  cell: number
+  gScore: Float32Array
+  came: Int32Array
+  stamp: Uint32Array
+  gen: number
 }
 
-const cellOf = (G: Grid, v: number, o: number) => Math.floor((v - o) / CELL)
-const centerOf = (G: Grid, i: number, o: number) => o + (i + 0.5) * CELL
+let grid: Grid | null = null
+let gridId = ''
+
+const bounds = () => {
+  const bb = active.def.bbox
+  return bb ? { minX: bb[0], maxX: bb[1], minZ: bb[2], maxZ: bb[3] } : { minX: -BOUNDS, maxX: BOUNDS, minZ: -BOUNDS, maxZ: BOUNDS }
+}
+
+function build(): Grid {
+  const b = bounds()
+  const span = Math.max(b.maxX - b.minX, b.maxZ - b.minZ)
+  const cell = Math.max(CELL_MIN, span / MAX_CELLS)
+  const n = Math.ceil(span / cell) + 1
+  const ox = b.minX
+  const oz = b.minZ
+  const g = new Uint8Array(n * n)
+  const at = (v: number, o: number) => Math.floor((v - o) / cell)
+  for (const c of active.def.colliders) {
+    if (c.min[1] > 1.6 || c.max[1] < 0.3) continue
+    const i0 = Math.max(0, at(c.min[0] - INFLATE, ox))
+    const i1 = Math.min(n - 1, at(c.max[0] + INFLATE, ox))
+    const j0 = Math.max(0, at(c.min[2] - INFLATE, oz))
+    const j1 = Math.min(n - 1, at(c.max[2] + INFLATE, oz))
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j * n + i] = 1
+  }
+  const blocked = active.def.blocked
+  if (blocked)
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) if (blocked(ox + (i + 0.5) * cell, oz + (j + 0.5) * cell)) g[j * n + i] = 1
+  return { g, ox, oz, n, cell, gScore: new Float32Array(n * n), came: new Int32Array(n * n), stamp: new Uint32Array(n * n), gen: 0 }
+}
+
+function getGrid(): Grid {
+  const id = active.def.id
+  if (grid && gridId === id) return grid
+  grid = build()
+  gridId = id
+  return grid
+}
+
 const inside = (G: Grid, i: number, j: number) => i >= 0 && j >= 0 && i < G.n && j < G.n
 const free = (G: Grid, i: number, j: number) => inside(G, i, j) && G.g[j * G.n + i] === 0
+const cellOf = (G: Grid, v: number, o: number) => Math.floor((v - o) / G.cell)
+const centerOf = (G: Grid, i: number, o: number) => o + (i + 0.5) * G.cell
 
 function nearestFree(G: Grid, i: number, j: number): [number, number] | null {
   if (free(G, i, j)) return [i, j]
@@ -48,7 +84,7 @@ function nearestFree(G: Grid, i: number, j: number): [number, number] | null {
 
 function lineOfSight(G: Grid, ax: number, az: number, bx: number, bz: number) {
   const d = Math.hypot(bx - ax, bz - az)
-  const steps = Math.ceil(d / (CELL * 0.4))
+  const steps = Math.ceil(d / (G.cell * 0.4))
   for (let k = 1; k < steps; k++) {
     const t = k / steps
     if (!free(G, cellOf(G, ax + (bx - ax) * t, G.ox), cellOf(G, az + (bz - az) * t, G.oz))) return false
@@ -58,54 +94,53 @@ function lineOfSight(G: Grid, ax: number, az: number, bx: number, bz: number) {
 
 /** Grid A* (8-way, no corner cutting) + line-of-sight smoothing. Returns world XZ waypoints. */
 export function findPath(fx: number, fz: number, tx: number, tz: number): [number, number][] | null {
-  const span = Math.max(Math.abs(tx - fx), Math.abs(tz - fz))
-  if (span + 2 * PAD > MAXSIDE) return null
-  const side = Math.min(MAXSIDE, span + 2 * PAD)
-  const ox = (fx + tx) / 2 - side / 2
-  const oz = (fz + tz) / 2 - side / 2
-  const n = Math.ceil(side / CELL)
-  let G = grids.get(active.def.id)
-  if (!G || G.ox !== ox || G.oz !== oz || G.n !== n) grids.set(active.def.id, (G = build(ox, oz, n)))
-  const g = G.g
+  const G = getGrid()
   const N = G.n
-  const s = nearestFree(G, cellOf(G, fx, ox), cellOf(G, fz, oz))
-  const e = nearestFree(G, cellOf(G, tx, ox), cellOf(G, tz, oz))
+  const s = nearestFree(G, cellOf(G, fx, G.ox), cellOf(G, fz, G.oz))
+  const e = nearestFree(G, cellOf(G, tx, G.ox), cellOf(G, tz, G.oz))
   if (!s || !e) return null
   const start = s[1] * N + s[0]
   const goal = e[1] * N + e[0]
+  if (start === goal) return [[fx, fz], [tx, tz]]
 
-  const gScore = new Float32Array(N * N).fill(Infinity)
-  const came = new Int32Array(N * N).fill(-1)
-  const closed = new Uint8Array(N * N)
-  const heap: [number, number][] = [] // [f, idx]
+  const gen = ++G.gen
+  const { gScore, came, stamp } = G
+  const heapF: number[] = []
+  const heapI: number[] = []
   const push = (f: number, idx: number) => {
-    heap.push([f, idx])
-    let c = heap.length - 1
+    heapF.push(f)
+    heapI.push(idx)
+    let c = heapF.length - 1
     while (c > 0) {
       const p = (c - 1) >> 1
-      if (heap[p][0] <= heap[c][0]) break
-      ;[heap[p], heap[c]] = [heap[c], heap[p]]
+      if (heapF[p] <= heapF[c]) break
+      ;[heapF[p], heapF[c]] = [heapF[c], heapF[p]]
+      ;[heapI[p], heapI[c]] = [heapI[c], heapI[p]]
       c = p
     }
   }
   const pop = () => {
-    const top = heap[0]
-    const last = heap.pop()!
-    if (heap.length) {
-      heap[0] = last
+    const tf = heapF[0]
+    const ti = heapI[0]
+    const lf = heapF.pop()!
+    const li = heapI.pop()!
+    if (heapF.length) {
+      heapF[0] = lf
+      heapI[0] = li
       let c = 0
       for (;;) {
         const l = c * 2 + 1
         const r = l + 1
         let m = c
-        if (l < heap.length && heap[l][0] < heap[m][0]) m = l
-        if (r < heap.length && heap[r][0] < heap[m][0]) m = r
+        if (l < heapF.length && heapF[l] < heapF[m]) m = l
+        if (r < heapF.length && heapF[r] < heapF[m]) m = r
         if (m === c) break
-        ;[heap[m], heap[c]] = [heap[c], heap[m]]
+        ;[heapF[m], heapF[c]] = [heapF[c], heapF[m]]
+        ;[heapI[m], heapI[c]] = [heapI[c], heapI[m]]
         c = m
       }
     }
-    return top
+    return [tf, ti] as [number, number]
   }
   const h = (idx: number) => {
     const dx = Math.abs((idx % N) - e[0])
@@ -113,13 +148,21 @@ export function findPath(fx: number, fz: number, tx: number, tz: number): [numbe
     return Math.max(dx, dz) + (Math.SQRT2 - 1) * Math.min(dx, dz)
   }
 
+  stamp[start] = gen
   gScore[start] = 0
   push(h(start), start)
-  while (heap.length) {
+  let found = false
+  let expansions = 0
+  while (heapF.length) {
     const [, cur] = pop()
-    if (cur === goal) break
-    if (closed[cur]) continue
-    closed[cur] = 1
+    if (cur === goal) {
+      found = true
+      break
+    }
+    if (stamp[cur] !== gen) continue
+    if (G.came[cur] === -gen && cur !== start) continue
+    G.came[cur] = -gen // closed marker for this generation
+    if (++expansions > MAX_EXPANSIONS) return null
     const ci = cur % N
     const cj = Math.floor(cur / N)
     for (let dj = -1; dj <= 1; dj++)
@@ -131,21 +174,22 @@ export function findPath(fx: number, fz: number, tx: number, tz: number): [numbe
         if (di && dj && (!free(G, ci + di, cj) || !free(G, ci, cj + dj))) continue
         const nIdx = nj * N + ni
         const cost = gScore[cur] + (di && dj ? Math.SQRT2 : 1)
-        if (cost < gScore[nIdx]) {
+        if (stamp[nIdx] !== gen || cost < gScore[nIdx]) {
+          stamp[nIdx] = gen
           gScore[nIdx] = cost
           came[nIdx] = cur
           push(cost + h(nIdx), nIdx)
         }
       }
   }
-  if (came[goal] === -1 && goal !== start) return null
+  if (!found) return null
 
   const raw: [number, number][] = []
-  for (let c = goal; c !== -1; c = came[c]) raw.push([centerOf(G, c % N, ox), centerOf(G, Math.floor(c / N), oz)])
+  for (let c = goal; c !== -1 && c !== start; c = came[c]) raw.push([centerOf(G, c % N, G.ox), centerOf(G, Math.floor(c / N), G.oz)])
+  raw.push([fx, fz])
   raw.reverse()
   raw[0] = [fx, fz]
 
-  // string-pull: keep only the corners we actually need
   const out: [number, number][] = [raw[0]]
   let a = 0
   while (a < raw.length - 1) {

@@ -159,7 +159,8 @@ export function Person({ p }: { p: Profile }) {
         s.facing = dampAngle(s.facing, Math.atan2(player.pos.x - s.pos.x, player.pos.z - s.pos.z), 7, dt)
         walker.speed = 0
       } else {
-        walker.update(dt)
+        // PERF: nobody needs to pick a new walk target while the title screen is up
+      if (g.phase === 'play') walker.update(dt)
         s.pos.x = walker.x
         s.pos.z = walker.z
         resolveCircle(s.pos, 0.3) // never clip into buildings or props
