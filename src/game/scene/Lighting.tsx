@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { player } from '../people/bodies'
 import { useGame } from '../store'
 import { Environment, Lightformer } from '@react-three/drei'
-import { flag, quality, showQualityDebug, useDebugToggles, useQuality } from '../device'
+import { flag, quality, showQualityDebug, useDebugToggles, useQuality, liteMode } from '../device'
 import { daylight, tickDaylight, useClock } from './time'
 import { lights } from '../materials'
 import { lightsOn } from './daylight'
@@ -132,7 +132,7 @@ export function Lighting() {
         position={sunPos}
         color={look.sun}
         intensity={look.sunI}
-        castShadow={!emergency && SHADOWS !== 'off' && (!showQualityDebug || dbgShadows)}
+        castShadow={!liteMode && SHADOWS !== 'off' && (!showQualityDebug || dbgShadows)}
         shadow-mapSize={[quality.shadowMap, quality.shadowMap]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.04}
