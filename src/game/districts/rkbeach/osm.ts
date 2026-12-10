@@ -56,13 +56,34 @@ export const inBuilding = (x: number, z: number) => BUILDINGS.some((b) => x >= b
 
 // Beach Road line (approx.) and the shoreline.
 export const roadZ = (x: number) => 105 - 0.524 * (x + 389)
+// The waterline height by x. This is asked millions of times while routing (the
+// walkability grid tests every cell), and the segment scan was the whole cost of a
+// path search, so it is sampled once into a metre-wide table instead.
+let coastTable: Float32Array | null = null
+let coastX0 = 0
 export function coastZ(x: number) {
-  for (let i = 1; i < COAST.length; i++) {
-    const [x0, z0] = COAST[i - 1]
-    const [x1, z1] = COAST[i]
-    if (x >= Math.min(x0, x1) && x <= Math.max(x0, x1) && x1 !== x0) return z0 + ((z1 - z0) * (x - x0)) / (x1 - x0)
+  if (!coastTable) {
+    let minX = Infinity
+    let maxX = -Infinity
+    for (const q of COAST) {
+      if (q[0] < minX) minX = q[0]
+      if (q[0] > maxX) maxX = q[0]
+    }
+    coastX0 = Math.floor(minX) - 1
+    const n = Math.ceil(maxX) - coastX0 + 2
+    const t = new Float32Array(n).fill(1e9)
+    for (let i = 1; i < COAST.length; i++) {
+      const [x0, z0] = COAST[i - 1]
+      const [x1, z1] = COAST[i]
+      if (x1 === x0) continue
+      const lo = Math.max(0, Math.ceil(Math.min(x0, x1) - coastX0))
+      const hi = Math.min(n - 1, Math.floor(Math.max(x0, x1) - coastX0))
+      for (let k = lo; k <= hi; k++) t[k] = z0 + ((z1 - z0) * (coastX0 + k - x0)) / (x1 - x0)
+    }
+    coastTable = t
   }
-  return 1e9
+  const i = Math.round(x) - coastX0
+  return i >= 0 && i < coastTable.length ? coastTable[i] : 1e9
 }
 
 export const ROAD_DIR: V2 = [0.887, -0.461]

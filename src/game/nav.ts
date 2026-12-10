@@ -12,7 +12,7 @@ const INFLATE = 0.45
 /** Cells per side cap: keeps the one-off build bounded in kilometre-wide districts. */
 const MAX_CELLS = 900
 /** Give up rather than explore a whole district for one walker. */
-const MAX_EXPANSIONS = 12000
+const MAX_EXPANSIONS = 6000
 
 type Grid = {
   g: Uint8Array
@@ -23,6 +23,7 @@ type Grid = {
   gScore: Float32Array
   came: Int32Array
   stamp: Uint32Array
+  closed: Uint32Array
   gen: number
 }
 
@@ -55,7 +56,7 @@ function build(): Grid {
   if (blocked)
     for (let j = 0; j < n; j++)
       for (let i = 0; i < n; i++) if (blocked(ox + (i + 0.5) * cell, oz + (j + 0.5) * cell)) g[j * n + i] = 1
-  return { g, ox, oz, n, cell, gScore: new Float32Array(n * n), came: new Int32Array(n * n), stamp: new Uint32Array(n * n), gen: 0 }
+  return { g, ox, oz, n, cell, gScore: new Float32Array(n * n), came: new Int32Array(n * n), stamp: new Uint32Array(n * n), closed: new Uint32Array(n * n), gen: 0 }
 }
 
 function getGrid(): Grid {
@@ -105,7 +106,7 @@ export function findPath(fx: number, fz: number, tx: number, tz: number): [numbe
   if (start === goal) return [[fx, fz], [tx, tz]]
 
   const gen = ++G.gen
-  const { gScore, came, stamp } = G
+  const { gScore, came, stamp, closed } = G
   const heapF: number[] = []
   const heapI: number[] = []
   const push = (f: number, idx: number) => {
@@ -160,10 +161,11 @@ export function findPath(fx: number, fz: number, tx: number, tz: number): [numbe
       found = true
       break
     }
-    if (stamp[cur] !== gen) continue
-    if (G.came[cur] === -gen && cur !== start) continue
-    G.came[cur] = -gen // closed marker for this generation
-    if (++expansions > MAX_EXPANSIONS) return null
+    if (closed[cur] === gen) continue
+    closed[cur] = gen
+    if (++expansions > MAX_EXPANSIONS) {
+      return null
+    }
     const ci = cur % N
     const cj = Math.floor(cur / N)
     for (let dj = -1; dj <= 1; dj++)
