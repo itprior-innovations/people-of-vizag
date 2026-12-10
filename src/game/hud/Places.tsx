@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
@@ -11,11 +11,25 @@ export function Places() {
   const [open, setOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('places') === 'open')
   const list = (places as Record<string, { n: string; w: boolean; c?: string }[]>)[district]
   const lm = (landmarks as Record<string, string[]>)[district] ?? []
+  // Under pointer lock a click never reaches the HUD, so the panel needs a key of its own.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'KeyP' || e.repeat) return
+      const g = useGame.getState()
+      if (g.paused || g.searchOpen || g.openId || g.profileOpen) return
+      const t = e.target as HTMLElement | null
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return
+      e.preventDefault()
+      setOpen((v) => !v)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
   if (!list?.length) return null
   return (
     <div style={{ position: 'absolute', left: 16, bottom: 96, pointerEvents: 'auto', maxWidth: 300, display: 'flex', flexDirection: 'column-reverse', alignItems: 'flex-start' }}>
       <button className="slant hud-find" onClick={() => setOpen(!open)}>
-        <span className="unslant">PLACES HERE ({list.length})</span>
+        <span className="unslant"><span className="keycap">P</span> PLACES HERE ({list.length})</span>
       </button>
       {open && (
         <div className="panel" style={{ marginBottom: 6, maxHeight: 260, overflowY: 'auto' }}>
