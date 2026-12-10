@@ -331,8 +331,76 @@ function offsetLine(pts: V2[], d: number): V2[] {
   return out
 }
 
+/** Arc-length slice of a polyline: the part between s0 and s1 metres from its start. */
+function arcSlice(pts: V2[], s0: number, s1: number): V2[] {
+  const out: V2[] = []
+  let run = 0
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 1e-4) continue
+    const a0 = run
+    const a1 = run + L
+    run = a1
+    if (a1 <= s0 || a0 >= s1) continue
+    const t0 = Math.max(0, (s0 - a0) / L)
+    const t1 = Math.min(1, (s1 - a0) / L)
+    if (!out.length) out.push([ax + (bx - ax) * t0, az + (bz - az) * t0])
+    out.push([ax + (bx - ax) * t1, az + (bz - az) * t1])
+  }
+  return out
+}
+
+/** Panels along a run: alternating bays, so the wall reads as white and green panels under a cap. */
+function panels(pts: V2[], h: number, w: number, step: number) {
+  const white: THREE.BufferGeometry[] = []
+  const green: THREE.BufferGeometry[] = []
+  let n = 0
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 1e-3) continue
+    const bays = Math.max(1, Math.round(L / step))
+    for (let k = 0; k < bays; k++) {
+      const x0 = ax + ((bx - ax) * k) / bays
+      const z0 = az + ((bz - az) * k) / bays
+      const x1 = ax + ((bx - ax) * (k + 1)) / bays
+      const z1 = az + ((bz - az) * (k + 1)) / bays
+      const g = new THREE.BoxGeometry(Math.hypot(x1 - x0, z1 - z0) * 0.94, h, w)
+      g.rotateY(-Math.atan2(z1 - z0, x1 - x0))
+      g.translate((x0 + x1) / 2, h / 2, (z0 + z1) / 2)
+      ;(n++ % 2 === 0 ? white : green).push(g)
+    }
+  }
+  return { white, green }
+}
+
+/** Loose rock below a parapet: flattened boulders scattered over the sand side. */
+function rubble(pts: V2[], spread: number): THREE.BufferGeometry[] {
+  const r = rng(31)
+  const out: THREE.BufferGeometry[] = []
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 0.5) continue
+    const n = Math.ceil(L / 1.5)
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n
+      const s = 0.3 + r() * 0.5
+      const g = new THREE.SphereGeometry(s, 6, 4)
+      g.scale(1, 0.55, 1)
+      g.translate(ax + (bx - ax) * t + (r() - 0.5) * spread, s * 0.3, az + (bz - az) * t + (r() - 0.5) * spread)
+      out.push(g)
+    }
+  }
+  return out
+}
+
 /** A continuous low wall along a polyline: one box per segment, overlapped at the joints so corners close. */
-function wall(pts: V2[], h: number, w: number): THREE.BufferGeometry[] {
+function wall(pts: V2[], h: number, w: number, y = 0): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = []
   for (let i = 1; i < pts.length; i++) {
     const [ax, az] = pts[i - 1]
@@ -341,7 +409,7 @@ function wall(pts: V2[], h: number, w: number): THREE.BufferGeometry[] {
     if (len < 0.05) continue
     const g = new THREE.BoxGeometry(len + w, h, w)
     g.rotateY(-Math.atan2(bz - az, bx - ax))
-    g.translate((ax + bx) / 2, h / 2, (az + bz) / 2)
+    g.translate((ax + bx) / 2, y + h / 2, (az + bz) / 2)
     out.push(g)
   }
   return out
@@ -524,6 +592,12 @@ function OsmGround() {
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.78, 0.86), far * 0.35);`,
         )
     }
+    // The promenade sits on the seaward edge of the footpath, in metres from the road centre, and rides
+    // the same offset line the footpath ribbon uses so it cannot drift off the paving it belongs to.
+    const EDGE = MEDIAN / 2 + LANE + FOOTPATH + 0.25
+    const PROM_H = 0.5 // assumption, not a measurement: no source gives a height for this parapet
+    const prom = beach.reduce((a, b) => (a.p[0][0] < b.p[0][0] ? a : b)).p
+    const promRun = (s0: number, s1: number, d: number) => offsetLine(arcSlice(prom, s0, s1), d)
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
@@ -557,10 +631,30 @@ function OsmGround() {
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
       // the promenade edge: a low parapet where the paving meets the sand, so the sea is not pasted on the road.
       // The beach polygon is a ring: the coast leg runs out to the far end, then the inland leg comes back.
-      // the promenade edge: one unbroken parapet at the seaward edge of the footpath, where the paving
-      // meets the sand. It rides the same offset line the footpath ribbon uses, so it cannot drift off it.
-      promEdge: merged(beach.flatMap((r) => wall(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH + 0.25 + 0.23)), 0.5, 0.46))),
-      promEdgeMat: texFlat('concrete_pavement_02', '#C7BFAC', 5, 3),
+      // The promenade edge in three runs, placed where the dated 2019 photos put them along this stretch:
+      // panels and a cap by the submarine museum (s 150-300), plain beveled concrete about 100 m on
+      // (s 300-600), then a paver and slab band with a low kerb and an earth strip past that, by YMCA
+      // (s 600 on). The white and green panels are real; the green is kept muted so it does not read as a toy.
+      promPanelW: merged(panels(promRun(150, 300, -(EDGE + 0.16)), PROM_H, 0.3, 2.2).white),
+      promPanelG: merged(panels(promRun(150, 300, -(EDGE + 0.16)), PROM_H, 0.3, 2.2).green),
+      promCap: merged(wall(promRun(150, 300, -(EDGE + 0.16)), 0.12, 0.46, PROM_H)),
+      promConc: merged(wall(promRun(300, 600, -(EDGE + 0.22)), PROM_H, 0.45)),
+      promConcTop: merged(wall(promRun(300, 600, -(EDGE + 0.26)), 0.08, 0.52, PROM_H)),
+      promRock: merged(rubble(promRun(300, 600, -(EDGE + 0.7)), 2.6)),
+      promPave: merged([ribbon(promRun(600, 2200, -(EDGE + 0.85)), 1.5, 0.055)]),
+      promSlab: merged([ribbon(promRun(600, 2200, -(EDGE + 1.7)), 3.2, 0.06)]),
+      promKerb: merged(wall(promRun(600, 2200, -(EDGE + 3.42)), 0.14, 0.24)),
+      promEarth: merged([ribbon(promRun(600, 2200, -(EDGE + 4.85)), 2.5, 0.03)]),
+      promPanelWMat: texFlat('concrete_pavement_02', '#E4DECD', 5, 3),
+      promPanelGMat: texFlat('concrete_pavement_02', '#74815C', 5, 3),
+      promCapMat: texFlat('concrete_pavement_02', '#EDE7D8', 6, 3),
+      promConcMat: texFlat('concrete_pavement_02', '#BFB8A8', 5, 3),
+      promConcTopMat: texFlat('concrete_pavement_02', '#CAC3B2', 6, 3),
+      promRockMat: flat('#4B4741', 4),
+      promPaveMat: texFlat('concrete_pavement_02', '#9A6A4E', 4, 2),
+      promSlabMat: texFlat('concrete_pavement_02', '#C6BFB0', 4, 3),
+      promKerbMat: texFlat('concrete_pavement_02', '#B3AC9C', 5, 2),
+      promEarthMat: flat('#6A5B47', 3),
       parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.02))),
       parkingMat: texWorldMat(worldTex('asphalt_02'), '#A9A18E', 3, 7),
       // a kerbed edge and painted bays, so a car park reads as a car park and not a slab dropped on the sand
@@ -598,7 +692,16 @@ function OsmGround() {
         <mesh key={i} geometry={g} material={m.sandMat} receiveShadow />
       ))}
       <mesh geometry={m.green} material={flat('#77805D', 2)} receiveShadow />
-      <mesh geometry={m.promEdge} material={m.promEdgeMat} receiveShadow />
+      <mesh geometry={m.promEarth} material={m.promEarthMat} receiveShadow />
+      <mesh geometry={m.promRock} material={m.promRockMat} receiveShadow />
+      <mesh geometry={m.promPave} material={m.promPaveMat} receiveShadow />
+      <mesh geometry={m.promSlab} material={m.promSlabMat} receiveShadow />
+      <mesh geometry={m.promKerb} material={m.promKerbMat} receiveShadow />
+      <mesh geometry={m.promConc} material={m.promConcMat} receiveShadow />
+      <mesh geometry={m.promConcTop} material={m.promConcTopMat} receiveShadow />
+      <mesh geometry={m.promPanelW} material={m.promPanelWMat} receiveShadow />
+      <mesh geometry={m.promPanelG} material={m.promPanelGMat} receiveShadow />
+      <mesh geometry={m.promCap} material={m.promCapMat} receiveShadow />
       <mesh geometry={m.parking} material={m.parkingMat} receiveShadow />
       <mesh geometry={m.parkingBays} material={m.parkingBayMat} receiveShadow />
       <mesh geometry={m.parkingKerb} material={m.parkingKerbMat} receiveShadow />
