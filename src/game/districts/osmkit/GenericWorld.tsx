@@ -1,7 +1,7 @@
 'use client'
 
 import * as THREE from 'three'
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Portal } from '../../world/Portal'
 import { plane } from '../../geometry'
@@ -10,9 +10,13 @@ import type { DistrictData } from './data'
 import { inPoly } from './data'
 import type { V2 } from '../rkbeach/osm'
 import { player } from '../../people/bodies'
+import type { Zone } from '../dwarakanagar/zone'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { useGLTF } from '@react-three/drei'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+
+/** The zone block plan (signboards, facades, Diamond Park, the bus station) loads only for the district that has one. */
+const ZoneDetail = lazy(() => import('../dwarakanagar/ZoneDetail').then((m) => ({ default: m.ZoneDetail })))
 
 /** Walker hair-cap colours (dark, natural). */
 
@@ -346,7 +350,7 @@ function Signs({ data }: { data: DistrictData }) {
 
 /** Renders any OSM district: footprints extruded, roads, parks, beach and sea. (c) OpenStreetMap contributors. */
 const seaTime = { value: 0 }
-export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x: number; z: number; face: number } }) {
+export function GenericWorld({ data, portal, zone }: { data: DistrictData; portal: { x: number; z: number; face: number }; zone?: Zone }) {
   useFrame((s) => {
     seaTime.value = s.clock.elapsedTime
   })
@@ -433,7 +437,8 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
     const awnG: THREE.BufferGeometry[] = []
     const shopG: THREE.BufferGeometry[] = []
     const AWN = ['#C8402A', '#2F5D8C', '#3F8F6B', '#D9783A', '#E3B341', '#7A9CC6']
-    const commercial = data.BUILDINGS.filter((b) => b.t === 'commercial' && b.h >= 3.4)
+    const inZoneBox = (x: number, z: number) => !!zone && x > zone.bounds[0] && x < zone.bounds[1] && z > zone.bounds[2] && z < zone.bounds[3]
+    const commercial = data.BUILDINGS.filter((b) => b.t === 'commercial' && b.h >= 3.4 && !inZoneBox((b.bb[0] + b.bb[1]) / 2, (b.bb[2] + b.bb[3]) / 2))
       .map((b, i) => ({ b, i, d: Math.hypot((b.bb[0] + b.bb[1]) / 2 - data.spawn[0], (b.bb[2] + b.bb[3]) / 2 - data.spawn[1]) }))
       .sort((x, y) => x.d - y.d)
       .slice(0, 140)
@@ -640,7 +645,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })),
       roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
     }
-  }, [data])
+  }, [data, zone])
   return (
     <>
       <mesh geometry={plane(9000, 9000)} material={g.baseMat} position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} />
@@ -655,7 +660,12 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <Suspense fallback={null}><Walkers data={data} /></Suspense>
       <Traffic data={data} />
       <Suspense fallback={null}><TrafficCars data={data} /></Suspense>
-      <Signs data={data} />
+      {!zone && <Signs data={data} />}
+      {zone && (
+        <Suspense fallback={null}>
+          <ZoneDetail data={data} zone={zone} />
+        </Suspense>
+      )}
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       {g.foam && <mesh geometry={g.foam} material={g.foamMat} renderOrder={2} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />
