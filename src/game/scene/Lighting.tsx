@@ -40,6 +40,7 @@ export function Lighting() {
   const emergency = useQuality((s) => s.emergency)
   const dbgShadows = useDebugToggles((s) => s.shadows)
   const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
   // the reflections are baked once; rebake every 10 minutes of the clock
   const envKey = useClock((s) => Math.floor(s.hour * 6))
   const look = daylight.look
@@ -118,7 +119,13 @@ export function Lighting() {
       // snap only the two sun-plane axes; keep the player's sun-depth so the box
       // stays on the player even in districts far from the world origin
       _center.copy(LIGHT_X).multiplyScalar(u).addScaledVector(LIGHT_Y, v).addScaledVector(SUN_DIR, p.dot(SUN_DIR))
-    } else _center.set(0, 0, 0)
+    } else {
+      // the intro orbit can sit anywhere in the district, so anchor the box on the camera rather than
+      // the world origin: a district that does not sit at the origin (Madhurawada is at z~790) drew its
+      // whole intro with no shadows, because the shadow frustum was 800 m behind the buildings
+      const c = camera.position
+      _center.copy(LIGHT_X).multiplyScalar(c.dot(LIGHT_X)).addScaledVector(LIGHT_Y, c.dot(LIGHT_Y)).addScaledVector(SUN_DIR, c.dot(SUN_DIR))
+    }
     s.position.copy(_center).addScaledVector(SUN_DIR, 130)
     s.target.position.copy(_center)
     s.target.updateMatrixWorld()

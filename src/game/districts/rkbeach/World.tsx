@@ -71,8 +71,8 @@ function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number;
             const droop = 0.45 + r() * 0.35
             return (
               <group key={i} rotation={[0, a, 0]}>
-                <Box s={[2.7, 0.07, 0.6]} p={[1.3, -0.4, 0]} r={[0, 0, -droop]} c={i % 2 ? C.LEAF_MID : C.LEAF_DEEP} shadow={false} />
-                <Box s={[1.4, 0.06, 0.4]} p={[2.6, -0.95, 0]} r={[0, 0, -droop - 0.5]} c={C.LEAF_MID} shadow={false} />
+                <Box s={[2.7, 0.07, 0.6]} p={[1.3, -0.4, 0]} r={[0, 0, -droop]} c={i % 2 ? C.LEAF_MID : C.LEAF_DEEP} />
+                <Box s={[1.4, 0.06, 0.4]} p={[2.6, -0.95, 0]} r={[0, 0, -droop - 0.5]} c={C.LEAF_MID} />
               </group>
             )
           })}

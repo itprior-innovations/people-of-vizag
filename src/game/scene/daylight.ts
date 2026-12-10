@@ -29,12 +29,14 @@ export type Look = {
 }
 
 const DAY: Look = {
-  sunDir: [-0.55, 0.78, 0.42],
+  // ~38 degrees up and well off to one side: long enough shadows to read the ground,
+  // and a lit face and a shaded face on every wall.
+  sunDir: [-0.63, 0.62, 0.47],
   sun: '#FFD9A0',
-  sunI: 3.1,
+  sunI: 3.6,
   sky: '#A9CFF0',
   ground: '#C9A27A',
-  hemiI: 1.15,
+  hemiI: 0.82,
   rim: '#B8CFF2',
   rimI: 0.55,
   skyTop: '#5FA8E0',
