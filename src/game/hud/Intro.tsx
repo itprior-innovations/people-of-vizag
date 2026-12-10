@@ -37,6 +37,14 @@ export function Intro() {
     void a.checkCode()
   }, [])
 
+  // QA: ?enter walks straight into the city, so a screenshot rig never has to click.
+  const autoEnter = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('enter')
+  useEffect(() => {
+    if (!autoEnter || !ready) return
+    const t = setTimeout(() => useGame.getState().enter(), 400)
+    return () => clearTimeout(t)
+  }, [autoEnter, ready])
+
   const start = async () => {
     if (!ready || entering) return
     setEntryError(false)
@@ -45,6 +53,8 @@ export function Intro() {
     requestLook() // still inside the click, so the browser grants the mouse
     const ok = await landing
     if (!ok) { setEntering(false); setEntryError(true); return }
+    enter()
+  }
     enter()
   }
 
@@ -56,6 +66,8 @@ export function Intro() {
     useGame.getState().startCreate()
   }
 
+  // QA: ?hud=off drops the title card, so a screenshot rig sees the city itself.
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hud') === 'off') return null
   if (phase !== 'intro') return null
   return (
     <div className={`intro${ready ? ' intro--ready' : ''}`}>
