@@ -11,7 +11,7 @@ registerDistrict({
   id: 'rkbeach',
   colliders: osmColliders,
   ground: () => 0,
-  blocked: (x, z) => z > coastZ(x) - 2.5,
+  blocked: (x, z) => z > coastZ(x) + 6,
   surface: (x, z) => OSM_ZONE.surface(x, z),
   landmarks: [
     { x: PORTAL.x, z: PORTAL.z, r: 8, label: 'PORTAL PLAZA' },
