@@ -331,6 +331,22 @@ function offsetLine(pts: V2[], d: number): V2[] {
   return out
 }
 
+/** A continuous low wall along a polyline: one box per segment, overlapped at the joints so corners close. */
+function wall(pts: V2[], h: number, w: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = []
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const len = Math.hypot(bx - ax, bz - az)
+    if (len < 0.05) continue
+    const g = new THREE.BoxGeometry(len + w, h, w)
+    g.rotateY(-Math.atan2(bz - az, bx - ax))
+    g.translate((ax + bx) / 2, h / 2, (az + bz) / 2)
+    out.push(g)
+  }
+  return out
+}
+
 /** Beach Road's paving: red-and-cream chequer flags, or a painted black-and-white kerb band. */
 function chequerTex(a: string, b: string, n = 2) {
   const c = document.createElement('canvas')
@@ -520,7 +536,7 @@ function OsmGround() {
       edgeMat: texFlat('concrete_pavement_02', '#C8BFAB', 7, 2),
       kerbMat: texFlat('concrete_pavement_02', '#B9B2A0', 8, 2),
       medianCurbMat: texFlat('concrete_pavement_02', '#CFC7B6', 5, 3),
-      medianMat: flat('#6E9C4E', 6, 0.95),
+      medianMat: flat('#6E7554', 6, 0.95),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
       foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
@@ -541,25 +557,12 @@ function OsmGround() {
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
       // the promenade edge: a low parapet where the paving meets the sand, so the sea is not pasted on the road.
       // The beach polygon is a ring: the coast leg runs out to the far end, then the inland leg comes back.
-      promEdge: merged(area(['beach']).flatMap((a) => {
-        const far = a.p.reduce((bi, q, i, arr) => (q[0] > arr[bi][0] ? i : bi), 0)
-        const inner = a.p.slice(far + 1).sort((p, q) => p[0] - q[0])
-        const out: THREE.BufferGeometry[] = []
-        for (let i = 1; i < inner.length; i++) {
-          const [ax, az] = inner[i - 1]
-          const [bx, bz] = inner[i]
-          const len = Math.hypot(bx - ax, bz - az)
-          if (len < 0.4 || len > 40) continue
-          const g = new THREE.BoxGeometry(len + 0.12, 0.5, 0.46)
-          g.rotateY(-Math.atan2(bz - az, bx - ax))
-          g.translate((ax + bx) / 2, 0.25, (az + bz) / 2)
-          out.push(g)
-        }
-        return out
-      })),
+      // the promenade edge: one unbroken parapet at the seaward edge of the footpath, where the paving
+      // meets the sand. It rides the same offset line the footpath ribbon uses, so it cannot drift off it.
+      promEdge: merged(beach.flatMap((r) => wall(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH + 0.25 + 0.23)), 0.5, 0.46))),
       promEdgeMat: texFlat('concrete_pavement_02', '#C7BFAC', 5, 3),
       parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.02))),
-      parkingMat: texWorldMat(worldTex('asphalt_02'), '#96907F', 3, 7),
+      parkingMat: texWorldMat(worldTex('asphalt_02'), '#A9A18E', 3, 7),
       // a kerbed edge and painted bays, so a car park reads as a car park and not a slab dropped on the sand
       parkingKerb: merged(area(['parking']).map((a) => {
         const ring = new THREE.Shape(expand(a.p, 1.0).map(([x, z]) => new THREE.Vector2(x, -z)))
@@ -577,14 +580,14 @@ function OsmGround() {
         const z1 = Math.max(...zs) - 1.6
         const out: THREE.BufferGeometry[] = []
         for (let x = x0; x <= x1 + 0.01; x += 2.8) {
-          const g = new THREE.PlaneGeometry(0.26, z1 - z0)
+          const g = new THREE.PlaneGeometry(0.2, z1 - z0)
           g.rotateX(-Math.PI / 2)
           g.translate(x, 0.15, (z0 + z1) / 2)
           out.push(g)
         }
         return out
       })),
-      parkingBayMat: deepOffset(flat('#E6DFCB', 9)),
+      parkingBayMat: deepOffset(flat('#D6CEBA', 9)),
       pool: merged(area(['swimming_pool']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.035))),
     }
   }, [])
@@ -594,7 +597,7 @@ function OsmGround() {
       {m.sand.map((g, i) => (
         <mesh key={i} geometry={g} material={m.sandMat} receiveShadow />
       ))}
-      <mesh geometry={m.green} material={flat('#7FA866', 2)} receiveShadow />
+      <mesh geometry={m.green} material={flat('#77805D', 2)} receiveShadow />
       <mesh geometry={m.promEdge} material={m.promEdgeMat} receiveShadow />
       <mesh geometry={m.parking} material={m.parkingMat} receiveShadow />
       <mesh geometry={m.parkingBays} material={m.parkingBayMat} receiveShadow />
