@@ -4,6 +4,7 @@ import { ENTRY_DISTRICT, QA_DISTRICT } from '../districts'
 import { useEffect, useState } from 'react'
 import { INTRO_TAGLINE } from './introCopy'
 import { entryTitle } from '../districts/entry'
+import { requestLook } from '../player/input'
 import { useProgress } from '@react-three/drei'
 import { useGame } from '../store'
 import { useDirectory } from '../people/directory'
@@ -40,7 +41,9 @@ export function Intro() {
     if (!ready || entering) return
     setEntryError(false)
     setEntering(true)
-    const ok = await useGame.getState().setDistrict(target)
+    const landing = useGame.getState().setDistrict(target)
+    requestLook() // still inside the click, so the browser grants the mouse
+    const ok = await landing
     if (!ok) { setEntering(false); setEntryError(true); return }
     enter()
   }
