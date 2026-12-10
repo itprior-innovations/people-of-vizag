@@ -103,7 +103,9 @@ export function getPeople(): Profile[] {
   const here = active.def?.id
   if (here === 'cityvizag') return [...base, ...CITY_PEOPLE]
   const walkers = CITY_PEOPLE.filter((p) => homeDistrict(p.location) === here).map((p, i) => ({
-    ...sampleOnLand(p, i + 40),
+    // sampleOnLand only repositions people who already have a spot, so give the
+    // generated walker one before it lands: without this it was skipped entirely.
+    ...sampleOnLand({ ...p, spot: { x: 0, z: 0, face: 0 } }, i + 40),
     sample: true as const,
   }))
   return [...base.filter((p) => homeDistrict(p.location) === here), ...walkers]

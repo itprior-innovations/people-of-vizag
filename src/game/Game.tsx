@@ -52,7 +52,7 @@ import { Tracker } from './hud/Tracker'
 import { Trail } from './world/Trail'
 import { AudioDirector } from './audio/AudioDirector'
 import { useGame } from './store'
-import { isTablet, isTouch, profile, qualityPinned, showQualityDebug, useDebugToggles, useQuality, type DebugToggles } from './device'
+import { isTablet, isTouch, liteMode, profile, qualityPinned, showQualityDebug, useDebugToggles, useQuality, type DebugToggles } from './device'
 import { FrameGraph, RenderStats } from './hud/FrameGraph'
 import { PerformanceMonitor } from '@react-three/drei'
 import { TouchControls } from './hud/TouchControls'
@@ -103,7 +103,7 @@ export default function Game() {
       }}
     >
       <Canvas
-        shadows={emergency ? false : { type: THREE.PCFShadowMap }}
+        shadows={liteMode ? false : { type: THREE.PCFShadowMap }}
         flat
         dpr={profile(level).dpr}
         gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
