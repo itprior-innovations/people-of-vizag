@@ -6,6 +6,8 @@ import { BASE, FH } from '../../layout'
 import { glassMat } from '../../materials'
 import { Awning, Box, Cyl, Shutter, Sign } from '../../world/kit'
 import { FRONTAGE, atS, ROAD_LEN, LANE, MEDIAN, FOOTPATH, type FrontagePlot } from './frontage'
+import { AREAS } from './osm'
+import { Scooter } from '../../world/Props'
 import { rng } from '../../textures'
 
 /**
@@ -204,6 +206,25 @@ function ParkedBike({ x, z, rot, color }: { x: number; z: number; rot: number; c
   )
 }
 
+/** A plain parked car for the Beach Road car parks: body, cabin, glass band, four wheels. */
+function LotCar({ x, z, rot, color }: { x: number; z: number; rot: number; color: string }) {
+  return (
+    <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
+      <Box s={[1.78, 0.62, 4.2]} p={[0, 0.62, 0]} c={color} rough={0.42} metal={0.25} />
+      <Box s={[1.62, 0.56, 2.15]} p={[0, 1.19, -0.15]} c={color} rough={0.42} metal={0.25} />
+      <Box s={[1.66, 0.4, 2.0]} p={[0, 1.2, -0.15]} c="#2B3742" rough={0.25} metal={0.4} grade={false} />
+      <Box s={[1.5, 0.1, 0.9]} p={[0, 1.52, -0.2]} c={color} rough={0.45} />
+      <Box s={[1.8, 0.18, 0.14]} p={[0, 0.5, 2.1]} c="#3A3D42" rough={0.6} />
+      <Box s={[1.8, 0.18, 0.14]} p={[0, 0.5, -2.1]} c="#3A3D42" rough={0.6} />
+      {[-1, 1].map((sx) =>
+        [-1, 1].map((sz) => (
+          <Cyl key={`${sx}${sz}`} rt={0.33} rb={0.33} h={0.22} p={[sx * 0.86, 0.33, sz * 1.36]} r={[0, 0, Math.PI / 2]} c="#22252A" rough={0.85} />
+        )),
+      )}
+    </group>
+  )
+}
+
 /** The row, plus the street's light furniture: median lamps, hedge, kiosks, carts, parked bikes. */
 export function FrontageRow() {
   const lamps: { x: number; z: number; rot: number }[] = []
@@ -238,8 +259,50 @@ export function FrontageRow() {
     const off = MEDIAN / 2 + LANE + FOOTPATH - 0.45
     bikes.push({ x: a.x + a.nx * off, z: a.z + a.nz * off, rot: a.rot + Math.PI / 2 + (r() - 0.5) * 0.25, color: COLS[Math.floor(r() * COLS.length)] })
   }
+  // the two Beach Road parking lots OSM carries: dress them with parked two-wheelers
+  const lotBikes: { x: number; z: number; rot: number; color: string }[] = []
+  const lotCars: { x: number; z: number; rot: number; color: string }[] = []
+  const CAR_COLS = ['#D8D3C6', '#8C9298', '#5A6B77']
+  for (const a of AREAS.filter((q) => q.k === 'parking')) {
+    const xs = a.p.map((q) => q[0])
+    const zs = a.p.map((q) => q[1])
+    const x0 = Math.min(...xs)
+    const x1 = Math.max(...xs)
+    const z0 = Math.min(...zs)
+    const z1 = Math.max(...zs)
+    const cx = (x0 + x1) / 2
+    const cz = (z0 + z1) / 2
+    if (Math.abs(cx) > 600 || Math.abs(cz) > 430) continue
+    const wide = x1 - x0
+    const deep = z1 - z0
+    const alongX = wide >= deep
+    const n = Math.min(10, Math.max(3, Math.floor((alongX ? wide : deep) / 2.4)))
+    for (let i = 0; i < n; i++) {
+      const t2 = (i + 0.5) / n - 0.5
+      const px = alongX ? cx + t2 * wide * 0.8 : cx + deep * 0.18
+      const pz = alongX ? cz + deep * 0.18 : cz + t2 * deep * 0.8
+      lotBikes.push({ x: px, z: pz, rot: alongX ? 0.2 : Math.PI / 2 + 0.2, color: COLS[i % COLS.length] })
+    }
+    // three cars parked in the bays, on the far side of the lot from the bikes
+    for (let i = 0; i < 3; i++) {
+      const t2 = (i + 0.5) / 3 - 0.5
+      lotCars.push({
+        x: alongX ? cx + t2 * wide * 0.7 : cx - deep * 0.2,
+        z: alongX ? cz - deep * 0.2 : cz + t2 * deep * 0.7,
+        rot: alongX ? Math.PI / 2 : 0,
+        color: CAR_COLS[i % CAR_COLS.length],
+      })
+    }
+  }
+
   return (
     <>
+      {lotBikes.map((b, i) => (
+        <Scooter key={`lot${i}`} x={b.x} z={b.z} rot={b.rot} color={b.color} />
+      ))}
+      {lotCars.map((c, i) => (
+        <LotCar key={`lotcar${i}`} x={c.x} z={c.z} rot={c.rot} color={c.color} />
+      ))}
       {FRONTAGE.map((p) => (
         <Plot key={`${p.s}-${p.x}`} p={p} />
       ))}

@@ -274,6 +274,7 @@ function edgeTex(kind: 'foam' | 'wet' | 'shallow') {
   t.wrapS = t.wrapT = THREE.RepeatWrapping
   return t
 }
+
 const edgeMat = (kind: 'foam' | 'wet' | 'shallow', layer: number) =>
   new THREE.MeshBasicMaterial({ map: edgeTex(kind), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
 
@@ -336,6 +337,25 @@ function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: nu
 }
 
 
+
+/** Flat paint on a big flat surface: the depth range here is kilometres wide, so polygon offset has to be pushed hard or the paint stipples into dashes. */
+function deepOffset(m: THREE.MeshStandardMaterial) {
+  m.polygonOffsetFactor = -4
+  m.polygonOffsetUnits = -400
+  return m
+}
+
+/** Push a polygon's corners outward from its centre, for a kerb ring around a flat area. */
+function expand(pts: V2[], d: number): V2[] {
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length
+  const cz = pts.reduce((s, p) => s + p[1], 0) / pts.length
+  return pts.map(([x, z]) => {
+    const dx = x - cx
+    const dz = z - cz
+    const l = Math.hypot(dx, dz) || 1
+    return [x + (dx / l) * d, z + (dz / l) * d] as V2
+  })
+}
 
 function chaikin(pts: V2[], n = 3): V2[] {
   let q = pts
@@ -456,8 +476,10 @@ function OsmGround() {
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
-      footMat: texWorldMat(chequerTex('#A83A2C', '#E9E2D2', 2), '#FFFFFF', 6, 3.2),
-      kerbMat: texWorldMat(chequerTex('#2B2B2B', '#EFEADA', 2), '#FFFFFF', 7, 1.6),
+      footMat: texFlat('concrete_pavement_02', '#D3CCBE', 6, 4),
+      // muted red-and-cream chequer flags, kept to a band at the kerb edge
+      edgeMat: texWorldMat(chequerTex('#8C4A3D', '#DED5C4', 2), '#FFFFFF', 7, 0.9),
+      kerbMat: texWorldMat(chequerTex('#2B2B2B', '#E8E2D2', 2), '#FFFFFF', 8, 1.2),
       medianCurbMat: texFlat('concrete_pavement_02', '#CFC7B6', 5, 3),
       medianMat: flat('#6E9C4E', 6, 0.95),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
@@ -476,8 +498,35 @@ function OsmGround() {
       median: merged(beach.map((r) => ribbon(r.p, MEDIAN - 0.1, 0.24))),
       foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.03), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.03)])),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
+      footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
-      parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.03))),
+      parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.02))),
+      parkingMat: texWorldMat(worldTex('asphalt_02'), '#96907F', 3, 7),
+      // a kerbed edge and painted bays, so a car park reads as a car park and not a slab dropped on the sand
+      parkingKerb: merged(area(['parking']).map((a) => {
+        const ring = new THREE.Shape(expand(a.p, 1.0).map(([x, z]) => new THREE.Vector2(x, -z)))
+        // hole wound the other way round, or the triangulator fills it in instead of cutting it out
+        ring.holes.push(new THREE.Path(a.p.slice().reverse().map(([x, z]) => new THREE.Vector2(x, -z))))
+        return rot(new THREE.ShapeGeometry(ring), 0.09)
+      })),
+      parkingKerbMat: texFlat('concrete_pavement_02', '#B4AC98', 4, 3),
+      parkingBays: merged(area(['parking']).flatMap((a) => {
+        const xs = a.p.map((q) => q[0])
+        const zs = a.p.map((q) => q[1])
+        const x0 = Math.min(...xs) + 1.6
+        const x1 = Math.max(...xs) - 1.6
+        const z0 = Math.min(...zs) + 1.6
+        const z1 = Math.max(...zs) - 1.6
+        const out: THREE.BufferGeometry[] = []
+        for (let x = x0; x <= x1 + 0.01; x += 2.8) {
+          const g = new THREE.PlaneGeometry(0.26, z1 - z0)
+          g.rotateX(-Math.PI / 2)
+          g.translate(x, 0.15, (z0 + z1) / 2)
+          out.push(g)
+        }
+        return out
+      })),
+      parkingBayMat: deepOffset(flat('#E6DFCB', 9)),
       pool: merged(area(['swimming_pool']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.035))),
     }
   }, [])
@@ -488,10 +537,13 @@ function OsmGround() {
         <mesh key={i} geometry={g} material={m.sandMat} receiveShadow />
       ))}
       <mesh geometry={m.green} material={flat('#7FA866', 2)} receiveShadow />
-      <mesh geometry={m.parking} material={flat('#8D8F92', 2)} receiveShadow />
+      <mesh geometry={m.parking} material={m.parkingMat} receiveShadow />
+      <mesh geometry={m.parkingBays} material={m.parkingBayMat} receiveShadow />
+      <mesh geometry={m.parkingKerb} material={m.parkingKerbMat} receiveShadow />
       <mesh geometry={m.pool} material={flat('#4FB0D0', 2, 0.3)} />
       <mesh geometry={m.pave} material={m.paveMat} receiveShadow />
       <mesh geometry={m.foot} material={m.footMat} receiveShadow />
+      <mesh geometry={m.footEdge} material={m.edgeMat} receiveShadow />
       <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
       <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
       <mesh geometry={m.median} material={m.medianMat} receiveShadow />
