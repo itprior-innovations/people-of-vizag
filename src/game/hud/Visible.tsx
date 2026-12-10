@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useDirectory } from '../people/directory'
 import { useGame } from '../store'
@@ -10,6 +10,19 @@ import { useAccess } from '../access'
 export function Visible() {
   const me = useDirectory((s) => s.me)
   const [open, setOpen] = useState(false)
+  // ESC closes the notice, like every other panel: a dialog with no keyboard exit traps the player
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        setOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [open])
   if (me) return null
   const click = () => {
     if (supabase) {

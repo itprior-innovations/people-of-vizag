@@ -13,12 +13,12 @@ export function Places() {
   const lm = (landmarks as Record<string, string[]>)[district] ?? []
   if (!list?.length) return null
   return (
-    <div style={{ position: 'absolute', left: 16, bottom: 96, pointerEvents: 'auto', maxWidth: 300 }}>
+    <div style={{ position: 'absolute', left: 16, bottom: 96, pointerEvents: 'auto', maxWidth: 300, display: 'flex', flexDirection: 'column-reverse', alignItems: 'flex-start' }}>
       <button className="slant hud-find" onClick={() => setOpen(!open)}>
         <span className="unslant">PLACES HERE ({list.length})</span>
       </button>
       {open && (
-        <div className="panel" style={{ marginTop: 6, maxHeight: 260, overflowY: 'auto' }}>
+        <div className="panel" style={{ marginBottom: 6, maxHeight: 260, overflowY: 'auto' }}>
           <div style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
             <div style={{ opacity: 0.7, marginBottom: 6 }}>Named in verified research for this area. Not placed on the map.</div>
             {list.map((p) => (
