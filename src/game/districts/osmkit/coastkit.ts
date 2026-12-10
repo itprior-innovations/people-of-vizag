@@ -218,7 +218,18 @@ export function buildCoastKit(D: DistrictData): CoastKit {
       if (q[1] < z0) z0 = q[1]
       if (q[1] > z1) z1 = q[1]
     }
-    for (const b of D.buildings) for (const q of b.p) eat(q)
+    // building boxes once, so the per-cell test below stays cheap
+    const boxes: [number, number, number, number][] = D.buildings.map((b) => {
+      let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity
+      for (const q of b.p) {
+        if (q[0] < bx0) bx0 = q[0]
+        if (q[0] > bx1) bx1 = q[0]
+        if (q[1] < bz0) bz0 = q[1]
+        if (q[1] > bz1) bz1 = q[1]
+      }
+      return [bx0, bx1, bz0, bz1] as [number, number, number, number]
+    })
+    for (const b of boxes) { eat([b[0], b[2]]); eat([b[1], b[3]]) }
     for (const r of D.roads) for (const q of r.p) eat(q)
     const CELL = 34
     let k = 0
@@ -230,8 +241,8 @@ export function buildCoastKit(D: DistrictData): CoastKit {
         const pz = z + (hash(k * 7) - 0.5) * CELL
         if (D.isSea(px, pz)) continue
         let near = false
-        for (const b of D.buildings) {
-          if (px > b.bb[0] - 14 && px < b.bb[1] + 14 && pz > b.bb[2] - 14 && pz < b.bb[3] + 14) { near = true; break }
+        for (const b of boxes) {
+          if (px > b[0] - 14 && px < b[1] + 14 && pz > b[2] - 14 && pz < b[3] + 14) { near = true; break }
         }
         if (near) continue
         let onRoad = false
