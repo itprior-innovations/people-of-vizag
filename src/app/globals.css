@@ -7390,3 +7390,39 @@ html.touch .pause-row--primary:focus-visible {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 200px);
   }
 }
+
+/* RK Beach Walk: a small mission HUD, clear of the desktop key row and phone thumbs. */
+.beach-walk {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 98px) 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(88vw, 360px);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 14px;
+  background: rgba(26, 28, 46, .92);
+  border-bottom: 3px solid var(--saffron);
+  color: var(--cream);
+  line-height: 1.1;
+  box-sizing: border-box;
+}
+.beach-walk-arrow { flex: 0 0 auto; color: var(--saffron); font-size: 22px; }
+.beach-walk-kicker { color: var(--saffron); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+.beach-walk-kicker span { margin-left: 5px; }
+.beach-walk-body strong { display: block; font-size: 17px; margin-block: 2px; }
+.beach-walk-hint { font-size: 12px; opacity: .8; }
+.beach-walk-hint span { margin-inline-start: 4px; }
+.touch .beach-walk {
+  top: calc(env(safe-area-inset-top, 0px) + 118px);
+  bottom: auto;
+}
+@media (max-height: 480px) {
+  .touch .beach-walk {
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 54px);
+  }
+}
