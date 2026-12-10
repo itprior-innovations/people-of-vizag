@@ -37,7 +37,8 @@ const PROFILE: Record<Level, Profile> = isTouch
 
 const params = hasWindow ? new URLSearchParams(window.location.search) : null
 /** ?q=high|medium|low pins the quality level (adaptive stepping off). */
-const pinned = ({ high: 2, medium: 1, low: 0 } as Record<string, Level>)[params?.get('q') ?? '']
+export const liteMode = params?.get('lite') === '1'
+const pinned = liteMode ? 0 : ({ high: 2, medium: 1, low: 0 } as Record<string, Level>)[params?.get('q') ?? '']
 export const qualityPinned = pinned !== undefined
 /** Diagnostic URL switches, e.g. ?shadows=off|static, ?post=off|nobloom|nosmaa. */
 export const flag = (k: string) => params?.get(k) ?? null
@@ -73,6 +74,7 @@ export const useQuality = create<QualityState>((set, get) => ({
 }))
 
 export function profile(level: Level) {
+  if (liteMode) return { dpr: 0.72, ao: null }
   const p = PROFILE[level]
   const css = hasWindow ? window.innerWidth * window.innerHeight : 1
   const budget = Math.sqrt(p.pixels / css)

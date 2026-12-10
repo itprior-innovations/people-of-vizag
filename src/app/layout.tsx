@@ -70,7 +70,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {IS_PRODUCTION && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
         {children}
-        <a className="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" style={{ position: 'fixed', left: 8, bottom: 4, maxWidth: '24vw', zIndex: 5, fontSize: 10, lineHeight: 1.3, opacity: 0.6, color: '#fff', textShadow: '0 0 3px #000' }}>Map data © OpenStreetMap contributors · textures Poly Haven CC0 · landmarks Wikipedia CC BY-SA (unverified) · weather Open-Meteo CC-BY-4.0 · building heights estimated</a>
+        <details className="osm-credit">
+          <summary aria-label="Map and asset credits">© OpenStreetMap · Credits</summary>
+          <div className="osm-credit-panel">
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Map data © OpenStreetMap contributors</a>
+            <span>Textures: Poly Haven (CC0)</span>
+            <span>Landmark text: Wikipedia (CC BY-SA, unverified)</span>
+            <span>Weather: Open-Meteo (CC BY 4.0)</span>
+            <span>Building heights estimated where not mapped</span>
+          </div>
+        </details>
       </body>
       {ANALYTICS_ON && <GoogleAnalytics gaId={GA_ID} />}
     </html>

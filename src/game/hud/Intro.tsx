@@ -1,7 +1,8 @@
 'use client'
 
 import { QA_DISTRICT } from '../districts'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { INTRO_TAGLINE } from './introCopy'
 import { useProgress } from '@react-three/drei'
 import { useGame } from '../store'
 import { useDirectory } from '../people/directory'
@@ -17,6 +18,7 @@ export function Intro() {
   const enter = useGame((s) => s.enter)
   const me = useDirectory((s) => s.me)
   const { progress } = useProgress()
+  const [entering, setEntering] = useState(false)
   const pct = ready ? 100 : Math.min(99, Math.round(progress))
   // invite landing (?invite=CODE): check the code while the city loads, greet them with who vouched
   const linkCode = useAccess((s) => s.linkCode)
@@ -32,11 +34,13 @@ export function Intro() {
   }, [])
 
   const start = () => {
-    if (!ready) return
+    if (!ready || entering) return
+    setEntering(true)
     // signed-in players start in the district they live in
     if (me && !QA_DISTRICT) useGame.getState().setDistrict(homeDistrict(me.location))
-    enter()
     requestLook()
+    // Let the status paint before the world switches from the intro camera.
+    requestAnimationFrame(() => setTimeout(enter, 0))
   }
 
   // straight into the gate, on the code step with the ✓ already showing
@@ -64,12 +68,13 @@ export function Intro() {
         <div className="intro-title">
           <div className="intro-kicker">PEOPLE OF</div>
           <h1>VIZAG</h1>
-          <p>Walk the beach. Meet the people who make the city.</p>
-          {!me && <p className="intro-note">You’ll arrive invisible — become visible whenever you’re ready.</p>}
+          <p>{INTRO_TAGLINE}</p>
         </div>
       )}
       <div className="intro-cta">
-        {ready ? (
+        {entering ? (
+          <div className="loader slant" role="status"><span className="loader-label">ENTERING RK BEACH…</span></div>
+        ) : ready ? (
           invited ? (
             <>
               <button className="btn-primary slant" onClick={accept} autoFocus>
@@ -85,7 +90,7 @@ export function Intro() {
             </button>
           )
         ) : (
-          <div className="loader slant">
+          <div className="loader slant" role="progressbar" aria-label="Loading the city" aria-valuenow={pct}>
             <div className="loader-fill" style={{ width: `${pct}%` }} />
             <span className="unslant loader-label">PAINTING THE CITY… {pct}%</span>
           </div>

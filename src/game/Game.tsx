@@ -52,7 +52,7 @@ import { Tracker } from './hud/Tracker'
 import { Trail } from './world/Trail'
 import { AudioDirector } from './audio/AudioDirector'
 import { useGame } from './store'
-import { isTablet, isTouch, profile, showQualityDebug, useDebugToggles, useQuality, type DebugToggles } from './device'
+import { isTablet, isTouch, liteMode, profile, showQualityDebug, useDebugToggles, useQuality, type DebugToggles } from './device'
 import { FrameGraph, RenderStats } from './hud/FrameGraph'
 import { PerformanceMonitor } from '@react-three/drei'
 import { TouchControls } from './hud/TouchControls'
@@ -79,7 +79,7 @@ export default function Game() {
       }}
     >
       <Canvas
-        shadows={{ type: THREE.PCFShadowMap }}
+        shadows={liteMode ? false : { type: THREE.PCFShadowMap }}
         flat
         dpr={profile(level).dpr}
         gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
@@ -91,7 +91,7 @@ export default function Game() {
         {/* adaptive quality: step down if this device can't hold ~45fps, back up when it can */}
         {/* renderer counters always collected (cheap); exposed read-only for QA as window.__perf */}
         <RenderStats />
-        <ShadowThrottle />
+        {!liteMode && <ShadowThrottle />}
         <PerformanceMonitor
           bounds={() => [32, 55]}
           flipflops={2}
@@ -102,7 +102,7 @@ export default function Game() {
         />
         <Suspense fallback={null}>
           <SkyDome />
-          <Clouds />
+          {!liteMode && <Clouds />}
           <Lighting />
           <DistrictWorld />
           <PortalController />
@@ -110,7 +110,7 @@ export default function Game() {
           <People />
           <Trail />
           <AudioDirector />
-          <Effects />
+          {!liteMode && <Effects />}
           <Ready />
         </Suspense>
       </Canvas>
