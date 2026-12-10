@@ -6,6 +6,7 @@ import type { DistrictId } from '../registry'
 // Building heights are INFERRED by type unless OSM tags levels/height.
 const LABELS = {
   rushikonda: 'RUSHIKONDA',
+  lawsonsbay: 'LAWSONS BAY',
   jagadamba: 'JAGADAMBA JUNCTION',
   mvpcolony: 'MVP COLONY',
   siripuram: 'SIRIPURAM',
@@ -19,6 +20,7 @@ export const isOsmSlug = (s: string): s is OsmSlug => s in LABELS
 
 const LOADERS: Record<OsmSlug, () => Promise<{ default: unknown }>> = {
   rushikonda: () => import('../rushikonda/osm.json'),
+  lawsonsbay: () => import('../lawsonsbay/osm.json'),
   jagadamba: () => import('../jagadamba/osm.json'),
   mvpcolony: () => import('../mvpcolony/osm.json'),
   siripuram: () => import('../siripuram/osm.json'),
