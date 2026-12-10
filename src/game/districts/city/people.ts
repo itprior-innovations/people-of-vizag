@@ -16,8 +16,9 @@ export const CITY_WALK_ROLES: Record<string, string> = {
   hero: 'Student', moonshot: 'Engineer',
 }
 const CITY_WALK_AREAS = [
-  'Jagadamba', 'Siripuram', 'Dwaraka Nagar', 'MVP Colony', 'Gajuwaka', 'Maddilapalem',
-  'Seethammadhara', 'Rushikonda', 'Pendurthi', 'Asilmetta', 'Dabagardens', 'Waltair',
+  'RK Beach', 'Jagadamba Junction', 'Siripuram', 'Dwaraka Nagar', 'MVP Colony',
+  'Maddilapalem', 'Gajuwaka', 'Rushikonda', 'Lawsons Bay', 'NAD Junction',
+  'Simhachalam', 'Araku Valley',
 ]
 const CITY_WALK_STATUSES = [
   { emoji: '☕', text: 'Up for a coffee chat' },

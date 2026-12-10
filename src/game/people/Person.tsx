@@ -74,6 +74,7 @@ export function Person({ p }: { p: Profile }) {
   const plate = useRef<HTMLDivElement>(null)
   const avatar = useRef<AvatarState>({ mode: 'idle', speed: 0, waveUntil: 0 })
   const camera = useThree((s) => s.camera)
+  if (!p.spot && !p.path) { console.error('NO-SPOT', p.id, p.location, p.character); return null }
   const start = p.spot ? [p.spot.x, p.spot.z] : p.path![0]
   const st = useRef({
     pos: new THREE.Vector3(start[0], 0, start[1]),

@@ -100,8 +100,13 @@ export function getPeople(): Profile[] {
   const { real } = useDirectory.getState()
   samplesVisible = real.length < RETIRE_SAMPLES_AT
   const base = samplesVisible ? [...SAMPLES.map((p, i) => ({ ...sampleOnLand(p, i), sample: true })), ...real] : real
-  // whole-city Vizag: the walking crowd is focusable/openable too (demo people, sample-flagged)
-  return active.def?.id === 'cityvizag' ? [...base, ...CITY_PEOPLE] : base
+  const here = active.def?.id
+  if (here === 'cityvizag') return [...base, ...CITY_PEOPLE]
+  const walkers = CITY_PEOPLE.filter((p) => homeDistrict(p.location) === here).map((p, i) => ({
+    ...sampleOnLand(p, i + 40),
+    sample: true as const,
+  }))
+  return [...base.filter((p) => homeDistrict(p.location) === here), ...walkers]
 }
 
 export function usePeople(): Profile[] {
