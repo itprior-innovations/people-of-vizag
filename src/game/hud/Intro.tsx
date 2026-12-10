@@ -31,6 +31,14 @@ export function Intro() {
     void a.checkCode()
   }, [])
 
+  // QA: ?enter walks straight into the city, so a screenshot rig never has to click.
+  const autoEnter = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('enter')
+  useEffect(() => {
+    if (!autoEnter || !ready) return
+    const t = setTimeout(() => useGame.getState().enter(), 400)
+    return () => clearTimeout(t)
+  }, [autoEnter, ready])
+
   const start = () => {
     if (!ready) return
     // signed-in players start in the district they live in
@@ -46,6 +54,9 @@ export function Intro() {
     useOnboarding.getState().setStep(0)
     useGame.getState().startCreate()
   }
+
+  // QA: ?hud=off drops the title card, so a screenshot rig sees the city itself.
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hud') === 'off') return null
 
   return (
     <div className={`intro${phase !== 'intro' ? ' intro--gone' : ''}${ready ? ' intro--ready' : ''}`}>
