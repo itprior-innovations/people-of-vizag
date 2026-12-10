@@ -438,10 +438,14 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
     const shopG: THREE.BufferGeometry[] = []
     const AWN = ['#C8402A', '#2F5D8C', '#3F8F6B', '#D9783A', '#E3B341', '#7A9CC6']
     const inZoneBox = (x: number, z: number) => !!zone && x > zone.bounds[0] && x < zone.bounds[1] && z > zone.bounds[2] && z < zone.bounds[3]
-    const commercial = data.BUILDINGS.filter((b) => b.t === 'commercial' && b.h >= 3.4 && !inZoneBox((b.bb[0] + b.bb[1]) / 2, (b.bb[2] + b.bb[3]) / 2))
+    // zone C: any building that really holds shops gets a frontage, not just tagged commercial ones;
+    // zone D: buildings inside a ZoneDetail box are built in detail there, so skip them here
+    const commercial = data.BUILDINGS.filter(
+      (b) => (b.t === 'commercial' || b.shops.length > 0) && b.h >= 3.4 && !inZoneBox((b.bb[0] + b.bb[1]) / 2, (b.bb[2] + b.bb[3]) / 2),
+    )
       .map((b, i) => ({ b, i, d: Math.hypot((b.bb[0] + b.bb[1]) / 2 - data.spawn[0], (b.bb[2] + b.bb[3]) / 2 - data.spawn[1]) }))
       .sort((x, y) => x.d - y.d)
-      .slice(0, 140)
+      .slice(0, 220)
     for (const { b, i } of commercial) {
       let bi = 0
       let bl = 0
@@ -518,6 +522,97 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
         band.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((bc.length / 3) * 2), 2))
         shopG.push(band)
       }
+    }
+    // Shop name boards: the real shop names OSM maps inside these footprints, hung on the shopfront they
+    // belong to. One canvas atlas plus one merged quad mesh, so a street of shops costs a single draw call.
+    const boardG: THREE.BufferGeometry[] = []
+    const boardNames: string[] = []
+    {
+      const withShops = data.BUILDINGS.filter((b) => b.shops.length > 0 && b.h >= 3.2)
+        .map((b) => ({ b, d: Math.hypot((b.bb[0] + b.bb[1]) / 2 - data.spawn[0], (b.bb[2] + b.bb[3]) / 2 - data.spawn[1]) }))
+        .sort((x, y) => x.d - y.d)
+        .slice(0, 110)
+      for (const { b } of withShops) {
+        let bi = 0
+        let bl = 0
+        for (let k = 0; k < b.p.length; k++) {
+          const q = b.p[k]
+          const w = b.p[(k + 1) % b.p.length]
+          const L = Math.hypot(w[0] - q[0], w[1] - q[1])
+          if (L > bl) { bl = L; bi = k }
+        }
+        if (bl < 2.5) continue
+        const q = b.p[bi]
+        const w = b.p[(bi + 1) % b.p.length]
+        const cx = b.p.reduce((s, p2) => s + p2[0], 0) / b.p.length
+        const cz = b.p.reduce((s, p2) => s + p2[1], 0) / b.p.length
+        let nx = -(w[1] - q[1]) / bl
+        let nz = (w[0] - q[0]) / bl
+        if (((q[0] + w[0]) / 2 - cx) * nx + ((q[1] + w[1]) / 2 - cz) * nz < 0) { nx = -nx; nz = -nz }
+        const y = Math.max(2.95, Math.min(3.5, b.h - 0.7))
+        const names = b.shops.slice(0, 2)
+        for (let si = 0; si < names.length; si++) {
+          if (boardNames.length >= 96) break
+          const wd = Math.min(bl * 0.8, 3.8)
+          const hg = wd * 0.22
+          const t0 = names.length > 1 ? (si === 0 ? 0.08 : 0.5) : 0.5 - wd / bl / 2
+          const ax = q[0] + ((w[0] - q[0]) / bl) * wd * 0 + (w[0] - q[0]) * t0
+          const az = q[1] + (w[1] - q[1]) * t0
+          const bx = ax + ((w[0] - q[0]) / bl) * wd
+          const bz = az + ((w[1] - q[1]) / bl) * wd
+          const off = 0.17
+          const ax2 = ax + nx * off
+          const az2 = az + nz * off
+          const bx2 = bx + nx * off
+          const bz2 = bz + nz * off
+          const cell = boardNames.length
+          const u0 = (cell % 4) / 4
+          const v0 = 1 - (Math.floor(cell / 4) + 1) / 24
+          const quad = new THREE.BufferGeometry()
+          quad.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+            ax2, y, az2, bx2, y, bz2, bx2, y + hg, bz2,
+            ax2, y, az2, bx2, y + hg, bz2, ax2, y + hg, az2,
+          ]), 3))
+          quad.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz]), 3))
+          quad.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([
+            u0, v0, u0 + 0.25, v0, u0 + 0.25, v0 + 1 / 24,
+            u0, v0, u0 + 0.25, v0 + 1 / 24, u0, v0 + 1 / 24,
+          ]), 2))
+          const white = new Float32Array(18).fill(1)
+          quad.setAttribute('color', new THREE.BufferAttribute(white, 3))
+          boardG.push(quad)
+          boardNames.push(names[si])
+        }
+      }
+    }
+    let boardAtlas: THREE.Texture | null = null
+    if (boardNames.length && typeof document !== 'undefined') {
+      const COLS = 4
+      const ROWS = 24
+      const CW = 512
+      const CH = 112
+      const cv = document.createElement('canvas')
+      cv.width = COLS * CW
+      cv.height = ROWS * CH
+      const cx2 = cv.getContext('2d')!
+      const BAR = ['#F5B82E', '#E0574A', '#3FA2C4', '#5FBF8A', '#B07AC8']
+      boardNames.forEach((nm, i) => {
+        const x = (i % COLS) * CW
+        const yy = Math.floor(i / COLS) * CH
+        cx2.fillStyle = '#0F1A2B'
+        cx2.fillRect(x, yy, CW, CH)
+        cx2.fillStyle = BAR[i % BAR.length]
+        cx2.fillRect(x, yy + CH - 9, CW, 9)
+        cx2.fillStyle = '#FFFFFF'
+        cx2.font = 'bold 58px sans-serif'
+        cx2.textAlign = 'center'
+        cx2.textBaseline = 'middle'
+        cx2.fillText(nm.toUpperCase(), x + CW / 2, yy + CH / 2 - 3, CW - 26)
+      })
+      const tex = new THREE.CanvasTexture(cv)
+      tex.colorSpace = THREE.SRGBColorSpace
+      tex.anisotropy = 4
+      boardAtlas = tex
     }
     // Rooftop water tanks: the uniform flat tops read as unfinished; a dark tank
     // on ~45% of taller roofs (nearest 220 to the spawn) breaks the silhouette.
@@ -638,6 +733,8 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
       awnMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }),
       shops: join(shopG),
       shopMat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
+      boards: join(boardG),
+      boardMat: new THREE.MeshStandardMaterial({ map: boardAtlas, vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }),
       tanks: merged(tankG),
       tankMat: new THREE.MeshStandardMaterial({ color: '#2B2B33', roughness: 0.7 }),
       paras: merged(paraG),
@@ -672,6 +769,7 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
       <mesh geometry={g.roofs} material={g.roof} castShadow receiveShadow />
       <mesh geometry={g.awnings} material={g.awnMat} castShadow />
       <mesh geometry={g.shops} material={g.shopMat} />
+      {g.boards && <mesh geometry={g.boards} material={g.boardMat} />}
       <mesh geometry={g.tanks} material={g.tankMat} castShadow />
       <mesh geometry={g.paras} material={g.paraMat} castShadow />
       <Portal pose={portal} />

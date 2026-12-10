@@ -3,8 +3,7 @@ import { C } from '../../lib/palette'
 // The districts of the city (CLAUDE.md Phase 6). Built one at a time —
 // unbuilt districts show as "coming soon" at the portal.
 
-export type DistrictId = 'koramangala' | 'hsr' | 'bellandur' | 'whitefield' | 'domlur' | 'rkbeach' | 'jagadamba' | 'rushikonda' | 'lawsonsbay' | 'araku' | 'mvpcolony' | 'siripuram' | 'dwarakanagar' | 'gajuwaka' | 'simhachalam' | 'cityvizag'
-
+export type DistrictId = 'koramangala' | 'hsr' | 'bellandur' | 'whitefield' | 'domlur' | 'rkbeach' | 'jagadamba' | 'rushikonda' | 'lawsonsbay' | 'araku' | 'mvpcolony' | 'maddilapalem' | 'nad' | 'siripuram' | 'dwarakanagar' | 'gajuwaka' | 'simhachalam' | 'cityvizag'
 export type DistrictInfo = {
   id: DistrictId
   /** Matches a profile's `location`. */
@@ -23,6 +22,8 @@ export const DISTRICTS: DistrictInfo[] = [
   { id: 'lawsonsbay', name: 'Lawsons Bay', title: 'LAWSONS BAY', kn: 'లాసన్స్ బే', identity: 'Beach · Colony district', accent: '#0E7C86', built: true },
   { id: 'araku', name: 'Araku Valley', title: 'ARAKU VALLEY', kn: 'అరకు లోయ', identity: 'Coffee · Hills getaway', accent: '#8A5A3C', built: true },
   { id: 'mvpcolony', name: 'MVP Colony', title: 'MVP COLONY', kn: 'ఎంవీపీ కాలనీ', identity: 'Residential · Food streets', accent: '#B5651D', built: true },
+  { id: 'maddilapalem', name: 'Maddilapalem', title: 'MADDILAPALEM', kn: 'మద్దిలపాలెం', identity: 'Hospitals · Bus depot · Markets', accent: '#B5651D', built: true },
+  { id: 'nad', name: 'NAD Junction', title: 'NAD JUNCTION', kn: 'ఎన్ఏడీ జంక్షన్', identity: 'Highway junction · Flyovers · Workshops', accent: '#9A6B2E', built: true },
   { id: 'siripuram', name: 'Siripuram', title: 'SIRIPURAM', kn: 'సిరిపురం', identity: 'Central · Institutions', accent: '#6A4A8A', built: true },
   { id: 'dwarakanagar', name: 'Dwaraka Nagar', title: 'DWARAKA NAGAR', kn: 'ద్వారకా నగర్', identity: 'Commercial · Old city centre', accent: '#2E7EA6', built: true },
   { id: 'gajuwaka', name: 'Gajuwaka', title: 'GAJUWAKA', kn: 'గాజువాక', identity: 'Western suburb · Markets', accent: '#9A6B2E', built: true },
