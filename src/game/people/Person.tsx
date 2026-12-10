@@ -18,7 +18,7 @@ import { Wanderer } from './wander'
 import { rayDistance, resolveCircle } from '../player/collision'
 import { poseOf } from '../net/remotes'
 import { useNet } from '../net/useNet'
-import { useQuality } from '../device'
+import { useQuality, liteMode } from '../device'
 
 const PLATE_Y = 2.2
 
@@ -229,7 +229,7 @@ export function Person({ p }: { p: Profile }) {
 
   return (
     <group ref={root}>
-      {phase === 'play' && !emergency ? <Suspense fallback={null}>
+      {phase === 'play' && !liteMode ? <Suspense fallback={null}>
         <Avatar
           id={p.character}
           state={avatar}

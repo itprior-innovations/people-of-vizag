@@ -164,6 +164,29 @@ export const KEYS: [number, Look][] = [
 /** How far the city's own lights are on (lamps, lit windows): off by day, fading in through dusk. */
 export const lightsOn = (night: number) => Math.min(1, Math.max(0, (night - 0.35) / 0.55))
 
+/** Vizag sits at 17.7 N, so the sun's height is not a taste: it falls out of the date and the hour. */
+export const CITY_LAT = 17.7
+
+/**
+ * Where the sun is for a given clock hour, from real solar geometry: declination from the
+ * day of the year, hour angle from the clock, elevation and azimuth from the latitude.
+ * Noon in December lands near 49 degrees, noon in June near 85, and the shadows swing the
+ * way they actually swing.
+ */
+export function sunDirAt(hour: number, date = new Date(), latDeg = CITY_LAT): [number, number, number] {
+  const doy = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 86400000)
+  const decl = (-23.44 * Math.cos((2 * Math.PI / 365) * (doy + 10)) * Math.PI) / 180
+  const lat = (latDeg * Math.PI) / 180
+  const H = (((hour % 24) - 12) * 15 * Math.PI) / 180
+  const sinEl = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(H)
+  const el = Math.asin(Math.max(-1, Math.min(1, sinEl)))
+  const cosEl = Math.cos(el)
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(decl) * Math.cos(lat))
+  const y = Math.max(0.06, Math.sin(el))
+  // +x east, +z south: the sun rises east and sets west, so it shines from +x in the morning
+  return [cosEl * Math.sin(az) * -1, y, cosEl * Math.cos(az) * -1]
+}
+
 export type Phase = 'night' | 'morning' | 'day' | 'evening'
 
 /** What to call the hour (the HUD clock's icon). */

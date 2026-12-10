@@ -8,6 +8,7 @@ import { useGame } from '../store'
 import { Environment, Lightformer } from '@react-three/drei'
 import { flag, quality, showQualityDebug, useDebugToggles, useQuality, liteMode } from '../device'
 import { daylight, tickDaylight, useClock } from './time'
+import { sunDirAt } from './daylight'
 import { lights } from '../materials'
 import { lightsOn } from './daylight'
 import { getWeather, isRaining } from './weather'
@@ -75,7 +76,7 @@ export function Lighting() {
       seen.current = d.v
       const l = d.look
       lastLook.current = l
-      SUN_DIR.set(...l.sunDir).normalize()
+      SUN_DIR.set(...sunDirAt(d.hour)).normalize()
       sunAxes()
       s.color.set(l.sun)
       s.intensity = l.sunI

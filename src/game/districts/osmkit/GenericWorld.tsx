@@ -748,10 +748,10 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
     <>
       <mesh geometry={plane(9000, 9000)} material={g.baseMat} position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       <mesh geometry={g.beach} material={g.sandMat} receiveShadow />
-      <mesh geometry={g.green} material={flat('#7FA866', 2)} receiveShadow />
+      <mesh geometry={g.green} material={texFlat('concrete_pavement_02', '#7C8C60', 2, 3)} receiveShadow />
       <mesh geometry={g.pool} material={flat('#4FB0D0', 2, 0.3)} />
       <mesh geometry={g.pave} material={g.paveMat} receiveShadow />
-      <mesh geometry={g.kerb} material={flat('#E9E3D2', 4)} receiveShadow />
+      <mesh geometry={g.kerb} material={flat('#9E9A91', 4)} receiveShadow />
       <mesh geometry={g.road} material={g.roadMat} receiveShadow />
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
