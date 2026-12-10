@@ -50,11 +50,33 @@ function mergedColored(geoms: THREE.BufferGeometry[]) {
 const TILE = 500
 const withBasePath = (f: string) => (process.env.NEXT_PUBLIC_BASE_PATH || '') + f
 
-type TileB = { p: V2[]; l: number | null; h: number | null; t: string; n: string }
+type TileB = { p: V2[]; l: number | null; h: number | null; t: string; n: string; s?: string; i?: number }
 type TileR = { k: string; w: number; n: string; p: V2[] }
-type TileJson = { b: TileB[]; r: TileR[] }
+/** A real pedestrian crossing: x, z, road bearing (deg), road width. */
+type TileX = [number, number, number, number]
+/** A landuse / water block: kind + outline. */
+type TileU = { k: string; p: V2[] }
+type TileJson = { b: TileB[]; r: TileR[]; o?: { n: string; k: string; x: number; z: number }[]; x?: TileX[]; u?: TileU[] }
 
 const WALLS = ['#E8D9BC', '#E2B88A', '#C98F6E', '#B7CBB5', '#9DB9CC', '#E0C873', '#D8D2C4', '#C77B63', '#D8B3C4', '#EFE6CA', '#A8584A', '#7F9C8E', '#D9A441', '#8FA3B8', '#C9C2B2', '#BE6F4E']
+/** Wall palettes by building subtype (JAGADAMBA-2). Old Vizag is painted plaster: shop rows in
+    strong ochre and red, flats in pale pastels, hospital and school blocks near-white, godowns
+    grey. Subtype comes from the OSM building tag, so a temple no longer gets a random office wall. */
+const WALLS_BY_SUB: Record<string, string[]> = {
+  retail: ['#E8D9BC', '#E0C873', '#C98F6E', '#D9A441', '#EFE6CA', '#C77B63'],
+  commercial: ['#B7CBB5', '#9DB9CC', '#D8D2C4', '#C9C2B2', '#A8584A', '#E2B88A'],
+  apartments: ['#E2B88A', '#D8B3C4', '#B7CBB5', '#9DB9CC', '#EFE6CA'],
+  residential: ['#EFE6CA', '#E8D9BC', '#D8D2C4', '#C9C2B2', '#E0C873'],
+  hospital: ['#F1F1EC', '#E4EDEF', '#E8E2D6'],
+  school: ['#DCE6EE', '#E6DCC8', '#D8D2C4'],
+  temple: ['#F0E2C8', '#E8C87A', '#C2570A'],
+  church: ['#EDE6D8', '#E3DACB'],
+  hotel: ['#E8D9BC', '#D8D2C4', '#E0C873'],
+  industrial: ['#9AA3A6', '#8C9295', '#A8A296'],
+  warehouse: ['#A8A296', '#9AA3A6'],
+  kiosk: ['#C98F6E', '#E0C873'],
+}
+const SUB_ROOF: Record<string, string> = { temple: '#B4694A', church: '#8C8F94', industrial: '#7E8890', warehouse: '#8A9199', hospital: '#C9CBC4', school: '#B9BDB4' }
 const hash = (i: number) => {
   let x = (i + 1) * 2654435761
   x ^= x >>> 15
@@ -67,14 +89,16 @@ function buildTileGeometry(d: TileJson) {
   const roofG: THREE.BufferGeometry[] = []
   d.b.forEach((b, i) => {
     const r = hash(i)
-    const inferred = !b.h && !b.l
+    const inferred = b.i === 1 || (!b.h && !b.l)
     let h = b.h ?? (b.l ? b.l * 3.2 : 0)
     if (!h) h = b.t === 'kiosk' ? 3 : b.t === 'house' ? 6.4 : b.t === 'apartments' ? 3.2 * (5 + Math.floor(r * 4)) : 3.2 * (2 + Math.floor(r * 3))
-    const wc = new THREE.Color(WALLS[Math.floor(hash(i + 77) * WALLS.length)])
+    const palette = (b.s && WALLS_BY_SUB[b.s]) || WALLS
+    const wc = new THREE.Color(palette[Math.floor(hash(i + 77) * palette.length)])
     const f = 0.82 + hash(i * 3 + 5) * 0.28
     const col = new THREE.Color(Math.min(1, wc.r * f), Math.min(1, wc.g * f), Math.min(1, wc.b * f))
     const ROOFS = ['#9A9890', '#A8654A', '#7E8590', '#B7B2A6', '#8C6F5A', '#6F8A74']
-    const roofCol = new THREE.Color(ROOFS[Math.floor(hash(i + 31) * ROOFS.length)]).lerp(col, 0.15)
+    const roofBase = (b.s && SUB_ROOF[b.s]) || ROOFS[Math.floor(hash(i + 31) * ROOFS.length)]
+    const roofCol = new THREE.Color(roofBase).lerp(col, 0.15)
     if (inferred) roofCol.multiplyScalar(0.96)
     let e: THREE.ExtrudeGeometry
     try {
@@ -238,6 +262,116 @@ function markingGeo(d: TileJson) {
   return g.length ? mergedColored(g) : null
 }
 
+
+/** A flat filled polygon (landuse blocks, water) painted a single colour, at height y. */
+function paintPoly(p: V2[], y: number, c: THREE.Color) {
+  const shape = new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)))
+  const g = new THREE.ShapeGeometry(shape).toNonIndexed()
+  g.rotateX(-Math.PI / 2)
+  const n = g.getAttribute('position').count
+  const col = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2))
+  g.translate(0, y, 0)
+  return g
+}
+
+/** Zebra crossings at the real OSM crossing nodes (JAGADAMBA-2): stripes run across the road, so
+    they are laid perpendicular to the road bearing the tile carries. */
+function crossingGeo(d: TileJson) {
+  const g: THREE.BufferGeometry[] = []
+  for (const [x, z, bearing, w] of d.x ?? []) {
+    const a = (bearing * Math.PI) / 180
+    const ax = Math.sin(a), az = Math.cos(a)          // along the road
+    const px = az, pz = -ax                            // across it
+    const half = Math.max(2.5, w / 2 - 0.6)
+    for (let s = -3.3; s <= 3.31; s += 1.1) {
+      const cx = x + ax * s, cz = z + az * s
+      if (cx < -2 || cx > TILE + 2 || cz < -2 || cz > TILE + 2) continue
+      g.push(paintRibbon([[cx - px * half, cz - pz * half], [cx + px * half, cz + pz * half]], 0.55, 0.1, MARK_WHITE))
+    }
+  }
+  return g.length ? mergedColored(g) : null
+}
+
+/** Landuse blocks (market, retail, industrial, railway, cemetery, water). Old Town is mostly
+    market and godown land, and the fishing harbour is water, so these blocks carry the zone's
+    character the buildings alone cannot. */
+const LAND_COL: Record<string, string> = {
+  retail: '#9A9081', commercial: '#9A9081', industrial: '#7E7A70', railway: '#6E6A61',
+  cemetery: '#5E6B4A', grass: '#4E7A3C', park: '#4E7A3C', construction: '#9A8A6E',
+  residential: '#8C8478', religious: '#9A8A6E', water: '#2E6E8E', reservoir: '#2E6E8E',
+  basin: '#2E6E8E', harbour: '#2E6E8E', landfill: '#7E7A70', quarry: '#8C8478',
+}
+function landuseGeo(d: TileJson) {
+  const g: THREE.BufferGeometry[] = []
+  for (const u of d.u ?? []) {
+    const hex = LAND_COL[u.k]
+    if (!hex || u.p.length < 3) continue
+    try {
+      g.push(paintPoly(u.p, u.k === 'water' ? 0.045 : 0.028, new THREE.Color(hex)))
+    } catch { /* self-intersecting outline */ }
+  }
+  return g.length ? mergedColored(g) : null
+}
+
+/** Ground-floor shopfronts on the road-facing wall of every retail/commercial building
+    (JAGADAMBA-2). Shutter + awning along the nearest edge, so a shop row reads as shops from
+    the street instead of a painted box. */
+type Front = { x: number; z: number; a: number; len: number; nx: number; nz: number }
+function shopfrontList(d: TileJson): Front[] {
+  const out: Front[] = []
+  const roadPts: V2[] = []
+  for (const r of d.r) {
+    if (!['primary', 'secondary', 'tertiary', 'trunk', 'residential', 'living_street', 'pedestrian', 'unclassified'].includes(r.k)) continue
+    for (let i = 0; i < r.p.length; i += 2) roadPts.push(r.p[i])
+  }
+  if (!roadPts.length) return out
+  d.b.forEach((b, bi) => {
+    const sub = b.s ?? (b.t === 'commercial' ? 'commercial' : '')
+    if (!['retail', 'commercial', 'hotel'].includes(sub)) return
+    if (!b.h || b.h < 4.5) return
+    const xs = b.p.map((q) => q[0]), zs = b.p.map((q) => q[1])
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2
+    if (area2(b.p) < 45) return
+    let best = { d: 1e9, x: 0, z: 0, a: 0, len: 0 }
+    for (let i = 0; i < b.p.length; i++) {
+      const [ax, az] = b.p[i]
+      const [bx, bz] = b.p[(i + 1) % b.p.length]
+      const L = Math.hypot(bx - ax, bz - az)
+      if (L < 2.5) continue
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2
+      let nd = 1e9
+      for (const q of roadPts) {
+        const dd = Math.hypot(q[0] - mx, q[1] - mz)
+        if (dd < nd) nd = dd
+      }
+      if (nd < best.d) best = { d: nd, x: mx, z: mz, a: Math.atan2(bz - az, bx - ax), len: Math.min(L, 16) }
+    }
+    if (best.d > 34 || best.len < 3) return
+    const nx0 = best.x - cx, nz0 = best.z - cz
+    const nl = Math.hypot(nx0, nz0) || 1
+    out.push({ x: best.x, z: best.z, a: best.a, len: best.len, nx: nx0 / nl, nz: nz0 / nl })
+    if (hash(bi * 17 + 5) < 0.25) out.push({ x: best.x, z: best.z, a: best.a, len: best.len, nx: nx0 / nl, nz: nz0 / nl })
+  })
+  return out.slice(0, 90)
+}
+
+/** Rooftop water tanks (JAGADAMBA-2): the black Sintex tank on every Vizag roof above four
+    floors. One instanced cylinder, so the whole tile costs a draw call. */
+function roofList(d: TileJson) {
+  const out: { x: number; z: number; y: number; s: number }[] = []
+  d.b.forEach((b, i) => {
+    if (!b.h || b.h < 6.2) return
+    if (area2(b.p) < 55) return
+    if (hash(i * 13 + 3) < 0.4) return
+    const xs = b.p.map((q) => q[0]), zs = b.p.map((q) => q[1])
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2
+    out.push({ x: cx + (hash(i * 5) - 0.5) * 3, z: cz + (hash(i * 11) - 0.5) * 3, y: b.h, s: 0.8 + hash(i * 7) * 0.5 })
+  })
+  return out.slice(0, 140)
+}
 
 /** Roadside trees (every third a coconut palm) along drivable roads, skipping spots inside footprints. Tile-local coords. */
 const treeTrunk = new THREE.CylinderGeometry(0.16, 0.22, 2.6, 6)
@@ -510,6 +644,69 @@ function ShopBoards() {
         </group>
       ))}
     </>
+  )
+}
+
+/** Fill an InstancedMesh from a list with a per-item transform. */
+function instancer<T>(list: T[], fn: (o: THREE.Object3D, item: T) => void) {
+  return (m: THREE.InstancedMesh | null) => {
+    if (!m) return
+    const o = new THREE.Object3D()
+    list.forEach((it, i) => {
+      fn(o, it)
+      o.updateMatrix()
+      m.setMatrixAt(i, o.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+  }
+}
+
+/** Ground-floor shopfronts: a dark shutter band and a striped awning along the road-facing wall of
+    every retail/commercial building in the tile (JAGADAMBA-2). Two instanced meshes per tile. */
+const frontGeo = new THREE.BoxGeometry(1, 1, 1)
+const frontShutter = new THREE.MeshStandardMaterial({ color: '#6B675E', roughness: 0.85, metalness: 0.15 })
+const tankGeo = new THREE.CylinderGeometry(0.85, 0.85, 1.3, 10)
+const tankMat = new THREE.MeshStandardMaterial({ color: '#22252A', roughness: 0.7 })
+function TileShopfronts({ list }: { list: Front[] }) {
+  const awn = useMemo(() => new THREE.MeshStandardMaterial({ map: awningTex('shopfront'), roughness: 0.8, side: THREE.DoubleSide }), [])
+  if (!list.length) return null
+  return (
+    <>
+      <instancedMesh
+        ref={instancer(list, (o, p) => {
+          o.position.set(p.x + p.nx * 0.22, 1.7, p.z + p.nz * 0.22)
+          o.rotation.set(0, -p.a, 0)
+          o.scale.set(p.len, 3.4, 0.3)
+        })}
+        args={[frontGeo, frontShutter, list.length]}
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={instancer(list, (o, p) => {
+          o.position.set(p.x + p.nx * 0.95, 3.45, p.z + p.nz * 0.95)
+          o.rotation.set(0, -p.a, 0)
+          o.scale.set(p.len + 0.4, 0.09, 1.7)
+        })}
+        args={[frontGeo, awn, list.length]}
+        frustumCulled={false}
+      />
+    </>
+  )
+}
+
+/** Rooftop water tanks on the taller blocks. */
+function TileRoofTanks({ list }: { list: { x: number; z: number; y: number; s: number }[] }) {
+  if (!list.length) return null
+  return (
+    <instancedMesh
+      ref={instancer(list, (o, p) => {
+        o.position.set(p.x, p.y + 0.65, p.z)
+        o.rotation.set(0, 0, 0)
+        o.scale.setScalar(p.s)
+      })}
+      args={[tankGeo, tankMat, list.length]}
+      frustumCulled={false}
+    />
   )
 }
 
@@ -1580,6 +1777,8 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
 }
 const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
 const markMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
+// Landuse / water blocks sit just above the ground plane, below the road ribbons.
+const landMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
 const roadMat = texFlat('asphalt_02', '#2E3134', 4, 5)
 // REAL ROAD WEAR (design audit vs Vizag street photos): tar repair patches, darker wheel
 // tracks where the traffic runs, and dust gathering at the edges. aLat/aLen come from ribbon().
@@ -1607,14 +1806,14 @@ const roadMat = texFlat('asphalt_02', '#2E3134', 4, 5)
 const groundMat = texFlat('concrete_pavement_02', '#B9AE92', 0, 3)
 
 function Tile({ tkey }: { tkey: string }) {
-  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null; walks: THREE.BufferGeometry | null; junc: Junction[]; trees: ReturnType<typeof treeList>; lamps: ReturnType<typeof lampList>; signs: ReturnType<typeof signList> }) | null>(null)
+  const [geo, setGeo] = useState<(ReturnType<typeof buildTileGeometry> & { marks: THREE.BufferGeometry | null; walks: THREE.BufferGeometry | null; junc: Junction[]; trees: ReturnType<typeof treeList>; lamps: ReturnType<typeof lampList>; signs: ReturnType<typeof signList>; cross: THREE.BufferGeometry | null; land: THREE.BufferGeometry | null; fronts: ReturnType<typeof shopfrontList>; tanks: ReturnType<typeof roofList> }) | null>(null)
   const [tx, tz] = tkey.split('_').map(Number)
   useEffect(() => {
     let live = true
     let mine: AABB[] = []
     void loadTile(tkey).then((d) => {
       if (!live || !d) return
-      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), walks: sidewalkGeo(d), junc: junctionNodes(d), trees: treeList(d), lamps: lampList(d), signs: signList(d) })
+      setGeo({ ...buildTileGeometry(d), marks: markingGeo(d), walks: sidewalkGeo(d), junc: junctionNodes(d), trees: treeList(d), lamps: lampList(d), signs: signList(d), cross: crossingGeo(d), land: landuseGeo(d), fronts: shopfrontList(d), tanks: roofList(d) })
       registerRoads(tkey, d, tx * TILE, tz * TILE)
       juncReg.set(tkey, junctionNodes(d).map((j) => ({ x: j.x + tx * TILE, z: j.z + tz * TILE })))
       mine = tileColliders(d, tx * TILE, tz * TILE)
@@ -1631,11 +1830,15 @@ function Tile({ tkey }: { tkey: string }) {
   if (!geo) return null
   return (
     <group position={[tx * TILE, 0, tz * TILE]}>
+      {geo.land && <mesh geometry={geo.land} material={landMat} receiveShadow />}
       {geo.sides && <mesh geometry={geo.sides} material={sideMat} castShadow receiveShadow />}
       {geo.roofs && <mesh geometry={geo.roofs} material={roofMat} receiveShadow />}
       {geo.roads && <mesh geometry={geo.roads} material={roadMat} receiveShadow />}
       {geo.marks && <mesh geometry={geo.marks} material={markMat} />}
+      {geo.cross && <mesh geometry={geo.cross} material={markMat} />}
       {geo.walks && <mesh geometry={geo.walks} material={sidewalkMat} />}
+      <TileShopfronts list={geo.fronts} />
+      <TileRoofTanks list={geo.tanks} />
       <TileSignals d={geo.junc} />
       <TileTrees list={geo.trees} />
       <TileLamps list={geo.lamps} />
