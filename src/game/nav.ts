@@ -10,7 +10,7 @@ import { BOUNDS } from './layout'
 const CELL_MIN = 0.75
 const INFLATE = 0.45
 /** Cells per side cap: keeps the one-off build bounded in kilometre-wide districts. */
-const MAX_CELLS = 1200
+const MAX_CELLS = 900
 /** Give up rather than explore a whole district for one walker. */
 const MAX_EXPANSIONS = 12000
 
@@ -84,7 +84,8 @@ function nearestFree(G: Grid, i: number, j: number): [number, number] | null {
 
 function lineOfSight(G: Grid, ax: number, az: number, bx: number, bz: number) {
   const d = Math.hypot(bx - ax, bz - az)
-  const steps = Math.ceil(d / (G.cell * 0.4))
+  // capped: a straight sight-line across a district must not cost thousands of samples
+  const steps = Math.min(400, Math.ceil(d / (G.cell * 0.4)))
   for (let k = 1; k < steps; k++) {
     const t = k / steps
     if (!free(G, cellOf(G, ax + (bx - ax) * t, G.ox), cellOf(G, az + (bz - az) * t, G.oz))) return false
@@ -190,10 +191,13 @@ export function findPath(fx: number, fz: number, tx: number, tz: number): [numbe
   raw.reverse()
   raw[0] = [fx, fz]
 
+  // String-pull, bounded: only look this many cells ahead, so a long path cannot
+  // turn into a quadratic pile of sight-line tests (that is what stalled the tab).
+  const LOOKAHEAD = 48
   const out: [number, number][] = [raw[0]]
   let a = 0
   while (a < raw.length - 1) {
-    let b = raw.length - 1
+    let b = Math.min(raw.length - 1, a + LOOKAHEAD)
     while (b > a + 1 && !lineOfSight(G, raw[a][0], raw[a][1], raw[b][0], raw[b][1])) b--
     out.push(raw[b])
     a = b
