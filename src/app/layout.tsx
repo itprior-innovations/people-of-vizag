@@ -75,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="osm-credit-panel">
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Map data © OpenStreetMap contributors</a>
             <span>Textures: Poly Haven (CC0)</span>
-            <span>Landmark text: Wikipedia (CC BY-SA, unverified)</span>
+            <span>Landmark text: Wikipedia (CC BY-SA, summaries may change)</span>
             <span>Weather: Open-Meteo (CC BY 4.0)</span>
             <span>Building heights estimated where not mapped</span>
           </div>

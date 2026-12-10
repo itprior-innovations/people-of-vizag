@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useGame } from '../store'
 import { bodies, player } from '../people/bodies'
-import { cityRoads } from '../districts/city/CityWorld'
+import { cityRoads } from '../districts/city/roadRegistry'
 
 const RANGE = 150 // metres from the centre of the radar to its edge
 
@@ -108,7 +108,7 @@ export function Minimap() {
     <div className="minimap-wrap">
       <canvas ref={ref} aria-hidden="true" />
       <a className="minimap-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-        Map data © OpenStreetMap contributors · textures Poly Haven CC0 · landmarks Wikipedia CC BY-SA (unverified) · weather Open-Meteo CC-BY-4.0 · building heights estimated
+        Map data © OpenStreetMap contributors · textures Poly Haven CC0 · landmarks Wikipedia CC BY-SA · weather Open-Meteo CC-BY-4.0 · building heights estimated
       </a>
     </div>
   )

@@ -17,7 +17,7 @@ export function Intro() {
   const ready = useGame((s) => s.ready)
   const enter = useGame((s) => s.enter)
   const me = useDirectory((s) => s.me)
-  const { progress } = useProgress()
+  const { active, loaded, total, progress } = useProgress()
   const [entering, setEntering] = useState(false)
   const pct = ready ? 100 : Math.min(99, Math.round(progress))
   // invite landing (?invite=CODE): check the code while the city loads, greet them with who vouched
@@ -55,7 +55,7 @@ export function Intro() {
     <div className={`intro${phase !== 'intro' ? ' intro--gone' : ''}${ready ? ' intro--ready' : ''}`}>
       <div className="intro-shade" />
       <div className="intro-tag slant">
-        <span className="unslant">EARLY ACCESS</span>
+        <span className="unslant">CITY PREVIEW</span>
       </div>
       {invited ? (
         <div className="intro-title intro-title--invite">
@@ -86,7 +86,7 @@ export function Intro() {
             </>
           ) : (
             <button className="btn-primary slant" onClick={start} autoFocus>
-              <span className="unslant">{me ? `ENTER ${districtInfo(homeDistrict(me.location)).title} AS ${me.name.split(' ')[0].toUpperCase()} ▸` : 'ENTER RK BEACH ▸'}</span>
+              <span className="unslant">{me ? `ENTER ${districtInfo(homeDistrict(me.location)).title} ▸` : 'ENTER RK BEACH ▸'}</span>
             </button>
           )
         ) : (

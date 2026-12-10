@@ -105,7 +105,7 @@ export function LandmarkInfo() {
               </div>
             )}
             <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-              Map data © OpenStreetMap contributors · text Wikipedia CC BY-SA (unverified) · textures Poly Haven CC0
+              Map data © OpenStreetMap contributors · text Wikipedia CC BY-SA · textures Poly Haven CC0
             </a>
           </div>
         </aside>

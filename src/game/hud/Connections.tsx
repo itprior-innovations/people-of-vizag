@@ -262,7 +262,7 @@ export function ConnectFlow({ p, onExit }: { p: Profile; onExit: () => void }) {
 
       {/* The fixed map credit sits behind this panel, so the panel repeats it. */}
       <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-        Map data © OpenStreetMap contributors · textures Poly Haven CC0 · landmarks Wikipedia CC BY-SA (unverified) · weather Open-Meteo CC-BY-4.0 · building heights estimated
+        Map data © OpenStreetMap contributors · textures Poly Haven CC0 · landmarks Wikipedia CC BY-SA · weather Open-Meteo CC-BY-4.0 · building heights estimated
       </a>
     </div>
   )

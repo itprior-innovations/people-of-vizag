@@ -111,7 +111,7 @@ export function usePeople(): Profile[] {
 
 export const hasSamples = () => samplesVisible
 
-const TEST_PROFILE = process.env.NEXT_PUBLIC_TEST_PROFILE !== '0' && typeof window !== 'undefined' && !new URLSearchParams(window.location.search).has('gatepreview')
+const TEST_PROFILE = process.env.NEXT_PUBLIC_TEST_PROFILE === '1' && typeof window !== 'undefined' && !new URLSearchParams(window.location.search).has('gatepreview')
 /** Test build: Sivendra's own pre-filled profile, local only (nobody else sees it). Real sign-in is untouched. */
 const TEST_ME: ProfileRow = {
   id: 'test-sivendra',

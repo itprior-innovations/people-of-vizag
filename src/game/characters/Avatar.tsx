@@ -7,7 +7,7 @@ import { useAnimations, useGLTF } from '@react-three/drei'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { useGame } from '../store'
-import { ALL_FILES, CLIPS, getCharacter, type CharacterDef, type Rig } from './roster'
+import { CLIPS, getCharacter, type CharacterDef, type Rig } from './roster'
 import { lights } from '../materials'
 
 export type AvatarState = {
@@ -352,4 +352,3 @@ export function Avatar({ id, state, onStep }: { id: string; state: MutableRefObj
 }
 
 const withBase = (f: string) => (process.env.NEXT_PUBLIC_BASE_PATH || '') + f
-for (const f of ALL_FILES) useGLTF.preload(withBase(f))

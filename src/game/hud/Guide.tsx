@@ -59,7 +59,7 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
       <div className="beach-walk-body">
         <div className="beach-walk-kicker">RK Beach Walk <span>{step + 1}/{stops.length}</span></div>
         <strong aria-live="polite">{stop.title}</strong>
-        <div className="beach-walk-hint">{stop.hint} <span>|</span> <span ref={dist} /></div>
+        <div className="beach-walk-hint"><span>{stop.hint}</span><span aria-hidden="true">|</span><span ref={dist} /></div>
       </div>
     </aside>
   )

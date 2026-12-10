@@ -7414,8 +7414,7 @@ html.touch .pause-row--primary:focus-visible {
 .beach-walk-kicker { color: var(--saffron); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
 .beach-walk-kicker span { margin-left: 5px; }
 .beach-walk-body strong { display: block; font-size: 17px; margin-block: 2px; }
-.beach-walk-hint { font-size: 12px; opacity: .8; }
-.beach-walk-hint span { margin-inline-start: 4px; }
+.beach-walk-hint { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; opacity: .85; }
 .touch .beach-walk {
   top: calc(env(safe-area-inset-top, 0px) + 118px);
   bottom: auto;
@@ -7434,13 +7433,13 @@ html.touch .pause-row--primary:focus-visible {
   right: max(12px, env(safe-area-inset-right, 0px));
   bottom: max(6px, env(safe-area-inset-bottom, 0px));
   color: var(--cream);
-  font: 600 12px/1.35 var(--font-body), sans-serif;
+  font: 600 14px/1.35 var(--font-body), sans-serif;
 }
 .osm-credit summary {
   cursor: pointer;
   width: max-content;
   margin-left: auto;
-  padding: 3px 7px;
+  padding: 4px 8px;
   background: var(--ink);
   border-radius: 3px;
 }

@@ -52,10 +52,33 @@ import { Tracker } from './hud/Tracker'
 import { Trail } from './world/Trail'
 import { AudioDirector } from './audio/AudioDirector'
 import { useGame } from './store'
-import { isTablet, isTouch, liteMode, profile, showQualityDebug, useDebugToggles, useQuality, type DebugToggles } from './device'
+import { isTablet, isTouch, profile, qualityPinned, showQualityDebug, useDebugToggles, useQuality, type DebugToggles } from './device'
 import { FrameGraph, RenderStats } from './hud/FrameGraph'
 import { PerformanceMonitor } from '@react-three/drei'
 import { TouchControls } from './hud/TouchControls'
+import { qualityDrop } from './frameBudget'
+
+function FrameBudgetGuard() {
+  const start = useRef(0)
+  const frames = useRef(0)
+  useEffect(() => {
+    const reset = () => { start.current = 0; frames.current = 0 }
+    document.addEventListener('visibilitychange', reset)
+    return () => document.removeEventListener('visibilitychange', reset)
+  }, [])
+  useFrame(() => {
+    if (qualityPinned || !useGame.getState().ready || document.hidden) return
+    const now = performance.now()
+    if (!start.current) { start.current = now; return }
+    frames.current++
+    if (now - start.current < 1800) return
+    const drop = qualityDrop(frames.current, now - start.current)
+    if (drop) useQuality.getState().downgrade(drop)
+    frames.current = 0
+    start.current = now
+  })
+  return null
+}
 
 function Ready() {
   const setReady = useGame((s) => s.setReady)
@@ -69,6 +92,7 @@ function Ready() {
 
 export default function Game() {
   const level = useQuality((s) => s.level)
+  const emergency = useQuality((s) => s.emergency)
   const step = useQuality((s) => s.step)
   return (
     <div
@@ -79,7 +103,7 @@ export default function Game() {
       }}
     >
       <Canvas
-        shadows={liteMode ? false : { type: THREE.PCFShadowMap }}
+        shadows={emergency ? false : { type: THREE.PCFShadowMap }}
         flat
         dpr={profile(level).dpr}
         gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
@@ -91,7 +115,8 @@ export default function Game() {
         {/* adaptive quality: step down if this device can't hold ~45fps, back up when it can */}
         {/* renderer counters always collected (cheap); exposed read-only for QA as window.__perf */}
         <RenderStats />
-        {!liteMode && <ShadowThrottle />}
+        <FrameBudgetGuard />
+        {!emergency && <ShadowThrottle />}
         <PerformanceMonitor
           bounds={() => [32, 55]}
           flipflops={2}
@@ -102,7 +127,7 @@ export default function Game() {
         />
         <Suspense fallback={null}>
           <SkyDome />
-          {!liteMode && <Clouds />}
+          {!emergency && <Clouds />}
           <Lighting />
           <DistrictWorld />
           <PortalController />
@@ -110,7 +135,7 @@ export default function Game() {
           <People />
           <Trail />
           <AudioDirector />
-          {!liteMode && <Effects />}
+          {!emergency && <Effects />}
           <Ready />
         </Suspense>
       </Canvas>

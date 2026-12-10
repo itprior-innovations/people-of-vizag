@@ -1,12 +1,14 @@
 'use client'
 
+import { lazy } from 'react'
 import { useGame } from '../store'
-import { World as KoramangalaWorld } from './World'
-import { HSRWorld } from '../districts/hsr/World'
-import { GenericWorld } from '../districts/osmkit/GenericWorld'
 import { getOsm } from '../districts/osmkit/all'
 import { RKBeachWorld } from '../districts/rkbeach/World'
-import { CityWorld } from '../districts/city/CityWorld'
+
+const CityWorld = lazy(() => import('../districts/city/CityWorld').then((m) => ({ default: m.CityWorld })))
+const GenericWorld = lazy(() => import('../districts/osmkit/GenericWorld').then((m) => ({ default: m.GenericWorld })))
+const HSRWorld = lazy(() => import('../districts/hsr/World').then((m) => ({ default: m.HSRWorld })))
+const KoramangalaWorld = lazy(() => import('./World').then((m) => ({ default: m.World })))
 
 /** Only the active district is mounted — travelling unmounts the old one. */
 export function DistrictWorld() {

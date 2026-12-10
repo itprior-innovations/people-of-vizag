@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
+import { roadReg, type VRoad } from './roadRegistry'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { poly, ribbon, merged, texFlat, windowTex, wallPlaster } from '../osmkit/kit'
 import type { V2 } from '../rkbeach/osm'
@@ -631,17 +632,9 @@ function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
   )
 }
 
-/** Road registry: loaded tiles publish their drivable roads (global metres) so one Vehicles system can drive on them. */
-type VRoad = { p: V2[]; w: number; cum: number[]; len: number }
-const roadReg = new Map<string, VRoad[]>()
-
 /** Junction nodes (world metres) from streamed tiles, so walkers can cross at junctions. */
 const juncReg = new Map<string, { x: number; z: number }[]>()
 
-/** Roads currently streamed in, in world metres (for the minimap radar). */
-export function cityRoads(): IterableIterator<VRoad[]> {
-  return roadReg.values()
-}
 function registerRoads(key: string, d: TileJson, ox: number, oz: number) {
   const list: VRoad[] = []
   for (const r of d.r) {

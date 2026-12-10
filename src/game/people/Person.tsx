@@ -18,6 +18,7 @@ import { Wanderer } from './wander'
 import { rayDistance, resolveCircle } from '../player/collision'
 import { poseOf } from '../net/remotes'
 import { useNet } from '../net/useNet'
+import { useQuality } from '../device'
 
 const PLATE_Y = 2.2
 
@@ -67,6 +68,8 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
  * neighbourhood; a member who is online is wherever they really are (CLAUDE.md Phase 8A).
  */
 export function Person({ p }: { p: Profile }) {
+  const phase = useGame((s) => s.phase)
+  const emergency = useQuality((s) => s.emergency)
   const root = useRef<THREE.Group>(null!)
   const plate = useRef<HTMLDivElement>(null)
   const avatar = useRef<AvatarState>({ mode: 'idle', speed: 0, waveUntil: 0 })
@@ -193,7 +196,8 @@ export function Person({ p }: { p: Profile }) {
     // --- nameplate LOD + cheap occlusion against the city's colliders -----
     const el = plate.current
     if (!el) return
-    const playing = useGame.getState().phase === 'play'
+    const playing = g.phase === 'play'
+    if (!playing) return
     tmp.head.set(s.pos.x, s.pos.y + 1.6, s.pos.z)
     const d = camera.position.distanceTo(tmp.head)
     s.occT -= dt
@@ -223,7 +227,7 @@ export function Person({ p }: { p: Profile }) {
 
   return (
     <group ref={root}>
-      <Suspense fallback={null}>
+      {phase === 'play' && !emergency ? <Suspense fallback={null}>
         <Avatar
           id={p.character}
           state={avatar}
@@ -232,7 +236,10 @@ export function Person({ p }: { p: Profile }) {
             if (camera.position.distanceToSquared(q) < 196) footstep(p.character, q.x, q.y, q.z, false, false)
           }}
         />
-      </Suspense>
+      </Suspense> : <mesh position={[0, 0.82, 0]}>
+        <capsuleGeometry args={[0.22, 1.05, 4, 6]} />
+        <meshBasicMaterial color="#ad91ac" />
+      </mesh>}
       <mesh ref={ring} material={ringMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} renderOrder={2} visible={false}>
         <ringGeometry args={[0.55, 0.68, 40, 1, 0, Math.PI * 1.7]} />
       </mesh>

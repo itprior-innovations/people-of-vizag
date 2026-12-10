@@ -49,11 +49,13 @@ export const showQualityDebug = !!params?.has('debug')
 type QualityState = {
   level: Level
   fps: number
+  emergency: boolean
   /** Settled: no more switching this session (switching back and forth is what stutters). */
   locked: boolean
   /** Lowest level reached so far this session. */
   low: Level
   step: (d: 1 | -1) => void
+  downgrade: (drop: 1 | 2) => void
   lock: () => void
   setFps: (f: number) => void
 }
@@ -61,6 +63,7 @@ type QualityState = {
 export const useQuality = create<QualityState>((set, get) => ({
   level: pinned ?? 2,
   fps: 0,
+  emergency: liteMode,
   locked: qualityPinned,
   low: pinned ?? 2,
   step: (d) => {
@@ -68,13 +71,18 @@ export const useQuality = create<QualityState>((set, get) => ({
     const level = Math.max(0, Math.min(2, get().level + d)) as Level
     set({ level, low: Math.min(get().low, level) as Level })
   },
+  downgrade: (drop) => {
+    if (qualityPinned || get().emergency) return
+    const level = Math.max(0, get().level - drop) as Level
+    set({ level, low: level, locked: true, emergency: drop === 2 || level === 0 })
+  },
   // settle at the LOWEST level this device needed, not wherever the last flip landed
   lock: () => set({ locked: true, level: get().low }),
   setFps: (fps) => set({ fps }),
 }))
 
 export function profile(level: Level) {
-  if (liteMode) return { dpr: 0.72, ao: null }
+  if (useQuality.getState().emergency) return { dpr: 0.72, ao: null }
   const p = PROFILE[level]
   const css = hasWindow ? window.innerWidth * window.innerHeight : 1
   const budget = Math.sqrt(p.pixels / css)

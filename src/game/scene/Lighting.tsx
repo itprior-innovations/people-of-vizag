@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { player } from '../people/bodies'
 import { useGame } from '../store'
 import { Environment, Lightformer } from '@react-three/drei'
-import { flag, quality, showQualityDebug, useDebugToggles } from '../device'
+import { flag, quality, showQualityDebug, useDebugToggles, useQuality } from '../device'
 import { daylight, tickDaylight, useClock } from './time'
 import { lights } from '../materials'
 import { lightsOn } from './daylight'
@@ -37,6 +37,7 @@ export function Lighting() {
   const sun = useRef<THREE.DirectionalLight>(null!)
   const hemi = useRef<THREE.HemisphereLight>(null!)
   const rim = useRef<THREE.DirectionalLight>(null!)
+  const emergency = useQuality((s) => s.emergency)
   const dbgShadows = useDebugToggles((s) => s.shadows)
   const scene = useThree((s) => s.scene)
   // the reflections are baked once; rebake every 10 minutes of the clock
@@ -131,7 +132,7 @@ export function Lighting() {
         position={sunPos}
         color={look.sun}
         intensity={look.sunI}
-        castShadow={SHADOWS !== 'off' && (!showQualityDebug || dbgShadows)}
+        castShadow={!emergency && SHADOWS !== 'off' && (!showQualityDebug || dbgShadows)}
         shadow-mapSize={[quality.shadowMap, quality.shadowMap]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.04}
@@ -139,12 +140,12 @@ export function Lighting() {
       />
       <directionalLight ref={rim} position={[60, 25, -50]} color={look.rim} intensity={look.rimI} />
       <WeatherRain />
-      <Environment key={envKey} resolution={128} frames={1} environmentIntensity={look.envI}>
+      {!emergency && <Environment key={envKey} resolution={128} frames={1} environmentIntensity={look.envI}>
         <Lightformer form="rect" intensity={1.3} color={look.envTop} scale={[80, 80, 1]} position={[0, 40, 0]} rotation-x={Math.PI / 2} />
         <Lightformer form="rect" intensity={3 * (1 - look.night * 0.7)} color={look.sun} scale={[25, 25, 1]} position={SUN_DIR.clone().multiplyScalar(50)} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={0.9} color={look.horizon} scale={[200, 20, 1]} position={[0, 4, -60]} />
         <Lightformer form="rect" intensity={0.7} color={look.ground} scale={[80, 80, 1]} position={[0, -20, 0]} rotation-x={-Math.PI / 2} />
-      </Environment>
+      </Environment>}
     </>
   )
 }
