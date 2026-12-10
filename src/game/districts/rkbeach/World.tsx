@@ -10,6 +10,7 @@ import { BASE } from '../../layout'
 import { mat, texMat } from '../../materials'
 import { cyl, plane, rbox, sphere } from '../../geometry'
 import { asphaltTex, paverTex, repeated, rng } from '../../textures'
+import { daylight } from '../../scene/time'
 import { Box, Cyl, Sign } from '../../world/kit'
 import { Building } from '../../world/Building'
 import { Bench, Railing } from '../../world/Park'
@@ -420,6 +421,7 @@ function OsmGround() {
       <mesh geometry={m.pave} material={m.paveMat} receiveShadow />
       <mesh geometry={m.road} material={m.roadMat} receiveShadow />
       <mesh geometry={m.primary} material={m.primaryMat} receiveShadow />
+      <SeaTint mat={m.seaMat} />
       <mesh geometry={m.sea} material={m.seaMat} />
       <mesh geometry={m.wet} material={m.wetMat} />
       <mesh geometry={m.shallow} material={m.shallowMat} />
@@ -511,6 +513,16 @@ function PoiSigns() {
       })}
     </>
   )
+}
+
+/** The sea reads the same clock the sky does: nearly black at 5 AM, blue at noon. */
+function SeaTint({ mat }: { mat: THREE.MeshStandardMaterial }) {
+  const base = useMemo(() => new THREE.Color(SEA), [])
+  useFrame(() => {
+    const night = daylight.look.night
+    mat.color.copy(base).multiplyScalar(1 - 0.82 * night)
+  })
+  return null
 }
 
 export function RKBeachWorld() {
