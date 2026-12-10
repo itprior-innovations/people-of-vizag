@@ -20,7 +20,7 @@ export function Visible() {
   return (
     <>
       <div className="vz-bar"><button className="vz-pill" onClick={click}>{supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button></div>
-      {open && <div role="dialog" aria-label="Account availability" className="vz-sheet vz-account-notice">
+      {open && <div role="dialog" aria-label="Account availability" className="vz-notice">
         <div className="vz-head"><h2>GUEST PREVIEW</h2><button className="vz-x" onClick={() => setOpen(false)} aria-label="Close">×</button></div>
         <div className="vz-scroll"><p>Email sign-in and public profiles are not available in this preview. You can explore the city without an account.</p></div>
       </div>}

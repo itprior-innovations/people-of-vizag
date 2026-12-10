@@ -7463,3 +7463,7 @@ html.touch .pause-row--primary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .hud, .intro, .intro .btn-primary { animation: none; transition: none; }
 }
+.vz-notice{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,86vw);z-index:210;background:#0f1b27;color:#fff;border-top:5px solid #ffc23a;border-radius:14px;padding:20px 22px 22px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.vz-notice h2{margin:0 0 10px;font-family:var(--font-display),sans-serif;font-style:italic;font-size:20px}
+.vz-notice p{margin:0;font-size:15px;line-height:1.35;opacity:.85}
+.vz-notice .vz-x{float:right;margin:-6px -6px 0 10px;width:34px;height:34px;border:1px solid #4a5d6e;border-radius:10px;background:none;color:#fff;font-size:17px}
