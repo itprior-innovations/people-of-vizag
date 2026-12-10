@@ -13,6 +13,7 @@ import { player } from '../../people/bodies'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { useGLTF } from '@react-three/drei'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { StreetKit } from './CoastExtras'
 
 /** Walker hair-cap colours (dark, natural). */
 
@@ -652,6 +653,7 @@ export function GenericWorld({ data, portal }: { data: DistrictData; portal: { x
       <mesh geometry={g.road} material={g.roadMat} receiveShadow />
       {g.dash && <mesh geometry={g.dash} material={flat('#F2EFE6', 6)} />}
       <Trees list={g.trees} />
+      <StreetKit data={data} />
       <Suspense fallback={null}><Walkers data={data} /></Suspense>
       <Traffic data={data} />
       <Suspense fallback={null}><TrafficCars data={data} /></Suspense>

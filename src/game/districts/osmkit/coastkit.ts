@@ -13,9 +13,27 @@ import type { DistrictData } from './data'
 export type CoastKit = {
   poles: THREE.BufferGeometry | null
   lamps: THREE.BufferGeometry | null
-  boats: THREE.BufferGeometry | null
   cables: THREE.BufferGeometry | null
-  counts: { poles: number; lamps: number; boats: number }
+  boats: THREE.BufferGeometry | null
+  rocks: THREE.BufferGeometry | null
+  scrub: THREE.BufferGeometry | null
+  counts: { poles: number; lamps: number; boats: number; rocks: number; scrub: number }
+}
+
+const hash = (i: number) => {
+  let x = (i + 1) * 2654435761
+  x ^= x >>> 15
+  return ((x >>> 0) % 10007) / 10007
+}
+
+function inPoly(x: number, z: number, p: number[][]): boolean {
+  let c = false
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [xi, zi] = p[i]
+    const [xj, zj] = p[j]
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c
+  }
+  return c
 }
 
 function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
@@ -156,11 +174,95 @@ export function buildCoastKit(D: DistrictData): CoastKit {
     }
   }
 
+  // Rocks along the coast where no beach polygon covers the shoreline (the rocky
+  // stretches of the Rushikonda and Lawsons Bay coast), so open shore reads as shore.
+  const rocks: THREE.BufferGeometry[] = []
+  if (C.length > 4) {
+    const beaches = D.areas.filter((a) => a.k === 'beach')
+    const covered = (x: number, z: number) => beaches.some((a) => inPoly(x, z, a.p as unknown as number[][]))
+    let acc = 0
+    for (let i = 1; i < C.length; i++) {
+      const [ax, az] = C[i - 1]
+      const [bx, bz] = C[i]
+      const L = Math.hypot(bx - ax, bz - az)
+      if (L < 0.1) continue
+      acc += L
+      if (acc < 22) continue
+      acc = 0
+      const nx = -(bz - az) / L
+      const nz = (bx - ax) / L
+      const x = bx - nx * (1 + hash(i) * 6)
+      const z = bz - nz * (1 + hash(i * 7) * 6)
+      if (covered(x, z)) continue
+      const count = 1 + Math.floor(hash(i * 13) * 3)
+      for (let k = 0; k < count; k++) {
+        const r = 0.5 + hash(i * 31 + k) * 1.7
+        const rock = new THREE.IcosahedronGeometry(r, 0)
+        rock.scale(1.25, 0.62, 1)
+        rock.translate(x + (hash(i * 17 + k) - 0.5) * 9, r * 0.32, z + (hash(i * 23 + k) - 0.5) * 9)
+        rocks.push(rock)
+      }
+    }
+  }
+
+  // Scrub between plots: low bush clusters on open ground, so undeveloped stretches
+  // look like the scrub and coconut groves they are instead of bare grey ground.
+  const scrub: THREE.BufferGeometry[] = []
+  {
+    // sample the whole district, roads included: the empty stretches are usually
+    // between the built clusters, outside the building bounding box
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+    const eat = (q: number[]) => {
+      if (q[0] < x0) x0 = q[0]
+      if (q[0] > x1) x1 = q[0]
+      if (q[1] < z0) z0 = q[1]
+      if (q[1] > z1) z1 = q[1]
+    }
+    for (const b of D.buildings) for (const q of b.p) eat(q)
+    for (const r of D.roads) for (const q of r.p) eat(q)
+    const CELL = 34
+    let k = 0
+    for (let x = x0; x <= x1; x += CELL) {
+      for (let z = z0; z <= z1; z += CELL) {
+        k++
+        if (hash(k * 3) > 0.42) continue
+        const px = x + (hash(k * 5) - 0.5) * CELL
+        const pz = z + (hash(k * 7) - 0.5) * CELL
+        if (D.isSea(px, pz)) continue
+        let near = false
+        for (const b of D.buildings) {
+          if (px > b.bb[0] - 14 && px < b.bb[1] + 14 && pz > b.bb[2] - 14 && pz < b.bb[3] + 14) { near = true; break }
+        }
+        if (near) continue
+        let onRoad = false
+        for (const r of D.roads) {
+          for (const q of r.p) {
+            if (Math.abs(q[0] - px) < 7 && Math.abs(q[1] - pz) < 7) { onRoad = true; break }
+          }
+          if (onRoad) break
+        }
+        if (onRoad) continue
+        const count = 2 + Math.floor(hash(k * 11) * 4)
+        for (let j = 0; j < count; j++) {
+          const r = 0.7 + hash(k * 13 + j) * 1.1
+          const bush = new THREE.IcosahedronGeometry(r, 0)
+          bush.scale(1, 0.72, 1)
+          bush.translate(px + (hash(k * 17 + j) - 0.5) * 11, r * 0.6, pz + (hash(k * 19 + j) - 0.5) * 11)
+          scrub.push(bush)
+        }
+        if (scrub.length > 4200) break
+      }
+      if (scrub.length > 4200) break
+    }
+  }
+
   return {
     poles: poles.length ? mergeParts(poles) : null,
     lamps: lamps.length ? mergeParts(lamps) : null,
     boats: boats.length ? mergeParts(boats) : null,
     cables: cablePts.length ? new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(cablePts, 3)) : null,
-    counts: { poles: n, lamps: m, boats: boats.length },
+    rocks: rocks.length ? mergeParts(rocks) : null,
+    scrub: scrub.length ? mergeParts(scrub) : null,
+    counts: { poles: n, lamps: m, boats: boats.length, rocks: rocks.length, scrub: scrub.length },
   }
 }
