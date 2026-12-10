@@ -57,28 +57,67 @@ function slab(x0: number, x1: number, z0: number, z1: number, m: THREE.Material,
   return <mesh geometry={rbox(x1 - x0, y, z1 - z0, 0.03)} material={m} position={[(x0 + x1) / 2, y / 2, (z0 + z1) / 2]} receiveShadow />
 }
 
-/** A low-poly coconut palm: leaning trunk, drooping fronds, two coconuts. */
+/**
+ * A coconut palm crown: nine fronds, each a rachis that arcs out and droops with leaflets hanging
+ * off both sides, shortening toward the tip. One geometry shared by every palm in the district.
+ */
+function crownGeometry(): THREE.BufferGeometry {
+  const pos: number[] = []
+  const tri = (a: number[], b: number[], c: number[]) => pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2])
+  const FRONDS = 11
+  const SEG = 12
+  for (let f = 0; f < FRONDS; f++) {
+    const az = (f / FRONDS) * Math.PI * 2 + (f % 2) * 0.12
+    const ca = Math.cos(az)
+    const sa = Math.sin(az)
+    const L = 3.2 + (f % 3) * 0.3
+    const droop = 1.0 + (f % 2) * 0.3
+    // a point on the rachis, and the same point offset sideways, rotated into this frond's azimuth
+    const at = (t: number, side: number): number[] => {
+      const x = t * L
+      const y = 0.22 * t - droop * t * t
+      return [x * ca - side * sa, y, x * sa + side * ca]
+    }
+    for (let i = 1; i <= SEG; i++) {
+      const t0 = (i - 1) / SEG
+      const t1 = i / SEG
+      const w = 0.06 * (1 - 0.5 * t0)
+      tri(at(t0, w), at(t0, -w), at(t1, -w))
+      tri(at(t0, w), at(t1, -w), at(t1, w))
+      // leaflets: longest around the middle of the frond, hanging down and trailing back
+      const tm = (t0 + t1) / 2
+      const ll = 1.15 * (1 - 0.5 * t0) * (0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, tm * 1.15 + 0.08)))
+      for (const side of [-1, 1]) {
+        const base = at(tm, side * 0.05)
+        const tip = at(tm + 0.045, side * ll)
+        tip[1] -= 0.34 * ll
+        tri(base, at(tm, side * 0.11), tip)
+        tri(base, tip, at(tm, side * -0.01))
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.computeVertexNormals()
+  return g
+}
+
+/** A coconut palm: leaning trunk, a crown of drooping fronds, two coconuts. */
 function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number; seed: number }) {
-  const { nutG, nutM } = useMemo(() => ({ nutG: sphere(0.17, 8, 6), nutM: mat('#7A5A38', { rough: 0.85 }) }), [])
+  const { nutG, nutM, crown, leafM } = useMemo(() => {
+    const leaf = mat(C.LEAF_MID, { rough: 0.92, grade: false })
+    leaf.side = THREE.DoubleSide
+    return { nutG: sphere(0.17, 8, 6), nutM: mat('#7A5A38', { rough: 0.85 }), crown: crownGeometry(), leafM: leaf }
+  }, [])
   const r = rng(seed)
   const lean = (r() - 0.5) * 0.3
   const yaw = r() * Math.PI * 2
-  const fronds = Array.from({ length: 7 }, (_, i) => i)
   return (
     <group position={p} scale={s} rotation={[0, yaw, 0]}>
       <group rotation={[lean, 0, lean * 0.7]}>
         <Cyl rt={0.13} rb={0.22} h={4.8} p={[0, 2.4, 0]} c={C.TRUNK} rough={0.9} seg={7} />
-        <group position={[0, 4.75, 0]}>
-          {fronds.map((i) => {
-            const a = (i / fronds.length) * Math.PI * 2 + r() * 0.35
-            const droop = 0.45 + r() * 0.35
-            return (
-              <group key={i} rotation={[0, a, 0]}>
-                <Box s={[2.7, 0.07, 0.6]} p={[1.3, -0.4, 0]} r={[0, 0, -droop]} c={i % 2 ? C.LEAF_MID : C.LEAF_DEEP} />
-                <Box s={[1.4, 0.06, 0.4]} p={[2.6, -0.95, 0]} r={[0, 0, -droop - 0.5]} c={C.LEAF_MID} />
-              </group>
-            )
-          })}
+        <group position={[0, 4.75, 0]} rotation={[0, r() * Math.PI * 2, 0]} scale={[0.9 + r() * 0.25, 0.9 + r() * 0.2, 0.9 + r() * 0.25]}>
+          <mesh geometry={crown} material={leafM} castShadow />
           <mesh geometry={nutG} material={nutM} position={[0.2, -0.12, 0.1]} />
           <mesh geometry={nutG} material={nutM} position={[-0.16, -0.14, -0.08]} />
         </group>
@@ -477,9 +516,9 @@ function OsmGround() {
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
       footMat: texFlat('concrete_pavement_02', '#D3CCBE', 6, 4),
-      // muted red-and-cream chequer flags, kept to a band at the kerb edge
-      edgeMat: texWorldMat(chequerTex('#8C4A3D', '#DED5C4', 2), '#FFFFFF', 7, 0.9),
-      kerbMat: texWorldMat(chequerTex('#2B2B2B', '#E8E2D2', 2), '#FFFFFF', 8, 1.2),
+      // plain paving at the kerb: no alternating pattern, which at this scale reads as a racing kerb
+      edgeMat: texFlat('concrete_pavement_02', '#C8BFAB', 7, 2),
+      kerbMat: texFlat('concrete_pavement_02', '#B9B2A0', 8, 2),
       medianCurbMat: texFlat('concrete_pavement_02', '#CFC7B6', 5, 3),
       medianMat: flat('#6E9C4E', 6, 0.95),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
@@ -500,6 +539,25 @@ function OsmGround() {
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
       footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
+      // the promenade edge: a low parapet where the paving meets the sand, so the sea is not pasted on the road.
+      // The beach polygon is a ring: the coast leg runs out to the far end, then the inland leg comes back.
+      promEdge: merged(area(['beach']).flatMap((a) => {
+        const far = a.p.reduce((bi, q, i, arr) => (q[0] > arr[bi][0] ? i : bi), 0)
+        const inner = a.p.slice(far + 1).sort((p, q) => p[0] - q[0])
+        const out: THREE.BufferGeometry[] = []
+        for (let i = 1; i < inner.length; i++) {
+          const [ax, az] = inner[i - 1]
+          const [bx, bz] = inner[i]
+          const len = Math.hypot(bx - ax, bz - az)
+          if (len < 0.4 || len > 40) continue
+          const g = new THREE.BoxGeometry(len + 0.12, 0.5, 0.46)
+          g.rotateY(-Math.atan2(bz - az, bx - ax))
+          g.translate((ax + bx) / 2, 0.25, (az + bz) / 2)
+          out.push(g)
+        }
+        return out
+      })),
+      promEdgeMat: texFlat('concrete_pavement_02', '#C7BFAC', 5, 3),
       parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.02))),
       parkingMat: texWorldMat(worldTex('asphalt_02'), '#96907F', 3, 7),
       // a kerbed edge and painted bays, so a car park reads as a car park and not a slab dropped on the sand
@@ -537,6 +595,7 @@ function OsmGround() {
         <mesh key={i} geometry={g} material={m.sandMat} receiveShadow />
       ))}
       <mesh geometry={m.green} material={flat('#7FA866', 2)} receiveShadow />
+      <mesh geometry={m.promEdge} material={m.promEdgeMat} receiveShadow />
       <mesh geometry={m.parking} material={m.parkingMat} receiveShadow />
       <mesh geometry={m.parkingBays} material={m.parkingBayMat} receiveShadow />
       <mesh geometry={m.parkingKerb} material={m.parkingKerbMat} receiveShadow />

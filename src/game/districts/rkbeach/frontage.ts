@@ -366,3 +366,30 @@ export const FRONTAGE_COLLIDERS: AABB[] = FRONTAGE.map((p) => {
   }
   return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), 30, Math.max(...zs)] }
 })
+
+// The bus bay back panel and the signal mast stand on the seaward footpath, so a player
+// walking the promenade goes round them. The canopy itself stays open to walk under.
+for (const [s, hw, hd, lz, off2] of [
+  [508, 7.0, 0.35, -1.42, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.6)],
+  [531, 0.85, 0.85, 0, -(MEDIAN / 2 + LANE + 1.0)],
+] as const) {
+  const a = atS(s)
+  const cx0 = a.x + a.nx * off2
+  const cz0 = a.z + a.nz * off2
+  const c = Math.cos(a.rot)
+  const sn = Math.sin(a.rot)
+  const cx = cx0 + lz * sn
+  const cz = cz0 + lz * c
+  const xs: number[] = []
+  const zs: number[] = []
+  for (const [lx, lzz] of [
+    [-hw, -hd],
+    [hw, -hd],
+    [hw, hd],
+    [-hw, hd],
+  ]) {
+    xs.push(cx + lx * c + lzz * sn)
+    zs.push(cz - lx * sn + lzz * c)
+  }
+  FRONTAGE_COLLIDERS.push({ min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), 6.5, Math.max(...zs)] })
+}
