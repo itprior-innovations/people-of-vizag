@@ -50,9 +50,11 @@ export const onDistrictChange = (fn: (d: DistrictDef) => void) => (listeners.add
 
 export function activateDistrict(id: DistrictId) {
   const d = registry.get(id)
-  if (!d || active.def === d) return
+  if (!d) return false
+  if (active.def === d) return true
   active.def = d
   listeners.forEach((fn) => fn(d))
+  return true
 }
 
 /** Nearest point that is on land and outside every solid (spiral search). */

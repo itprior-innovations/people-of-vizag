@@ -1,4 +1,4 @@
-import { C } from '@/lib/palette'
+import { C } from '../../lib/palette'
 
 // The districts of the city (CLAUDE.md Phase 6). Built one at a time —
 // unbuilt districts show as "coming soon" at the portal.

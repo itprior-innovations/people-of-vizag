@@ -10,6 +10,7 @@ import { openYou } from './YouPanel'
 import { useCanSetStatus } from './StatusEditor'
 import { useGame } from '../store'
 import { isTyping } from '../player/input'
+import { supabase } from '@/lib/supabase'
 import { APPLICATIONS_FREE } from '@/lib/apply'
 
 /** What the ghost bar says in each access state (CLAUDE.md Phase 5D). */
@@ -55,7 +56,7 @@ export function YouCard() {
 
   // links from the approval email: /?signin opens the sign-in screen
   useEffect(() => {
-    if (phase !== 'play' || signedIn) return
+    if (!supabase || phase !== 'play' || signedIn) return
     const url = new URL(window.location.href)
     if (!url.searchParams.has('signin')) return
     url.searchParams.delete('signin')
@@ -65,6 +66,7 @@ export function YouCard() {
 
   // ghosts: V = become visible · L = sign in (not signed in only). Members' V / N / I live in the YOU panel.
   useEffect(() => {
+    if (!supabase) return
     const onKey = (e: KeyboardEvent) => {
       const g = useGame.getState()
       if ((e.code !== 'KeyV' && e.code !== 'KeyL') || isTyping(e) || g.phase !== 'play' || g.openId || g.searchOpen || g.statusOpen || g.connectOpen || g.invitesOpen || g.profileOpen || g.paused) return
@@ -79,6 +81,7 @@ export function YouCard() {
   if (phase !== 'play' || busy) return null
 
   if (!me) {
+    if (!supabase) return null
     // the tracking banner owns top-centre while you're heading to someone
     if (tracking) return null
     return (

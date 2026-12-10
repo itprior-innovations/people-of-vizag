@@ -137,7 +137,7 @@ export function Player() {
     const select = game.phase === 'create'
     if (game.district !== s.district) {
       // arrived in a district: step out of its portal (or start at its spawn)
-      const first = s.district === ''
+      const first = s.district === '' || !game.travel
       const p = first ? active.def.spawn : active.def.arrival
       s.pos.set(p.x, active.def.ground(p.x, p.z), p.z)
       s.vel.set(0, 0, 0)

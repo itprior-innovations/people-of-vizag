@@ -3,7 +3,7 @@ import { buildData, type Raw } from '../osmkit/data'
 import district from './osm.json'
 
 it('spawns on mapped Dwaraka Nagar 4th Lane and keeps portal arrival clear', () => {
-  const data = buildData(district as Raw)
+  const data = buildData(district as unknown as Raw)
   const [x, z] = data.spawn
   const namedRoad = data.roads.find((r) => r.n === '4 th Lane Dwaraka nagar')!
   expect(namedRoad.p).toContainEqual([x, z])

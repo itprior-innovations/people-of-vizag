@@ -1,13 +1,13 @@
 'use client'
 
-import { QA_DISTRICT } from '../districts'
+import { ENTRY_DISTRICT, QA_DISTRICT } from '../districts'
 import { useEffect, useState } from 'react'
 import { INTRO_TAGLINE } from './introCopy'
+import { entryTitle } from '../districts/entry'
 import { useProgress } from '@react-three/drei'
 import { useGame } from '../store'
 import { useDirectory } from '../people/directory'
-import { districtInfo, homeDistrict } from '../districts/registry'
-import { requestLook } from '../player/input'
+import { homeDistrict } from '../districts/registry'
 import { useAccess } from '../access'
 import { useOnboarding } from '../onboarding'
 
@@ -19,6 +19,9 @@ export function Intro() {
   const me = useDirectory((s) => s.me)
   const { active, loaded, total, progress } = useProgress()
   const [entering, setEntering] = useState(false)
+  const [entryError, setEntryError] = useState(false)
+  const target = me && !QA_DISTRICT ? homeDistrict(me.location) : ENTRY_DISTRICT
+  const title = entryTitle(target)
   const pct = ready ? 100 : Math.min(99, Math.round(progress))
   // invite landing (?invite=CODE): check the code while the city loads, greet them with who vouched
   const linkCode = useAccess((s) => s.linkCode)
@@ -33,14 +36,13 @@ export function Intro() {
     void a.checkCode()
   }, [])
 
-  const start = () => {
+  const start = async () => {
     if (!ready || entering) return
+    setEntryError(false)
     setEntering(true)
-    // signed-in players start in the district they live in
-    if (me && !QA_DISTRICT) useGame.getState().setDistrict(homeDistrict(me.location))
-    requestLook()
-    // Let the status paint before the world switches from the intro camera.
-    requestAnimationFrame(() => setTimeout(enter, 0))
+    const ok = await useGame.getState().setDistrict(target)
+    if (!ok) { setEntering(false); setEntryError(true); return }
+    enter()
   }
 
   // straight into the gate, on the code step with the ✓ already showing
@@ -51,8 +53,9 @@ export function Intro() {
     useGame.getState().startCreate()
   }
 
+  if (phase !== 'intro') return null
   return (
-    <div className={`intro${phase !== 'intro' ? ' intro--gone' : ''}${ready ? ' intro--ready' : ''}`}>
+    <div className={`intro${ready ? ' intro--ready' : ''}`}>
       <div className="intro-shade" />
       <div className="intro-tag slant">
         <span className="unslant">CITY PREVIEW</span>
@@ -72,8 +75,9 @@ export function Intro() {
         </div>
       )}
       <div className="intro-cta">
+        {entryError && <p role="alert">Could not load this district. Try again.</p>}
         {entering ? (
-          <div className="loader slant" role="status"><span className="loader-label">ENTERING RK BEACH…</span></div>
+          <div className="loader slant" role="status"><span className="loader-label">ENTERING {title}…</span></div>
         ) : ready ? (
           invited ? (
             <>
@@ -86,13 +90,13 @@ export function Intro() {
             </>
           ) : (
             <button className="btn-primary slant" onClick={start} autoFocus>
-              <span className="unslant">{me ? `ENTER ${districtInfo(homeDistrict(me.location)).title} ▸` : 'ENTER RK BEACH ▸'}</span>
+              <span className="unslant">ENTER {title} ▸</span>
             </button>
           )
         ) : (
-          <div className="loader slant" role="progressbar" aria-label="Loading the city" aria-valuenow={pct}>
-            <div className="loader-fill" style={{ width: `${pct}%` }} />
-            <span className="unslant loader-label">PAINTING THE CITY… {pct}%</span>
+          <div className="loader slant" role="progressbar" aria-label="Loading the city" aria-valuenow={active && total > 0 ? pct : undefined}>
+            {active && total > 0 && <div className="loader-fill" style={{ width: `${pct}%` }} />}
+            <span className="loader-label">{active && total > 0 ? `LOADING CITY ASSETS · ${loaded}/${total}` : `PREPARING ${title}…`}</span>
           </div>
         )}
       </div>

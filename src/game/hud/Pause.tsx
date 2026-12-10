@@ -1,5 +1,6 @@
 'use client'
 
+import { supabase } from '@/lib/supabase'
 import { useEffect, useRef, useState } from 'react'
 import { useDirectory } from '../people/directory'
 import { signOut, useOnboarding } from '../onboarding'
@@ -137,12 +138,14 @@ export function Pause() {
   const profile = () => {
     setPaused(false)
     if (me) return openYou('profile')
+    if (!supabase) return showToast('EMAIL SIGN-IN IS NOT AVAILABLE IN THIS PREVIEW', 'info')
     useOnboarding.getState().setStep(0)
     startCreate()
   }
 
   const signIn = () => {
     setPaused(false)
+    if (!supabase) return showToast('EMAIL SIGN-IN IS NOT AVAILABLE IN THIS PREVIEW', 'info')
     useAccess.setState({ signinNext: true })
     startCreate()
   }

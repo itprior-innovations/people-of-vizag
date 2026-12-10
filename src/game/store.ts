@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import { activateDistrict } from './districts/active'
 import { getOsm, isOsmSlug, loadOsm } from './districts/osmkit/all'
-import { START_DISTRICT, QA_SLUG } from './districts'
+import { START_DISTRICT } from './districts'
 import type { DistrictId } from './districts/registry'
+import { resolveDistrict } from './districts/entry'
 
 type Phase = 'intro' | 'create' | 'play'
 
@@ -48,7 +49,7 @@ type GameState = {
   travel: Travel
   /** Heading to the portal to reach someone in another district. */
   portalFor: { id: string; district: DistrictId } | null
-  setDistrict: (d: DistrictId) => void
+  setDistrict: (d: DistrictId) => Promise<boolean>
   setPortalOpen: (open: boolean) => void
   setNearPortal: (near: boolean) => void
   /** Start a trip. `findId`: track this person on arrival. */
@@ -105,13 +106,14 @@ export const useGame = create<GameState>((set, get) => ({
   nearPortal: false,
   travel: null,
   portalFor: null,
-  setDistrict: (district) => {
-    if (isOsmSlug(district) && !getOsm(district)) {
-      void loadOsm(district).then(() => get().setDistrict(district))
-      return
-    }
-    activateDistrict(district)
-    set({ district, focusId: null, openId: null, nearPortal: false, trackId: null, trackStage: null })
+  setDistrict: async (requested) => {
+    const district = resolveDistrict(requested)
+    try {
+      if (isOsmSlug(district) && !getOsm(district)) await loadOsm(district)
+      if (!activateDistrict(district)) return false
+      set({ district, landmark: '', focusId: null, openId: null, nearPortal: false, trackId: null, trackStage: null })
+      return true
+    } catch { return false }
   },
   setPortalOpen: (portalOpen) => {
     if (portalOpen) releaseMouse()
@@ -166,7 +168,7 @@ export const useGame = create<GameState>((set, get) => ({
   showToast: (msg, tone = 'info') => set({ toast: { msg, tone, id: Date.now() } }),
 }))
 
-if (QA_SLUG) useGame.getState().setDistrict(QA_SLUG)
+
 
 if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
   ;(window as unknown as { __game?: typeof useGame }).__game = useGame

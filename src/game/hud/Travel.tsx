@@ -29,8 +29,11 @@ export function Travel() {
         // two frames so the closed panels are painted before the (heavy) world swap
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
-            g.setDistrict(travel.to) // swap the world while the screen is covered
-            setTravelStage('card')
+            void g.setDistrict(travel.to).then((ok) => {
+              if (useGame.getState().travel?.to !== travel.to) return
+              if (ok) setTravelStage('card')
+              else { setTravelStage(null); g.showToast('DISTRICT COULD NOT LOAD · TRY AGAIN', 'bad') }
+            })
           }),
         )
       }, COVER)
