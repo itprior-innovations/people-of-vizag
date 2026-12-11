@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
+import { boardable } from './boards'
 import { roadReg, type VRoad } from './roadRegistry'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { poly, ribbon, merged, texFlat, windowTex, wallPlaster } from '../osmkit/kit'
@@ -616,7 +617,7 @@ function ShopBoards() {
     const key = `${Math.floor(px / 120)}_${Math.floor(pz / 120)}_${all.length}`
     if ((ShopBoards as any)._k !== key) {
       ;(ShopBoards as any)._k = key
-      setNear(all
+      setNear(boardable(all)
         .filter((q) => Math.hypot(q.x - px, q.z - pz) < 170)
         .sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz))
         .slice(0, 48))
