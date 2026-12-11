@@ -564,12 +564,18 @@ export function Player() {
     const ring = ghostRing.current
     if (ring) {
       v.dir.set(Math.sin(look.yaw), 0, Math.cos(look.yaw)).normalize()
-      v.ring.set(s.pos.x + v.dir.x * 1.5, s.pos.y + 0.05, s.pos.z + v.dir.z * 1.5).project(camera)
+      v.ring.set(s.pos.x + v.dir.x * 3.5, s.pos.y + 0.05, s.pos.z + v.dir.z * 3.5).project(camera)
       if (v.ring.z > 1) {
         ring.style.opacity = '0'
       } else {
-        const sx = ((v.ring.x + 1) / 2) * window.innerWidth
-        const sy = ((1 - v.ring.y) / 2) * window.innerHeight
+        // In first person the ground under his feet is below the frame, so the ring is the ground a
+        // few metres ahead, and it is held inside a safe box: the bottom 28% belongs to the quest
+        // card and the band, and a marker that lands on those is the defect this replaced.
+        const W = window.innerWidth
+        const H = window.innerHeight
+        const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
+        const sx = clamp(((v.ring.x + 1) / 2) * W, 24, W - 24)
+        const sy = clamp(((1 - v.ring.y) / 2) * H, 24, H * 0.72)
         ring.style.opacity = '1'
         ring.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`
       }
