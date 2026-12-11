@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { useMemo } from 'react'
 import { C } from '@/lib/palette'
-import { glassMat, leafMat, mat, roomGlassMat, texMat } from '../materials'
+import { glassMat, leafMat, lights, mat, roomGlassMat, texMat } from '../materials'
 import { canopyGeo, chamferBox, cyl, plane, rbox } from '../geometry'
 import { isTouch } from '../device'
 import { rng, shutterTex, signTexture, stripeTex, useFontsReady, repeated, type SignSpec } from '../textures'
@@ -249,11 +249,31 @@ type SignProps = { p: V3; r?: V3; w: number; h: number; spec: SignSpec; frame?: 
 /** Hand-painted signboard: Kannada + English. */
 export function Sign({ p, r, w, h, spec, frame = C.GRILLE, depth = 0.12 }: SignProps) {
   useFontsReady()
-  const material = useMemo(
-    () => new THREE.MeshStandardMaterial({ map: signTexture(spec, w, h), roughness: 0.72 }),
+  const material = useMemo(() => {
+    const tex = signTexture(spec, w, h)
+    // MOST BOARDS ARE DARK. Beach Road after dark shows a couple of lit boards across a long
+    // stretch, so about one board in twelve glows and the rest are painted signs with nothing
+    // behind them. The pick hashes the board's own position, so it is stable across rebuilds.
+    const bh = Math.abs(Math.sin(p[0] * 12.9898 + p[2] * 78.233) * 43758.5453) % 1
+    const lit = bh < 0.09 ? 1 : 0
+    const m = new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.72,
+      emissive: '#FFFFFF',
+      emissiveMap: tex,
+      emissiveIntensity: 1,
+    })
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uLights = lights
+      sh.uniforms.uLit = { value: lit }
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uLights;\nuniform float uLit;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uLights * uLit * 1.15;')
+    }
+    m.customProgramCacheKey = () => 'lit-board'
+    return m
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [spec.title, spec.kn, spec.sub, spec.bg, spec.fg, w, h],
-  )
+  }, [spec.title, spec.kn, spec.sub, spec.bg, spec.fg, w, h])
   return (
     <group position={p} rotation={r}>
       <Box s={[w + 0.14, h + 0.14, depth]} c={frame} rough={0.6} grade={false} />
