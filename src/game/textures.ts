@@ -239,10 +239,17 @@ let fontsReady = false
 /** Suspends until the sign fonts are loaded, so canvas text never falls back. */
 export function useFontsReady() {
   if (fontsReady) return
-  fontPromise ??= Promise.all([
-    document.fonts.load(`italic 800 64px ${fontVar('--font-display')}`, 'ABC'),
-    document.fonts.load(`600 64px ${fontVar('--font-body')}`, 'ABC'),
-    document.fonts.load(`700 64px ${fontVar('--font-kannada')}`, 'విశాఖ'),
+  // The street must never wait on a font. Every signboard suspends on this promise, so one slow
+  // webfont held the whole district back - the boot spent twenty seconds with a live page and no
+  // district in it. The race gives the fonts 2.5 s and then paints with whatever is available; the
+  // fallback face is close enough that a late font is not worth a twenty second entry.
+  fontPromise ??= Promise.race([
+    Promise.all([
+      document.fonts.load(`italic 800 64px ${fontVar('--font-display')}`, 'ABC'),
+      document.fonts.load(`600 64px ${fontVar('--font-body')}`, 'ABC'),
+      document.fonts.load(`700 64px ${fontVar('--font-kannada')}`, 'విశాఖ'),
+    ]),
+    new Promise((r) => setTimeout(r, 2500)),
   ]).then(
     () => {
       fontsReady = true
