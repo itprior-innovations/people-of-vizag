@@ -2,7 +2,7 @@
 
 import * as THREE from 'three'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { roadReg, type VRoad } from './roadRegistry'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -1167,6 +1167,33 @@ function makePrompt(text: string) {
   s.position.y = 1.9
   return s
 }
+/**
+ * Keep a world-space prompt inside the frame.
+ *
+ * These prompts are sprites at a fixed world size, so near the edge of the screen they run off
+ * it: at 390 the bike's "R  RIDE" hint showed only "R R" against the right edge. Project the
+ * sprite, and when its centre is outside the safe area slide it back along the camera's right
+ * axis by exactly the world distance the overshoot covers at that depth.
+ */
+const _v = new THREE.Vector3()
+const _p = new THREE.Vector3()
+const _right = new THREE.Vector3()
+function keepPromptInFrame(sp: THREE.Sprite, cam: THREE.Camera, limit = 0.86) {
+  const parent = sp.parent
+  if (!parent) return
+  sp.getWorldPosition(_v)
+  _p.copy(_v).project(cam)
+  const over = Math.abs(_p.x) - limit
+  if (over <= 0 || !(cam instanceof THREE.PerspectiveCamera)) return
+  const depth = _v.distanceTo(cam.position)
+  const halfH = Math.tan((cam.fov * Math.PI) / 360) * depth
+  const shift = Math.sign(_p.x) * over * halfH * cam.aspect
+  _right.setFromMatrixColumn(cam.matrixWorld, 0).normalize()
+  _v.addScaledVector(_right, -shift)
+  parent.worldToLocal(_v)
+  sp.position.copy(_v)
+}
+
 function RideBike() {
   const grp = useRef<THREE.Group>(null)
   const lean = useRef<THREE.Group>(null)
@@ -1207,6 +1234,7 @@ function RideBike() {
   const wheelGeo = useMemo(() => new THREE.CylinderGeometry(1, 1, 1, 16).rotateX(Math.PI / 2), [])
   const cylX = useMemo(() => new THREE.CylinderGeometry(1, 1, 1, 10).rotateZ(Math.PI / 2), [])
   const sphere = useMemo(() => new THREE.SphereGeometry(1, 12, 9), [])
+  const cam = useThree()
   useFrame(() => {
     const g = grp.current
     tickBikeEngine()
@@ -1255,6 +1283,11 @@ function RideBike() {
         ride.v = 0
       }
     }
+    // Back to the bike's own head height every frame, then inside the frame if it would run off.
+    promptRide.position.set(0, 1.9, 0)
+    promptOff.position.set(0, 1.9, 0)
+    if (promptRide.visible) keepPromptInFrame(promptRide, cam.camera)
+    if (promptOff.visible) keepPromptInFrame(promptOff, cam.camera)
   })
   return (
     <group ref={grp}>
