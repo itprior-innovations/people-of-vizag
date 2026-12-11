@@ -49,6 +49,10 @@ export function Visible() {
   }
   return (
     <>
+      {/* An invisible player has no body, and in first person his feet are below the frame, so
+          the ground ring the world draws cannot be seen. This is where he is standing, on
+          screen, always: the only thing telling a ghost his own position. */}
+      <div className="ghost-marker" aria-hidden="true"><span className="ghost-marker-ring" /></div>
       <div className="vz-bar"><button className="vz-pill" onClick={click}><span className="keycap">V</span> {supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button></div>
       {open && <div role="dialog" aria-label="Account availability" className="vz-notice">
         <div className="vz-head"><h2>GUEST PREVIEW</h2><button className="vz-x" onClick={() => setOpen(false)} aria-label="Close">×</button></div>
