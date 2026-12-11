@@ -193,11 +193,38 @@
   font-size: 13px;
 }
 
+.biz-act-ico svg.biz-ico-stroke,
+.biz-field-ico svg.biz-ico-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* phone: the panel takes the whole width and the thumb sits at the bottom */
 @media (max-width: 520px) {
+  /* A shorter sheet, not a full card: standing in front of the shop, the shopfront stays
+     visible above the panel instead of being covered by a description of itself. */
   .pp.biz {
     width: 100vw;
     min-width: 0;
+    top: auto;
+    bottom: 0;
+    height: auto;
+    max-height: 58vh;
+    animation: biz-sheet-in 0.32s cubic-bezier(0.2, 1.1, 0.3, 1);
+  }
+
+  @keyframes biz-sheet-in {
+    from {
+      transform: translateY(102%);
+    }
+  }
+
+  .pp.biz .pp-inner {
+    max-height: 58vh;
+    overflow-y: auto;
   }
 
   .pp.biz .pp-inner {

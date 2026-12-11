@@ -41,15 +41,15 @@ const Icon = {
     </svg>
   ),
   globe: (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="biz-ico-stroke">
       <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18" className="biz-ico-line" />
+      <path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18" />
     </svg>
   ),
   clock: (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="biz-ico-stroke">
       <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5.4l3.4 2" className="biz-ico-line" />
+      <path d="M12 7v5.4l3.4 2" />
     </svg>
   ),
   pin: (
@@ -126,7 +126,7 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
         </div>
 
         {b.sells && (
-          <Field icon="bag" title="WHAT IT SELLS">
+          <Field icon="menu" title="WHAT IT SELLS">
             <p className="biz-value">{b.sells}</p>
             <span className="biz-src">{b.sellsSource === 'category' ? 'from its category, not from a menu' : `from ${b.sellsSource ?? 'its own listing'}`}</span>
           </Field>
