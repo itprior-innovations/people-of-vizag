@@ -104,7 +104,8 @@ export function Player() {
   const avatarHide = useRef<THREE.Group>(null)
   const avatarFade = useRef(1)
   const blob = useRef<THREE.Mesh>(null)
-  const ghostRing = useRef<HTMLElement | null | undefined>(undefined)
+  const ghostRing = useRef<HTMLElement | null>(null)
+  const frameN = useRef(0)
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const scene = useThree((s) => s.scene)
   const gl = useThree((s) => s.gl)
@@ -557,7 +558,9 @@ export function Player() {
     // a fixed ring landed on the quest card at every width and on the bottom band on a phone, which
     // is HUD furniture, not the world. Project a point on the ground just ahead of his feet and hide
     // the ring when that point is behind the camera.
-    if (ghostRing.current === undefined) ghostRing.current = document.querySelector<HTMLElement>('.ghost-marker')
+    // The marker mounts when the HUD does, not on the first frame, so keep looking until it is
+    // there: caching the first miss left the ring at its off-screen placeholder for good.
+    if (!ghostRing.current && (frameN.current++ & 15) === 0) ghostRing.current = document.querySelector<HTMLElement>('.ghost-marker')
     const ring = ghostRing.current
     if (ring) {
       v.dir.set(Math.sin(look.yaw), 0, Math.cos(look.yaw)).normalize()

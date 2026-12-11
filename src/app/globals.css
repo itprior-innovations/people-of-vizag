@@ -7564,7 +7564,9 @@ html.touch .pause-row--primary:focus-visible {
     padding: 6px 10px;
   }
   .vz-bar {
-    bottom: calc(var(--band-gap) + var(--band-row) * 2);
+    /* the pill is taller than a band row on a phone, so give its row the difference: at 80px the
+       BECOME VISIBLE pill overlapped the PLACES HERE pill by 2px */
+    bottom: calc(var(--band-gap) + var(--band-row) * 2 + 6px);
     justify-content: flex-start;
     padding: 0 0 0 var(--band-gap);
   }
