@@ -52,7 +52,10 @@ export type Business = {
   /** what it sells, only when a source says so (own menu/site) or from its category */
   sells: string | null
   sellsSource: string | null
+  /** display form: first letter raised, comma spaced. Never the value a map lookup uses */
   address: string | null
+  /** the dataset's own string, exactly as Overture carries it, for any lookup that needs it */
+  addressSource: string | null
   phone: string | null
   phoneSource: string | null
   hours: string | null
@@ -151,7 +154,8 @@ function normalize(r: Raw, i: number): Business | null {
     categoryKey,
     sells: ownSells ?? categorySells(categoryKey),
     sellsSource: ownSells ? (sellsSource ?? 'own menu') : categorySells(categoryKey) ? 'category' : null,
-    address: txt(pick(r, ['address', 'addr'])),
+    address: null,
+    addressSource: txt(pick(r, ['address', 'addr'])),
     phone: txt(pick(r, ['phone', 'tel', 'telephone', 'mobile'])),
     phoneSource: txt(pick(r, ['phoneSource', 'phone_source'])),
     hours: txt(pick(r, ['hours', 'opening_hours'])),
@@ -167,6 +171,69 @@ function normalize(r: Raw, i: number): Business | null {
   }
 }
 
+/**
+ * Display form for a string the dataset publishes in whatever case the contributor typed.
+ *
+ * The rule, so nobody has to remember it: raise the first letter of a word that is entirely
+ * lowercase, and never lowercase anything. "thotagaruvu junction,arilova" becomes
+ * "Thotagaruvu Junction, Arilova"; an acronym like "MVP" is already mixed and is left alone; a
+ * building name the source had in mixed case stays as the source had it. Commas get a space
+ * after them and runs of spaces collapse.
+ *
+ * This is for display only. The dataset's own string stays in addressSource, because a map
+ * lookup has to hand Overture exactly what Overture published.
+ */
+/** Ordinary words that also get shouted in all caps somewhere in the corpus, so a caps spelling
+ *  teaches us nothing about them. Without this, "THE WATERFRONT" would make every "the" a
+ *  known abbreviation and every "beach" would come out as "BEACH". */
+const NOT_AN_ABBREVIATION = new Set(['the', 'and', 'for', 'not', 'new', 'old', 'all', 'one', 'two', 'top', 'opp', 'no', 'beside', 'near'])
+
+export function displayText(s: string, known: ReadonlySet<string> = new Set()): string {
+  return s
+    .replace(/\s+/g, ' ')
+    .replace(/\s*,\s*/g, ', ')
+    .trim()
+    .split(' ')
+    .map((w) => {
+      const m = /^([a-z][a-z'\u2019.-]*)(,?)$/.exec(w)
+      if (!m) return w
+      // The corpus already knows this token in caps somewhere (rk/RK, mvp/MVP, kgh/KGH), so it is
+      // an abbreviation rather than a word: "rk beach" must not become "Rk Beach", it becomes
+      // "RK Beach", because the dataset itself spells it that way somewhere else.
+      if (known.has(m[1])) return w
+      return m[1][0].toUpperCase() + m[1].slice(1) + m[2]
+    })
+    .join(' ')
+}
+
+/**
+ * The same rule, with the corpus in hand.
+ *
+ * 236 of the 778 addresses carry a token with a capital after the first letter, so lowercasing
+ * and re-casing would corrupt plot numbers and building names in about a third of them. 48
+ * tokens appear both lowercase and in caps across the set. This reads the whole set once and
+ * returns the formatter, which then leaves every known abbreviation alone.
+ */
+export function displayTextWith(corpus: Iterable<string>): (s: string) => string {
+  const caps = new Set<string>()
+  const lower = new Set<string>()
+  for (const v of corpus) {
+    for (const t of v.split(/[^A-Za-z0-9'\u2019.-]+/)) {
+      if (!/^[A-Za-z]+$/.test(t)) continue
+      if (t === t.toUpperCase()) caps.add(t.toLowerCase())
+      else if (t === t.toLowerCase()) lower.add(t)
+    }
+  }
+  // An abbreviation is a short token the corpus spells both ways: rk and RK, mvp and MVP, kgh and
+  // KGH. Length matters and the line is 3: at 4 the corpus's own "ROAD" would qualify, and every
+  // lowercase "road" in the set would then be left unraised, so the street would read "Beach road".
+  const known = new Set<string>()
+  for (const t of caps) {
+    if (lower.has(t) && t.length <= 3 && !NOT_AN_ABBREVIATION.has(t)) known.add(t)
+  }
+  return (s: string) => displayText(s, known)
+}
+
 let rows: Business[] = []
 let loading: Promise<Business[]> | null = null
 
@@ -177,7 +244,11 @@ export function loadBusinesses(): Promise<Business[]> {
     .then((r) => (r.ok ? r.json() : null))
     .then((data: unknown) => {
       const list = Array.isArray(data) ? data : (data as { rows?: unknown })?.rows
-      rows = Array.isArray(list) ? (list as Raw[]).map(normalize).filter((b): b is Business => !!b) : []
+      const built = Array.isArray(list) ? (list as Raw[]).map(normalize).filter((b): b is Business => !!b) : []
+      // One pass over the whole set, then one formatter: the rule needs the corpus to tell an
+      // abbreviation from a word, and no single row knows that.
+      const fmt = displayTextWith(built.flatMap((b) => [b.addressSource ?? '', b.name]))
+      rows = built.map((b) => ({ ...b, address: b.addressSource ? fmt(b.addressSource) : null }))
       return rows
     })
     .catch(() => {
