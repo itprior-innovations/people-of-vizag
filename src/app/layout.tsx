@@ -23,10 +23,16 @@ const telugu = Noto_Sans_Telugu({
   variable: '--font-kannada',
 })
 
+// The build that is actually running, baked into the page at build time. build-id.txt is a
+// separate file and the CDN edge can serve the previous one, so it cannot be the authority:
+// this meta tag ships inside the same HTML as the assets it describes.
+const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? 'dev'
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
+  other: { build: BUILD_ID },
   applicationName: SITE_NAME,
   // added to the iPhone home screen, the city opens full screen without Safari's bars (Phase 6B)
   appleWebApp: { capable: true, title: 'Vizag', statusBarStyle: 'black-translucent' },
