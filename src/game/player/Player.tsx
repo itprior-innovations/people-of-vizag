@@ -32,6 +32,7 @@ const camPin =
     : null
 // QA-only look direction on load: &yaw=deg&pitch=deg. Pointer lock never engages for a
 // synthetic mouse move, so a tester who needs to face a chosen thing has no other way in.
+const qaAutoWalk = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autowalk') === '1'
 const qaLook =
   typeof window !== 'undefined'
     ? (() => {
@@ -276,6 +277,10 @@ export function Player() {
     } else if (stage !== 'walk' && route.path.length) route.path = []
     if (stage === 'found' && stageT > 2.2) game.stopTracking()
 
+    // QA-only auto-walk: &autowalk=1 makes the player walk straight ahead every frame.
+    // It exercises the real movement and collision code without the pointer lock, which a
+    // synthetic browser never gets. Geometry evidence only, never evidence that input works.
+    if (qaAutoWalk && play && !ride.mounted) v.wish.set(-Math.sin(look.yaw), 0, -Math.cos(look.yaw))
     const moving = v.wish.lengthSq() > 0
     // --- dev refusal trace: which test, if any, took the movement away ------
     const preX = s.pos.x

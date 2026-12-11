@@ -97,7 +97,8 @@ export function HUD() {
         </div>
       </div>
 
-      {!locked && !talking && (
+      {/* on RK Beach the mission card carries this line, so it cannot be covered by a button */}
+      {!locked && !talking && district !== 'rkbeach' && (
         <div className="hud-hint slant">
           <span className="unslant">CLICK TO LOOK AROUND</span>
         </div>

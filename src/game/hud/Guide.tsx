@@ -16,6 +16,7 @@ export function Guide() {
 
 function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict>['guide']> }) {
   const tracking = useGame((s) => !!s.trackId)
+  const locked = useGame((s) => s.pointerLocked)
   const busy = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen || s.statusOpen || s.portalOpen || !!s.travel)
   const [step, setStep] = useState(0)
   const progress = useRef<WalkProgress>({ next: 0, needsExit: false })
@@ -60,6 +61,7 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
         <div className="beach-walk-kicker">RK Beach Walk <span>{step + 1}/{stops.length}</span></div>
         <strong aria-live="polite">{stop.title}</strong>
         <div className="beach-walk-hint"><span>{stop.hint}</span><span aria-hidden="true">|</span><span ref={dist} /></div>
+        {!locked && <div className="beach-walk-look">Click to look around</div>}
       </div>
     </aside>
   )
