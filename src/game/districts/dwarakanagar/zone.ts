@@ -1,5 +1,6 @@
 import raw from './zone.json'
 import type { V2 } from '../rkbeach/osm'
+import type { SignSpec } from '../../textures'
 
 // The Dwaraka Nagar / Diamond Park / RTC Complex zone, block by block.
 //
@@ -18,6 +19,21 @@ import type { V2 } from '../rkbeach/osm'
 export type ZonePoi = { n: string; k: string; x: number; z: number; te?: string }
 export type ZoneLevels = { x: number; z: number; l: number | null; h: number | null }
 
+/** An authored sign face: a real board on a real building, text drawn as text, never a photograph. */
+export type ZoneBoard = {
+  x: number
+  y: number
+  z: number
+  rot: number
+  w: number
+  h: number
+  spec: SignSpec
+  frame?: string
+}
+
+/** A bus shelter: posts, a roof slab and the slat panel that carries the bay's name. */
+export type ZoneShelter = { x: number; z: number; rot: number; w: number; d: number; h: number }
+
 export type Zone = {
   name: string
   /** [minX, maxX, minZ, maxZ] in district metres. */
@@ -32,12 +48,21 @@ export type Zone = {
   gate: { x: number; z: number; face: number }
   /** APSRTC Dwaraka Bus Station / RTC Complex apron [minX, maxX, minZ, maxZ]. */
   terminal: [number, number, number, number]
+  /** Which district-specific detail pass builds this zone's blocks. Absent: the generic world only. */
+  detail?: 'dwaraka'
+  /** Authored boards: the lettering a place is actually known by, drawn as text on real geometry. */
+  boards?: ZoneBoard[]
+  /** A bus shelter with its slat panel, when the zone has one. */
+  shelter?: ZoneShelter | null
+  /** Extra landmarks the prompt can name, beyond the ones the generic world infers. */
+  extraLandmarks?: { x: number; z: number; r: number; label: string }[]
 }
 
 const base = raw as unknown as Omit<Zone, 'spawn' | 'gate' | 'terminal'>
 
 export const DWARAKA_ZONE: Zone = {
   ...base,
+  detail: 'dwaraka',
   spawn: { x: -117.2, z: 303.6, face: -0.068 },
   gate: { x: -122.6, z: 300.5, face: Math.PI / 2 },
   terminal: [168, 352, 588, 664],

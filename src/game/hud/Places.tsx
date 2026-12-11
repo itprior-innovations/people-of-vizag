@@ -7,6 +7,7 @@ import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { look } from '../player/input'
 import { player } from '../people/bodies'
+import { getDistrict } from '../districts/active'
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
@@ -29,70 +30,91 @@ export function Places() {
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
   if (!list?.length) return null
+  // One list, resolvable rows first. The dock's count is this list's length, so the number on the
+  // button and the number of rows can never disagree.
+  const marks = getDistrict(district).landmarks
+  type Row = { n: string; c?: string; biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]; lm?: { x: number; z: number } }
+  const rows: Row[] = []
+  for (const p of list) {
+    const biz = businesses().find((b) => b.name.trim().toLowerCase() === p.n.trim().toLowerCase())
+    rows.push({ n: p.n, c: p.c, biz })
+  }
+  for (const n of lm) {
+    const at = marks.find((m) => m.label.trim().toLowerCase() === n.trim().toLowerCase())
+    rows.push({ n, lm: at ? { x: at.x, z: at.z } : undefined })
+  }
+  rows.sort((a, b) => Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm))
   return (
     <div className="places-dock">
       <button className="slant hud-find" onClick={() => setOpen(!open)}>
-        <span className="unslant"><span className="keycap">P</span> PLACES HERE ({list.length + lm.length})</span>
+        <span className="unslant"><span className="keycap">P</span> PLACES HERE ({rows.length})</span>
       </button>
       {open && (
         <div className="panel" style={{ marginBottom: 6, maxHeight: 'min(260px, calc(100vh - 300px))', overflowY: 'auto' }}>
           <div style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
-
-            {list.map((p) => {
-              // A row is only a button when it can actually take you somewhere. The researched
-              // names have no coordinates, so most of them cannot: a list that looks selectable
-              // and does nothing is worse than a list that says which rows are places you can
-              // walk to.
-              const row = businesses().find((b) => b.name.trim().toLowerCase() === p.n.trim().toLowerCase())
-              if (!row) {
-                // Every row answers. A researched name with no coordinates opens its own card, which
-                // says it is not on the map yet and offers no walk. The list carries a quiet marker
-                // so nobody expects to walk to one of these before they tap it.
+            {rows.map((row) => {
+              // Every row answers. A shop on the built street walks you to it and opens its card; a
+              // landmark the district already places walks you to it; a researched name with no
+              // coordinates opens a card that says so. Rows you can reach come first, and the dock's
+              // count is this list, so the number on the button always matches the rows on screen.
+              if (row.biz) {
+                const biz = row.biz
                 return (
                   <button
-                    key={p.n}
-                    className="places-row places-row--unplaced"
+                    key={row.n}
+                    className="places-row"
                     onClick={() => {
-                      useGame.getState().openBusiness({ sign: p.n, category: p.c ?? 'Place', unplaced: true })
+                      if (player.pos) {
+                        const px = biz.x + 8
+                        const pz = biz.z
+                        player.pos.set(px, 0, pz)
+                        look.yaw = Math.atan2(-(biz.x - px), -(biz.z - pz))
+                        look.pitch = 0.04
+                      }
+                      useGame.getState().openBusiness({ id: biz.id })
                       setOpen(false)
                     }}
                   >
-                    {p.n}
-                    <span className="places-tag">not on the map</span>
+                    {row.n}
+                  </button>
+                )
+              }
+              if (row.lm) {
+                const at = row.lm
+                return (
+                  <button
+                    key={row.n}
+                    className="places-row"
+                    onClick={() => {
+                      if (player.pos) {
+                        const px = at.x + 6
+                        const pz = at.z + 6
+                        player.pos.set(px, 0, pz)
+                        look.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
+                        look.pitch = 0.04
+                      }
+                      useGame.getState().setLandmark(row.n)
+                      setOpen(false)
+                    }}
+                  >
+                    {row.n}
                   </button>
                 )
               }
               return (
                 <button
-                  key={p.n}
-                  className="places-row"
+                  key={row.n}
+                  className="places-row places-row--unplaced"
                   onClick={() => {
-                    // Stand eight metres off the shop facing it, the same stand-off the QA goto uses,
-                    // then open the card the prompt would open. The camera follows the body, so the
-                    // player arrives looking at the shop rather than at wherever they were.
-                    if (player.pos) {
-                      const px = row.x + 8
-                      const pz = row.z
-                      player.pos.set(px, 0, pz)
-                      look.yaw = Math.atan2(-(row.x - px), -(row.z - pz))
-                      look.pitch = 0.04
-                    }
-                    useGame.getState().openBusiness({ id: row.id })
+                    useGame.getState().openBusiness({ sign: row.n, category: row.c ?? 'Place', unplaced: true })
                     setOpen(false)
                   }}
                 >
-                  {p.n}
+                  {row.n}
+                  <span className="places-tag">not on the map</span>
                 </button>
               )
             })}
-            {lm.length > 0 && (
-              <>
-                <div style={{ opacity: 0.7, margin: '10px 0 6px' }}>On the ground here</div>
-                {lm.map((n) => (
-                  <div key={n} style={{ opacity: 0.9 }}>{n}</div>
-                ))}
-              </>
-            )}
           </div>
         </div>
       )}

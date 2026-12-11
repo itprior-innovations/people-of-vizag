@@ -525,7 +525,12 @@ export function Player() {
       const dist = room < 1.8 ? Math.max(0.3, room) : Math.min(want, room)
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
       v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
-      s.camPos.lerp(v.goal, 1 - Math.exp(-rate * dt))
+      // A jump of more than a few metres in one frame is a teleport, not a step: a places row or a
+      // scripted goto moves the body and the camera has to arrive with it. Lerping from the old
+      // spot leaves the view behind, and if a card opens on the same frame the camera stops
+      // updating before it ever catches up.
+      if (s.camPos.distanceTo(v.goal) > 12) s.camPos.copy(v.goal)
+      else s.camPos.lerp(v.goal, 1 - Math.exp(-rate * dt))
       // A lerp can still finish inside a solid (a wall behind the head, the submarine hull
       // beside it). Walk the camera back toward the head until it is out in the open, so the
       // near plane never slices through geometry and shows a hard edge across the frame.
