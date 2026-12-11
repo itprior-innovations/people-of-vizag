@@ -1063,8 +1063,11 @@ function OsmGround() {
           // is the checkerboard the landing showed. They fade out with distance; a slow swell does
           // not, so the sea keeps its shape far away without the grid.
           float nearFade = 1.0 - smoothstep(18.0, 220.0, camD);
-          wv += sin(dot(vW.xz, vec2(0.93, 0.37)) * 0.31 + uT * 0.8) * 0.55;
-          wv += sin(dot(vW.xz, vec2(-0.41, 0.91)) * 0.53 + uT * 1.1) * 0.4;
+          // the two mid-frequency terms fade with distance as well: at 300 m their period is a few
+          // pixels and they beat against each other into a regular lattice, which read as a moire
+          // grid across the bay. The swell below carries the surface out there instead.
+          wv += sin(dot(vW.xz, vec2(0.93, 0.37)) * 0.31 + uT * 0.8) * 0.55 * mix(0.18, 1.0, nearFade);
+          wv += sin(dot(vW.xz, vec2(-0.41, 0.91)) * 0.53 + uT * 1.1) * 0.4 * mix(0.18, 1.0, nearFade);
           wv += sin(dot(vW.xz, vec2(0.71, -0.71)) * 1.1 + uT * 1.7) * 0.28 * mix(0.35, 1.0, nearFade);
           wv += sin(dot(vW.xz, vec2(0.2, 0.98)) * 2.3 + uT * 2.4) * 0.16 * nearFade;
           wv += sin(dot(vW.xz, vec2(0.6, 0.8)) * 3.7 + uT * 3.1) * 0.08 * nearFade;
@@ -1075,7 +1078,11 @@ function OsmGround() {
           diffuseColor.rgb = mix(diffuseColor.rgb * 0.82, diffuseColor.rgb * 1.22 + vec3(0.02, 0.06, 0.06), smoothstep(-0.9, 1.2, wv));
           float sp = pow(max(wv - 0.55, 0.0), 2.0) * (1.0 - far * 0.7);
           diffuseColor.rgb += vec3(0.9, 0.95, 1.0) * sp * 0.55;
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.78, 0.86), far * 0.35);`,
+          // shore to horizon: the water deepens with distance instead of washing to one flat tone,
+          // and the band just off the sand stays lighter, which is where the shallows are.
+          float deep = smoothstep(0.0, 1.0, far);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.78, 0.86), (1.0 - deep) * 0.22);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.40, 0.53), deep * 0.85);`,
         )
     }
     // The promenade sits on the seaward edge of the footpath, in metres from the road centre, and rides
