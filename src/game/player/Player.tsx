@@ -94,6 +94,7 @@ function contactsAt(x: number, z: number, r: number, y = 0) {
 export function Player() {
   const root = useRef<THREE.Group>(null!)
   const avatarHide = useRef<THREE.Group>(null)
+  const avatarFade = useRef(1)
   const blob = useRef<THREE.Mesh>(null)
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const scene = useThree((s) => s.scene)
@@ -506,7 +507,15 @@ export function Player() {
       for (let k = 0; k < 12 && insideSolid(s.camPos.x, s.camPos.y, s.camPos.z); k++) {
         s.camPos.lerp(v.head, 0.18)
       }
-      if (avatarHide.current) avatarHide.current.visible = !ride.mounted && s.camPos.distanceTo(v.head) > 1.4
+      // Framing, not distance: a third-person camera that cannot get behind the player becomes
+      // first-person instead of showing the back of his head. The avatar fades out over the last
+      // metre of pull-in, and a ghost is drawn only as the marker at his feet.
+      const camGap = s.camPos.distanceTo(v.head)
+      const near = THREE.MathUtils.smoothstep(camGap, 1.1, 2.4)
+      avatarFade.current = near
+      if (avatarHide.current) {
+        avatarHide.current.visible = !ride.mounted && characterId !== 'invisible' && near > 0.02
+      }
       s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
       camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 60 : 56, 4, dt)
       camera.updateProjectionMatrix()
@@ -515,7 +524,8 @@ export function Player() {
       blob.current.position.set(s.pos.x, s.pos.y + 0.03, s.pos.z)
       blob.current.visible = !ride.mounted
       // a ghost does not cast a solid shadow: the blob fades with the same state the body does
-      ;(blob.current.material as THREE.MeshBasicMaterial).opacity = characterId === 'invisible' ? 0.1 : 0.34
+      // A ghost is a marker on the ground at his feet, not a silhouette at eye height.
+      ;(blob.current.material as THREE.MeshBasicMaterial).opacity = characterId === 'invisible' ? 0.5 : 0.34 * avatarFade.current
     }
     camera.position.copy(s.camPos)
     camera.lookAt(s.lookAt)
