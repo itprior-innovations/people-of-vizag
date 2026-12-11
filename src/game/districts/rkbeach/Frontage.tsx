@@ -101,32 +101,125 @@ function TileRoof({ p }: { p: FrontagePlot }) {
   )
 }
 
+/**
+ * One floor of the street face, built with depth rather than painted: a spandrel band standing
+ * 60 mm proud of the wall, a head band above the opening, piers between the bays, and the pane
+ * set back inside the reveal the piers and bands form. The wall behind is pulled back by `R`, so
+ * a window is a hole with a shadowed reveal, not a dark rectangle lying on a flat wall.
+ */
+function FloorFace({ p, yb, bays, pitch, winW, winH, sillH, R, doorBay }: {
+  p: FrontagePlot
+  yb: number
+  bays: number
+  pitch: number
+  winW: number
+  winH: number
+  sillH: number
+  R: number
+  /** ground floor only: the bay that carries the door instead of a window, or -1 */
+  doorBay: number
+}) {
+  const zf = p.d / 2
+  const sillY = yb + sillH
+  const headY = sillY + winH
+  const pw = Math.max(0.45, Math.min(1.5, pitch - winW))
+  const out: ReactElement[] = []
+  // spandrel below the sills, standing proud of the face: the horizontal line the eye reads first
+  out.push(<Box key="sp" s={[p.w, sillH, R + 0.06]} p={[0, yb + sillH / 2, zf - R / 2 + 0.03]} c={p.trim} grade={false} />)
+  // head band from the window head up to the next floor line
+  const headH = FH - sillH - winH
+  if (headH > 0.1) out.push(<Box key="hd" s={[p.w, headH, R]} p={[0, headY + headH / 2, zf - R / 2]} c={p.wall} grade={false} />)
+  for (let i = 0; i <= bays; i++) {
+    const xc = Math.max(-p.w / 2 + pw / 2, Math.min(p.w / 2 - pw / 2, -p.w / 2 + i * pitch))
+    out.push(<Box key={`p${i}`} s={[pw, winH, R]} p={[xc, sillY + winH / 2, zf - R / 2]} c={p.wall} grade={false} shadow={false} />)
+  }
+  for (let i = 0; i < bays; i++) {
+    const bx = -p.w / 2 + (i + 0.5) * pitch
+    const z = zf - R + 0.04
+    if (i === doorBay) {
+      const dw = Math.min(winW, 1.15)
+      out.push(<Box key={`d${i}`} s={[dw, 2.15, 0.08]} p={[bx, yb + 1.08, z]} c={'#4A2E1E'} rough={0.7} grade={false} shadow={false} />)
+      out.push(<Box key={`df${i}`} s={[dw + 0.22, 2.32, R - 0.02]} p={[bx, yb + 1.16, zf - R / 2 - 0.01]} c={p.trim} grade={false} shadow={false} />)
+      out.push(<Box key={`d${i}g`} s={[dw, 2.15, 0.05]} p={[bx, yb + 1.08, zf - R / 2 + 0.01]} c={C.INTERIOR} grade={false} shadow={false} />)
+    } else {
+      out.push(<Box key={`g${i}`} s={[winW, winH, 0.05]} p={[bx, sillY + winH / 2, z]} material={glassMat()} shadow={false} />)
+      // frame: a sill that drips and a lintel that shades, both proud of the reveal
+      out.push(<Box key={`s${i}`} s={[winW + 0.3, 0.09, 0.26]} p={[bx, sillY - 0.02, zf - R / 2 + 0.1]} c={p.trim} grade={false} shadow={false} />)
+      if (p.trim !== p.wall) out.push(<Box key={`l${i}`} s={[winW + 0.24, 0.1, 0.2]} p={[bx, headY + 0.02, zf - R / 2 + 0.07]} c={p.trim} grade={false} shadow={false} />)
+    }
+  }
+  return <>{out}</>
+}
+
 /** One block of the row. */
 function Plot({ p }: { p: FrontagePlot }) {
   const H = p.floors * FH
   const y0 = p.stilt ? FH : 0
-  const bays = Math.max(1, Math.round(p.w / (p.plain ? 6 : 4)))
-  const win: ReactElement[] = []
-  for (let f = 1; f < p.floors; f++) {
+  const r = rng(p.seed)
+  // per-plot proportions: no two blocks on this row share a bay rhythm, a sill line or a parapet
+  const bays = Math.max(1, Math.min(5, Math.round(p.w / (p.plain ? 5.6 : 3.4 + r() * 1.3))))
+  const pitch = p.w / bays
+  const winW = Math.max(0.85, Math.min(2.0, pitch - (1.05 + r() * 0.45)))
+  const winH = 1.25 + r() * 0.42
+  const sillH = 0.84 + r() * 0.32
+  const R = 0.17 + r() * 0.15 // how far the pane sits back inside its reveal
+  const ph = 0.7 + r() * 0.48 // parapet height
+  const doorBay = Math.floor(r() * bays)
+  const face: ReactElement[] = []
+  for (let f = p.stilt ? 1 : 0; f < p.floors; f++) {
+    const ground = f === 0
+    if (ground && p.shop) continue // the shopfront owns the ground floor
+    face.push(<FloorFace key={`f${f}`} p={p} yb={f * FH} bays={bays} pitch={pitch} winW={winW} winH={winH} sillH={sillH} R={R} doorBay={ground ? doorBay : -1} />)
+  }
+  // balconies where the plot carries them: a slab and a solid parapet, in front of the face
+  const bal: ReactElement[] = []
+  if (p.balconies !== 'none' && p.floors > 1) {
+    for (let f = 1; f < p.floors; f++) {
+      if (p.balconies === 'alt' && f % 2 === 0) continue
+      for (let i = 0; i < bays; i++) {
+        if (bays > 2 && i % 2 === 1) continue
+        const bx = -p.w / 2 + (i + 0.5) * pitch
+        const bw = Math.min(pitch - 0.6, 2.7)
+        bal.push(<Box key={`bs${f}-${i}`} s={[bw, 0.14, 1.05]} p={[bx, f * FH + 0.07, p.d / 2 + 0.5]} c={p.trim} grade={false} />)
+        bal.push(<Box key={`bp${f}-${i}`} s={[bw, 0.8, 0.09]} p={[bx, f * FH + 0.54, p.d / 2 + 1.0]} c={p.wall} grade={false} />)
+        bal.push(<Box key={`bt${f}-${i}`} s={[bw + 0.06, 0.07, 0.15]} p={[bx, f * FH + 0.97, p.d / 2 + 1.0]} c={p.trim} grade={false} shadow={false} />)
+      }
+    }
+  }
+  // ground floor without a shop: plinth, door step, and some bays shuttered or boarded
+  const gnd: ReactElement[] = []
+  if (!p.shop && !p.stilt) {
+    gnd.push(<Box key="pl" s={[p.w + 0.1, 0.3, R + 0.14]} p={[0, 0.15, p.d / 2 - R / 2 + 0.07]} c={C.CONCRETE_AGED} grade={false} />)
+    const dx = -p.w / 2 + (doorBay + 0.5) * pitch
+    gnd.push(<Box key="st" s={[1.5, 0.15, 0.75]} p={[dx, 0.075, p.d / 2 + 0.34]} c={C.CONCRETE_AGED} grade={false} />)
     for (let i = 0; i < bays; i++) {
-      const bx = -p.w / 2 + ((i + 0.5) * p.w) / bays
-      win.push(<Box key={`g${f}-${i}`} s={[1.25, 1.45, 0.1]} p={[bx, f * FH + 1.7, p.d / 2 + 0.02]} material={glassMat()} shadow={false} />)
-      win.push(<Box key={`s${f}-${i}`} s={[1.65, 0.1, 0.34]} p={[bx, f * FH + 0.92, p.d / 2 + 0.14]} c={p.trim} grade={false} shadow={false} />)
+      if (i === doorBay) continue
+      const bx = -p.w / 2 + (i + 0.5) * pitch
+      const k = r()
+      if (k < 0.34) gnd.push(<Shutter key={`sh${i}`} p={[bx, 1.42, p.d / 2 - R + 0.05]} w={winW + 0.1} h={2.6} />)
+      else if (k < 0.48) {
+        for (let b = 0; b < 3; b++)
+          gnd.push(<Box key={`bd${i}-${b}`} s={[winW + 0.14, 0.3, 0.05]} p={[bx, 0.55 + b * 0.34, p.d / 2 - R + 0.05]} c={b % 2 ? C.WOOD : '#4A2E1E'} rough={0.85} grade={false} shadow={false} />)
+      }
     }
   }
   return (
     <group position={[p.x, BASE, p.z]} rotation={[0, p.rot, 0]}>
-      {/* the block itself, floor bands and parapet */}
-      <Box s={[p.w, H - y0, p.d]} p={[0, y0 + (H - y0) / 2, 0]} c={p.wall} />
+      {/* the block itself, pulled back behind the face, floor bands and parapet */}
+      <Box s={[p.w, H - y0, p.d - R]} p={[0, y0 + (H - y0) / 2, -R / 2]} c={p.wall} />
       {Array.from({ length: p.floors - 1 }, (_, f) => (
         <Box key={f} s={[p.w + 0.24, 0.22, p.d + 0.24]} p={[0, (f + 1) * FH, 0]} c={p.trim} grade={false} />
       ))}
-      {win}
+      {face}
+      {bal}
+      {gnd}
       {/* parapet + roof clutter */}
-      <Box s={[p.w, 0.9, 0.22]} p={[0, H + 0.45, p.d / 2 - 0.11]} c={p.wall} grade={false} />
-      <Box s={[p.w, 0.9, 0.22]} p={[0, H + 0.45, -p.d / 2 + 0.11]} c={p.wall} grade={false} />
-      <Box s={[0.22, 0.9, p.d - 0.44]} p={[p.w / 2 - 0.11, H + 0.45, 0]} c={p.wall} grade={false} />
-      <Box s={[0.22, 0.9, p.d - 0.44]} p={[-p.w / 2 + 0.11, H + 0.45, 0]} c={p.wall} grade={false} />
+      <Box s={[p.w, ph, 0.24]} p={[0, H + ph / 2, p.d / 2 - 0.12]} c={p.wall} grade={false} />
+      <Box s={[p.w, ph, 0.24]} p={[0, H + ph / 2, -p.d / 2 + 0.12]} c={p.wall} grade={false} />
+      <Box s={[0.24, ph, p.d - 0.48]} p={[p.w / 2 - 0.12, H + ph / 2, 0]} c={p.wall} grade={false} />
+      <Box s={[0.24, ph, p.d - 0.48]} p={[-p.w / 2 + 0.12, H + ph / 2, 0]} c={p.wall} grade={false} />
+      <Box s={[p.w + 0.12, 0.1, 0.34]} p={[0, H + ph + 0.05, p.d / 2 - 0.12]} c={p.trim} grade={false} shadow={false} />
+      <Box s={[p.w + 0.12, 0.1, 0.34]} p={[0, H + ph + 0.05, -p.d / 2 + 0.12]} c={p.trim} grade={false} shadow={false} />
       {Array.from({ length: p.tanks }, (_, i) => (
         <Box key={`t${i}`} s={[1.1, 1.1, 1.1]} p={[p.w / 2 - 1.6 - i * 1.9, H + 0.55, -p.d / 2 + 1.6]} c={C.TANK} rough={0.7} />
       ))}
