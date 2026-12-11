@@ -421,6 +421,9 @@ export function tapAt(cx: number, cy: number): TapHit | null {
   }
 
   if (!hitPlot) {
+    if (typeof window !== 'undefined') {
+      ;(window as unknown as { __tapLast?: unknown }).__tapLast = { plots: plots.length, rows: rows.length, hitPlot: null, cam: [Math.round(origin.x), Math.round(origin.z)] }
+    }
     // Shopfronts load on idle. Until they do, answer only for a business the finger is almost
     // exactly on, and never for one above the tap: a panel over empty sky is worse than no panel.
     if (plots.length) return null
@@ -451,6 +454,20 @@ export function tapAt(cx: number, cy: number): TapHit | null {
   // Coffee Day glazing opens Cafe Coffee Day and not the mobile repair shop next to it.
   const hitX = origin.x + dir.x * hitT
   const hitZ = origin.z + dir.z * hitT
+  // QA: what the last tap actually resolved, so a wrong card can be read off a console line
+  // instead of argued about from a screenshot. Same spirit as __biz.tap.
+  if (typeof window !== 'undefined') {
+    ;(window as unknown as { __tapLast?: unknown }).__tapLast = {
+      plots: plots.length,
+      rows: rows.length,
+      hitPlot: hitPlot.name,
+      hitPlotAt: [Math.round(hitPlot.x), Math.round(hitPlot.z)],
+      hitPoint: [Math.round(hitX), Math.round(hitZ)],
+      t: Math.round(hitT * 10) / 10,
+      cam: [Math.round(origin.x), Math.round(origin.y), Math.round(origin.z)],
+      dir: [Math.round(dir.x * 100) / 100, Math.round(dir.y * 100) / 100, Math.round(dir.z * 100) / 100],
+    }
+  }
   const board = hitPlot.name.trim().toLowerCase()
   let best: Business | null = null
   let bestScore = Infinity
