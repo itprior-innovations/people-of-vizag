@@ -119,6 +119,20 @@ def dist_to_coast(x, z):
 
 
 # --- merge POIs onto footprints and assign heights ---
+# Which name a footprint gets when several POIs stand on it. Taking the first one in OSM
+# order is arbitrary and it drops the name that matters: a mall's cinema lost to a kiosk
+# on the same footprint. Significance first (named beats unnamed, a destination beats a
+# shop type), then the biggest kind, then the nearest to the footprint centre.
+BIG = ('mall', 'cinema', 'department_store', 'hospital', 'hotel', 'resort', 'supermarket', 'marketplace', 'college', 'university', 'station', 'bus_station')
+MID = ('restaurant', 'cafe', 'bank', 'pharmacy', 'clothing', 'electronics', 'furniture', 'jewellery', 'bakery', 'fast_food', 'food_court')
+
+
+def poi_rank(q, cx, cz):
+    k = q['k'] or ''
+    tier = 0 if k in BIG else (1 if k in MID else (3 if k in ('kiosk', 'vending_machine', 'atm') else 2))
+    return (0 if q['n'] else 1, tier, round(math.hypot(q['x'] - cx, q['z'] - cz), 1))
+
+
 named = 0
 for b in blds:
     xs = [q[0] for q in b['p']]
@@ -127,8 +141,8 @@ for b in blds:
     inside = [q for q in pois if in_poly(q['x'], q['z'], b['p'])]
     if not inside:
         inside = [q for q in pois if abs(q['x'] - cx) < 9 and abs(q['z'] - cz) < 9]
-        inside.sort(key=lambda q: math.hypot(q['x'] - cx, q['z'] - cz))
         inside = inside[:1]
+    inside.sort(key=lambda q: poi_rank(q, cx, cz))
     if inside and not b['n']:
         b['n'] = inside[0]['n']
         named += 1
