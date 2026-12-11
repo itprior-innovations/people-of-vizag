@@ -7467,4 +7467,4 @@ html.touch .pause-row--primary:focus-visible {
 .vz-notice h2{margin:0 0 10px;font-family:var(--font-display),sans-serif;font-style:italic;font-size:20px}
 .vz-notice p{margin:0;font-size:15px;line-height:1.35;opacity:.85}
 .vz-notice .vz-x{cursor:pointer;pointer-events:auto;float:right;margin:-6px -6px 0 10px;width:34px;height:34px;border:1px solid #4a5d6e;border-radius:10px;background:none;color:#fff;font-size:17px}
-.hud-weather--fps{opacity:.55;font-size:11px;letter-spacing:.14em;margin-top:2px}
+.hud-fps{position:fixed;right:14px;bottom:36px;z-index:70;font-family:var(--font-display),sans-serif;font-weight:800;font-size:11px;letter-spacing:.14em;color:#fff6e5;opacity:.6;pointer-events:none;text-shadow:0 2px 0 rgba(12,14,22,.6)}

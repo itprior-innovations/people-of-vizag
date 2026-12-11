@@ -131,8 +131,6 @@ function Fps() {
     return () => cancelAnimationFrame(raf)
   }, [])
   return (
-    <div className="slant hud-weather hud-weather--fps" title="Frames per second, measured live">
-      <span className="unslant">{fps} FPS</span>
-    </div>
+    <div className="hud-fps" title="Frames per second, measured live">{fps} FPS</div>
   )
 }
