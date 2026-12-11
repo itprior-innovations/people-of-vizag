@@ -191,6 +191,14 @@ html.standalone .game-root {
   gap: 8px;
 }
 
+/* The pause button is a fixed 46x42 box in the top-right corner. Anything else living in that
+   corner has to clear it whenever the button is on screen, not only when the touch class is
+   set: at 1280 the button clipped FIND SOMEONE to "FIND SOMEO", because only .touch carried
+   the 68px offset. Keyed on the button existing, so it holds at any width. */
+body:has(.touch-pause) .hud-status {
+  right: calc(env(safe-area-inset-right, 0px) + 68px);
+}
+
 @keyframes pulse {
   50% {
     box-shadow: 0 0 0 6px rgba(61, 220, 132, 0);
@@ -7666,8 +7674,11 @@ html.touch .pause-row--primary:focus-visible {
     /* the pill is taller than a band row on a phone, so give its row the difference: at 80px the
        BECOME VISIBLE pill overlapped the PLACES HERE pill by 2px */
     bottom: calc(var(--band-base) + var(--band-gap) + var(--band-row) * 2 + 6px);
-    justify-content: flex-start;
-    padding: 0 0 0 var(--band-gap);
+    /* ...and keep it on the right, opposite the places dock, because the minimap owns the
+       bottom-left corner (a 128px radar plus its credit line). Moving the pill left to dodge
+       PLACES HERE put it straight on the radar. */
+    justify-content: flex-end;
+    padding: 0 var(--band-gap) 0 0;
   }
   .vz-pill {
     font-size: 12px;
