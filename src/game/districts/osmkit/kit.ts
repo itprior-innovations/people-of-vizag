@@ -156,6 +156,21 @@ export function wallPlaster(m: THREE.MeshStandardMaterial) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
       .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 g = texture2D(uTex, vec2(vW.x + vW.z, vW.y) / 4.0).rgb;\n diffuseColor.rgb *= mix(vec3(1.0), g * 1.35, 0.4);
  float gf = 1.0 - smoothstep(2.9, 3.5, vW.y);
+ // Upper floors: without these a facade is a blank slab above the shop band, which is what
+ // makes a block read as unbuilt geometry from the air and at walking distance. Bays are
+ // 3 m wide, floors 3.2 m, and the opening pattern comes from the building's own position so
+ // two neighbours never share a rhythm.
+ float upper = smoothstep(3.6, 4.0, vW.y);
+ float fy = vW.y / 3.2;
+ float bx = fract((vW.x + vW.z) / 3.0);
+ float fl = fract(fy);
+ float bay = fract(sin(dot(floor(vec2((vW.x + vW.z) / 3.0, fy)), vec2(12.9898, 78.233))) * 43758.5453);
+ float win = step(0.20, bx) * step(bx, 0.74) * step(0.20, fl) * step(fl, 0.74) * step(0.18, bay);
+ vec3 glass = vec3(0.17, 0.20, 0.23) * (0.75 + 0.5 * fract(bay * 7.31));
+ diffuseColor.rgb = mix(diffuseColor.rgb, glass, win * upper * 0.92);
+ // floor band: a thin shadow line at every slab level
+ float band = smoothstep(0.0, 0.05, fl) * smoothstep(0.14, 0.05, fl);
+ diffuseColor.rgb *= mix(1.0, 0.78, (1.0 - band) * upper);
  float shop = step(0.4, fract(sin(dot(floor(vec2(vW.x + vW.z, vW.x - vW.z) / 7.0), vec2(12.9898, 78.233))) * 43758.5453));
  float sh = step(0.5, fract((vW.x + vW.z) * 1.4));
  vec3 shut = mix(vec3(0.30, 0.36, 0.42), vec3(0.55, 0.22, 0.16), step(0.5, fract(sin(floor((vW.x + vW.z) / 7.0) * 91.7) * 4375.5)));
