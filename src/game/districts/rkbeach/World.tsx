@@ -598,6 +598,32 @@ function OsmGround() {
     const PROM_H = 0.9 // derived from the lean height of the people in the 2019 photos, not a measured dimension
     const prom = beach.reduce((a, b) => (a.p[0][0] < b.p[0][0] ? a : b)).p
     const promRun = (s0: number, s1: number, d: number) => offsetLine(arcSlice(prom, s0, s1), d)
+    // The median planting is not one green ribbon: it runs in clumps of uneven length with bare soil
+    // between them, and soil breaks through the clumps themselves, so it reads as planting rather than
+    // as a strip of astroturf. Seeds are fixed, so the layout is the same on every build.
+    const medianRuns = (() => {
+      const green: THREE.BufferGeometry[] = []
+      const patch: THREE.BufferGeometry[] = []
+      beach.forEach((r, ri) => {
+        const rnd = rng(ri * 7919 + Math.round(Math.abs(r.p[0][0])))
+        let run = 0
+        for (let i = 1; i < r.p.length; i++) run += Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1])
+        let s = 3 + rnd() * 5
+        while (s + 3 < run) {
+          const len = 4 + rnd() * 6
+          const end = Math.min(run, s + len)
+          green.push(ribbon(arcSlice(r.p, s, end), MEDIAN - 0.1, 0.24))
+          const n = len > 6 ? 2 : 1
+          for (let k = 0; k < n; k++) {
+            const ps = s + (len * (k + 0.35 + rnd() * 0.3)) / n
+            const pl = 0.7 + rnd() * 0.5
+            if (ps + pl < end) patch.push(ribbon(arcSlice(r.p, ps, ps + pl), 0.7 + rnd() * 0.5, 0.26))
+          }
+          s = end + 2.5 + rnd() * 4
+        }
+      })
+      return { green, patch }
+    })()
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
@@ -610,8 +636,10 @@ function OsmGround() {
       edgeMat: texFlat('concrete_pavement_02', '#C8BFAB', 7, 2),
       kerbMat: texFlat('concrete_pavement_02', '#B9B2A0', 8, 2),
       medianCurbMat: texFlat('concrete_pavement_02', '#CFC7B6', 5, 3),
-      medianMat: flat('#6E7554', 6, 0.95),
+      // muted and dusted toward the soil: a saturated green here reads as a toy lawn
+      medianMat: flat('#6B6A54', 6, 0.95),
       medianSoilMat: flat('#8A7C63', 5),
+      medianPatchMat: flat('#857458', 8, 0.95),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
       foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
@@ -627,13 +655,8 @@ function OsmGround() {
       medianCurb: merged(beach.map((r) => ribbon(r.p, MEDIAN + 0.36, 0.15))),
       // planting broken into runs with bare soil between them, so the verge is not one green ribbon
       medianSoil: merged(beach.map((r) => ribbon(r.p, MEDIAN - 0.1, 0.225))),
-      median: merged(beach.flatMap((r) => {
-        const out: THREE.BufferGeometry[] = []
-        let run = 0
-        for (let i = 1; i < r.p.length; i++) run += Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1])
-        for (let s = 8; s + 9 < run; s += 15) out.push(ribbon(arcSlice(r.p, s, s + 9), MEDIAN - 0.1, 0.24))
-        return out
-      })),
+      median: merged(medianRuns.green),
+      medianPatch: merged(medianRuns.patch),
       foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.03), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.03)])),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
       footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
@@ -650,8 +673,11 @@ function OsmGround() {
       promConc: merged(wall(promRun(300, 600, -(EDGE + 0.22)), PROM_H, 0.45)),
       promConcTop: merged(wall(promRun(300, 600, -(EDGE + 0.26)), 0.08, 0.52, PROM_H)),
       promRock: merged(rubble(promRun(300, 600, -(EDGE + 0.7)), 2.6)),
-      promPave: merged([ribbon(promRun(600, 2200, -(EDGE + 0.85)), 1.5, 0.12)]),
-      promSlab: merged([ribbon(promRun(600, 2200, -(EDGE + 1.7)), 3.2, 0.13)]),
+      // the two bands tile from EDGE+0.10 out to EDGE+3.30 rather than overlapping: the slab used to be
+      // declared 3.2 m wide with half of it lying under the pavers, so its drawn width was a fiction.
+      // The 2019 photo of this stretch shows the pale slab wider than the paver band, about 1.4 to 1.
+      promPave: merged([ribbon(promRun(600, 2200, -(EDGE + 0.775)), 1.35, 0.12)]),
+      promSlab: merged([ribbon(promRun(600, 2200, -(EDGE + 2.375)), 1.85, 0.13)]),
       promKerb: merged(wall(promRun(600, 2200, -(EDGE + 3.42)), 0.2, 0.3)),
       promEarth: merged([ribbon(promRun(600, 2200, -(EDGE + 4.85)), 2.5, 0.1)]),
       promPanelWMat: texFlat('concrete_pavement_02', '#E4DECD', 5, 3),
@@ -722,6 +748,7 @@ function OsmGround() {
       <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
       <mesh geometry={m.medianSoil} material={m.medianSoilMat} receiveShadow />
       <mesh geometry={m.median} material={m.medianMat} receiveShadow />
+      <mesh geometry={m.medianPatch} material={m.medianPatchMat} receiveShadow />
       <mesh geometry={m.lanes} material={m.primaryMat} receiveShadow />
       <mesh geometry={m.road} material={m.roadMat} receiveShadow />
       {/* main's sea tint is kept; the single primary ribbon is not, because the two carriageway
