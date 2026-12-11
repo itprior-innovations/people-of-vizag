@@ -115,3 +115,58 @@ export function snapLand(x: number, z: number, r = 1): [number, number] {
     }
   return [x, z]
 }
+
+/**
+ * Why a point is not walkable, for a tester: the district's own blocked() answer and every box
+ * that would push the body out of it. A landmark's declared stand point turned out to be inside
+ * something, and the arrival quietly fell through to the next candidate, so the answer has to be
+ * readable from the page rather than inferred from where the body ended up.
+ */
+/**
+ * Whether anything solid stands between a viewpoint and a landmark, ignoring the landmark's own
+ * mass. The Kali Temple's declared stand point was inside a building and the arrival accepted the
+ * next candidate because the snap only had to move it six metres, so the player was sent to face a
+ * wall. A candidate is only a place to stand if the body is not moved off it and the landmark can
+ * be seen from it; this answers the second half.
+ */
+export function sightClear(x: number, z: number, tx: number, tz: number, r = 0.6): boolean {
+  const d = active.def
+  const hits = (b: { min: number[]; max: number[] }) => {
+    // A box the target stands inside is the landmark's own mass, not something in the way.
+    if (tx > b.min[0] && tx < b.max[0] && tz > b.min[2] && tz < b.max[2]) return false
+    let t0 = 0
+    let t1 = 1
+    const dx = tx - x
+    const dz = tz - z
+    const p = [-dx, dx, -dz, dz]
+    const q = [x - (b.min[0] - r), b.max[0] + r - x, z - (b.min[2] - r), b.max[2] + r - z]
+    for (let i = 0; i < 4; i++) {
+      if (Math.abs(p[i]) < 1e-9) {
+        if (q[i] < 0) return false
+      } else {
+        const t = q[i] / p[i]
+        if (p[i] < 0) {
+          if (t > t1) return false
+          if (t > t0) t0 = t
+        } else {
+          if (t < t0) return false
+          if (t < t1) t1 = t
+        }
+      }
+    }
+    return true
+  }
+  return !d.colliders.some((b) => b.max[1] >= 2.2 && hits(b))
+}
+
+if (typeof window !== 'undefined')
+  (window as unknown as { __snap?: unknown }).__snap = (x: number, z: number, r = 2) => {
+    const d = active.def
+    const hits = d.colliders
+      .filter((b) => b.min[1] < 1.6 && x > b.min[0] - r && x < b.max[0] + r && z > b.min[2] - r && z < b.max[2] + r)
+      .map((b) => ({ min: b.min.map((v) => +v.toFixed(1)), max: b.max.map((v) => +v.toFixed(1)) }))
+    return { at: [x, z], blocked: !!d.blocked?.(x, z), hits, snapped: snapLand(x, z, r).map((v) => +v.toFixed(1)) }
+  }
+if (typeof window !== 'undefined')
+  (window as unknown as { __boxes?: unknown }).__boxes = () =>
+    active.def.colliders.map((b) => ({ min: b.min.map((v) => +v.toFixed(1)), max: b.max.map((v) => +v.toFixed(1)) }))

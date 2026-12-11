@@ -7,7 +7,7 @@ import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { look } from '../player/input'
 import { player } from '../people/bodies'
-import { getDistrict, snapLand } from '../districts/active'
+import { getDistrict, sightClear, snapLand } from '../districts/active'
 import { pendingMove } from '../player/input'
 import { loadPlots, plotFacingFrom } from '../businesses'
 
@@ -166,19 +166,32 @@ export function Places() {
                         const pdz = player.pos.z - at.z
                         const pL = Math.hypot(pdx, pdz) || 1
                         cands.push([at.x + (pdx / pL) * 14, at.z + (pdz / pL) * 14])
+                        // A candidate is a place to stand only if the body is not moved off it and
+                        // the landmark can be seen from it. Six metres of slack let the loop accept
+                        // a point the snap had to lift out of a building, which is how the Kali
+                        // Temple arrival ended up facing the shopfront next door.
                         let stand: [number, number] | null = null
                         let standFrom: [number, number] | null = null
+                        let seen = false
+                        let firstFree: [number, number] | null = null
+                        let firstFreeFrom: [number, number] | null = null
                         for (const [cx, cz] of cands) {
                           const [sx, sz] = snapLand(cx, cz, 2)
-                          if (!stand) {
-                            stand = [sx, sz]
-                            standFrom = [cx, cz]
+                          if (Math.hypot(sx - cx, sz - cz) > 2) continue
+                          if (!firstFree) {
+                            firstFree = [sx, sz]
+                            firstFreeFrom = [cx, cz]
                           }
-                          if (Math.hypot(sx - cx, sz - cz) <= 6) {
+                          if (sightClear(sx, sz, at.x, at.z)) {
                             stand = [sx, sz]
                             standFrom = [cx, cz]
+                            seen = true
                             break
                           }
+                        }
+                        if (!stand && firstFree) {
+                          stand = firstFree
+                          standFrom = firstFreeFrom
                         }
                         const [px, pz] = stand ?? cands[cands.length - 1]
                         if (typeof window !== 'undefined') {
@@ -187,6 +200,7 @@ export function Places() {
                             facing: fp ? { name: fp.name, x: +fp.x.toFixed(1), z: +fp.z.toFixed(1) } : null,
                             from: standFrom ? [+standFrom[0].toFixed(1), +standFrom[1].toFixed(1)] : null,
                             snapped: [+px.toFixed(1), +pz.toFixed(1)],
+                            seen,
                             landmark: [+at.x.toFixed(1), +at.z.toFixed(1)],
                             stand: own ? [+own.x.toFixed(1), +own.z.toFixed(1)] : null,
                             // the candidate list as it stood when the loop ran: the stand is first
