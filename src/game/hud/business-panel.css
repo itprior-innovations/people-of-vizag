@@ -164,6 +164,12 @@
   font-family: var(--font-body), sans-serif;
 }
 
+/* a field the source does not have: said plainly, and quieter than a real value */
+.biz-value--none {
+  font-style: italic;
+  opacity: 0.72;
+}
+
 .biz-value--num {
   font-size: 22px;
   font-variant-numeric: tabular-nums;
