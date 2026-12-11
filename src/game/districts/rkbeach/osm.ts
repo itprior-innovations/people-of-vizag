@@ -27,7 +27,31 @@ const hash = (i: number) => {
   return ((x >>> 0) % 10007) / 10007
 }
 
-export const BUILDINGS: OsmBuilding[] = data.buildings.map((b, i) => {
+const inFootprint = (x: number, z: number, poly: V2[]) => {
+  let c = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i]
+    const [xj, zj] = poly[j]
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c
+  }
+  return c
+}
+/**
+ * Ground a mapped place of worship owns. A footprint whose middle falls inside one is dropped: the
+ * Kali Temple compound had five unnamed OSM footprints standing on it, so the landmark walked you
+ * into a shop's back wall and the temple had nowhere to stand. The landmark builds its own building
+ * on that ground (rkbeach/World.tsx) and the colliders below are built from this same list.
+ */
+const WORSHIP_GROUND = data.areas.filter((a) => a.k === 'place_of_worship' && (a.p?.length ?? 0) > 2).map((a) => a.p as V2[])
+const FOOTPRINTS = data.buildings.filter((b) => {
+  const xs = b.p.map((q) => q[0])
+  const zs = b.p.map((q) => q[1])
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2
+  const cz = (Math.min(...zs) + Math.max(...zs)) / 2
+  return !WORSHIP_GROUND.some((poly) => inFootprint(cx, cz, poly))
+})
+
+export const BUILDINGS: OsmBuilding[] = FOOTPRINTS.map((b, i) => {
   const r = hash(i)
   const inferred = !b.h && !b.l
   let h = b.h ?? (b.l ? b.l * 3.2 : 0)
