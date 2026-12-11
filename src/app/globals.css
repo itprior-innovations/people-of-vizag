@@ -1,6 +1,10 @@
 /* Game UI — design.md §10. Bold, tactile, slanted. No glassmorphism, no thin SaaS borders. */
 
 :root {
+  /* one gutter for the bottom band: every corner item keeps at least this much
+     separation from its neighbours and from the screen edge */
+  --band-gap: 12px;
+  --band-row: 34px;
   /* game cursors — see below */
   --cur-default:
     url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20transform%3D%22translate%282%202%29%22%3E%3Cpath%20d%3D%22M9.8%2010.4%20L9.8%2030.4%20L15.3%2025.6%20L19.1%2034.4%20L23.2%2032.6%20L19.4%2024.0%20L26.8%2023.6%20Z%22%20fill%3D%22rgba%2812%2C14%2C22%2C0.5%29%22%2F%3E%3Cpath%20d%3D%22M8.0%208.0%20L8.0%2028.0%20L13.5%2023.2%20L17.3%2032.0%20L21.4%2030.2%20L17.6%2021.6%20L25.0%2021.2%20Z%22%20fill%3D%22%23FFF6E5%22%20stroke%3D%22%231C1F2B%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")
@@ -206,7 +210,8 @@ html.standalone .game-root {
      at any viewport. */
   position: absolute;
   left: 30px;
-  right: 30px;
+  /* the credit keeps its own column at every width, so the strip can never reach it */
+  right: 220px;
   bottom: 26px;
   display: flex;
   flex-wrap: wrap;
@@ -7532,20 +7537,28 @@ html.touch .pause-row--primary:focus-visible {
     padding: 2px 6px;
   }
 
-  /* 5. the left column: places chip at the bottom, become-visible above it */
+  /* 5. the bottom band is a stack of rows, each one gutter apart, so an item can never
+     land on the row above it at any width */
+  .osm-credit {
+    bottom: var(--band-gap);
+    right: var(--band-gap);
+  }
   .places-dock {
-    left: 8px;
-    bottom: 26px;
+    left: var(--band-gap);
+    bottom: calc(var(--band-gap) + var(--band-row));
     max-width: calc(100vw - 120px);
+  }
+  .touch-tip {
+    bottom: calc(var(--band-gap) + var(--band-row) * 2);
   }
   .places-dock .hud-find {
     font-size: 13px;
     padding: 6px 10px;
   }
   .vz-bar {
-    bottom: 74px;
+    bottom: calc(var(--band-gap) + var(--band-row) * 2);
     justify-content: flex-start;
-    padding: 0 0 0 8px;
+    padding: 0 0 0 var(--band-gap);
   }
   .vz-pill {
     font-size: 12px;
@@ -7572,11 +7585,6 @@ html.touch .pause-row--primary:focus-visible {
 /* Below the widest layouts the key strip runs under the map credit. The credit is
    attribution and has to stay readable, so it moves up a line rather than being covered. */
 @media (max-width: 1100px) {
-  /* the credit and the frame rate keep the right corner to themselves: the key strip is not
-     allowed to reach into it, and wraps instead */
-  .hud-keys {
-    right: 220px;
-  }
   .osm-credit {
     bottom: 6px;
   }
