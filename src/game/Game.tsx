@@ -4,6 +4,7 @@ import './districts' // registers every built district (must load first)
 import * as THREE from 'three'
 import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useProgress } from '@react-three/drei'
 import { Lighting } from './scene/Lighting'
 import { daylight } from './scene/time'
 import { Clouds, SkyDome } from './scene/Sky'
@@ -30,6 +31,33 @@ function ShadowThrottle() {
   const n = useRef(0)
   useFrame(() => {
     if (n.current++ % 3 === 0) gl.shadowMap.needsUpdate = true
+  })
+  return null
+}
+/** A capture must not be taken until every layer has drawn. Timers are not a signal: a
+    frame that completes early looks finished and is wrong, which is how a promenade with
+    no paving on it got approved twice. This flips window.__sceneReady once the loading
+    manager is idle and a few frames have gone out after that. */
+function SceneReady() {
+  const { active } = useProgress()
+  const armed = useRef(false)
+  const frames = useRef(0)
+  useEffect(() => {
+    const mgr = THREE.DefaultLoadingManager
+    const prev = mgr.onLoad
+    mgr.onLoad = () => {
+      prev()
+      armed.current = true
+    }
+    return () => {
+      mgr.onLoad = prev
+    }
+  }, [])
+  useFrame(() => {
+    if (!armed.current || active) return
+    if (++frames.current < 3) return
+    ;(window as unknown as { __sceneReady?: boolean }).__sceneReady = true
+    document.documentElement.dataset.sceneReady = '1'
   })
   return null
 }
@@ -126,6 +154,7 @@ export default function Game() {
           onChange={({ fps }) => useQuality.getState().setFps(Math.round(fps))}
         />
         <Suspense fallback={null}>
+          <SceneReady />
           <SkyDome />
           {!emergency && <Clouds />}
           <Lighting />
