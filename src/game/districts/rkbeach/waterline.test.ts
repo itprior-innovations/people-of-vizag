@@ -56,3 +56,27 @@ it('the waterline never crosses an authored place', () => {
   }
   expect(hits).toEqual([])
 })
+
+/**
+ * A mission may not send a player to a place that is inside something solid. The destination
+ * is where a player is told to stand, so if it lands inside a landmark's footprint the camera
+ * will be inside that landmark too, and the frame fills with a hard near-plane cut.
+ */
+it('no mission destination is inside the submarine', () => {
+  const stops = [
+    { x: SUB.x, z: SUB.z - 12, title: 'Reach the submarine museum' },
+  ]
+  const inside = stops.filter((s) => distanceToHull(s.x, s.z) < 2)
+  expect(inside.map((s) => s.title)).toEqual([])
+})
+
+it('no mission destination is inside a waterline block', () => {
+  const stops = [{ x: SUB.x, z: SUB.z - 12, title: 'Reach the submarine museum' }]
+  const hits: string[] = []
+  for (const s of stops) {
+    for (const b of waterlineBlocks()) {
+      if (Math.abs(s.x - b.x) < BLOCK + 1 && Math.abs(s.z - b.z) < BLOCK + 1) hits.push(s.title)
+    }
+  }
+  expect(hits).toEqual([])
+})
