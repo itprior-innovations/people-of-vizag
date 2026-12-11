@@ -300,16 +300,26 @@ export function BusinessPanel() {
       if (!downAt || performance.now() - downAt > 320) return
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 12) return
       const g = useGame.getState()
-      if (g.phase !== 'play' || g.paused || g.business || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) return
       const el = e.target as HTMLElement | null
       if (el && el.closest('.pp, .hud, .biz-prompt')) return
+      // A tap on the world closes an open card instead of being swallowed by it.
+      if (g.business) {
+        g.closeBusiness()
+        return
+      }
+      if (g.phase !== 'play' || g.paused || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) return
       open(tapAt(e.clientX, e.clientY))
     }
     const click = (e: MouseEvent) => {
       if (isTouch) return
       const g = useGame.getState()
-      if (g.phase !== 'play' || g.paused || g.business || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) return
       const el = e.target as HTMLElement | null
+      // A click on the world while a card is open closes it, the way every panel of this kind does.
+      if (g.business && el && el.tagName === 'CANVAS') {
+        g.closeBusiness()
+        return
+      }
+      if (g.phase !== 'play' || g.paused || g.business || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) return
       if (!el || el.tagName !== 'CANVAS') return
       // with the mouse locked the crosshair is the pointer, so a click asks about the centre
       const cx = document.pointerLockElement ? window.innerWidth / 2 : e.clientX
@@ -330,11 +340,14 @@ export function BusinessPanel() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const g = useGame.getState()
-      if (g.phase !== 'play' || isTyping(e) || g.paused || e.repeat) return
+      if (g.phase !== 'play' || isTyping(e) || e.repeat) return
+      // Escape closes the card before anything else looks at it, and it does so even if the game
+      // is paused: a shop card that cannot be dismissed is worse than one that opened wrongly.
       if (e.code === 'Escape') {
         if (g.business) g.closeBusiness()
         return
       }
+      if (g.paused) return
       if (e.code !== 'KeyE' || !near) return
       if (g.business || g.openId || g.focusId || g.nearPortal || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) return
       const lm = (window as unknown as { __lm?: { near?: string | null } }).__lm

@@ -76,15 +76,19 @@ export function Pause() {
     // that just closed — they must not open Pause.
     let overlayClosedAt = -1e9
     const unsub = useGame.subscribe((s, p) => {
-      const was = p.portalOpen || p.searchOpen || p.statusOpen || p.connectOpen || p.invitesOpen || p.profileOpen || !!p.openId
-      const now = s.portalOpen || s.searchOpen || s.statusOpen || s.connectOpen || s.invitesOpen || s.profileOpen || !!s.openId
+      const was = p.portalOpen || p.searchOpen || p.statusOpen || p.connectOpen || p.invitesOpen || p.profileOpen || !!p.openId || !!p.business
+      const now = s.portalOpen || s.searchOpen || s.statusOpen || s.connectOpen || s.invitesOpen || s.profileOpen || !!s.openId || !!s.business
       if (was && !now) overlayClosedAt = performance.now()
     })
     const plain = () => {
       const g = useGame.getState()
       const cinematic = g.trackStage === 'fly' || g.trackStage === 'hold'
+      // !g.business matters as much as the rest: opening a business card releases the mouse, and
+      // without this the lock drop looked like a deliberate pause, so the card opened into a
+      // paused game and Escape went to resume() instead of closing the card. That is how a shop
+      // panel became impossible to dismiss.
       return (
-        g.phase === 'play' && !g.openId && !g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.paused && !cinematic && !g.portalOpen && !g.travel && performance.now() - overlayClosedAt > 700
+        g.phase === 'play' && !g.openId && !g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.business && !g.paused && !cinematic && !g.portalOpen && !g.travel && performance.now() - overlayClosedAt > 700
       )
     }
 
@@ -99,16 +103,27 @@ export function Pause() {
       }
       if (plain()) g.setPaused(true)
     }
+    // A HUD control that takes the click can drop the mouse lock on the way through, and that
+    // drop is not a pause: clicking PLACES HERE opened the pause menu instead of the list.
+    let hudPressedAt = -1e9
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t && !t.closest('canvas')) hudPressedAt = performance.now()
+    }
     // Most browsers swallow Esc while the mouse is captured and just drop the lock (also on alt-tab) → pause.
     const onLock = () => {
-      if (!document.pointerLockElement && plain()) useGame.getState().setPaused(true)
+      if (document.pointerLockElement) return
+      if (performance.now() - hudPressedAt < 400) return
+      if (plain()) useGame.getState().setPaused(true)
     }
 
     window.addEventListener('keydown', onKey, true)
+    window.addEventListener('pointerdown', onDown, true)
     document.addEventListener('pointerlockchange', onLock)
     return () => {
       unsub()
       window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('pointerdown', onDown, true)
       document.removeEventListener('pointerlockchange', onLock)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

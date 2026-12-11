@@ -445,14 +445,24 @@ export function tapAt(cx: number, cy: number): TapHit | null {
     return bestRow ? { kind: 'business', business: bestRow } : null
   }
 
-  // The plot's own row, when the dataset has one on this footprint. All 36 named shopfronts on
-  // the row have a business row within 16 m.
+  // Which tenant on this building? A plot can carry several OSM rows, so the nearest to the
+  // footprint centre is not the one under the finger. Prefer the row whose name is the board the
+  // building actually hangs, then the one nearest the point the ray met, so a tap on the Cafe
+  // Coffee Day glazing opens Cafe Coffee Day and not the mobile repair shop next to it.
+  const hitX = origin.x + dir.x * hitT
+  const hitZ = origin.z + dir.z * hitT
+  const board = hitPlot.name.trim().toLowerCase()
   let best: Business | null = null
-  let bd = 16
+  let bestScore = Infinity
   for (const b of rows) {
-    const d = Math.hypot(b.x - hitPlot.x, b.z - hitPlot.z)
-    if (d < bd) {
-      bd = d
+    const toCentre = Math.hypot(b.x - hitPlot.x, b.z - hitPlot.z)
+    if (toCentre > 16) continue
+    const toHit = Math.hypot(b.x - hitX, b.z - hitZ)
+    if (toHit > 20) continue
+    const named = board.length > 2 && b.name.trim().toLowerCase() === board ? 0 : 1
+    const score = named * 1000 + toHit + toCentre * 0.5
+    if (score < bestScore) {
+      bestScore = score
       best = b
     }
   }
