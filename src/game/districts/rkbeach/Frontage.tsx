@@ -157,9 +157,9 @@ function Plot({ p }: { p: FrontagePlot }) {
   const y0 = p.stilt ? FH : 0
   const r = rng(p.seed)
   // per-plot proportions: no two blocks on this row share a bay rhythm, a sill line or a parapet
-  const bays = Math.max(1, Math.min(5, Math.round(p.w / (p.plain ? 5.6 : 3.4 + r() * 1.3))))
+  const bays = Math.max(1, Math.min(7, Math.round(p.w / (p.plain ? 3.2 : 2.5 + r() * 0.7))))
   const pitch = p.w / bays
-  const winW = Math.max(0.85, Math.min(2.0, pitch - (1.05 + r() * 0.45)))
+  const winW = Math.max(0.85, Math.min(1.9, pitch - (0.95 + r() * 0.5)))
   const winH = 1.25 + r() * 0.42
   const sillH = 0.84 + r() * 0.32
   const R = 0.17 + r() * 0.15 // how far the pane sits back inside its reveal
