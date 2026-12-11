@@ -170,17 +170,20 @@ function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number;
 /** INS Kursura (S20) — the submarine museum beached on RK Beach sand. */
 function Submarine() {
   const { x, z, len, r: R, rot } = SUB
-  const HULL = '#24282E'
+  const HULL = '#3B434C'
   const m = useMemo(
     () => ({
-      hull: mat(HULL, { rough: 0.34, metal: 0.14 }),
+      // sheen on the flank, not just the shoulder: the environment's sky band lands here
+      hull: Object.assign(mat(HULL, { rough: 0.28, metal: 0.18 }), { envMapIntensity: 1.0 }),
+      // the casing is a separate painted surface on top of the boat, a clear value step from the hull
+      casing: mat('#39414A', { rough: 0.46, metal: 0.08 }),
       seam: mat('#0D0F12', { rough: 0.45, metal: 0.2 }),
       seamLight: mat('#4A525C', { rough: 0.3, metal: 0.25 }),
       dark: mat('#4A525C', { rough: 0.6, metal: 0.08 }),
       bridge: mat('#20242A', { rough: 0.8 }),
       plinth: mat(C.CONCRETE_AGED, { rough: 0.9 }),
-      hullG: cyl(R, R, len - 2 * R, 24),
-      capG: sphere(R, 20, 14),
+      hullG: cyl(R, R, len - 2 * R, 48),
+      capG: sphere(R, 30, 20),
     }),
     [R, len],
   )
@@ -210,7 +213,7 @@ function Submarine() {
         )
       })}
       {/* deck casing: the flat walking deck along the spine, with its edge lip */}
-      <Box s={[len - 17, 0.26, 1.9]} p={[0.5, hy + R - 0.04, 0]} material={m.hull} />
+      <Box s={[len - 17, 0.26, 1.9]} p={[0.5, hy + R - 0.04, 0]} material={m.casing} />
       <Box s={[len - 17, 0.12, 2.15]} p={[0.5, hy + R - 0.18, 0]} material={m.dark} />
       {/* deck rails: one continuous top rail each side of the casing */}
       {[-1, 1].map((sgn) => (
@@ -783,7 +786,7 @@ function OsmGround() {
       foamMat: edgeMat('foam', 8),
       wetMat: edgeMat('wet', 6),
       shallowMat: edgeMat('shallow', 7),
-      pave: merged([...wide.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w + 5, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
+      pave: merged([...wide.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w + 5, 0.14)), ...paths.map((r) => ribbon(r.p, r.w, 0.145))]),
       road: merged(roads.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w, 0.04))),
       // Beach Road: two carriageways, a raised planted median, painted kerbs and chequer footpaths
       lanes: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE / 2), LANE, 0.05), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE / 2)), LANE, 0.05)])),
@@ -792,7 +795,7 @@ function OsmGround() {
       medianSoil: merged(beach.map((r) => ribbon(r.p, MEDIAN - 0.1, 0.225))),
       median: merged(medianRuns.green),
       medianPatch: merged(medianRuns.patch),
-      foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.03), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.03)])),
+      foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.15), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.15)])),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
       footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
@@ -832,7 +835,9 @@ function OsmGround() {
       promSlabMat: slabPaving('#C6BFB0', 14),
       promKerbMat: texFlat('concrete_pavement_02', '#B3AC9C', 5, 2),
       promEarthMat: flat('#5C4C38', 13),
-      parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.02))),
+      // 0.13, not 0.02: the beach sand polygon sits at 0.011, and 9 mm is inside the depth buffer's
+      // noise at promenade range, so the apron and the sand fought and the winner moved with draw order
+      parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.13))),
       parkingMat: texWorldMat(worldTex('asphalt_02'), '#C2B9A4', 3, 7),
       // a kerbed edge and painted bays, so a car park reads as a car park and not a slab dropped on the sand
       parkingKerb: merged(area(['parking']).map((a) => {
