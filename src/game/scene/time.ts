@@ -15,9 +15,12 @@ export const NIGHT_HOUR = 20.5
 export const SCENE_LOOK: 'night' | 'day' =
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('look') === 'day' ? 'day' : 'night'
 export const SCENE_HOUR = SCENE_LOOK === 'day' ? DAY_HOUR : NIGHT_HOUR
-const fixed = parseTime(typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('time')) ?? SCENE_HOUR
+// The hour the city is actually in. ?time=HH:MM still freezes it for a screenshot, and ?look=day
+// still gives the daylight look back, but with neither of those the street follows the real clock in
+// India: at half past midnight it is midnight on the promenade, not half past three in the afternoon.
+const fixed = parseTime(typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('time'))
 
-const hourNow = () => fixed ?? bengaluruHour(Date.now())
+const hourNow = () => fixed ?? (SCENE_LOOK === 'day' ? DAY_HOUR : bengaluruHour(Date.now()))
 
 /**
  * The current look, read every frame by the lights, sky, fog and the night lights. Recomputed at most
