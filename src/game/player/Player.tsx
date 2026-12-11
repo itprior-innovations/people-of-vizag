@@ -33,6 +33,9 @@ const camPin =
     : null
 // QA-only look direction on load: &yaw=deg&pitch=deg. Pointer lock never engages for a
 // synthetic mouse move, so a tester who needs to face a chosen thing has no other way in.
+// QA-only refusal log: &refuse=1 records, every frame, which test took the movement away
+// and the colliders the capsule is touching, readable as window.__refuse on the live page.
+const qaTrace = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('refuse') === '1'
 const qaAutoWalk = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autowalk') === '1'
 const qaLook =
   typeof window !== 'undefined'
@@ -62,6 +65,9 @@ function dampAngle(a: number, b: number, rate: number, dt: number) {
 
 const TRACE: Record<string, unknown>[] = []
 let traceOn = false
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('refuse') === '1') {
+  ;(window as unknown as { __refuse?: unknown }).__refuse = TRACE
+}
 
 /** Every collider the player's capsule overlaps at a point, with the tag that made it. */
 function contactsAt(x: number, z: number, r: number, y = 0) {
@@ -361,7 +367,7 @@ export function Player() {
     s.pos.z = THREE.MathUtils.clamp(s.pos.z, bb ? bb[2] : -BOUNDS, bb ? bb[3] : BOUNDS)
     const clampX = +(s.pos.x - preClampX).toFixed(3)
     const clampZ = +(s.pos.z - preClampZ).toFixed(3)
-    if (traceOn && !ride.mounted) {
+    if ((traceOn || qaTrace) && !ride.mounted) {
       const hit = contactsAt(s.pos.x, s.pos.z, RADIUS)
       TRACE.push({
         t: +(performance.now() / 1000).toFixed(2),
