@@ -653,6 +653,39 @@ function wall(pts: V2[], h: number, w: number, y = 0): THREE.BufferGeometry[] {
   return out
 }
 
+/** A painted railing on top of a wall: a post every `pitch` metres, two rails between them. */
+function rail(pts: V2[], y0: number, h: number, pitch: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = []
+  const st: V2[] = []
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 1e-3) continue
+    const n = Math.max(1, Math.round(L / pitch))
+    for (let k = 0; k < n; k++) st.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n])
+  }
+  st.push(pts[pts.length - 1])
+  for (const [x, z] of st) {
+    const g = new THREE.BoxGeometry(0.07, h, 0.07)
+    g.translate(x, y0 + h / 2, z)
+    out.push(g)
+  }
+  for (let i = 1; i < st.length; i++) {
+    const [ax, az] = st[i - 1]
+    const [bx, bz] = st[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 0.05) continue
+    for (const ry of [y0 + h - 0.03, y0 + h * 0.55]) {
+      const g = new THREE.BoxGeometry(L, 0.06, 0.05)
+      g.rotateY(-Math.atan2(bz - az, bx - ax))
+      g.translate((ax + bx) / 2, ry, (az + bz) / 2)
+      out.push(g)
+    }
+  }
+  return out
+}
+
 /** The lit kerb ribbon: fades in with the city clock, additive so overlapping runs add up. */
 function LampLine({ geometry }: { geometry: THREE.BufferGeometry }) {
   const mat = useMemo(
@@ -1135,6 +1168,9 @@ function OsmGround() {
       // never leave a pale strip between them either
       promPanelReveal: merged([...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.15, 1.1).reveal, ...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, -0.15, 1.1).reveal]),
       promCap: merged(wall(promRun(150, 300, -(EDGE + 3.3)), 0.12, 0.46, PROM_H)),
+      // the railing along the sea wall: white posts every 1.8 m and two rails, on the cap of the two
+      // runs that carry a parapet. The stretch had none, so the sea edge read as a low kerb.
+      promRail: merged(rail(promRun(150, 600, -(EDGE + 3.3)), PROM_H, 1.0, 1.8)),
       promConc: merged(wall(promRun(300, 600, -(EDGE + 3.3)), PROM_H, 0.45)),
       // the wave band on the concrete run, both faces, 0.26 to 0.60 m up the wall
       promWave: merged([
@@ -1166,6 +1202,7 @@ function OsmGround() {
       // the cap is 0.46 m wide, so a 3 m world repeat showed a 15% slice of the texture stretched along
       // the run and the stone read as rust. Finer repeat, cooler stone.
       promCapMat: texFlat('concrete_pavement_02', '#D5D1C6', 6, 0.8),
+      promRailMat: mat('#F2F2EE', { metal: 0.35, rough: 0.45, grade: false }),
       promConcMat: weather(texVert('concrete_pavement_02', '#C6BFB0', 5, 0.9)),
       promWaveMat: (() => {
         const t = waveTex()
@@ -1252,6 +1289,7 @@ function OsmGround() {
       <mesh geometry={m.promPanelW} material={m.promPanelWMat} receiveShadow />
       <mesh geometry={m.promPanelG} material={m.promPanelGMat} receiveShadow />
       <mesh geometry={m.promCap} material={m.promCapMat} receiveShadow />
+      <mesh geometry={m.promRail} material={m.promRailMat} castShadow />
       <mesh geometry={m.parking} material={m.parkingMat} receiveShadow />
       <mesh geometry={m.parkingBays} material={m.parkingBayMat} receiveShadow />
       <mesh geometry={m.parkingKerb} material={m.parkingKerbMat} receiveShadow />

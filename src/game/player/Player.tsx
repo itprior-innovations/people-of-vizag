@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { BOUNDS } from '../layout'
 import { RUN, WALK } from '@shared/net/config'
-import { active } from '../districts/active'
+import { active, snapLand } from '../districts/active'
 import { useGame } from '../store'
 import { Avatar, type AvatarState } from '../characters/Avatar'
 import { camRef, installInput, keys, look, pendingMove, stick } from './input'
@@ -22,9 +22,33 @@ import { MyStatusBubble } from '../hud/MyStatusBubble'
 import { footstep } from '../audio/footsteps'
 import { ride } from '../ride'
 import { renderStats } from '../stats'
+import { onMap, requestFix, fixToWorld } from './locate'
 
 const RADIUS = 0.38
 const spawnOf = () => new THREE.Vector3(active.def.spawn.x, 0, active.def.spawn.z)
+
+/**
+ * One location ask, on open, through the browser's own prompt. A fix inside the mapped part of the
+ * city stands the player on the nearest walkable point to it; anything else leaves the district's
+ * spawn alone. Refusal is a normal path here: nothing is shown, nothing is retried, the walk goes on.
+ */
+function useLocateOnce() {
+  const done = useRef(false)
+  useEffect(() => {
+    if (done.current) return
+    done.current = true
+    requestFix((lat, lon) => {
+      if (!onMap(lat, lon)) return
+      const p = fixToWorld(lat, lon)
+      const [sx, sz] = snapLand(p.x, p.z, 1.2)
+      // no walkable ground near the fix: a beach, a rooftop, a plot with no street. Stay at spawn.
+      if (Math.hypot(sx - p.x, sz - p.z) > 45) return
+      pendingMove.on = true
+      pendingMove.x = sx
+      pendingMove.z = sz
+    })
+  }, [])
+}
 const TALK_RANGE = 2.7
 // QA-only showcase camera: &cam=x,y,z,tx,ty,tz
 const camPin =
@@ -129,6 +153,7 @@ export function Player() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const scene = useThree((s) => s.scene)
   const gl = useThree((s) => s.gl)
+  useLocateOnce()
   useEffect(() => {
     camRef.current = camera
   }, [camera])
