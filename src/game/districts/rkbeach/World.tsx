@@ -7,7 +7,7 @@ import { useFrame } from '@react-three/fiber'
 const seaTime = { value: 0 }
 import { C, UI } from '@/lib/palette'
 import { BASE } from '../../layout'
-import { mat, texMat } from '../../materials'
+import { lights, mat, texMat } from '../../materials'
 import { cyl, plane, rbox, sphere } from '../../geometry'
 import { asphaltTex, paverTex, repeated, rng } from '../../textures'
 import { daylight } from '../../scene/time'
@@ -583,6 +583,31 @@ function wall(pts: V2[], h: number, w: number, y = 0): THREE.BufferGeometry[] {
   return out
 }
 
+/** The lit kerb ribbon: fades in with the city clock, additive so overlapping runs add up. */
+function LampLine({ geometry }: { geometry: THREE.BufferGeometry }) {
+  const mat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: '#DCE9FF',
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false,
+      }),
+    [],
+  )
+  const was = useRef(-1)
+  useFrame(() => {
+    const on = lights.value
+    if (on === was.current) return
+    was.current = on
+    mat.opacity = on * 1.0
+    mat.visible = on > 0
+  })
+  return <mesh geometry={geometry} material={mat} renderOrder={2} />
+}
+
 /** Beach Road's paving: red-and-cream chequer flags, or a painted black-and-white kerb band. */
 function chequerTex(a: string, b: string, n = 2) {
   const c = document.createElement('canvas')
@@ -990,6 +1015,11 @@ function OsmGround() {
       foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.15), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.15)])),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
       footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
+      // The lamp light as a line, not as discs: one ribbon along each kerb, wide enough to cover the
+      // carriageway edge and the footpath beside it, so from any height the street reads as a
+      // continuous ribbon of light with the junctions brighter. Additive and unlit, faded in with the
+      // city clock, so it costs no lights and no shadow work.
+      lampLine: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 4.6, 0.075), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 4.6, 0.075)])),
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
       // the promenade edge: a low parapet where the paving meets the sand, so the sea is not pasted on the road.
       // The beach polygon is a ring: the coast leg runs out to the far end, then the inland leg comes back.
@@ -1111,6 +1141,7 @@ function OsmGround() {
       <mesh geometry={m.pave} material={m.paveMat} receiveShadow />
       <mesh geometry={m.foot} material={m.footMat} receiveShadow />
       <mesh geometry={m.footEdge} material={m.edgeMat} receiveShadow />
+      <LampLine geometry={m.lampLine} />
       <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
       <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
       <mesh geometry={m.medianSoil} material={m.medianSoilMat} receiveShadow />
