@@ -101,6 +101,10 @@ export function glassMat() {
 // and lamp reads it.
 export const lights = { value: 0 }
 
+/** Share of upper-floor windows lit right now (litShareAt in daylight.ts): most are on early in the
+ *  evening, almost none after midnight. The window shader reads it, so the city goes to bed. */
+export const litShare = { value: 0.3 }
+
 /** Lit rooms behind the glass: warm bulbs, or the white tube lights half of Bengaluru still uses. */
 export type Room = 'warm' | 'tube'
 const ROOM: Record<Room, THREE.Color> = {
