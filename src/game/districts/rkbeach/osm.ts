@@ -91,8 +91,16 @@ const at = typeof window !== 'undefined' ? new URLSearchParams(window.location.s
 const atv = at ? at.split(',').map(Number) : null
 export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: -318, z: 157, face: -1.35 }
 export const SUB = { x: -372, z: 158, rot: 0.46, len: 91.3, r: 4 }
-export const PORTAL = { x: -405, z: 126, face: Math.PI }
-export const ARRIVAL = { x: PORTAL.x, z: PORTAL.z - 6.5, face: Math.PI }
+// The portal stands on the landward footpath of Beach Road, against the row, not out on the
+// promenade: mid-promenade it was a 4.3 m glowing ring on open paving, the first thing anyone
+// saw from the sand. Here it reads as a kiosk on the footpath, and the row of shopfronts is what
+// fills the arrival view. It faces the road (face 0), so a walker coming up the promenade meets
+// its face rather than its back.
+export const PORTAL = { x: -405, z: 107, face: 0 }
+// Arrival lands on the promenade, out of the carriageway, turned west down the row: the first thing
+// a traveller sees is the frontage with the portal standing on the footpath in front of it, and the
+// bay behind them.
+export const ARRIVAL = { x: -398.5, z: 128.5, face: Math.PI + 0.75 }
 
 // ---- colliders -------------------------------------------------------------
 export const osmColliders: AABB[] = []
