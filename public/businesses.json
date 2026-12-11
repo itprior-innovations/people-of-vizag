@@ -96,15 +96,13 @@
    "name": "Ibaco",
    "category": "Ice cream parlour",
    "categoryKey": "ice_cream",
-   "phone": "9912878166",
-   "phoneSource": "its own store locator, ibaco.biz",
    "website": "https://www.ibaco.biz/",
-   "address": "RK Beach Road, Visakhapatnam 530003",
-   "source": "OpenStreetMap node, name and position; phone and address from the brand store locator",
+   "source": "OpenStreetMap node (name and position); website from the brand",
    "checked": "2026-12-11",
    "x": -116.0,
    "z": -88.5,
-   "s": 543.0
+   "s": 543.0,
+   "note": "The brand store locator was down (Cloudflare 522) when checked, so no number is shown until it can be read there."
   },
   {
    "id": "br-shubham",
@@ -156,10 +154,10 @@
    "category": "Cafe",
    "categoryKey": "cafe",
    "phone": "8977374422",
-   "phoneSource": "the cafe own site, arakucafes.com",
+   "phoneSource": "its own site, arakucafes.com (tel link on the page)",
    "website": "https://www.arakucafes.com/",
    "address": "Beach Road, East Point Colony, Chinna Waltair, Visakhapatnam 530017",
-   "source": "OpenStreetMap node, name and position; phone and address from the cafe own site",
+   "source": "OpenStreetMap node (name and position); phone, address and website from the cafe own site",
    "checked": "2026-12-11",
    "x": 19.4,
    "z": -144.6,
@@ -214,11 +212,14 @@
    "name": "Ramyun",
    "category": "Fast food",
    "categoryKey": "fast_food",
-   "source": "OpenStreetMap node, name and position",
+   "source": "OpenStreetMap node (name and position); menu is the outlet own QR menu",
    "checked": "2026-12-11",
    "x": 427.2,
    "z": -353.7,
-   "s": 1147.2
+   "s": 1147.2,
+   "menuUrl": "https://itprior-innovations.github.io/ITPRIOR-DEMOS/ramyun-menu/",
+   "sells": "Ramen, bao, Korean and Japanese dishes",
+   "sellsSource": "its own menu"
   },
   {
    "id": "br-madras",
@@ -253,5 +254,6 @@
    "z": -437.4,
    "s": 1329.2
   }
- ]
+ ],
+ "note": "Sample rows for the panel build. Every phone, address and menu link here was read on the business own site today; a field that was not published there is left empty."
 }
