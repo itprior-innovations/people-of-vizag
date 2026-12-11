@@ -402,7 +402,9 @@ function edgeTex(kind: 'foam' | 'wet' | 'shallow') {
     const v = y / 63 // 0 seaward .. 1 landward
     let a = 0
     if (kind === 'foam') a = Math.exp(-Math.pow((v - 0.35) / 0.2, 2)) * 0.85
-    if (kind === 'wet') a = Math.pow(1 - v, 1.4) * 0.5
+    // the wet band has to read from the air as well as from the sand: half-strength brown over pale
+    // sand disappeared in the aerial, and wet sand is the band that tells you where the sea ends
+    if (kind === 'wet') a = Math.pow(1 - v, 1.2) * 0.82
     if (kind === 'shallow') a = Math.pow(v, 1.5) * 0.55
     for (let x = 0; x < 128; x++) {
       const n = kind === 'foam' ? 0.55 + r() * 0.45 : kind === 'shallow' ? 1 : 0.85 + r() * 0.15
@@ -1048,7 +1050,9 @@ function OsmGround() {
     const rot = (g: THREE.BufferGeometry, y: number) => (g.rotateX(-Math.PI / 2), g.translate(0, y, 0), g)
     const seaShape = poly([...COAST, [COAST[COAST.length - 1][0], 4000], [COAST[0][0], 4000]])
     const sandMat = new THREE.MeshStandardMaterial({ map: sandMap(), roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
-    const sea = new THREE.MeshStandardMaterial({ color: SEA, roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
+    // fog off: the sea carries its own distance gradient (shore to horizon), and letting the scene fog
+    // paint over it turned the bay into a flat pale wash from the air, with a hard line at the horizon
+    const sea = new THREE.MeshStandardMaterial({ color: SEA, roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
     sea.onBeforeCompile = (sh) => {
       sh.uniforms.uT = seaTime
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
@@ -1145,7 +1149,7 @@ function OsmGround() {
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
       foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
-      wet: ribbonUV(COAST_S, 22, 0.045, -9),
+      wet: ribbonUV(COAST_S, 26, 0.045, -11),
       shallow: ribbonUV(COAST_S, 12, 0.04, 6),
       foamMat: edgeMat('foam', 8),
       wetMat: edgeMat('wet', 6),
