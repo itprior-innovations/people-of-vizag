@@ -214,12 +214,18 @@ function Plot({ p }: { p: FrontagePlot }) {
   }
   return (
     <group position={[p.x, BASE, p.z]} rotation={[0, p.rot, 0]}>
-      {/* the block itself, pulled back behind the face, floor bands and parapet */}
-      <Box s={[p.w, H - y0, p.d - R]} p={[0, y0 + (H - y0) / 2, -R / 2]} c={p.wall} />
-      {/* the shopfront is built against the old face, so below it the block has to stop at the
-          shop's back wall: pulled back only by the reveal, the wall stood in front of the interior,
-          the counter and the goods, and the shop read as a closed shutter under a board */}
-      {p.shop && <Box s={[p.w, G - y0, p.d - SHOP_DEPTH]} p={[0, y0 + (G - y0) / 2, -SHOP_DEPTH / 2]} c={p.wall} />}
+      {/* the block itself, pulled back behind the face, floor bands and parapet. On a shop plot the
+          block stops above the shopfront and the ground floor steps back to the shop's back wall: one
+          box set back only by the reveal stands in front of the interior, the counter and the goods,
+          and the opening reads as a closed shutter under a board. */}
+      {p.shop ? (
+        <>
+          <Box s={[p.w, H - G, p.d - R]} p={[0, G + (H - G) / 2, -R / 2]} c={p.wall} />
+          <Box s={[p.w, G - y0, p.d - SHOP_DEPTH]} p={[0, y0 + (G - y0) / 2, -SHOP_DEPTH / 2]} c={p.wall} />
+        </>
+      ) : (
+        <Box s={[p.w, H - y0, p.d - R]} p={[0, y0 + (H - y0) / 2, -R / 2]} c={p.wall} />
+      )}
       {Array.from({ length: p.floors - 1 }, (_, f) => (
         <Box key={f} s={[p.w + 0.24, 0.22, p.d + 0.24]} p={[0, (f + 1) * FH, 0]} c={p.trim} grade={false} />
       ))}
