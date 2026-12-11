@@ -44,7 +44,16 @@ export const frameOffset = () => ({ dx: FRAME_DX, dz: FRAME_DZ })
 
 export type Business = {
   id: string
-  /** as it is signwritten, verbatim, never re-cased or completed */
+  /**
+   * As it is signwritten: verbatim, never re-cased, never completed, never translated.
+   *
+   * Do not run this through displayText(), even though 18 of the 1,092 rows are entirely
+   * lowercase and it will look like an oversight. An address is a location and a consistent shape
+   * helps someone walk there. A name is an identity, and the way a shop writes itself is the one
+   * thing on that panel the shop owns rather than us. "Bamboo chicken" stays "Bamboo chicken"
+   * because that is what the sign says, and correcting it would be telling a shop how to spell
+   * itself. See docs/business-panel-contract.md.
+   */
   name: string
   nameSource: string | null
   category: string
@@ -137,6 +146,7 @@ export function prettyCategory(key: string): string {
 }
 
 function normalize(r: Raw, i: number): Business | null {
+  // Taken verbatim and never passed through displayText(), on purpose. See Business.name.
   const name = txt(pick(r, ['name', 'n', 'title']))
   const x = num(pick(r, ['x', 'lon_x']))
   const z = num(pick(r, ['z', 'lon_z']))
