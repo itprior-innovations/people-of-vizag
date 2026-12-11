@@ -730,6 +730,9 @@ body:has(.touch-pause) .hud-status {
 
 .prompt {
   position: fixed;
+  /* a button that must take its own clicks: without this it can sit under a full-screen layer
+     whose clicks fall through to the canvas, and then the tap resolver answers instead of it */
+  pointer-events: auto;
   left: 50%;
   /* above the quest card, using the card's own height, and never lower than the old 170 px
      floor, which keeps it clear of the bottom band on every width */

@@ -412,7 +412,14 @@ export function BusinessPanel() {
       {showPrompt && (
         <button
           className="prompt prompt--biz slant biz-prompt"
-          onClick={() => useGame.getState().openBusiness(near.id ? { id: near.id } : { sign: near.sign, category: near.category })}
+          onClick={() => {
+            // QA: what the prompt itself resolved, so a card that disagrees with its own label can
+            // be read off one line instead of argued about.
+            if (typeof window !== 'undefined') {
+              ;(window as unknown as { __promptLast?: unknown }).__promptLast = { name: near.name, id: near.id ?? null, sign: near.sign ?? null }
+            }
+            useGame.getState().openBusiness(near.id ? { id: near.id } : { sign: near.sign, category: near.category })
+          }}
           aria-label={`Open ${near.name}`}
         >
           <span className="unslant prompt-body">
