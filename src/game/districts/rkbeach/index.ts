@@ -13,8 +13,11 @@ registerDistrict({
   colliders: [
     ...osmColliders,
     ...FRONTAGE_COLLIDERS,
-    // the temple plinth, so you walk round the shrine instead of through it
-    { min: [-503.5, 0, 118.5], max: [-488.5, 9, 131.5] },
+    // The sanctum, so you walk round the shrine instead of through it. This box used to be the
+    // whole plinth at 9 m tall, which walled the shrine off: an arrival inside the compound stood
+    // six metres from a nine-metre face and the frame was a wall. The plinth is a step, not a wall,
+    // and the sanctum it was meant to describe is 9 by 8 in plan and 6 m tall.
+    { min: [-500.5, 0, 121], max: [-491.5, 6, 129] },
   ],
   ground: () => 0,
   blocked: (x, z) => z > coastZ(x) + 6,
