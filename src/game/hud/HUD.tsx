@@ -140,7 +140,8 @@ function Fps() {
   useEffect(() => {
     if (!showStats) return
     const id = setInterval(() => {
-      setLoad(`${renderStats.calls} calls · ${(renderStats.tris / 1000).toFixed(0)}k tris`)
+      const info = renderStats.gl?.info.render
+      if (info) setLoad(`${info.calls} calls · ${(info.triangles / 1000).toFixed(0)}k tris`)
     }, 500)
     return () => clearInterval(id)
   }, [])

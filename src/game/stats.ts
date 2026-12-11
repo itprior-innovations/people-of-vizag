@@ -1,2 +1,4 @@
-/** Live renderer counts, written once a frame and read by the HUD's stats line. */
-export const renderStats = { calls: 0, tris: 0 }
+import type * as THREE from 'three'
+
+/** The live renderer, so the HUD can read its counters after a frame has been drawn. */
+export const renderStats: { gl: THREE.WebGLRenderer | null } = { gl: null }
