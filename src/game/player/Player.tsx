@@ -387,6 +387,8 @@ export function Player() {
     if (blob.current) {
       blob.current.position.set(s.pos.x, s.pos.y + 0.03, s.pos.z)
       blob.current.visible = !ride.mounted
+      // a ghost does not cast a solid shadow: the blob fades with the same state the body does
+      ;(blob.current.material as THREE.MeshBasicMaterial).opacity = characterId === 'invisible' ? 0.1 : 0.34
     }
     camera.position.copy(s.camPos)
     camera.lookAt(s.lookAt)
