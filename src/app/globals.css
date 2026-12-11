@@ -7625,8 +7625,10 @@ html.touch .pause-row--primary:focus-visible {
     display: none;
   }
 
-  /* 2. the weather chip goes, so the mission card cannot run into it */
-  .hud-weather {
+  /* 2. the clock goes and the temperature stays: the time of day a person already knows, the
+     temperature is what decides whether they go out. Hiding the whole pill here is what made
+     an earlier commit message describe behaviour the build did not have. */
+  .hud-weather .hud-clock {
     display: none;
   }
 
