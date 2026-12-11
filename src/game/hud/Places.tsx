@@ -7,7 +7,7 @@ import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { look } from '../player/input'
 import { player } from '../people/bodies'
-import { getDistrict } from '../districts/active'
+import { active, getDistrict, snapLand } from '../districts/active'
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
@@ -104,11 +104,18 @@ export function Places() {
                     className="places-row"
                     onClick={() => {
                       if (player.pos) {
-                        const px = at.x + 12
-                        const pz = at.z + 12
-                        player.pos.set(px, 0, pz)
+                        // Stand off the landmark on the side the player is already on, close enough
+                        // that it fills the frame, and face it. A fixed +12/+12 corner put the
+                        // player inside the compound of a large one (the Kali Temple footprint is
+                        // 57 m across) and left the card naming something behind the camera.
+                        const dx = player.pos.x - at.x
+                        const dz = player.pos.z - at.z
+                        const L = Math.hypot(dx, dz) || 1
+                        const stand = 14
+                        const [px, pz] = snapLand(at.x + (dx / L) * stand, at.z + (dz / L) * stand, 2)
+                        player.pos.set(px, active.def.ground(px, pz), pz)
                         look.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
-                        look.pitch = 0.04
+                        look.pitch = 0.1
                       }
                       useGame.getState().setLandmark(row.n)
                       useGame.getState().setLandmarkOpen(row.n)

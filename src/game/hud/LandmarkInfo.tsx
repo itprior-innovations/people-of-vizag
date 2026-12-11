@@ -153,8 +153,17 @@ export function LandmarkInfo() {
   const statusOpen = useGame((s) => s.statusOpen)
   const paused = useGame((s) => s.paused)
 
+  // QA hook. `pos` is read here, not captured: a tester compared it before and after a places row
+  // and saw no movement, because the value was frozen at the last time this effect ran.
   useEffect(() => {
-    ;(window as unknown as { __lm?: unknown }).__lm = { near: near?.n ?? null, count: all.length, pos: player.pos ? [player.pos.x, player.pos.z] : null, gates: { focusId, openId, nearPortal, searchOpen, statusOpen, paused } }
+    ;(window as unknown as { __lm?: unknown }).__lm = {
+      near: near?.n ?? null,
+      count: all.length,
+      get pos() {
+        return player.pos ? [player.pos.x, player.pos.z] : null
+      },
+      gates: { focusId, openId, nearPortal, searchOpen, statusOpen, paused },
+    }
   }, [near, all, focusId, openId, nearPortal, searchOpen, statusOpen, paused])
 
   if (phase !== 'play') return null
@@ -210,7 +219,10 @@ export function LandmarkInfo() {
                     useGame.getState().openBusiness(shopHere.id ? { id: shopHere.id } : { sign: shopHere.name, category: shopHere.category })
                   }}
                 >
-                  <span className="unslant">THE SHOP HERE: {shopHere.name.toUpperCase().slice(0, 24)}</span>
+                  <span className="unslant">
+                    THE SHOP HERE: {shopHere.name.toUpperCase().slice(0, 24)}
+                    {shopHere.category ? ` (${shopHere.category.toUpperCase()})` : ''}
+                  </span>
                 </button>
               )}
             </div>
