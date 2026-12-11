@@ -159,7 +159,7 @@ export function wallPlaster(m: THREE.MeshStandardMaterial) {
  float shop = step(0.4, fract(sin(dot(floor(vec2(vW.x + vW.z, vW.x - vW.z) / 7.0), vec2(12.9898, 78.233))) * 43758.5453));
  float sh = step(0.5, fract((vW.x + vW.z) * 1.4));
  vec3 shut = mix(vec3(0.30, 0.36, 0.42), vec3(0.55, 0.22, 0.16), step(0.5, fract(sin(floor((vW.x + vW.z) / 7.0) * 91.7) * 4375.5)));
- diffuseColor.rgb = mix(diffuseColor.rgb, shut * (0.78 + 0.22 * sh), gf * shop * 0.7);
+ diffuseColor.rgb = mix(diffuseColor.rgb, shut * (0.78 + 0.22 * sh), gf * shop);
  diffuseColor.rgb *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 1.0, vW.y));`)
   }
   return m

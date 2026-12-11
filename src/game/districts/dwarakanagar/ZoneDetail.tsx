@@ -179,8 +179,8 @@ function signGeometry(list: Placement[], atlas: number, cols: number) {
     const hw = p.w / 2
     const y0 = p.y - p.h / 2
     const y1 = p.y + p.h / 2
-    const ox = p.nx * 0.12
-    const oz = p.nz * 0.12
+    const ox = p.nx * 0.18
+    const oz = p.nz * 0.18
     const ax = p.x - p.ux * hw + ox
     const az = p.z - p.uz * hw + oz
     const bx = p.x + p.ux * hw + ox
@@ -219,6 +219,7 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
 
     // ---- street-facing front of every building in the zone
     type Front = { ax: number; az: number; bx: number; bz: number; len: number; nx: number; nz: number; ux: number; uz: number; d: number }
+    let flipped = 0
     const fronts: Front[][] = data.BUILDINGS.map((b) => {
       const cx = (b.bb[0] + b.bb[1]) / 2
       const cz = (b.bb[2] + b.bb[3]) / 2
@@ -236,6 +237,7 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
         if ((mx - cx) * nx + (mz - cz) * nz < 0) {
           nx = -nx
           nz = -nz
+          flipped++
         }
         let d = 1e9
         for (const s of roadSegs) {
@@ -243,7 +245,7 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
           if (dd < d) d = dd
         }
         if (d > 9) continue
-        out.push({ ax, az, bx, bz, len, nx, nz, ux: (bx - ax) / len, uz: (bz - az) / len, d })
+        out.push({ ax, az, bx, bz, len, nx, nz, ux: nz, uz: -nx, d })
       }
       return out.sort((p, q) => p.d - q.d).slice(0, 3)
     })
@@ -313,7 +315,7 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
         const y = Math.min(3.5, Math.max(2.9, b.h * 0.42))
         const spec = addSpec({ t: p.n, te: p.te, c: catColor(p.k, p.n) })
         placements.push({ spec, x: cx, z: cz, y, w, h, ux: f.ux, uz: f.uz, nx: f.nx, nz: f.nz })
-        backs.push(box(w + 0.18, h + 0.18, 0.14, cx + f.nx * 0.02, y, cz + f.nz * 0.02, Math.atan2(f.ux, f.uz) - Math.PI / 2, '#20242C'))
+        backs.push(box(w + 0.18, h + 0.18, 0.08, cx + f.nx * 0.12, y, cz + f.nz * 0.12, Math.atan2(f.ux, f.uz) - Math.PI / 2, '#20242C'))
         // striped canvas awning over each shop front, under its board
         const awnC = AWN[(bi + k) % AWN.length]
         const ay = y - h / 2 - 0.16
@@ -357,10 +359,11 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
       : ([-151, 296] as [number, number])
     placements.push({ spec: landmark.park, x: zone.gate.x, z: zone.gate.z, y: 4.2, w: 5.4, h: 1.2, ux: Math.cos(zone.gate.face), uz: -Math.sin(zone.gate.face), nx: Math.sin(zone.gate.face), nz: Math.cos(zone.gate.face) })
     const [tx0, tx1, tz0, tz1] = zone.terminal
-    placements.push({ spec: landmark.rtc, x: (tx0 + tx1) / 2 + 10, z: tz0 + 0.6, y: 5.6, w: 16, h: 2.0, ux: 1, uz: 0, nx: 0, nz: -1 })
-    placements.push({ spec: landmark.busStand, x: tx0 + 12, z: tz0 + 0.6, y: 5.6, w: 5, h: 1.6, ux: 1, uz: 0, nx: 0, nz: -1 })
+    // Face south onto the apron, so u runs -x: n = u x up = (0,-1) keeps the board readable from the forecourt.
+    placements.push({ spec: landmark.rtc, x: (tx0 + tx1) / 2 + 10, z: tz0 + 0.6, y: 5.6, w: 16, h: 2.0, ux: -1, uz: 0, nx: 0, nz: -1 })
+    placements.push({ spec: landmark.busStand, x: tx0 + 12, z: tz0 + 0.6, y: 5.6, w: 5, h: 1.6, ux: -1, uz: 0, nx: 0, nz: -1 })
     placements.push({ spec: landmark.dwaraka, x: zone.gate.x + 3.2, z: zone.gate.z - 14, y: 3.6, w: 6.0, h: 1.4, ux: 0, uz: -1, nx: 1, nz: 0 })
-    placements.push({ spec: landmark.rtcRoad, x: 46, z: 588, y: 3.4, w: 4.4, h: 1.0, ux: 1, uz: 0, nx: 0, nz: -1 })
+    placements.push({ spec: landmark.rtcRoad, x: 46, z: 588, y: 3.4, w: 4.4, h: 1.0, ux: -1, uz: 0, nx: 0, nz: -1 })
 
     // ---- facade detail: floors, chajjas, balconies, shutters, AC units, stair heads
     const facade: THREE.BufferGeometry[] = []
@@ -377,7 +380,7 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
       if (f) {
         // ground-floor shutter band: every street front in the zone is a shop
         const sc = SHUT[seed % SHUT.length]
-        facade.push(box(Math.min(f.len * 0.94, f.len - 0.6), 2.75, 0.1, (f.ax + f.bx) / 2 + f.nx * 0.07, 1.42, (f.az + f.bz) / 2 + f.nz * 0.07, Math.atan2(f.ux, f.uz) - Math.PI / 2, sc))
+        facade.push(box(Math.min(f.len * 0.94, f.len - 0.6), 2.75, 0.06, (f.ax + f.bx) / 2 + f.nx * 0.03, 1.42, (f.az + f.bz) / 2 + f.nz * 0.03, Math.atan2(f.ux, f.uz) - Math.PI / 2, sc))
         // lintel over the shops
         facade.push(box(Math.min(f.len * 0.96, f.len), 0.28, 0.26, (f.ax + f.bx) / 2 + f.nx * 0.12, 2.95, (f.az + f.bz) / 2 + f.nz * 0.12, Math.atan2(f.ux, f.uz) - Math.PI / 2, '#E4DCCB'))
         for (let fl = 1; fl < floors; fl++) {
@@ -574,10 +577,11 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
     for (let x = tx0 + 8; x < tx1 - 4; x += 12) {
       bayLines.push(tint(ribbon([[x, tz0 - 13], [x, tz0 + 2]], 0.22, 0.09), WHITE))
     }
+    // Standing on the open stretch of apron in front of the terminal, clear of the platform footprints.
     const buses: [number, number][] = [
-      [tx0 + 27, tz0 - 10],
-      [tx0 + 67, tz0 - 10],
-      [tx0 + 97, tz0 - 10],
+      [300, 566],
+      [318, 566],
+      [336, 566],
     ]
     buses.forEach(([bx, bz], i) => {
       const busC = i % 3 === 0 ? '#C8372D' : i % 3 === 1 ? '#2E6EA6' : '#C86A1E'
@@ -620,7 +624,7 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
     const signGeos = atlases.map((_, a) => signGeometry(placements.filter((p) => Math.floor(p.spec / PER_ATLAS) === a), a, ATLAS_COLS))
 
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('zonedebug')) {
-      console.log('[zone] signs', placements.length, 'atlases', atlases.length, 'fronts', byFront.size, 'facadeBoxes', facade.length, 'pois', zone.pois.length)
+      console.log('[zone] signs', placements.length, 'atlases', atlases.length, 'fronts', byFront.size, 'facadeBoxes', facade.length, 'pois', zone.pois.length, 'term', term.length, 'flippedFronts', flipped)
     }
     return {
       signs: signGeos,
@@ -652,7 +656,7 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
             emissiveIntensity: 0.1,
             roughness: 0.72,
             metalness: 0.05,
-            side: THREE.DoubleSide,
+            side: THREE.FrontSide,
           }),
       ),
     [g.atlases],
@@ -678,7 +682,7 @@ export function ZoneDetail({ data, zone }: { data: DistrictData; zone: Zone }) {
       {g.parkGreen && <mesh geometry={g.parkGreen} material={vc} castShadow receiveShadow />}
       {g.parkPave && <mesh geometry={g.parkPave} material={flat('#D8D2C0', 2)} receiveShadow />}
       {g.parkStone && <mesh geometry={g.parkStone} material={vc} castShadow receiveShadow />}
-      {g.term && <mesh geometry={g.term} material={vc} castShadow receiveShadow />}
+      {g.term && <mesh geometry={g.term} material={vc} castShadow receiveShadow frustumCulled={false} />}
       {g.signs.map((geo, i) => (
         <mesh key={i} geometry={geo} material={signMats[i]} />
       ))}
