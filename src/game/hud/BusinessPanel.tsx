@@ -387,9 +387,10 @@ export function BusinessPanel() {
         const b = businessById(id)
         if (!b || !player.pos) return false
         const px = b.x + 9
-        const pz = b.z
+        const pz = b.z + 9
         player.pos.set(px, 0, pz)
-        look.yaw = Math.atan2(-(b.x - px), -(b.z - pz))
+        // dir = (sin yaw, cos yaw): facing the row is atan2(dx, dz), not its negation
+        look.yaw = Math.atan2(b.x - px, b.z - pz)
         look.pitch = 0.04
         return true
       },

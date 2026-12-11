@@ -33,6 +33,20 @@ export function Places() {
   // One list, resolvable rows first. The dock's count is this list's length, so the number on the
   // button and the number of rows can never disagree.
   const marks = getDistrict(district).landmarks
+  // The registry labels are OSM names upper-cased with the tail trimmed, so an exact comparison
+  // misses almost every row: 49 of 50 came back "not on the map" while the landmark was standing
+  // right there. Compare on letters and digits only, and accept a row whose name starts with the
+  // label or the label with the row, which covers "Kali Temple" against "KALI TEMPLE" and
+  // "More Supermarket - Beach Road" against "MORE SUPERMARKET".
+  const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
+  const findMark = (n: string) => {
+    const k = key(n)
+    if (!k) return undefined
+    return (
+      marks.find((m) => key(m.label) === k) ??
+      marks.find((m) => key(m.label).length > 4 && (k.startsWith(key(m.label)) || key(m.label).startsWith(k)))
+    )
+  }
   type Row = { n: string; c?: string; biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]; lm?: { x: number; z: number } }
   const rows: Row[] = []
   for (const p of list) {
@@ -40,7 +54,7 @@ export function Places() {
     rows.push({ n: p.n, c: p.c, biz })
   }
   for (const n of lm) {
-    const at = marks.find((m) => m.label.trim().toLowerCase() === n.trim().toLowerCase())
+    const at = findMark(n)
     rows.push({ n, lm: at ? { x: at.x, z: at.z } : undefined })
   }
   rows.sort((a, b) => Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm))
@@ -65,10 +79,13 @@ export function Places() {
                     className="places-row"
                     onClick={() => {
                       if (player.pos) {
-                        const px = biz.x + 8
-                        const pz = biz.z
+                        const px = biz.x + 10
+                        const pz = biz.z + 10
                         player.pos.set(px, 0, pz)
-                        look.yaw = Math.atan2(-(biz.x - px), -(biz.z - pz))
+                        // dir = (sin yaw, cos yaw) in this camera, so facing a target is
+                        // atan2(dx, dz). Negating it, as this did, aims the view 180 degrees away:
+                        // that is why a teleport landed next to a landmark looking at sky.
+                        look.yaw = Math.atan2(biz.x - px, biz.z - pz)
                         look.pitch = 0.04
                       }
                       useGame.getState().openBusiness({ id: biz.id })
@@ -87,10 +104,10 @@ export function Places() {
                     className="places-row"
                     onClick={() => {
                       if (player.pos) {
-                        const px = at.x + 6
-                        const pz = at.z + 6
+                        const px = at.x + 12
+                        const pz = at.z + 12
                         player.pos.set(px, 0, pz)
-                        look.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
+                        look.yaw = Math.atan2(at.x - px, at.z - pz)
                         look.pitch = 0.04
                       }
                       useGame.getState().setLandmark(row.n)
