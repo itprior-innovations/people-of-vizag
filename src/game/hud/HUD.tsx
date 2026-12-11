@@ -146,7 +146,7 @@ function Fps() {
     return () => clearInterval(id)
   }, [])
   return (
-    <div className="hud-fps" title="Frames per second, and the draw calls and triangles behind them">
+    <div className={`hud-fps${showStats ? ' hud-fps--stats' : ''}`} title="Frames per second, and the draw calls and triangles behind them">
       {fps} FPS{showStats && load ? ` · ${load}` : ''}
     </div>
   )

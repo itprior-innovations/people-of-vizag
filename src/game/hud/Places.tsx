@@ -27,7 +27,7 @@ export function Places() {
   }, [])
   if (!list?.length) return null
   return (
-    <div style={{ position: 'absolute', left: 16, bottom: 96, pointerEvents: 'auto', maxWidth: 300, display: 'flex', flexDirection: 'column-reverse', alignItems: 'flex-start' }}>
+    <div className="places-dock">
       <button className="slant hud-find" onClick={() => setOpen(!open)}>
         <span className="unslant"><span className="keycap">P</span> PLACES HERE ({list.length + lm.length})</span>
       </button>
