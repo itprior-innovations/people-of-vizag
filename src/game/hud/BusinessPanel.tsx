@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '../store'
 import { isTouch } from '../device'
-import { isTyping, look } from '../player/input'
+import { camRef, isTyping, look } from '../player/input'
 import { player } from '../people/bodies'
 import {
   businessById,
@@ -247,9 +247,12 @@ export function BusinessPanel() {
         setNear(null)
         return
       }
-      if (!player.pos) return
-      const x = player.pos.x
-      const z = player.pos.z
+      // where you are: the player body when there is one, else the camera itself, so a shop
+      // still names itself in a session where the body has not been spawned (guest entry)
+      const at = player.pos ?? camRef.current?.position
+      if (!at) return
+      const x = at.x
+      const z = at.z
       const b = nearestBusiness(x, z, 30)
       const p = b ? null : nearestPlot(x, z, 26)
       if (b) setNear({ name: b.name, category: b.category, id: b.id })
