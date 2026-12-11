@@ -3,13 +3,16 @@
 import * as THREE from 'three'
 import { useEffect, useRef, useState } from 'react'
 import { isTouch } from '../device'
-import { camRef, look, stick } from '../player/input'
+import { PITCH_MAX, PITCH_MIN, camRef, look, stick } from '../player/input'
 import { bodies } from '../people/bodies'
 import { useGame } from '../store'
 
 const R = 56 // joystick radius (px)
 const LOOK_X = 0.0065
-const LOOK_Y = 0.0045
+// Vertical drag is damped against the horizontal one: on a phone the thumb travels further
+// vertically than it means to, and at the old 0.0045 a 60 px swipe tipped the camera from level to
+// looking at the pavement. 0.0022 puts the whole downward range at about 90 px of travel.
+const LOOK_Y = 0.0022
 
 /**
  * Touch controls (CLAUDE.md Phase 6B):
@@ -100,7 +103,7 @@ export function TouchControls() {
     } else if (lookTouch.current && e.pointerId === lookTouch.current.id) {
       const lt = lookTouch.current
       look.yaw -= (e.clientX - lt.x) * LOOK_X
-      look.pitch = Math.min(0.8, Math.max(-0.2, look.pitch + (e.clientY - lt.y) * LOOK_Y))
+      look.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, look.pitch + (e.clientY - lt.y) * LOOK_Y))
       lt.x = e.clientX
       lt.y = e.clientY
     }

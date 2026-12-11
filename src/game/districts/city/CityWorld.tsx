@@ -712,9 +712,30 @@ function TileRoofTanks({ list }: { list: { x: number; z: number; y: number; s: n
   )
 }
 
-/** Street lamps along primary/secondary/tertiary roads, ~35m apart, alternating sides. */
-const lampPole = new THREE.CylinderGeometry(0.07, 0.1, 6.5, 6)
-const lampHead = new THREE.BoxGeometry(1.1, 0.14, 0.4)
+/**
+ * Street lamps along primary/secondary/tertiary roads, ~35m apart, alternating sides.
+ *
+ * A lamp is one object, so its parts share one transform. The head used to be a separate plate on
+ * the top of a 7 cm pole: at 30 m the pole is a pixel and a half wide while the plate is still six,
+ * so the heads read as dark slabs floating in the sky with nothing holding them up (seven of them
+ * in a 390 frame at the bus bay). The pole is now thick enough to see at that distance, the head is
+ * a luminaire rather than a billboard, a short arm carries it over the road, and the pole, arm and
+ * head are baked into two geometries drawn with exactly the same per-instance matrix, so a head can
+ * never drift off its pole again.
+ */
+const LAMP_H = 6.6
+const lampPost = (() => {
+  const pole = new THREE.CylinderGeometry(0.1, 0.15, LAMP_H, 6)
+  pole.translate(0, LAMP_H / 2, 0)
+  const arm = new THREE.BoxGeometry(0.1, 0.1, 0.5)
+  arm.translate(0, LAMP_H - 0.12, 0.25)
+  return mergeGeometries([pole, arm])!
+})()
+const lampLuminaire = (() => {
+  const head = new THREE.BoxGeometry(0.34, 0.12, 0.56)
+  head.translate(0, LAMP_H - 0.18, 0.5)
+  return head
+})()
 const poleMat = new THREE.MeshStandardMaterial({ color: '#4A4F55', roughness: 0.8 })
 const headMat = new THREE.MeshStandardMaterial({ color: '#FFE9B0', emissive: '#FFD27A', emissiveIntensity: 0.6, roughness: 0.5 })
 function lampList(d: TileJson) {
@@ -735,7 +756,9 @@ function lampList(d: TileJson) {
         n++
         const side = n % 2 ? 1 : -1
         const off = r.w / 2 + 1.2
-        out.push({ x: ax + ux * t - uz * off * side, z: az + uz * t + ux * off * side, r: Math.atan2(-ux * side, -uz * side) })
+        // r is the heading of the arm: the pole stands beside the road, so the arm points at the
+        // carriageway. Local +z maps to (sin r, cos r), and the road is at (uz*side, -ux*side).
+        out.push({ x: ax + ux * t - uz * off * side, z: az + uz * t + ux * off * side, r: Math.atan2(uz * side, -ux * side) })
       }
     }
   }
@@ -810,12 +833,13 @@ function TileSignals({ d }: { d: Junction[] }) {
 
 function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
   useFrame(() => { headMat.emissiveIntensity = lights.value * 3.4 })
-  const set = (kind: 'p' | 'h') => (m: THREE.InstancedMesh | null) => {
+  // One matrix per lamp, given to both meshes: the pole and the head cannot come apart.
+  const set = (m: THREE.InstancedMesh | null) => {
     if (!m) return
     const o = new THREE.Object3D()
     list.forEach((l, i) => {
-      o.position.set(l.x, kind === 'p' ? 3.25 : 6.5, l.z)
-      o.rotation.set(0, kind === 'p' ? 0 : l.r, 0)
+      o.position.set(l.x, 0, l.z)
+      o.rotation.set(0, l.r, 0)
       o.updateMatrix()
       m.setMatrixAt(i, o.matrix)
     })
@@ -824,8 +848,8 @@ function TileLamps({ list }: { list: { x: number; z: number; r: number }[] }) {
   if (!list.length) return null
   return (
     <>
-      <instancedMesh ref={set('p')} args={[lampPole, poleMat, list.length]} frustumCulled={false} />
-      <instancedMesh ref={set('h')} args={[lampHead, headMat, list.length]} frustumCulled={false} />
+      <instancedMesh ref={set} args={[lampPost, poleMat, list.length]} frustumCulled={false} />
+      <instancedMesh ref={set} args={[lampLuminaire, headMat, list.length]} frustumCulled={false} />
     </>
   )
 }

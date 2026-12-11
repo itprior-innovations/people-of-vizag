@@ -12,6 +12,19 @@ export const isTyping = (e: KeyboardEvent) => {
 }
 export const look = { yaw: 0, pitch: 0.22, dragging: false }
 
+/**
+ * How far the camera may tilt, shared by the mouse and the touch thumb.
+ *
+ * Pitch is the camera's elevation above the player's head, so a large positive pitch looks down at
+ * the ground and a negative one looks up. The old range was -0.2 to 0.8, which is 12 degrees of
+ * sky above and 33 degrees of pavement below: a short drag on a phone used most of the downward
+ * range in one swipe, and getting a tall landmark back in frame meant dragging the other way past
+ * almost nothing. The window is now 15 degrees up and 24 degrees down, which holds the skyline in
+ * frame at the far end and leaves room to look up at a fascia at the near end.
+ */
+export const PITCH_MIN = -0.26
+export const PITCH_MAX = 0.42
+
 // QA: ?zonedebug exposes the look state, so a screenshot pass can aim the camera at a block.
 if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('zonedebug')) {
   ;(window as unknown as { __look?: typeof look }).__look = look
@@ -47,7 +60,7 @@ export function installInput() {
     if (g.phase !== 'play' || g.searchOpen || g.statusOpen || g.connectOpen || g.invitesOpen || g.profileOpen || g.openId || g.paused) return
     if (!document.pointerLockElement && !look.dragging) return
     look.yaw -= e.movementX * 0.0024
-    look.pitch = clamp(look.pitch + e.movementY * 0.0018, -0.2, 0.8)
+    look.pitch = clamp(look.pitch + e.movementY * 0.0016, PITCH_MIN, PITCH_MAX)
   }
   const release = () => {
     look.dragging = false
