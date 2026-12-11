@@ -7545,9 +7545,11 @@ html.touch .pause-row--primary:focus-visible {
 }
 
 @media (max-width: 760px) {
-  /* 1. the key strip and its hint go first: they are reminders, not controls */
-  .hud-keys,
-  .hud-hint {
+  /* 1. the key strip and its hint go first on a touch screen, where the thumbs drive; a narrow
+     window on a machine with a keyboard keeps them, because hiding the only controls a visitor
+     has is not a tidy-up, it is a city they cannot walk. */
+  .touch .hud-keys,
+  .touch .hud-hint {
     display: none;
   }
 

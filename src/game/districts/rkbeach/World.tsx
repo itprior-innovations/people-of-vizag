@@ -40,13 +40,30 @@ function sandTex() {
     g.fillStyle = r() > 0.5 ? 'rgba(255,246,220,0.16)' : 'rgba(170,140,90,0.12)'
     g.fillRect(r() * 256, r() * 256, 1.6, 1.6)
   }
-  // faint wind ripples
-  g.strokeStyle = 'rgba(180,150,100,0.10)'
-  g.lineWidth = 2
-  for (let y = 10; y < 256; y += 18) {
+  // broad patches first: at ten metres a grain is smaller than a pixel, so without something
+  // this size the beach reads as a flat ramp of colour
+  for (let i = 0; i < 26; i++) {
+    const x = r() * 256
+    const y = r() * 256
+    const rad = 18 + r() * 46
+    const grd = g.createRadialGradient(x, y, 0, x, y, rad)
+    const warm = r() > 0.5
+    grd.addColorStop(0, warm ? 'rgba(255,244,214,0.10)' : 'rgba(166,136,88,0.10)')
+    grd.addColorStop(1, 'rgba(0,0,0,0)')
+    g.fillStyle = grd
     g.beginPath()
-    for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 22 + y) * 3)
-    g.stroke()
+    g.arc(x, y, rad, 0, Math.PI * 2)
+    g.fill()
+  }
+  // wind ripples: strong enough to survive being averaged down at distance
+  for (const [w, a] of [[3.2, 0.2], [1.6, 0.13]] as [number, number][]) {
+    g.strokeStyle = `rgba(176,146,96,${a})`
+    g.lineWidth = w
+    for (let y = 6; y < 256; y += 26) {
+      g.beginPath()
+      for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 26 + y / 9) * 5)
+      g.stroke()
+    }
   }
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
@@ -608,12 +625,21 @@ function OsmGround() {
           '#include <color_fragment>',
           `#include <color_fragment>
           float wv = 0.0;
+          float camD = distance(vW.xz, cameraPosition.xz);
+          // The fine waves are what make water read up close, but past a few tens of metres their
+          // period is smaller than a pixel and five of them interfere into a regular lattice, which
+          // is the checkerboard the landing showed. They fade out with distance; a slow swell does
+          // not, so the sea keeps its shape far away without the grid.
+          float nearFade = 1.0 - smoothstep(18.0, 90.0, camD);
           wv += sin(dot(vW.xz, vec2(0.93, 0.37)) * 0.31 + uT * 0.8) * 0.55;
           wv += sin(dot(vW.xz, vec2(-0.41, 0.91)) * 0.53 + uT * 1.1) * 0.4;
-          wv += sin(dot(vW.xz, vec2(0.71, -0.71)) * 1.1 + uT * 1.7) * 0.28;
-          wv += sin(dot(vW.xz, vec2(0.2, 0.98)) * 2.3 + uT * 2.4) * 0.16;
-          wv += sin(dot(vW.xz, vec2(0.6, 0.8)) * 3.7 + uT * 3.1) * 0.08;
-          float far = clamp(distance(vW.xz, cameraPosition.xz) / 260.0, 0.0, 1.0);
+          wv += sin(dot(vW.xz, vec2(0.71, -0.71)) * 1.1 + uT * 1.7) * 0.28 * mix(0.35, 1.0, nearFade);
+          wv += sin(dot(vW.xz, vec2(0.2, 0.98)) * 2.3 + uT * 2.4) * 0.16 * nearFade;
+          wv += sin(dot(vW.xz, vec2(0.6, 0.8)) * 3.7 + uT * 3.1) * 0.08 * nearFade;
+          // a swell whose period is tens of metres, so the surface has scale instead of an even weave
+          wv += sin(dot(vW.xz, vec2(0.021, 0.017)) + uT * 0.09) * 0.5;
+          wv += sin(dot(vW.xz, vec2(-0.013, 0.026)) + uT * 0.05) * 0.3;
+          float far = clamp(camD / 260.0, 0.0, 1.0);
           diffuseColor.rgb = mix(diffuseColor.rgb * 0.82, diffuseColor.rgb * 1.22 + vec3(0.02, 0.06, 0.06), smoothstep(-0.9, 1.2, wv));
           float sp = pow(max(wv - 0.55, 0.0), 2.0) * (1.0 - far * 0.7);
           diffuseColor.rgb += vec3(0.9, 0.95, 1.0) * sp * 0.55;
