@@ -7759,3 +7759,17 @@ html.touch .pause-row--primary:focus-visible {
     0 10px 16px rgba(12, 14, 22, 0.45),
     inset 0 0 0 3px rgba(12, 14, 22, 0.35);
 }
+
+/* a row in the places list that can actually take you somewhere */
+.places-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 3px 0;
+  color: var(--saffron);
+  font: inherit;
+  cursor: var(--cur-link);
+}
+.places-row:hover { text-decoration: underline; }

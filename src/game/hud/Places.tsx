@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react'
 import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
+import { businesses } from '../businesses'
+import { look } from '../player/input'
+import { player } from '../people/bodies'
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
@@ -35,9 +38,36 @@ export function Places() {
         <div className="panel" style={{ marginBottom: 6, maxHeight: 'min(260px, calc(100vh - 300px))', overflowY: 'auto' }}>
           <div style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
 
-            {list.map((p) => (
-              <div key={p.n}>{p.n}</div>
-            ))}
+            {list.map((p) => {
+              // A row is only a button when it can actually take you somewhere. The researched
+              // names have no coordinates, so most of them cannot: a list that looks selectable
+              // and does nothing is worse than a list that says which rows are places you can
+              // walk to.
+              const row = businesses().find((b) => b.name.trim().toLowerCase() === p.n.trim().toLowerCase())
+              if (!row) return <div key={p.n} style={{ opacity: 0.75 }}>{p.n}</div>
+              return (
+                <button
+                  key={p.n}
+                  className="places-row"
+                  onClick={() => {
+                    // Stand eight metres off the shop facing it, the same stand-off the QA goto uses,
+                    // then open the card the prompt would open. The camera follows the body, so the
+                    // player arrives looking at the shop rather than at wherever they were.
+                    if (player.pos) {
+                      const px = row.x + 8
+                      const pz = row.z
+                      player.pos.set(px, 0, pz)
+                      look.yaw = Math.atan2(-(row.x - px), -(row.z - pz))
+                      look.pitch = 0.04
+                    }
+                    useGame.getState().openBusiness({ id: row.id })
+                    setOpen(false)
+                  }}
+                >
+                  {p.n}
+                </button>
+              )
+            })}
             {lm.length > 0 && (
               <>
                 <div style={{ opacity: 0.7, margin: '10px 0 6px' }}>On the ground here</div>

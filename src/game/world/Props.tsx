@@ -111,8 +111,11 @@ export function Scooter({ x, z, rot, color }: { x: number; z: number; rot: numbe
 function StreetSign({ x, z, rot, spec }: { x: number; z: number; rot: number; spec: SignSpec }) {
   return (
     <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
-      <Cyl rt={0.05} h={2.9} p={[0, 1.45, 0]} c={C.GRILLE} metal={0.4} rough={0.5} grade={false} />
-      <Sign p={[0, 2.55, 0.06]} w={1.9} h={0.78} spec={spec} frame={C.WALL_WHITE} depth={0.06} />
+      {/* Hung lower than the HUD band on purpose: a street sign is scenery, and the district chip
+          above it is the one thing on screen that has to stay readable every second. At 2.9 m the
+          sign's face reached the chip's line at 1280 and the two touched. */}
+      <Cyl rt={0.05} h={2.25} p={[0, 1.12, 0]} c={C.GRILLE} metal={0.4} rough={0.5} grade={false} />
+      <Sign p={[0, 1.86, 0.06]} w={1.9} h={0.78} spec={spec} frame={C.WALL_WHITE} depth={0.06} />
     </group>
   )
 }
