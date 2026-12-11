@@ -23,6 +23,7 @@ import { rng } from '../../textures'
  */
 
 const G = 3.5 // ground floor: shop height
+const SHOP_DEPTH = 2.1 // how far the shop interior runs back from the street face
 
 /** Ground-floor shopfront: piers, lintel, open interior, shutter, board, awning, step. */
 function ShopFront({ p }: { p: FrontagePlot }) {
@@ -38,6 +39,11 @@ function ShopFront({ p }: { p: FrontagePlot }) {
       <Box s={[0.6, G, 0.8]} p={[w / 2 - 0.35, G / 2, zf - 0.4]} c={p.trim} />
       <Box s={[w, 0.62, 0.8]} p={[0, G - 0.31, zf - 0.4]} c={p.wall} />
       <Box s={[w - 1.3, 2.75, 0.14]} p={[0, 1.45, zf - 0.95]} c={C.INTERIOR} rough={0.95} grade={false} shadow={false} />
+      {/* a warmer light inside than the street has: a lit ceiling strip and a back doorway, so the
+          opening reads as a room you could walk into rather than a panel where a shop should be */}
+      <Box s={[w - 1.9, 0.07, 0.42]} p={[0, 2.66, zf - 0.78]} c="#FFE2B4" grade={false} shadow={false} />
+      <Box s={[1.05, 2.1, 0.1]} p={[-w / 2 + 1.5, 1.05, zf - 1.02]} c="#2A2320" grade={false} shadow={false} />
+      <Box s={[0.34, 1.15, 0.26]} p={[w / 2 - 1.9, 0.58, zf - 1.7]} c="#241E1A" grade={false} shadow={false} />
       <Box s={[w - 1.5, 0.06, 2.4]} p={[0, 0.03, zf - 2.0]} c={C.KOTA} grade={false} shadow={false} />
       <Box s={[w - 2.2, 0.9, 0.55]} p={[0, 0.45, zf - 1.5]} c={C.WOOD} rough={0.7} />
       <Box s={[w - 2.1, 0.06, 0.62]} p={[0, 0.93, zf - 1.5]} c={C.WALL_WHITE} rough={0.4} grade={false} />
@@ -210,6 +216,10 @@ function Plot({ p }: { p: FrontagePlot }) {
     <group position={[p.x, BASE, p.z]} rotation={[0, p.rot, 0]}>
       {/* the block itself, pulled back behind the face, floor bands and parapet */}
       <Box s={[p.w, H - y0, p.d - R]} p={[0, y0 + (H - y0) / 2, -R / 2]} c={p.wall} />
+      {/* the shopfront is built against the old face, so below it the block has to stop at the
+          shop's back wall: pulled back only by the reveal, the wall stood in front of the interior,
+          the counter and the goods, and the shop read as a closed shutter under a board */}
+      {p.shop && <Box s={[p.w, G - y0, p.d - SHOP_DEPTH]} p={[0, y0 + (G - y0) / 2, -SHOP_DEPTH / 2]} c={p.wall} />}
       {Array.from({ length: p.floors - 1 }, (_, f) => (
         <Box key={f} s={[p.w + 0.24, 0.22, p.d + 0.24]} p={[0, (f + 1) * FH, 0]} c={p.trim} grade={false} />
       ))}
