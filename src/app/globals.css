@@ -740,7 +740,7 @@ body:has(.touch-pause) .hud-status {
   left: 50%;
   /* above the quest card, using the card's own height, and never lower than the old 170 px
      floor, which keeps it clear of the bottom band on every width */
-  bottom: max(170px, calc(env(safe-area-inset-bottom, 0px) + 98px + var(--walk-card-h, 0px) + 12px), var(--vz-clear, 117px));
+  bottom: max(170px, calc(env(safe-area-inset-bottom, 0px) + 98px + var(--walk-card-h, 0px) + 12px), calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px));
   translate: -50% 0;
   border: 0;
   cursor: var(--cur-link);
@@ -769,7 +769,7 @@ body:has(.minimap-wrap) .hud-keys {
 
 /* landmark ABOUT prompt sits above the minimap zone on phones */
 .prompt--lm {
-  bottom: max(230px, var(--vz-clear, 117px));
+  bottom: max(230px, calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px));
 }
 
 .prompt-body {
@@ -7671,7 +7671,7 @@ html.touch .pause-row--primary:focus-visible {
   .prompt--lm {
     /* derived from the pill's own row, not a number that happened to be close: the prompt's bottom
        edge is the pill's top edge plus a gap, so the 4 px overlap at 390 cannot come back */
-    bottom: var(--vz-clear, calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px);
   }
 
   /* 1. the key strip and its hint go first on a touch screen, where the thumbs drive; a narrow
@@ -7699,16 +7699,6 @@ html.touch .pause-row--primary:focus-visible {
        up to its own row above the key strip instead of running under the last chips */
     bottom: calc(var(--band-base) + 72px);
     font-size: 10px;
-  }
-
-  /* the look hint was centred on the viewport, which put its left end under the minimap: at 390
-     it read "CK TO LOOK AROUND". Where a minimap owns the bottom-left corner the hint moves to the
-     free strip above the dock and right-aligns, so its whole sentence is legible. */
-  body:has(.minimap-wrap) .hud-hint {
-    left: auto;
-    right: var(--band-gap);
-    bottom: 150px;
-    translate: none;
   }
 
   /* 4. the credit keeps the bottom-right corner, small, clear of everything */

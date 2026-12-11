@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../store'
 import { districtInfo } from '../districts/registry'
 import { flag, showQualityDebug } from '../device'
@@ -32,19 +32,16 @@ export function HUD() {
   const hour = useClock((s) => s.hour)
   const wx = useWeather()
 
+  if (phase !== 'play') return null
+
   /**
    * The key strip is one row that scrolls sideways on a narrow screen. Nothing on screen said so,
    * and ESC sat past the edge reading as cut off rather than as more to come. The strip now says
    * which side still has chips: the CSS fades that edge, and it only does so while there is more.
-   *
-   * A callback ref, not an effect: the strip is replaced when the HUD re-renders around it, and an
-   * effect with an empty dependency list kept its listeners on the element that had been thrown
-   * away, so the fade never appeared at 390 even though the strip was 651 px wide in a 366 px row.
    */
-  const keysCleanup = useRef<(() => void) | null>(null)
-  const keysRef = useCallback((el: HTMLDivElement | null) => {
-    keysCleanup.current?.()
-    keysCleanup.current = null
+  const keysRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = keysRef.current
     if (!el) return
     const sync = () => {
       const more = el.scrollWidth - el.clientWidth - el.scrollLeft > 2
@@ -58,14 +55,10 @@ export function HUD() {
     el.addEventListener('scroll', sync, { passive: true })
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null
     ro?.observe(el)
-    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(sync) : null
-    mo?.observe(el, { childList: true, subtree: true })
-    void document.fonts?.ready.then(sync).catch(() => {})
     window.addEventListener('resize', sync)
-    keysCleanup.current = () => {
+    return () => {
       el.removeEventListener('scroll', sync)
       ro?.disconnect()
-      mo?.disconnect()
       window.removeEventListener('resize', sync)
     }
   }, [])

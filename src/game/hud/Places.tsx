@@ -7,7 +7,7 @@ import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { look } from '../player/input'
 import { player } from '../people/bodies'
-import { getDistrict, sightClear, snapLand } from '../districts/active'
+import { getDistrict, snapLand } from '../districts/active'
 import { pendingMove } from '../player/input'
 import { loadPlots, plotFacingFrom } from '../businesses'
 
@@ -166,32 +166,19 @@ export function Places() {
                         const pdz = player.pos.z - at.z
                         const pL = Math.hypot(pdx, pdz) || 1
                         cands.push([at.x + (pdx / pL) * 14, at.z + (pdz / pL) * 14])
-                        // A candidate is a place to stand only if the body is not moved off it and
-                        // the landmark can be seen from it. Six metres of slack let the loop accept
-                        // a point the snap had to lift out of a building, which is how the Kali
-                        // Temple arrival ended up facing the shopfront next door.
                         let stand: [number, number] | null = null
                         let standFrom: [number, number] | null = null
-                        let seen = false
-                        let firstFree: [number, number] | null = null
-                        let firstFreeFrom: [number, number] | null = null
                         for (const [cx, cz] of cands) {
                           const [sx, sz] = snapLand(cx, cz, 2)
-                          if (Math.hypot(sx - cx, sz - cz) > 2) continue
-                          if (!firstFree) {
-                            firstFree = [sx, sz]
-                            firstFreeFrom = [cx, cz]
-                          }
-                          if (sightClear(sx, sz, at.x, at.z)) {
+                          if (!stand) {
                             stand = [sx, sz]
                             standFrom = [cx, cz]
-                            seen = true
+                          }
+                          if (Math.hypot(sx - cx, sz - cz) <= 6) {
+                            stand = [sx, sz]
+                            standFrom = [cx, cz]
                             break
                           }
-                        }
-                        if (!stand && firstFree) {
-                          stand = firstFree
-                          standFrom = firstFreeFrom
                         }
                         const [px, pz] = stand ?? cands[cands.length - 1]
                         if (typeof window !== 'undefined') {
@@ -200,7 +187,6 @@ export function Places() {
                             facing: fp ? { name: fp.name, x: +fp.x.toFixed(1), z: +fp.z.toFixed(1) } : null,
                             from: standFrom ? [+standFrom[0].toFixed(1), +standFrom[1].toFixed(1)] : null,
                             snapped: [+px.toFixed(1), +pz.toFixed(1)],
-                            seen,
                             landmark: [+at.x.toFixed(1), +at.z.toFixed(1)],
                             stand: own ? [+own.x.toFixed(1), +own.z.toFixed(1)] : null,
                             // the candidate list as it stood when the loop ran: the stand is first
@@ -216,11 +202,7 @@ export function Places() {
                         pendingMove.x = px
                         pendingMove.z = pz
                         pendingMove.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
-                        // Aim at the middle of the landmark rather than at a fixed few degrees:
-                        // a 16 m gopuram six metres away is entirely above a 0.1 rad view, which is
-                        // why the Kali Temple arrival framed a wall under a board it never showed.
-                        const eye = 1.7
-                        pendingMove.pitch = Math.min(0.34, Math.max(0.05, Math.atan2(4.5 - eye, Math.hypot(at.x - px, at.z - pz) || 1)))
+                        pendingMove.pitch = 0.1
                         ;(window as unknown as { __placesRuns?: number }).__placesRuns =
                           ((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1
                       }
