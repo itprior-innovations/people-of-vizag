@@ -188,11 +188,14 @@ function Plot({ p }: { p: FrontagePlot }) {
   }
   // ground floor without a shop: plinth, door step, and some bays shuttered or boarded
   const gnd: ReactElement[] = []
+  // a quiet plot is where a temple, a hospital or a school stands: plinth and door, no shutters
+  // and no boards. The flag comes from the shop-kind pass in frontage.ts.
+  const quiet = !!(p as FrontagePlot & { quiet?: boolean }).quiet
   if (!p.shop && !p.stilt) {
     gnd.push(<Box key="pl" s={[p.w + 0.1, 0.3, R + 0.14]} p={[0, 0.15, p.d / 2 - R / 2 + 0.07]} c={C.CONCRETE_AGED} grade={false} />)
     const dx = -p.w / 2 + (doorBay + 0.5) * pitch
     gnd.push(<Box key="st" s={[1.5, 0.15, 0.75]} p={[dx, 0.075, p.d / 2 + 0.34]} c={C.CONCRETE_AGED} grade={false} />)
-    for (let i = 0; i < bays; i++) {
+    for (let i = 0; i < bays && !quiet; i++) {
       if (i === doorBay) continue
       const bx = -p.w / 2 + (i + 0.5) * pitch
       const k = r()
