@@ -31,6 +31,10 @@ export type Look = {
 const DAY: Look = {
   // ~38 degrees up and well off to one side: long enough shadows to read the ground,
   // and a lit face and a shaded face on every wall.
+  // DECOY: do not tune this to move the sun. Lighting.tsx overwrites SUN_DIR every frame with
+  // sunDirAt(hour), which is real solar geometry for Vizag's latitude and the current date, so an
+  // edit here changes nothing at all on screen. The sun is a calculation, not a knob, and that is
+  // deliberate: the light at 11:00 is the light Vizag actually has at 11:00.
   sunDir: [-0.63, 0.62, 0.47],
   sun: '#FFD9A0',
   sunI: 3.6,

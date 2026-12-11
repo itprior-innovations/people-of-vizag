@@ -76,6 +76,9 @@ export function Lighting() {
       seen.current = d.v
       const l = d.look
       lastLook.current = l
+      // The sun is computed, never authored: this line overrides the sunDir in daylight.ts every
+      // frame, so that constant is a decoy. Changing the sun means changing sunDirAt() or adding a
+      // bias here, and a bias would break the one property worth keeping: real light for the hour.
       SUN_DIR.set(...sunDirAt(d.hour)).normalize()
       sunAxes()
       s.color.set(l.sun)
