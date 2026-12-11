@@ -7532,7 +7532,9 @@ html.touch .pause-row--primary:focus-visible {
   position: fixed;
   z-index: 49;
   right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  /* clear of the gesture bar, not level with it: 6px off the bottom edge put the credit
+     half under a home bar on a real phone, which emulation never shows */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
   color: var(--cream);
   font: 600 14px/1.35 var(--font-body), sans-serif;
 }
@@ -7707,7 +7709,7 @@ html.touch .pause-row--primary:focus-visible {
    attribution and has to stay readable, so it moves up a line rather than being covered. */
 @media (max-width: 1100px) {
   .osm-credit {
-    bottom: calc(var(--band-base) + 6px);
+    bottom: calc(var(--band-base) + env(safe-area-inset-bottom, 0px) + 12px);
   }
   .hud-fps:not(.hud-fps--stats) {
     display: none;
