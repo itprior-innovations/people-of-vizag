@@ -64,35 +64,30 @@ function slab(x0: number, x1: number, z0: number, z1: number, m: THREE.Material,
 function crownGeometry(): THREE.BufferGeometry {
   const pos: number[] = []
   const tri = (a: number[], b: number[], c: number[]) => pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2])
-  const FRONDS = 11
-  const SEG = 12
+  const FRONDS = 13
+  const SEG = 16
   for (let f = 0; f < FRONDS; f++) {
-    const az = (f / FRONDS) * Math.PI * 2 + (f % 2) * 0.12
+    const az = (f / FRONDS) * Math.PI * 2 + (f % 3) * 0.11
     const ca = Math.cos(az)
     const sa = Math.sin(az)
-    const L = 3.2 + (f % 3) * 0.3
-    const droop = 1.0 + (f % 2) * 0.3
-    // a point on the rachis, and the same point offset sideways, rotated into this frond's azimuth
-    const at = (t: number, side: number): number[] => {
-      const x = t * L
-      const y = 0.22 * t - droop * t * t
-      return [x * ca - side * sa, y, x * sa + side * ca]
+    const L = 3.2 + ((f * 5) % 7) * 0.13
+    const lift = 1.35 + ((f * 3) % 5) * 0.06
+    const fall = 2.4 + ((f * 2) % 4) * 0.12
+    // The spine leaves the crown at about fifty degrees, arches over the top of the arc and then
+    // hangs: a coconut frond is not a spoke. The blade hangs below the rib on both sides, and its
+    // edge steps in and out every segment so the silhouette reads as leaflets rather than a strip.
+    const at = (t: number, side: number, edge: boolean): number[] => {
+      const r = t * L
+      const y = lift * t - fall * t * t * t - (edge ? 0.16 + 0.22 * t : 0)
+      const w = edge ? 0.34 * Math.sin(Math.PI * Math.pow(t, 0.62)) * (1 + 0.22 * ((Math.round(t * SEG) % 2) * 2 - 1)) : 0
+      return [r * ca - side * w * sa, y, r * sa + side * w * ca]
     }
     for (let i = 1; i <= SEG; i++) {
       const t0 = (i - 1) / SEG
       const t1 = i / SEG
-      const w = 0.06 * (1 - 0.5 * t0)
-      tri(at(t0, w), at(t0, -w), at(t1, -w))
-      tri(at(t0, w), at(t1, -w), at(t1, w))
-      // leaflets: longest around the middle of the frond, hanging down and trailing back
-      const tm = (t0 + t1) / 2
-      const ll = 1.15 * (1 - 0.5 * t0) * (0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, tm * 1.15 + 0.08)))
       for (const side of [-1, 1]) {
-        const base = at(tm, side * 0.05)
-        const tip = at(tm + 0.045, side * ll)
-        tip[1] -= 0.34 * ll
-        tri(base, at(tm, side * 0.11), tip)
-        tri(base, tip, at(tm, side * -0.01))
+        tri(at(t0, 0, false), at(t0, side, true), at(t1, side, true))
+        tri(at(t0, 0, false), at(t1, side, true), at(t1, 0, false))
       }
     }
   }
@@ -116,6 +111,10 @@ function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number;
     <group position={p} scale={s} rotation={[0, yaw, 0]}>
       <group rotation={[lean, 0, lean * 0.7]}>
         <Cyl rt={0.13} rb={0.22} h={4.8} p={[0, 2.4, 0]} c={C.TRUNK} rough={0.9} seg={7} />
+        {/* leaf scars: a palm trunk is ringed, and a bare taper reads as a lamppost */}
+        {[0.9, 1.7, 2.5, 3.3, 4.0, 4.5].map((ry, i) => (
+          <Cyl key={i} rt={0.152 - i * 0.006} rb={0.158 - i * 0.006} h={0.075} p={[0, ry, 0]} c={C.TRUNK} rough={0.98} seg={7} grade={false} />
+        ))}
         <group position={[0, 4.75, 0]} rotation={[0, r() * Math.PI * 2, 0]} scale={[0.9 + r() * 0.25, 0.9 + r() * 0.2, 0.9 + r() * 0.25]}>
           <mesh geometry={crown} material={leafM} castShadow />
           <mesh geometry={nutG} material={nutM} position={[0.2, -0.12, 0.1]} />
