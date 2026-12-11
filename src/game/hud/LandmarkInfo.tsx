@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { player } from '../people/bodies'
 import { useGame } from '../store'
+import { nearestBusiness } from '../businesses'
 import { isTyping } from '../player/input'
 import { withBasePath } from '../districts/city/basePath'
 
@@ -57,6 +58,20 @@ export function LandmarkInfo() {
     return () => window.removeEventListener('keydown', onKey)
   }, [near])
 
+  // A places row walked you to this landmark, so the landmark owns the card, not whatever shop
+  // happens to be nearest the pavement you arrived on.
+  const lmOpen = useGame((s) => s.landmarkOpen)
+  useEffect(() => {
+    if (!lmOpen || !all.length) return
+    const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
+    const hit = all.find((l) => key(l.n) === key(lmOpen)) ?? all.find((l) => key(l.n).length > 4 && key(l.n).startsWith(key(lmOpen)))
+    if (hit) {
+      setNear(hit)
+      setOpen(true)
+    }
+    useGame.getState().setLandmarkOpen(null)
+  }, [lmOpen, all])
+
   const nearPortal = useGame((s) => s.nearPortal)
   const focusId = useGame((s) => s.focusId)
   const openId = useGame((s) => s.openId)
@@ -69,6 +84,7 @@ export function LandmarkInfo() {
   }, [near, all, focusId, openId, nearPortal, searchOpen, statusOpen, paused])
 
   if (phase !== 'play') return null
+  const shopHere = near ? nearestBusiness(near.x ?? 0, near.z ?? 0, 22) : null
   const showPrompt = near && !open && !focusId && !openId && !nearPortal && !searchOpen && !statusOpen && !paused
 
   return (
@@ -97,13 +113,26 @@ export function LandmarkInfo() {
               <h3>ABOUT</h3>
               <p>{near.sum ?? 'No write-up found for this one yet. The name and position come from OpenStreetMap.'}</p>
             </section>
-            {near.url && (
-              <div className="pp-links">
+            <div className="pp-links">
+              {near.url && (
                 <a className="pp-btn slant" href={near.url} target="_blank" rel="noopener noreferrer">
                   <span className="unslant">WIKIPEDIA</span>
                 </a>
-              </div>
-            )}
+              )}
+              {shopHere && (
+                // The shopfront is a second action, never a replacement: you walked to the
+                // landmark, so the landmark names itself first and the shop is what you do next.
+                <button
+                  className="pp-btn slant"
+                  onClick={() => {
+                    setOpen(false)
+                    useGame.getState().openBusiness({ id: shopHere.id })
+                  }}
+                >
+                  <span className="unslant">THE SHOP HERE: {shopHere.name.toUpperCase().slice(0, 24)}</span>
+                </button>
+              )}
+            </div>
             <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
               Map data © OpenStreetMap contributors · text Wikipedia CC BY-SA · textures Poly Haven CC0
             </a>

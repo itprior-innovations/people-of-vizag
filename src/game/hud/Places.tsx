@@ -111,6 +111,7 @@ export function Places() {
                         look.pitch = 0.04
                       }
                       useGame.getState().setLandmark(row.n)
+                      useGame.getState().setLandmarkOpen(row.n)
                       setOpen(false)
                     }}
                   >

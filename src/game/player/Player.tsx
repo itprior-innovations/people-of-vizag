@@ -10,6 +10,7 @@ import { active } from '../districts/active'
 import { useGame } from '../store'
 import { Avatar, type AvatarState } from '../characters/Avatar'
 import { camRef, installInput, keys, look, stick } from './input'
+import { auditGeometry } from '../geoAudit'
 import { rayDistance, resolveCircle } from './collision'
 import { bodies, player, resolveBodies } from '../people/bodies'
 import { findPath } from '../nav'
@@ -170,6 +171,19 @@ export function Player() {
     player.pos = st.current.pos
     return () => {
       player.pos = null
+    }
+  }, [])
+
+  // QA: __geoAudit() walks every mesh in the scene and reports geometry that cannot be right:
+  // a NaN or infinite vertex, or one absurdly far from the origin. A merged mesh with one bad
+  // vertex draws triangles that stretch across the world, which is what the horizon streaks look
+  // like. Returns a sorted list, worst first, with the object and material that owns it.
+  useEffect(() => {
+    ;(window as unknown as { __geoAudit?: () => unknown }).__geoAudit = () => {
+      const sc = renderStats.scene
+      if (!sc) return { error: 'no scene yet' }
+      const faults = auditGeometry(sc)
+      return { meshes: faults.length, totalBad: faults.reduce((t, f) => t + f.bad, 0), faults: faults.slice(0, 20) }
     }
   }, [])
 
@@ -587,6 +601,7 @@ export function Player() {
     // The renderer keeps its own counters; R3F clears them at the start of each render, so
     // they must be read after a frame has been drawn, not here. Hand the renderer over.
     renderStats.gl = gl
+    renderStats.scene = scene
     // A ghost's ring is drawn where he is actually standing, not at a fixed place on the screen:
     // a fixed ring landed on the quest card at every width and on the bottom band on a phone, which
     // is HUD furniture, not the world. Project a point on the ground just ahead of his feet and hide

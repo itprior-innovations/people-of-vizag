@@ -66,6 +66,9 @@ type GameState = {
   startCreate: () => void
   endCreate: () => void
   setLandmark: (l: string) => void
+  /** Ask the landmark panel to open this landmark by name, from a places row or a script. */
+  landmarkOpen: string | null
+  setLandmarkOpen: (n: string | null) => void
   setPointerLocked: (v: boolean) => void
   setFocus: (id: string | null) => void
   openProfile: (id: string) => void
@@ -141,6 +144,8 @@ export const useGame = create<GameState>((set, get) => ({
   },
   endCreate: () => set({ phase: 'play', enteredAt: performance.now() }),
   setLandmark: (landmark) => set({ landmark }),
+  landmarkOpen: null,
+  setLandmarkOpen: (landmarkOpen) => set({ landmarkOpen }),
   setPointerLocked: (pointerLocked) => set({ pointerLocked }),
   setFocus: (focusId) => set({ focusId }),
   openProfile: (openId) => {
