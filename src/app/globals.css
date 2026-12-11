@@ -7558,3 +7558,12 @@ html.touch .pause-row--primary:focus-visible {
     max-width: calc(100vw - 140px);
   }
 }
+
+
+/* Below the widest layouts the key strip runs under the map credit. The credit is
+   attribution and has to stay readable, so it moves up a line rather than being covered. */
+@media (max-width: 1100px) {
+  .osm-credit {
+    bottom: 44px;
+  }
+}
