@@ -372,10 +372,13 @@ export function Player() {
       v.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
       const want = ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
       const hit = rayDistance(v.head, v.dir, want + 0.4)
-      const dist = Math.max(0.9, Math.min(want, hit - 0.35))
+      // never let the camera end up inside the player's own head: keep a real stand-off and
+      // hide the avatar when something forces the camera closer than that
+      const dist = Math.max(1.8, Math.min(want, hit - 0.35))
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
       v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
       s.camPos.lerp(v.goal, 1 - Math.exp(-rate * dt))
+      if (avatarHide.current) avatarHide.current.visible = !ride.mounted && s.camPos.distanceTo(v.head) > 1.4
       s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
       camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 60 : 56, 4, dt)
       camera.updateProjectionMatrix()

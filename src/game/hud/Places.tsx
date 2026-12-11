@@ -34,17 +34,13 @@ export function Places() {
       {open && (
         <div className="panel" style={{ marginBottom: 6, maxHeight: 260, overflowY: 'auto' }}>
           <div style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
-            <div style={{ opacity: 0.7, marginBottom: 6 }}>Named in verified research for this area. Not placed on the map.</div>
+
             {list.map((p) => (
-              <div key={p.n} style={p.w ? { opacity: 0.65 } : undefined}>
-                {p.n}
-                {p.c ? ` (${p.c})` : ''}
-                {p.w ? ' (weaker source)' : ''}
-              </div>
+              <div key={p.n}>{p.n}</div>
             ))}
             {lm.length > 0 && (
               <>
-                <div style={{ opacity: 0.7, margin: '10px 0 6px' }}>Named on OpenStreetMap in this area. These are on the ground in the world.</div>
+                <div style={{ opacity: 0.7, margin: '10px 0 6px' }}>On the ground here</div>
                 {lm.map((n) => (
                   <div key={n} style={{ opacity: 0.9 }}>{n}</div>
                 ))}
