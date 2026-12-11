@@ -363,6 +363,20 @@ html.standalone .game-root {
   position: absolute;
   left: 50px;
   bottom: 58px;
+  /* Bounded on both sides, so a long district name wraps inside the button instead of pushing
+     the label off the right edge of a phone. */
+  right: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.intro-cta .btn-primary {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
 }
 
 .btn-primary {
@@ -3399,7 +3413,11 @@ html.touch .find-chips {
 
   .intro-cta {
     left: 22px;
+    right: 22px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+  }
+  .intro-cta .btn-primary {
+    width: 100%;
   }
 
   .btn-primary {
@@ -7463,20 +7481,36 @@ html.touch .pause-row--primary:focus-visible {
   cursor: pointer;
   width: max-content;
   margin-left: auto;
-  padding: 4px 8px;
+  padding: 5px 10px;
   background: var(--ink);
   border-radius: 3px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
 }
 .osm-credit-panel {
   position: absolute;
   right: 0;
   bottom: 100%;
   display: grid;
-  gap: 5px;
-  width: min(265px, 90vw);
-  padding: 12px;
+  gap: 9px;
+  width: min(360px, 92vw);
+  padding: 16px 18px;
   background: var(--ink);
   border-bottom: 2px solid var(--saffron);
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 10px 24px rgba(12, 14, 22, 0.5);
+}
+.osm-credit-panel > * {
+  display: block;
+  padding-left: 14px;
+  position: relative;
+}
+.osm-credit-panel > *::before {
+  content: '·';
+  position: absolute;
+  left: 2px;
+  color: var(--saffron);
 }
 .osm-credit-panel a { color: inherit; }
 .intro-cta .loader { width: min(360px, calc(100vw - 50px)); box-sizing: border-box; }

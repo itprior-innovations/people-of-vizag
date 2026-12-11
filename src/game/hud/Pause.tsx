@@ -192,6 +192,22 @@ export function Pause() {
             <span className="keycap">V</span>
           </button>
 
+          {/* The licence credits are a legal obligation, not a footnote: they get a home a
+              visitor can actually read, not a line of 10px text behind the key strip. */}
+          <button
+            className="pause-row"
+            onClick={() => {
+              const d = document.querySelector<HTMLDetailsElement>('.osm-credit')
+              if (d) {
+                d.open = true
+                d.scrollIntoView({ block: 'nearest' })
+              }
+            }}
+          >
+            <span className="pause-label">CREDITS</span>
+            <span className="keycap">©</span>
+          </button>
+
           {canStatus && (
             <button
               className="pause-row"

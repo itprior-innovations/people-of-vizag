@@ -47,9 +47,13 @@ export function HUD() {
             <div className="hud-district">{info.title}</div>
           </div>
         </div>
-        <div key={landmark} className="slant hud-landmark">
-          <span className="unslant">{landmark}</span>
-        </div>
+        {/* Two labels with the same words on top of each other is not a location, it is noise:
+            the chip is for the place inside the district, never for the district's own name. */}
+        {landmark && landmark !== info.title && (
+          <div key={landmark} className="slant hud-landmark">
+            <span className="unslant">{landmark}</span>
+          </div>
+        )}
         <Missions />
       </div>
 
