@@ -1,0 +1,354 @@
+import { C } from '@/lib/palette'
+import type { AABB } from '../../layout'
+import { rng } from '../../textures'
+import type { SignSpec } from '../../textures'
+import { BUILDINGS } from './osm'
+import raw from './frontage.json'
+
+// Beach Road, block by block.
+//
+// The landward side of Beach Road is what the street actually looks like: a nearly
+// continuous row of two- and three-storey buildings sitting 11-16 m back from the
+// centreline, most of them small shops with a home above, a few hotels and apartment
+// blocks, compound walls and gates between them. OSM has real footprints for only
+// part of that row (40 buildings inside 50 m of the road over 2.2 km) and levels for
+// 7 of those, so the row is completed here, plot by plot, and every plot that OSM
+// knows is used as it is: its own footprint size, its own position, its own name.
+//
+// What the reference pass added (Google Maps satellite + street-level views of Beach
+// Road, used only to judge massing, heights, facade rhythm and where boards hang):
+//   - the row is low: two to three floors, with four to six only at the bus station
+//     and the cafe stretch; nothing on the frontage is a tower
+//   - fronts sit behind a 2-6 m setback, many behind a 1.6 m compound wall with a gate
+//   - roughly one plot in five carries a terracotta pitched roof; the rest are flat
+//     concrete slabs with a parapet and a stair head
+//   - shopfronts are open to the road under a striped awning, board above the lintel
+//
+// Signboards use the real names OSM carries for these addresses (Barista, Araku
+// coffee, Ramyun, Madras Filter Coffee, Mayuri, Food World, Bezaco...), placed at the
+// real node position. No imagery is copied from the reference.
+
+type RawReal = {
+  s: number
+  d: number
+  x: number
+  z: number
+  w: number
+  dep: number
+  lv: number | null
+  n: string | null
+  b: string
+  shop: string | null
+  am: string | null
+  tou: string | null
+  roof: string | null
+}
+type RawPoi = { n: string | null; k: string | null; s: number; x: number; z: number; d: number }
+
+const data = raw as unknown as { road: [number, number][]; roadLen: number; real: RawReal[]; pois: RawPoi[] }
+
+export const ROAD_LINE = data.road
+export const ROAD_LEN = data.roadLen
+
+/** Point, tangent and landward normal at s metres along Beach Road. */
+export function atS(s: number) {
+  const p = ROAD_LINE
+  const cl = [0]
+  for (let i = 1; i < p.length; i++) cl.push(cl[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]))
+  const t = Math.max(0, Math.min(ROAD_LEN, s))
+  let i = 1
+  while (i < p.length - 1 && cl[i] < t) i++
+  const f = (t - cl[i - 1]) / Math.max(1e-6, cl[i] - cl[i - 1])
+  const x = p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f
+  const z = p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f
+  const dx = p[i][0] - p[i - 1][0]
+  const dz = p[i][1] - p[i - 1][1]
+  const L = Math.hypot(dx, dz) || 1
+  const tx = dx / L
+  const tz = dz / L
+  // the sea is on the +Z side of this road, so landward is the (−tz, +tx)… normal that points away from it
+  const nx = tz
+  const nz = -tx
+  return { x, z, tx, tz, nx, nz, rot: Math.atan2(-nx, -nz) }
+}
+
+// --- signboards --------------------------------------------------------------
+
+const TE = {
+  'Union Bank of India': 'యూనియన్ బ్యాంక్',
+  'RK Beach': 'ఆర్కే బీచ్',
+  'Mayuri Restaurant': 'మయూరి',
+  'Food World': 'ఫుడ్ వరల్డ్',
+  'Bezawada Foods': 'బెజవాడ ఫుడ్స్',
+  MG: 'ఎంజీ',
+  'Kali Temple': 'కాళీ దేవాలయం',
+  'Cafe Coffee Day': 'కేఫ్ కాఫీ డే',
+  'A N Beach Hospital': 'బీచ్ హాస్పిటల్',
+  Matsyadarshini: 'మత్స్యదర్శిని',
+  'GVMC - Eco Bazar': 'ఈకో బజార్',
+  'Baba Cha': 'బాబా చా',
+  Ibaco: 'ఇబాకో',
+  'Shubham Cafe': 'శుభం కేఫ్',
+  'Stark Cafe': 'స్టార్క్ కేఫ్',
+  'Beach View Holiday Home': 'బీచ్ వ్యూ',
+  Amul: 'అముల్',
+  'Araku coffee': 'అరకు కాఫీ',
+  'AP Tourism Information Center': 'పర్యాటక సమాచార కేంద్రం',
+  Barista: 'బరిస్టా',
+  'The Thickshake Factory': 'థిక్షేక్ ఫ్యాక్టరీ',
+  Kandhari: 'కంధారి',
+  Ramyun: 'రామ్యున్',
+  'Madras Filter Coffee': 'మద్రాస్ ఫిల్టర్ కాఫీ',
+  'VMRDA Sea Harrier Museum': 'సీ హ్యారియర్ మ్యూజియం',
+  'VMDRA Sea King Museum': 'సీ కింగ్ మ్యూజియం',
+} as const
+
+const KIND: Record<string, { bg: string; fg: string; sub: string }> = {
+  restaurant: { bg: C.SIGN_RED, fg: C.WALL_BUTTER, sub: 'MEALS · BEACH ROAD' },
+  fast_food: { bg: C.FLAME, fg: '#FFF6E5', sub: 'FAST FOOD' },
+  cafe: { bg: '#1F5A4A', fg: '#FFF6E5', sub: 'COFFEE · CAKES' },
+  coffee: { bg: '#1F5A4A', fg: '#FFF6E5', sub: 'FILTER COFFEE' },
+  ice_cream: { bg: '#B64E7A', fg: '#FFF6E5', sub: 'ICE CREAM' },
+  bank: { bg: '#1F3A5F', fg: '#FFF6E5', sub: 'BANK · ATM' },
+  car: { bg: C.BMTC_BLUE, fg: '#FFF6E5', sub: 'SHOWROOM' },
+  museum: { bg: '#1F3A5F', fg: '#FFF6E5', sub: 'MUSEUM' },
+  information: { bg: '#1F3A5F', fg: '#FFF6E5', sub: 'TOURISM' },
+  aquarium: { bg: '#2E6FB7', fg: '#FFF6E5', sub: 'AQUARIUM' },
+  hospital: { bg: C.WALL_WHITE, fg: C.SIGN_RED, sub: 'HOSPITAL' },
+  supermarket: { bg: C.SIGN_RED, fg: C.WALL_BUTTER, sub: 'PROVISIONS' },
+  convenience: { bg: C.AUTO_GREEN, fg: '#FFF6E5', sub: '24 HOURS' },
+  place_of_worship: { bg: '#8A4B1F', fg: C.WALL_BUTTER, sub: 'TEMPLE' },
+  bus_station: { bg: C.BMTC_BLUE, fg: '#FFF6E5', sub: 'BUS STATION' },
+  default: { bg: '#2B3A55', fg: '#FFF6E5', sub: 'BEACH ROAD' },
+}
+
+/** Shop categories for the plots OSM has no name for: painted boards, no invented brands. */
+const GENERIC: { title: string; kn: string; sub: string; bg: string; fg: string }[] = [
+  { title: 'KIRANA', kn: 'కిరాణా', sub: 'PROVISIONS · GENERAL STORES', bg: C.SIGN_RED, fg: C.WALL_BUTTER },
+  { title: 'TIFFIN', kn: 'టిఫిన్', sub: 'IDLI · DOSA · POORI', bg: '#1F5A4A', fg: '#FFF6E5' },
+  { title: 'MOBILES', kn: 'మొబైల్స్', sub: 'RECHARGE · REPAIRS', bg: C.BMTC_BLUE, fg: '#FFF6E5' },
+  { title: 'BAKERY', kn: 'బేకరీ', sub: 'BUNS · PUFFS · CAKE', bg: '#B64E7A', fg: '#FFF6E5' },
+  { title: 'TAILOR', kn: 'టైలర్', sub: 'STITCHING · ALTERATIONS', bg: '#2B3A55', fg: '#FFF6E5' },
+  { title: 'FISH', kn: 'చేపలు', sub: 'FRESH CATCH · DAILY', bg: C.BMTC_BLUE, fg: '#FFF6E5' },
+]
+
+function signFor(p: RawPoi, seed: number): SignSpec {
+  const name = (p.n ?? '').trim()
+  const kind = KIND[p.k ?? ''] ?? KIND.default
+  const te = (TE as Record<string, string>)[name]
+  const title = name ? name.toUpperCase().slice(0, 26) : 'BEACH ROAD'
+  return { title, kn: te, sub: kind.sub, bg: kind.bg, fg: kind.fg }
+}
+
+// --- plots -------------------------------------------------------------------
+
+export type FrontagePlot = {
+  s: number
+  x: number
+  z: number
+  rot: number
+  w: number
+  d: number
+  floors: number
+  wall: string
+  trim: string
+  accent: string
+  stilt: boolean
+  balconies: 'alt' | 'all' | 'none'
+  tanks: number
+  mumty: boolean
+  seed: number
+  roof: 'flat' | 'tile'
+  /** shopfront on the ground floor */
+  shop: null | {
+    sign: SignSpec
+    awning: boolean
+    shutter: 'open' | 'half' | 'closed'
+    goods: string[]
+    /** real OSM name, when the board carries one */
+    real: boolean
+  }
+  /** compound wall + gate instead of a shopfront */
+  compound: boolean
+  /** OSM way this plot came from, when it is a real footprint */
+  osm: boolean
+}
+
+const WALLS = [
+  C.WALL_WHITE,
+  C.WALL_WHITE,
+  '#E9E4DA',
+  C.CONCRETE_WARM,
+  C.WALL_BUTTER,
+  C.WALL_MINT,
+  C.WALL_POWDER,
+  C.WALL_SALMON,
+  '#DCD3C4',
+  '#EFE7D6',
+]
+
+/** Floors from the reference: the Beach Road frontage is low-rise, taller at the two busy nodes. */
+function floorsAt(s: number, r: () => number): number {
+  const busy = (s > -10 && s < 70) || (s > 500 && s < 580) || (s > 1120 && s < 1180)
+  if (busy) return r() < 0.35 ? 5 : 4
+  const v = r()
+  if (v < 0.46) return 2
+  if (v < 0.86) return 3
+  return 4
+}
+
+const realBuildings = data.real.filter(
+  (b) => b.am !== 'shelter' && b.w >= 4.5 && b.dep >= 4 && b.d < 50 && b.w < 46 && b.dep < 34,
+)
+const namedPois = data.pois.filter((p) => p.n && p.k && p.k !== 'artwork' && p.k !== 'attraction')
+
+/** Real OSM footprints that become detailed plots, so the flat extrusion skips them. */
+export const FRONTAGE_OSM = new Set<number>()
+for (const [i, b] of BUILDINGS.entries()) {
+  const cx = (b.bb[0] + b.bb[1]) / 2
+  const cz = (b.bb[2] + b.bb[3]) / 2
+  if (realBuildings.some((r) => Math.hypot(r.x - cx, r.z - cz) < 4)) FRONTAGE_OSM.add(i)
+}
+
+function build(): FrontagePlot[] {
+  const out: FrontagePlot[] = []
+  const used = new Set<RawPoi>()
+  let seed = 9001
+  let s = 4
+  const real = [...realBuildings].sort((a, b) => a.s - b.s)
+  let ri = 0
+  const inBounds = (x: number, z: number) => Math.abs(x) < 600 && Math.abs(z) < 430
+
+  while (s < ROAD_LEN - 4) {
+    const r = rng(seed++)
+    // a real footprint that starts here
+    if (ri < real.length && real[ri].s <= s + 2.5) {
+      const b = real[ri++]
+      const p = atS(b.s)
+      const w = Math.max(5, Math.min(30, b.w))
+      const d = Math.max(7, Math.min(26, b.dep))
+      const floors = b.lv ? Math.max(1, Math.min(8, b.lv)) : floorsAt(b.s, r)
+      const poi = namedPois.find((q) => !used.has(q) && Math.abs(q.s - b.s) < Math.max(7, w / 2) && q.d < 46)
+      if (poi) used.add(poi)
+      if (inBounds(b.x, b.z)) {
+        out.push({
+          s: b.s,
+          x: b.x,
+          z: b.z,
+          rot: p.rot,
+          w,
+          d,
+          floors,
+          wall: b.n ? '#EFE7D6' : WALLS[Math.floor(r() * WALLS.length)],
+          trim: C.WALL_WHITE,
+          accent: r() < 0.5 ? C.TERRACOTTA : C.WALL_BUTTER,
+          stilt: floors >= 4 && r() < 0.4,
+          balconies: r() < 0.45 ? 'all' : r() < 0.75 ? 'alt' : 'none',
+          tanks: 1 + Math.floor(r() * 2),
+          mumty: true,
+          seed: seed * 7 + 13,
+          roof: b.roof === 'gabled' || r() < 0.14 ? 'tile' : 'flat',
+          shop: poi
+            ? { sign: signFor(poi, seed), awning: r() < 0.7, shutter: r() < 0.6 ? 'open' : r() < 0.85 ? 'half' : 'closed', goods: goods(r), real: true }
+            : r() < 0.5
+              ? { sign: generic(r), awning: r() < 0.6, shutter: r() < 0.7 ? 'open' : 'half', goods: goods(r), real: false }
+              : null,
+          compound: false,
+          osm: true,
+        })
+      }
+      s = Math.max(s, b.s + w + 1.2)
+      continue
+    }
+    // fill the gap with an authored plot on the same building line
+    const w = 7 + Math.floor(r() * 8) + (r() < 0.2 ? 6 : 0)
+    const d = 10 + Math.floor(r() * 7)
+    const setback = 3 + r() * 3.4
+    const p = atS(s + w / 2)
+    const off = setback + d / 2
+    const x = p.x + p.nx * off
+    const z = p.z + p.nz * off
+    const poi = namedPois.find((q) => !used.has(q) && Math.abs(q.s - (s + w / 2)) < w / 2 + 3 && q.d < 40)
+    if (inBounds(x, z)) {
+      if (poi) used.add(poi)
+      out.push({
+        s: s + w / 2,
+        x,
+        z,
+        rot: p.rot,
+        w,
+        d,
+        floors: floorsAt(s, r),
+        wall: WALLS[Math.floor(r() * WALLS.length)],
+        trim: C.WALL_WHITE,
+        accent: r() < 0.5 ? C.TERRACOTTA : C.WALL_BUTTER,
+        stilt: false,
+        balconies: r() < 0.5 ? 'all' : r() < 0.8 ? 'alt' : 'none',
+        tanks: 1 + Math.floor(r() * 2),
+        mumty: r() < 0.85,
+        seed: seed * 7 + 13,
+        roof: r() < 0.2 ? 'tile' : 'flat',
+        shop: poi
+          ? { sign: signFor(poi, seed), awning: r() < 0.75, shutter: r() < 0.7 ? 'open' : 'half', goods: goods(r), real: true }
+          : r() < 0.62
+            ? { sign: generic(r), awning: r() < 0.7, shutter: r() < 0.75 ? 'open' : 'half', goods: goods(r), real: false }
+            : null,
+        compound: false,
+        osm: false,
+      })
+    }
+    s += w + 0.9 + r() * 1.8
+  }
+
+  // named POIs OSM puts between the plots still get their board on the nearest frontage
+  for (const poi of namedPois) {
+    if (used.has(poi)) continue
+    let best: FrontagePlot | null = null
+    let bd = 1e9
+    for (const p of out) {
+      const dd = Math.abs(p.s - poi.s)
+      if (dd < bd) {
+        bd = dd
+        best = p
+      }
+    }
+    if (best && bd < 14 && !best.shop) {
+      best.shop = { sign: signFor(poi, 7), awning: true, shutter: 'open', goods: goods(rng(31)), real: true }
+      used.add(poi)
+    }
+  }
+  for (const p of out) if (!p.shop && p.floors <= 2 && rng(p.seed)() < 0.3) p.compound = true
+  return out
+}
+
+function goods(r: () => number): string[] {
+  const pal = [C.WALL_BUTTER, C.WALL_WHITE, C.SIGN_RED, C.AUTO_GREEN, C.BMTC_BLUE, C.FLAME, C.KERB_YELLOW, '#7A5A38']
+  return [pal[Math.floor(r() * pal.length)], pal[Math.floor(r() * pal.length)], pal[Math.floor(r() * pal.length)], pal[Math.floor(r() * pal.length)]]
+}
+
+function generic(r: () => number): SignSpec {
+  const g = GENERIC[Math.floor(r() * GENERIC.length)]
+  return { title: g.title, kn: g.kn, sub: g.sub, bg: g.bg, fg: g.fg }
+}
+
+export const FRONTAGE: FrontagePlot[] = build()
+
+/** Footprints of the authored plots, so you cannot walk through the frontage row. */
+export const FRONTAGE_COLLIDERS: AABB[] = FRONTAGE.map((p) => {
+  const c = Math.cos(p.rot)
+  const sn = Math.sin(p.rot)
+  const hw = p.w / 2 - 0.35
+  const hd = p.d / 2 - 0.35
+  const xs: number[] = []
+  const zs: number[] = []
+  for (const [lx, lz] of [
+    [-hw, -hd],
+    [hw, -hd],
+    [hw, hd],
+    [-hw, hd],
+  ]) {
+    xs.push(p.x + lx * c + lz * sn)
+    zs.push(p.z - lx * sn + lz * c)
+  }
+  return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), 30, Math.max(...zs)] }
+})

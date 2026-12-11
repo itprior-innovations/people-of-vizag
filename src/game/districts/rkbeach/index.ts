@@ -1,5 +1,6 @@
 import { registerDistrict } from '../active'
 import { coastZ, ARRIVAL, PALMS, PORTAL, SPAWN, SUB, OSM_ZONE, osmColliders, POIS } from './osm'
+import { FRONTAGE_COLLIDERS } from './frontage'
 
 // RK Beach, Visakhapatnam, built from OpenStreetMap: real Beach Road, real building
 // footprints, the real shoreline. INS Kursura sits on the sand opposite Kali Temple.
@@ -9,7 +10,7 @@ const cafes = POIS.filter((p) => p.k === 'cafe' || p.k === 'restaurant').slice(0
 
 registerDistrict({
   id: 'rkbeach',
-  colliders: osmColliders,
+  colliders: [...osmColliders, ...FRONTAGE_COLLIDERS],
   ground: () => 0,
   blocked: (x, z) => z > coastZ(x) + 6,
   surface: (x, z) => OSM_ZONE.surface(x, z),

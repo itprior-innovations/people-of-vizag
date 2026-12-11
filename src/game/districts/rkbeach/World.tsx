@@ -20,6 +20,8 @@ import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
 import { Portal } from '../../world/Portal'
 import { AREAS, BUILDINGS, COAST, PALMS, POIS, PORTAL, ROADS, SUB, roadZ, type V2 } from './osm'
+import { FRONTAGE_OSM } from './frontage'
+import { FrontageRow } from './Frontage'
 
 const EXT = 120
 const SEA = '#2E7EA6'
@@ -435,7 +437,9 @@ function OsmBuildings() {
   const { sides, roofs, mat: wallMat } = useMemo(() => {
     const sideG: THREE.BufferGeometry[] = []
     const roofG: THREE.BufferGeometry[] = []
-    for (const b of BUILDINGS) {
+    for (let bi = 0; bi < BUILDINGS.length; bi++) {
+      if (FRONTAGE_OSM.has(bi)) continue // built in detail by FrontageRow
+      const b = BUILDINGS[bi]
       let pts = b.p
       // ExtrudeGeometry wants a consistent winding
       const shape = poly(pts)
@@ -531,6 +535,7 @@ export function RKBeachWorld() {
       <OsmGround />
       <OsmBuildings />
       <StaticMerge>
+        <FrontageRow />
         <Submarine />
         {PALMS.map((t) => (
           <PalmTree key={t.seed} p={[t.x, BASE, t.z]} s={t.s} seed={t.seed} />
