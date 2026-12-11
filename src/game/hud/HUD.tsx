@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../store'
 import { districtInfo } from '../districts/registry'
 import { flag, showQualityDebug } from '../device'
@@ -33,6 +33,35 @@ export function HUD() {
   const wx = useWeather()
 
   if (phase !== 'play') return null
+
+  /**
+   * The key strip is one row that scrolls sideways on a narrow screen. Nothing on screen said so,
+   * and ESC sat past the edge reading as cut off rather than as more to come. The strip now says
+   * which side still has chips: the CSS fades that edge, and it only does so while there is more.
+   */
+  const keysRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = keysRef.current
+    if (!el) return
+    const sync = () => {
+      const more = el.scrollWidth - el.clientWidth - el.scrollLeft > 2
+      const back = el.scrollLeft > 2
+      if (more) el.dataset.more = '1'
+      else delete el.dataset.more
+      if (back) el.dataset.back = '1'
+      else delete el.dataset.back
+    }
+    sync()
+    el.addEventListener('scroll', sync, { passive: true })
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null
+    ro?.observe(el)
+    window.addEventListener('resize', sync)
+    return () => {
+      el.removeEventListener('scroll', sync)
+      ro?.disconnect()
+      window.removeEventListener('resize', sync)
+    }
+  }, [])
 
   return (
     <div className="hud">
@@ -90,7 +119,7 @@ export function HUD() {
         <Fps />
       </div>
 
-      <div className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
+      <div ref={keysRef} className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
         <div className="hud-key">
           <Keycap k="WASD" wide /> MOVE
         </div>

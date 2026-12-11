@@ -8,6 +8,10 @@
      offset by it so nothing draws over the strip */
   --band-base: 0px;
   --band-row: 34px;
+  /* the become-visible pill's own row: the prompt is placed above it with these two, so the two
+     can never drift into each other at any width */
+  --vz-bottom: 64px;
+  --vz-h: 41px;
   /* game cursors — see below */
   --cur-default:
     url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20transform%3D%22translate%282%202%29%22%3E%3Cpath%20d%3D%22M9.8%2010.4%20L9.8%2030.4%20L15.3%2025.6%20L19.1%2034.4%20L23.2%2032.6%20L19.4%2024.0%20L26.8%2023.6%20Z%22%20fill%3D%22rgba%2812%2C14%2C22%2C0.5%29%22%2F%3E%3Cpath%20d%3D%22M8.0%208.0%20L8.0%2028.0%20L13.5%2023.2%20L17.3%2032.0%20L21.4%2030.2%20L17.6%2021.6%20L25.0%2021.2%20Z%22%20fill%3D%22%23FFF6E5%22%20stroke%3D%22%231C1F2B%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")
@@ -736,7 +740,7 @@ body:has(.touch-pause) .hud-status {
   left: 50%;
   /* above the quest card, using the card's own height, and never lower than the old 170 px
      floor, which keeps it clear of the bottom band on every width */
-  bottom: max(170px, calc(env(safe-area-inset-bottom, 0px) + 98px + var(--walk-card-h, 0px) + 12px));
+  bottom: max(170px, calc(env(safe-area-inset-bottom, 0px) + 98px + var(--walk-card-h, 0px) + 12px), calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px));
   translate: -50% 0;
   border: 0;
   cursor: var(--cur-link);
@@ -765,7 +769,7 @@ body:has(.minimap-wrap) .hud-keys {
 
 /* landmark ABOUT prompt sits above the minimap zone on phones */
 .prompt--lm {
-  bottom: 230px;
+  bottom: max(230px, calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px));
 }
 
 .prompt-body {
@@ -7457,8 +7461,8 @@ html.touch .pause-row--primary:focus-visible {
 .joy--idle { opacity: 0.5; pointer-events: none; }
 
 /* Become Visible (Vizag), layout after the owner's reference screens, own colours */
-.vz-bar{position:fixed;left:0;right:0;bottom:64px;z-index:60;display:flex;justify-content:flex-end;padding:0 16px 0 0;pointer-events:none}
-.vz-pill{pointer-events:auto;font-family:var(--font-display),sans-serif;font-weight:800;font-size:14px;letter-spacing:.1em;color:#08202c;background:#ffc23a;border:0;padding:12px 22px;transform:skewX(-8deg);box-shadow:4px 4px 0 #08202c;cursor:pointer}
+.vz-bar{position:fixed;left:0;right:0;bottom:var(--vz-bottom);z-index:60;display:flex;justify-content:flex-end;padding:0 16px 0 0;pointer-events:none}
+.vz-pill{box-sizing:border-box;height:var(--vz-h);display:inline-flex;align-items:center;pointer-events:auto;font-family:var(--font-display),sans-serif;font-weight:800;font-size:14px;letter-spacing:.1em;color:#08202c;background:#ffc23a;border:0;padding:12px 22px;transform:skewX(-8deg);box-shadow:4px 4px 0 #08202c;cursor:pointer}
 .vz-wait{pointer-events:auto;width:100%;background:#0c1b27;border-top:2px solid #243746;color:#cfe0e8;display:flex;gap:12px;align-items:center;padding:12px 14px;font-size:13px}
 .vz-wait b{font-family:var(--font-display),sans-serif;font-style:italic;font-size:17px;color:#fff;white-space:nowrap}
 .vz-wait span{flex:1;opacity:.8;line-height:1.2}
@@ -7621,6 +7625,10 @@ html.touch .pause-row--primary:focus-visible {
   :root:not(.touch) {
     --band-base: 84px;
   }
+  :root {
+    --vz-bottom: calc(var(--band-base) + var(--band-gap) + var(--band-row) * 2 + 6px);
+    --vz-h: 33px;
+  }
   :root:not(.touch) .hud-keys {
     left: var(--band-gap);
     right: var(--band-gap);
@@ -7637,6 +7645,21 @@ html.touch .pause-row--primary:focus-visible {
   :root:not(.touch) .hud-keys::-webkit-scrollbar {
     display: none;
   }
+  /* One row that scrolls needs to look like one row that scrolls. The strip fades the edge that
+     still has chips behind it and says nothing when everything fits, so the last chip reads as
+     "more this way" rather than as cut off. */
+  :root:not(.touch) .hud-keys[data-more] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+  }
+  :root:not(.touch) .hud-keys[data-back] {
+    mask-image: linear-gradient(to right, transparent, #000 30px);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 30px);
+  }
+  :root:not(.touch) .hud-keys[data-back][data-more] {
+    mask-image: linear-gradient(to right, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+  }
   /* where a minimap owns the bottom-left corner, the strip starts past its column, as at every
      other width: the media query above is more specific than the bare minimap rule. */
   :root:not(.touch) body:has(.minimap-wrap) .hud-keys {
@@ -7646,7 +7669,9 @@ html.touch .pause-row--primary:focus-visible {
      dock or the credit, which is what the 200px override here used to do with a three-line prompt. */
   .prompt,
   .prompt--lm {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 216px);
+    /* derived from the pill's own row, not a number that happened to be close: the prompt's bottom
+       edge is the pill's top edge plus a gap, so the 4 px overlap at 390 cannot come back */
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px);
   }
 
   /* 1. the key strip and its hint go first on a touch screen, where the thumbs drive; a narrow
@@ -7710,7 +7735,7 @@ html.touch .pause-row--primary:focus-visible {
   .vz-bar {
     /* the pill is taller than a band row on a phone, so give its row the difference: at 80px the
        BECOME VISIBLE pill overlapped the PLACES HERE pill by 2px */
-    bottom: calc(var(--band-base) + var(--band-gap) + var(--band-row) * 2 + 6px);
+    bottom: var(--vz-bottom);
     /* ...and keep it on the right, opposite the places dock, because the minimap owns the
        bottom-left corner (a 128px radar plus its credit line). Moving the pill left to dodge
        PLACES HERE put it straight on the radar. */
