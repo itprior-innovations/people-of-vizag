@@ -42,6 +42,15 @@ function shopGlassMat() {
   }))
 }
 
+/** Shop soffit lights. Four warm tones at four strengths, picked per shop, so a row of shops reads
+    as a row and not as one strip: same height, same idea, different light in each opening. */
+const LIGHT = [
+  { c: '#FFE7BE', e: '#FFC98A', i: 1.55 },
+  { c: '#FFF0D2', e: '#FFD8A6', i: 1.2 },
+  { c: '#F7E4C8', e: '#E9B87E', i: 1.75 },
+  { c: '#FFEFD9', e: '#FFC06B', i: 1.0 },
+]
+
 /** Ground-floor shopfront: piers, lintel, open interior, shutter, board, awning, step. */
 function ShopFront({ p }: { p: FrontagePlot }) {
   const shop = p.shop
@@ -50,6 +59,12 @@ function ShopFront({ p }: { p: FrontagePlot }) {
   const zf = p.d / 2
   const bw = Math.min(w - 0.9, 6.6)
   const nGoods = Math.min(4, Math.max(2, Math.round(w / 3)))
+  // which of the four soffit lights this shop gets, fixed by its own name so it never changes
+  const li = (() => {
+    let h = 0
+    for (const ch of shop.sign.title) h = (h * 31 + ch.charCodeAt(0)) | 0
+    return Math.abs(h) % LIGHT.length
+  })()
   return (
     <group>
       <Box s={[0.6, G, 0.8]} p={[-w / 2 + 0.35, G / 2, zf - 0.4]} c={p.trim} />
@@ -65,14 +80,22 @@ function ShopFront({ p }: { p: FrontagePlot }) {
         shadow={false}
         material={mat('#6E5340', { emissive: '#4A3527', emissiveIntensity: 0.8, rough: 0.95, grade: false })}
       />
-      {/* the shop's own light: a warm soffit panel at the head of the opening, the brightest thing inside */}
+      {/* the shop's own light: a warm soffit panel at the head of the opening, the brightest thing inside.
+          It is inset a third of the plot from each edge and its warmth and strength vary shop by shop,
+          because a row of identical panels at the same height reads down the street as one continuous
+          band of light rather than as separate shops. The gap is the shop boundary; the difference in
+          the light is what makes each one its own. */}
       <Box
-        s={[w - 1.8, 0.1, 1.3]}
-        p={[0, 2.6, zf - 1.2]}
-        c="#FFE7BE"
+        s={[Math.max(1.6, w - 3.2), 0.1, 0.9]}
+        p={[0, 2.6, zf - 1.0]}
+        c={LIGHT[li].c}
         grade={false}
         shadow={false}
-        material={mat('#FFE7BE', { emissive: '#FFC98A', emissiveIntensity: 1.5, grade: false })}
+        material={mat(LIGHT[li].c, {
+          emissive: LIGHT[li].e,
+          emissiveIntensity: LIGHT[li].i,
+          grade: false,
+        })}
       />
       {/* a doorway at the back and a silhouette at the counter: shapes to read inside, not texture */}
       <Box s={[1.0, 2.05, 0.1]} p={[-w / 2 + 1.6, 1.02, zf - 1.94]} c="#2A2320" grade={false} shadow={false} />
