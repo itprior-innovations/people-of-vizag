@@ -210,9 +210,31 @@ for (const [i, b] of BUILDINGS.entries()) {
 /** Muted, unpainted concrete: the plots OSM does not map are deliberately plainer than the mapped ones. */
 const PLAIN = ['#DCD7CB', '#D3CEC2', '#E2DDD1', '#CFC9BC', '#D8D2C6']
 
-/** Floors for the plots OSM does not map: 5-6, the band the tagged frontage buildings and the photos show. */
-function floorsAt(_s: number, r: () => number): number {
-  return r() < 0.62 ? 5 : 6
+/** Deterministic 0..1 from a station along the road, so a plot's height never depends on iteration order. */
+function hash01(n: number): number {
+  const x = Math.sin(n * 12.9898) * 43758.5453
+  return x - Math.floor(x)
+}
+
+/**
+ * Height for a plot with no level tag.
+ *
+ * The Beach Road photographs show mostly low blocks with a few taller ones: 2-4 storeys dominate,
+ * 5-6 are common, 7-8 are rare. One flat fallback made 33 of 40 frontage blocks exactly five
+ * storeys, and a uniform roofline is the strongest tell that a row was generated rather than
+ * photographed. Keyed to the station along the road so the same plot always gets the same height.
+ */
+function fallbackFloors(s: number): number {
+  const h = hash01(s)
+  const v = hash01(s + 17.3)
+  if (h < 0.42) return 2 + Math.floor(v * 3)
+  if (h < 0.78) return 5 + Math.floor(v * 2)
+  return 7 + Math.floor(v * 2)
+}
+
+/** Floors for the plots OSM does not map: the same photographed distribution, never one flat band. */
+function floorsAt(s: number, _r: () => number): number {
+  return fallbackFloors(s)
 }
 
 function build(): FrontagePlot[] {
@@ -232,7 +254,7 @@ function build(): FrontagePlot[] {
     const r = rng(seed++)
     const w = Math.max(5, Math.min(30, b.w))
     const d = Math.max(7, Math.min(26, b.dep))
-    const floors = b.lv ? Math.max(1, Math.min(9, b.lv)) : front ? 5 : 4
+    const floors = b.lv ? Math.max(1, Math.min(9, b.lv)) : fallbackFloors(b.s)
     const poi = front ? namedPois.find((q) => !used.has(q) && Math.abs(q.s - b.s) < Math.max(7, w / 2) && q.d < 46) : undefined
     if (poi) used.add(poi)
     return {
@@ -243,7 +265,8 @@ function build(): FrontagePlot[] {
       w,
       d,
       floors,
-      wall: b.n ? '#EFE7D6' : WALLS[Math.floor(r() * WALLS.length)],
+      // A named building used to be forced to one cream, so every named block on the row matched.
+      wall: WALLS[Math.floor(hash01(b.s + 41.7) * WALLS.length)],
       trim: C.WALL_WHITE,
       accent: r() < 0.5 ? C.TERRACOTTA : C.WALL_BUTTER,
       stilt: floors >= 4 && r() < 0.4,
