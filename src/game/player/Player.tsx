@@ -488,7 +488,10 @@ export function Player() {
       const blend = Math.min(since, sinceStage)
       const rate = THREE.MathUtils.lerp(2.2, 14, THREE.MathUtils.smoothstep(blend, 0, 2.2))
       const pitch = look.pitch
-      v.head.set(s.pos.x, s.pos.y + 1.5, s.pos.z).addScaledVector(v.right, 0.55)
+      // Over the shoulder normally, dead centre for a ghost: the ring on the ground is the only
+      // thing telling him where he stands, so it has to be under the camera, not off to one side.
+      v.head.set(s.pos.x, s.pos.y + 1.5, s.pos.z)
+      if (characterId !== 'invisible') v.head.addScaledVector(v.right, 0.55)
       v.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
       const want = ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
       const hit = rayDistance(v.head, v.dir, want + 0.4)

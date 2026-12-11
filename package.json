@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run guard && next build",
     "start": "next start",
     "test": "vitest run",
     "rt:dev": "npm --prefix realtime run dev",
     "rt:deploy:staging": "npm --prefix realtime run deploy:staging",
-    "rt:deploy:production": "npm --prefix realtime run deploy:production"
+    "rt:deploy:production": "npm --prefix realtime run deploy:production",
+    "guard": "vitest run src/game/districts/rkbeach/waterline.test.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.3.8",

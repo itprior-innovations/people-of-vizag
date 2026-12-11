@@ -3048,6 +3048,9 @@ html.touch .find-chips {
 .touch-tip {
   position: fixed;
   z-index: 27;
+  padding: 4px 9px;
+  background: rgba(12, 14, 22, 0.72);
+  border-radius: 3px;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
