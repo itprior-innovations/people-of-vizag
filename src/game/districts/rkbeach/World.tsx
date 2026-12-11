@@ -15,6 +15,7 @@ import { Box, Cyl, Sign } from '../../world/kit'
 import { Building } from '../../world/Building'
 import { Bench, Railing } from '../../world/Park'
 import { Scooter } from '../../world/Props'
+import { Pedestrians } from './Pedestrians'
 import { ShopUnit } from '../../world/ShopRow'
 import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
@@ -1454,6 +1455,7 @@ export function RKBeachWorld() {
         ))}
         <PoiSigns />
       </StaticMerge>
+      <Pedestrians />
       <Portal pose={PORTAL} />
     </>
   )
