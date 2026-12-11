@@ -288,7 +288,17 @@ export function nearestBusiness(x: number, z: number, maxD: number): Business | 
 /** Shopfronts the scene builds from OSM that have no row in the dataset yet. Loaded on
     idle: a shop with a board but no listing must still answer, and say what it does not
     know, instead of the panel inventing a phone number for it. */
-type Plot = { x: number; z: number; name: string; category: string }
+type Plot = {
+  x: number
+  z: number
+  /** footprint, so a tap can be tested against the building rather than against a dot */
+  w: number
+  d: number
+  rot: number
+  h: number
+  name: string
+  category: string
+}
 let plots: Plot[] = []
 let plotsLoading = false
 
@@ -299,10 +309,18 @@ export function loadPlots() {
     .then((m) => {
       const list: Plot[] = []
       for (const p of m.FRONTAGE) {
-        if (!p.shop?.real) continue
+        if (!p.shop) continue
         const title = p.shop.sign.title?.trim()
-        if (!title) continue
-        list.push({ x: p.x, z: p.z, name: title, category: p.shop.sign.sub ?? 'Shop' })
+        list.push({
+          x: p.x,
+          z: p.z,
+          w: p.w,
+          d: p.d,
+          rot: p.rot,
+          h: Math.max(3.2, p.floors * 3.2),
+          name: title || 'Shop',
+          category: p.shop.sign.sub ?? 'Shop',
+        })
       }
       plots = list
     })
@@ -340,48 +358,106 @@ const v = new THREE.Vector3()
  * the screen and take the one under the finger. Cheap and frame-free — it runs on a tap,
  * never per frame, so the scene pays nothing for it.
  */
+/**
+ * Does a ray hit this plot's footprint, and how far along?
+ *
+ * The tap used to accept anything within a 173 px circle around a projected point, which at 14 m
+ * covered the whole frontage and the sky above it, so the nearest business in the world won every
+ * tap and the name never changed. This tests the building itself: the ray is taken into the plot's
+ * own frame and slab-tested against its box, so a tap in the sky hits nothing.
+ */
+export function rayHitsPlot(
+  ox: number, oy: number, oz: number,
+  dx: number, dy: number, dz: number,
+  plot: { x: number; z: number; w: number; d: number; rot: number; h: number },
+): number | null {
+  const c = Math.cos(plot.rot)
+  const sn = Math.sin(plot.rot)
+  // world -> plot frame: translate, then rotate by -rot about Y
+  const px = ox - plot.x
+  const pz = oz - plot.z
+  const lx = px * c - pz * sn
+  const lz = px * sn + pz * c
+  const ldx = dx * c - dz * sn
+  const ldz = dx * sn + dz * c
+  const hw = plot.w / 2
+  const hd = plot.d / 2
+  let tmin = 0
+  let tmax = Infinity
+  const slab = (o: number, dir: number, lo: number, hi: number): boolean => {
+    if (Math.abs(dir) < 1e-9) return o >= lo && o <= hi
+    let t1 = (lo - o) / dir
+    let t2 = (hi - o) / dir
+    if (t1 > t2) { const t = t1; t1 = t2; t2 = t }
+    if (t1 > tmin) tmin = t1
+    if (t2 < tmax) tmax = t2
+    return tmin <= tmax
+  }
+  if (!slab(lx, ldx, -hw, hw)) return null
+  if (!slab(lz, ldz, -hd, hd)) return null
+  if (!slab(oy, dy, 0, plot.h)) return null
+  return tmax > 0 ? Math.max(tmin, 0) : null
+}
+
 export function tapAt(cx: number, cy: number): TapHit | null {
   const cam = camRef.current
   if (!cam) return null
   const w = window.innerWidth
   const h = window.innerHeight
-  const near = Math.min(w, h) * 0.24
-  let best: TapHit | null = null
-  let bestScore = Infinity
+  const ndc = new THREE.Vector2((cx / w) * 2 - 1, -(cy / h) * 2 + 1)
+  const origin = cam.position
+  const dir = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(cam).sub(origin).normalize()
 
-  // Two probes per candidate, head height and chest height. Standing close to a shopfront, a
-  // single anchor at 2.6 m can sit above the top of the screen, and the tap then finds nothing
-  // even though the shop fills the view.
-  const consider = (x: number, z: number, y: number, worldD: number, hit: () => TapHit) => {
-    for (const yy of [y, y * 0.5]) {
-      v.set(x, yy, z).project(cam)
+  // The building under the finger wins, nearest hit first. This is what "tap the shop you can see"
+  // has to mean: a tap on the sky, the footpath or the road hits no footprint and opens nothing.
+  let hitPlot: Plot | null = null
+  let hitT = Infinity
+  for (const p of plots) {
+    const t = rayHitsPlot(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, p)
+    if (t !== null && t < hitT) {
+      hitT = t
+      hitPlot = p
+    }
+  }
+
+  if (!hitPlot) {
+    // Shopfronts load on idle. Until they do, answer only for a business the finger is almost
+    // exactly on, and never for one above the tap: a panel over empty sky is worse than no panel.
+    if (plots.length) return null
+    const tight = 40
+    let bestRow: Business | null = null
+    let bestScore = Infinity
+    for (const b of rows) {
+      const d = Math.hypot(b.x - origin.x, b.z - origin.z)
+      if (d > 90) continue
+      v.set(b.x, 2.6, b.z).project(cam)
       if (v.z > 1) continue
       const sx = ((v.x + 1) / 2) * w
       const sy = ((1 - v.y) / 2) * h
+      if (cy > sy) continue
       const sd = Math.hypot(sx - cx, sy - cy)
-      if (sd > near) continue
-      const score = sd + worldD * 0.6
-      if (score < bestScore) {
-        bestScore = score
-        best = hit()
+      if (sd > tight) continue
+      if (sd < bestScore) {
+        bestScore = sd
+        bestRow = b
       }
     }
+    return bestRow ? { kind: 'business', business: bestRow } : null
   }
 
-  const camPos = cam.position
+  // The plot's own row, when the dataset has one on this footprint. All 36 named shopfronts on
+  // the row have a business row within 16 m.
+  let best: Business | null = null
+  let bd = 16
   for (const b of rows) {
-    const d = Math.hypot(b.x - camPos.x, b.z - camPos.z)
-    if (d > 90) continue
-    consider(b.x, b.z, 2.6, d, () => ({ kind: 'business', business: b }))
-  }
-  if (!best) {
-    for (const p of plots) {
-      const d = Math.hypot(p.x - camPos.x, p.z - camPos.z)
-      if (d > 90) continue
-      consider(p.x, p.z, 2.6, d, () => ({ kind: 'sign', name: p.name, category: p.category }))
+    const d = Math.hypot(b.x - hitPlot.x, b.z - hitPlot.z)
+    if (d < bd) {
+      bd = d
+      best = b
     }
   }
-  return best
+  if (best) return { kind: 'business', business: best }
+  return { kind: 'sign', name: hitPlot.name, category: hitPlot.category }
 }
 
 /** "9912878166" → "+91 99128 78166" for the tel: link and the printed number. */
