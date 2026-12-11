@@ -499,9 +499,13 @@ export function Player() {
     }
     camera.position.copy(s.camPos)
     camera.lookAt(s.lookAt)
-    // draw calls and triangles of the frame the renderer last finished
+    // Draw calls and triangles of the frame the renderer last finished. R3F resets the
+    // counters at the start of every render, so this frame's read would always be zero:
+    // take the values, then reset them ourselves for the next frame.
     renderStats.calls = gl.info.render.calls
     renderStats.tris = gl.info.render.triangles
+    gl.info.autoReset = false
+    gl.info.reset()
     // QA-only: &cam=x,y,z,tx,ty,tz pins the camera for showcase shots
     if (camPin) {
       camera.position.set(camPin[0], camPin[1], camPin[2])
