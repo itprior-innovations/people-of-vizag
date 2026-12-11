@@ -32,8 +32,6 @@ export function HUD() {
   const hour = useClock((s) => s.hour)
   const wx = useWeather()
 
-  if (phase !== 'play') return null
-
   /**
    * The key strip is one row that scrolls sideways on a narrow screen. Nothing on screen said so,
    * and ESC sat past the edge reading as cut off rather than as more to come. The strip now says
@@ -62,6 +60,9 @@ export function HUD() {
       window.removeEventListener('resize', sync)
     }
   }, [])
+
+  if (phase !== 'play') return null
+
 
   return (
     <div className="hud">
