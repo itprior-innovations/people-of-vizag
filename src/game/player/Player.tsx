@@ -36,7 +36,15 @@ const camPin =
 // QA-only refusal log: &refuse=1 records, every frame, which test took the movement away
 // and the colliders the capsule is touching, readable as window.__refuse on the live page.
 const qaTrace = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('refuse') === '1'
-const qaAutoWalk = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autowalk') === '1'
+const qaAutoWalkRaw = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('autowalk') : null
+const qaAutoWalk = qaAutoWalkRaw !== null
+// &autowalk=x,z steers toward a world point instead of walking into whatever is straight ahead.
+// A straight line into a diagonal wall is not a walk: a player steers, and so must the harness.
+const qaAutoWalkTo = (() => {
+  if (!qaAutoWalkRaw || qaAutoWalkRaw === '1') return null
+  const [x, z] = qaAutoWalkRaw.split(',').map(Number)
+  return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null
+})()
 const qaLook =
   typeof window !== 'undefined'
     ? (() => {
@@ -296,7 +304,15 @@ export function Player() {
     // QA-only auto-walk: &autowalk=1 makes the player walk straight ahead every frame.
     // It exercises the real movement and collision code without the pointer lock, which a
     // synthetic browser never gets. Geometry evidence only, never evidence that input works.
-    if (qaAutoWalk && play && !ride.mounted) v.wish.set(-Math.sin(look.yaw), 0, -Math.cos(look.yaw))
+    if (qaAutoWalk && play && !ride.mounted) {
+      if (qaAutoWalkTo) {
+        const dx = qaAutoWalkTo.x - s.pos.x
+        const dz = qaAutoWalkTo.z - s.pos.z
+        const d = Math.hypot(dx, dz)
+        if (d > 1.2) v.wish.set(dx / d, 0, dz / d)
+        else v.wish.set(0, 0, 0)
+      } else v.wish.set(-Math.sin(look.yaw), 0, -Math.cos(look.yaw))
+    }
     const moving = v.wish.lengthSq() > 0
     // --- dev refusal trace: which test, if any, took the movement away ------
     const preX = s.pos.x
