@@ -23,7 +23,6 @@ function Keycap({ k, wide }: { k: string; wide?: boolean }) {
 /** In-game HUD (design.md §10.4) — minimal; the world is the hero. */
 export function HUD() {
   const phase = useGame((s) => s.phase)
-  const landmark = useGame((s) => s.landmark)
   const locked = useGame((s) => s.pointerLocked)
   const talking = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen || !!s.business)
   const district = useGame((s) => s.district)
@@ -47,13 +46,11 @@ export function HUD() {
             <div className="hud-district">{info.title}</div>
           </div>
         </div>
-        {/* Two labels with the same words on top of each other is not a location, it is noise:
-            the chip is for the place inside the district, never for the district's own name. */}
-        {landmark && landmark !== info.title && (
-          <div key={landmark} className="slant hud-landmark">
-            <span className="unslant">{landmark}</span>
-          </div>
-        )}
+        {/* No landmark chip. The world already prints landmark names on their own signboards, and
+            a HUD that repeats them is only free while it never disagrees: the moment a camera angle
+            puts the chip and the sign in the same place, the two overlap and the name reads broken.
+            One source of truth for where you are, and it is the sign, because that is where a person
+            looks. The city and district title stay: nothing in the world duplicates those. */}
         <Missions />
       </div>
 
