@@ -852,7 +852,7 @@
    "w": false
   },
   {
-   "n": "MVP Colony (neighbourhood)",
+   "n": "MVP Colony",
    "w": false
   },
   {
@@ -1460,7 +1460,7 @@
    "c": "pharmacy"
   },
   {
-   "n": "Reliance Fresh - MVP Colony Sector 6 (weaker source)",
+   "n": "Reliance Fresh - MVP Colony Sector 6",
    "w": false,
    "c": "supermarket"
   },
@@ -2829,12 +2829,12 @@
    "c": "pharmacy"
   },
   {
-   "n": "DMart Sheela Nagar (news report)",
+   "n": "DMart Sheela Nagar",
    "w": false,
    "c": "supermarket"
   },
   {
-   "n": "Reliance Fresh - Gajuwaka BC Road (weaker source)",
+   "n": "Reliance Fresh - Gajuwaka BC Road",
    "w": false,
    "c": "supermarket"
   },
@@ -2864,7 +2864,7 @@
    "c": "salon"
   },
   {
-   "n": "Kalpana Makeovers, Sheela Nagar (by appointment)",
+   "n": "Kalpana Makeovers, Sheela Nagar",
    "w": false,
    "c": "salon"
   },
@@ -2884,7 +2884,7 @@
    "c": "homes"
   },
   {
-   "n": "MK Grand, Sheela Nagar (PARTIAL, not on RERA register)",
+   "n": "MK Grand, Sheela Nagar",
    "w": true,
    "c": "homes"
   }
@@ -3235,11 +3235,11 @@
    "w": false
   },
   {
-   "n": "II Additional Family Court Judge-cum-Additional District and Sessions ",
+   "n": "II Additional Family Court Judge-cum-Additional District and Sessions",
    "w": false
   },
   {
-   "n": "III Additional Civil Judge (Junior Division) Court-cum-III Additional ",
+   "n": "III Additional Civil Judge (Junior Division) Court-cum-III Additional",
    "w": false
   },
   {
@@ -3495,7 +3495,7 @@
    "w": false
   },
   {
-   "n": "Principal Civil Judge (Junior Division) Court-cum-Judicial Magistrate ",
+   "n": "Principal Civil Judge (Junior Division) Court-cum-Judicial Magistrate",
    "w": false
   },
   {
@@ -3531,7 +3531,7 @@
    "w": false
   },
   {
-   "n": "Rent Controller-cum-IV Additional Civil Judge (Junior Division) Court-",
+   "n": "Rent Controller-cum-IV Additional Civil Judge (Junior Division) Court",
    "w": false
   },
   {
@@ -3982,7 +3982,7 @@
    "c": "homes"
   },
   {
-   "n": "MK Royale, Maharani Peta (PARTIAL, not on RERA register)",
+   "n": "MK Royale, Maharani Peta",
    "w": true,
    "c": "homes"
   }
@@ -4486,7 +4486,7 @@
    "w": false
   },
   {
-   "n": "Mahindra Automotive Manufacturers (Vizag) SUV Showroom, Dwaraka Nagar ",
+   "n": "Mahindra Automotive Manufacturers (Vizag) SUV Showroom, Dwaraka Nagar",
    "w": false
   },
   {
@@ -4850,7 +4850,7 @@
    "w": false
   },
   {
-   "n": "V Square shopping mall (landmark)",
+   "n": "V Square shopping mall",
    "w": true
   },
   {
@@ -4898,7 +4898,7 @@
    "w": false
   },
   {
-   "n": "Visakhapatnam Public Library (also \"Vishaka Library\", \"Visakha Public ",
+   "n": "Visakhapatnam Public Library (also \"Vishaka Library\", \"Visakha Public",
    "w": false
   },
   {
@@ -5104,7 +5104,7 @@
    "c": "pharmacy"
   },
   {
-   "n": "Reliance Fresh - Shantipuram (weaker source)",
+   "n": "Reliance Fresh - Shantipuram",
    "w": false,
    "c": "supermarket"
   },
@@ -5159,17 +5159,17 @@
    "c": "homes"
   },
   {
-   "n": "MK Marvel, Seethammadhara (PARTIAL, not on RERA register)",
+   "n": "MK Marvel, Seethammadhara",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Paradise, Seethammadhara (PARTIAL, not on RERA register)",
+   "n": "MK Paradise, Seethammadhara",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Towers, Seethammadhara (PARTIAL, not on RERA register)",
+   "n": "MK Towers, Seethammadhara",
    "w": true,
    "c": "homes"
   }
@@ -6006,7 +6006,7 @@
    "c": "pharmacy"
   },
   {
-   "n": "Reliance Fresh - Chinna Waltair (weaker source)",
+   "n": "Reliance Fresh - Chinna Waltair",
    "w": false,
    "c": "supermarket"
   },
@@ -6031,7 +6031,7 @@
    "c": "homes"
   },
   {
-   "n": "Paradise Biryani, VIP Road (PARTIAL, re-verify)",
+   "n": "Paradise Biryani, VIP Road",
    "w": false,
    "c": "restaurant"
   },
@@ -6051,7 +6051,7 @@
    "c": "homes"
   },
   {
-   "n": "MK Manor, Ramnagar (PARTIAL, not on RERA register)",
+   "n": "MK Manor, Ramnagar",
    "w": true,
    "c": "homes"
   }
@@ -6748,7 +6748,7 @@
    "c": "pharmacy"
   },
   {
-   "n": "Reliance Fresh - Marripalem (weaker source)",
+   "n": "Reliance Fresh - Marripalem",
    "w": false,
    "c": "supermarket"
   },
@@ -6758,7 +6758,7 @@
    "c": "supermarket"
   },
   {
-   "n": "more Supermarket - Pendurthi (outskirts)",
+   "n": "more Supermarket - Pendurthi",
    "w": false,
    "c": "supermarket"
   },
@@ -6773,7 +6773,7 @@
    "c": "restaurant"
   },
   {
-   "n": "Paradise Biryani, NAD Cross Road (PARTIAL, re-verify)",
+   "n": "Paradise Biryani, NAD Cross Road",
    "w": false,
    "c": "restaurant"
   },
@@ -7698,127 +7698,127 @@
    "c": "homes"
   },
   {
-   "n": "MK Gold Coast, Yendada (PARTIAL, not on RERA register)",
+   "n": "MK Gold Coast, Yendada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Icon, Yendada (PARTIAL, not on RERA register)",
+   "n": "MK Icon, Yendada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Arena, Yendada (PARTIAL, not on RERA register)",
+   "n": "MK Arena, Yendada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Prime, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Prime, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Venus, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Venus, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Villa, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Villa, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Orchidz, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Orchidz, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Sapphire, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Sapphire, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Sunrise, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Sunrise, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Homes, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Homes, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Presidency, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Presidency, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Prestige, PM Palem (PARTIAL, not on RERA register)",
+   "n": "MK Prestige, PM Palem",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Veda, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "MK Veda, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Lotus, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "MK Lotus, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Vishnu, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "MK Vishnu, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Vista, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "MK Vista, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Greens, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "MK Greens, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Senate, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "MK Senate, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Vasathi, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "MK Vasathi, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MK Meadows, Rushikonda (PARTIAL, not on RERA register)",
+   "n": "MK Meadows, Rushikonda",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MVV Fortune Nest, Yendada (PARTIAL, not on RERA register)",
+   "n": "MVV Fortune Nest, Yendada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "MVV & GV Sunrise, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "MVV & GV Sunrise, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "Aditya Iconic Towers, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "Aditya Iconic Towers, Madhurawada",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "Aditya Ocean Heights, Rushikonda (PARTIAL, not on RERA register)",
+   "n": "Aditya Ocean Heights, Rushikonda",
    "w": true,
    "c": "homes"
   },
   {
-   "n": "Aditya Fortune Towers, Madhurawada (PARTIAL, not on RERA register)",
+   "n": "Aditya Fortune Towers, Madhurawada",
    "w": true,
    "c": "homes"
   }
@@ -7864,7 +7864,7 @@
    "c": "cafe"
   },
   {
-   "n": "In Balance Gym, Novotel (hotel gym; public access unclear)",
+   "n": "In Balance Gym, Novotel",
    "w": false,
    "c": "gym"
   },
@@ -7929,7 +7929,7 @@
    "c": "restaurant"
   },
   {
-   "n": "Paradise Vizag Food Court, NTR Beach Road (PARTIAL, re-verify)",
+   "n": "Paradise Vizag Food Court, NTR Beach Road",
    "w": false,
    "c": "restaurant"
   }

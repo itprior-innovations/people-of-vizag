@@ -242,10 +242,14 @@ html.standalone .game-root {
 }
 
 .hud-hint {
+  /* its own line above the key row: centred on the viewport it lands on top of
+     F FIND and clips ESC PAUSE, so it sits clear of them instead */
   position: absolute;
   left: 50%;
-  bottom: 30px;
+  bottom: 74px;
   translate: -50% 0;
+  pointer-events: none;
+  white-space: nowrap;
   background: var(--ink);
   padding: 8px 18px;
   font-size: 15px;

@@ -30,6 +30,21 @@ const camPin =
   typeof window !== 'undefined'
     ? (new URLSearchParams(window.location.search).get('cam')?.split(',').map(Number) ?? null)
     : null
+// QA-only look direction on load: &yaw=deg&pitch=deg. Pointer lock never engages for a
+// synthetic mouse move, so a tester who needs to face a chosen thing has no other way in.
+const qaLook =
+  typeof window !== 'undefined'
+    ? (() => {
+        const q = new URLSearchParams(window.location.search)
+        const y = q.get('yaw')
+        const pt = q.get('pitch')
+        if (y === null && pt === null) return null
+        return {
+          yaw: y === null ? null : (Number(y) * Math.PI) / 180,
+          pitch: pt === null ? null : (Number(pt) * Math.PI) / 180,
+        }
+      })()
+    : null
 const ARRIVE = 2.3
 const FLY = 2.4 // seconds: camera arcs over the city to them
 const HOLD = 1.6 // seconds: camera holds on them
@@ -41,6 +56,23 @@ function dampAngle(a: number, b: number, rate: number, dt: number) {
   while (d > Math.PI) d -= Math.PI * 2
   while (d < -Math.PI) d += Math.PI * 2
   return a + d * (1 - Math.exp(-rate * dt))
+}
+
+const TRACE: Record<string, unknown>[] = []
+let traceOn = false
+
+/** Every collider the player's capsule overlaps at a point, with the tag that made it. */
+function contactsAt(x: number, z: number, r: number, y = 0) {
+  const out: { tag: string; min: number[]; max: number[]; push: number }[] = []
+  for (const b of active.def.colliders) {
+    if (b.min[1] > y + 1.6 || b.max[1] < y + 0.3) continue
+    const cx = Math.min(Math.max(x, b.min[0]), b.max[0])
+    const cz = Math.min(Math.max(z, b.min[2]), b.max[2])
+    const d = Math.hypot(x - cx, z - cz)
+    if (d >= r) continue
+    out.push({ tag: b.tag ?? 'untagged', min: b.min.map((n) => +n.toFixed(1)), max: b.max.map((n) => +n.toFixed(1)), push: +(r - d).toFixed(3) })
+  }
+  return out
 }
 
 export function Player() {
@@ -101,6 +133,26 @@ export function Player() {
       scene: () => scene,
       gl: () => gl,
       pos: () => st.current.pos.toArray().map((n) => +n.toFixed(2)),
+      contacts: (x: number, z: number, r = RADIUS) => contactsAt(x, z, r),
+      colliderCount: () => active.def.colliders.length,
+      colliderTags: () => {
+        const m: Record<string, number> = {}
+        for (const b of active.def.colliders) m[b.tag ?? 'untagged'] = (m[b.tag ?? 'untagged'] ?? 0) + 1
+        return m
+      },
+      blockedAt: (x: number, z: number) => !!active.def.blocked?.(x, z),
+      groundAt: (x: number, z: number) => +active.def.ground(x, z).toFixed(2),
+      traceStart: () => {
+        TRACE.length = 0
+        traceOn = true
+        return TRACE.length
+      },
+      traceStop: () => {
+        traceOn = false
+        return TRACE.length
+      },
+      trace: () => TRACE,
+      look: () => ({ yaw: +look.yaw.toFixed(3), pitch: +look.pitch.toFixed(3) }),
       teleport: (x: number, z: number, yaw: number, pitch = 0.22) => {
         st.current.pos.set(x, 0, z)
         look.yaw = yaw
@@ -146,6 +198,8 @@ export function Player() {
       if (first) {
         look.yaw = p.face + Math.PI
         look.pitch = 0.2
+        if (qaLook?.yaw != null) look.yaw = qaLook.yaw
+        if (qaLook?.pitch != null) look.pitch = qaLook.pitch
       }
       if (!first) {
         look.yaw = p.face + Math.PI
@@ -223,6 +277,17 @@ export function Player() {
     if (stage === 'found' && stageT > 2.2) game.stopTracking()
 
     const moving = v.wish.lengthSq() > 0
+    // --- dev refusal trace: which test, if any, took the movement away ------
+    const preX = s.pos.x
+    const preZ = s.pos.z
+    let wishX = 0
+    let wishZ = 0
+    let freeX = preX
+    let freeZ = preZ
+    let bodyX = preX
+    let bodyZ = preZ
+    let circX = preX
+    let circZ = preZ
     // analog stick: a gentle push walks slowly (keyboard is always full speed)
     const analog = !running && (stick.x || stick.y) ? Math.min(1, Math.hypot(stick.x, stick.y)) : 1
     if (ride.mounted) {
@@ -258,22 +323,55 @@ export function Player() {
     } else {
     if (moving) v.wish.normalize()
     v.target.copy(v.wish).multiplyScalar((running ? RUN : WALK) * analog)
+    wishX = v.target.x
+    wishZ = v.target.z
     s.vel.lerp(v.target, 1 - Math.exp(-(moving ? 9 : 12) * dt))
     s.pos.addScaledVector(s.vel, dt)
+    freeX = s.pos.x
+    freeZ = s.pos.z
     resolveBodies(s.pos, RADIUS)
+    bodyX = s.pos.x
+    bodyZ = s.pos.z
     resolveCircle(s.pos, RADIUS)
+    circX = s.pos.x
+    circZ = s.pos.z
     }
     // never into open water: slide back to the last dry position
+    let waterRefused = false
+    let dryRefused = false
     if (active.def.blocked?.(s.pos.x, s.pos.z)) {
+      dryRefused = !(s.lastDry.lengthSq() > 0 && !active.def.blocked(s.lastDry.x, s.lastDry.z))
       if (s.lastDry.lengthSq() > 0 && !active.def.blocked(s.lastDry.x, s.lastDry.z)) {
         s.pos.x = s.lastDry.x
         s.pos.z = s.lastDry.z
         s.vel.set(0, 0, 0)
+        waterRefused = true
       }
     } else s.lastDry.set(s.pos.x, 0, s.pos.z)
     const bb = (active.def as { bbox?: [number, number, number, number] }).bbox
+    const preClampX = s.pos.x
+    const preClampZ = s.pos.z
     s.pos.x = THREE.MathUtils.clamp(s.pos.x, bb ? bb[0] : -BOUNDS, bb ? bb[1] : BOUNDS)
     s.pos.z = THREE.MathUtils.clamp(s.pos.z, bb ? bb[2] : -BOUNDS, bb ? bb[3] : BOUNDS)
+    const clampX = +(s.pos.x - preClampX).toFixed(3)
+    const clampZ = +(s.pos.z - preClampZ).toFixed(3)
+    if (traceOn && !ride.mounted) {
+      const hit = contactsAt(s.pos.x, s.pos.z, RADIUS)
+      TRACE.push({
+        t: +(performance.now() / 1000).toFixed(2),
+        from: [+preX.toFixed(2), +preZ.toFixed(2)],
+        wish: [+wishX.toFixed(2), +wishZ.toFixed(2)],
+        free: [+freeX.toFixed(2), +freeZ.toFixed(2)],
+        bodies: [+(bodyX - freeX).toFixed(3), +(bodyZ - freeZ).toFixed(3)],
+        circle: [+(circX - bodyX).toFixed(3), +(circZ - bodyZ).toFixed(3)],
+        waterRefused,
+        dryRefused,
+        clamp: [clampX, clampZ],
+        to: [+s.pos.x.toFixed(2), +s.pos.z.toFixed(2)],
+        contacts: hit.map((c) => c.tag),
+      })
+      if (TRACE.length > 900) TRACE.shift()
+    }
     s.pos.y = damp(s.pos.y, active.def.ground(s.pos.x, s.pos.z), 20, dt)
 
     const speed = Math.hypot(s.vel.x, s.vel.z)
@@ -373,9 +471,12 @@ export function Player() {
       v.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
       const want = ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
       const hit = rayDistance(v.head, v.dir, want + 0.4)
-      // never let the camera end up inside the player's own head: keep a real stand-off and
-      // hide the avatar when something forces the camera closer than that
-      const dist = Math.max(1.8, Math.min(want, hit - 0.35))
+      // Never let the camera end up inside the player's own head: keep a stand-off and hide the
+      // avatar when something forces the camera closer than that. The floor must not beat a real
+      // occluder, though: if a wall, a building or the submarine hull is closer than the floor,
+      // the camera goes in front of it (and the avatar hides) instead of through it.
+      const room = hit - 0.35
+      const dist = room < 1.8 ? Math.max(0.3, room) : Math.min(want, room)
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
       v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
       s.camPos.lerp(v.goal, 1 - Math.exp(-rate * dt))

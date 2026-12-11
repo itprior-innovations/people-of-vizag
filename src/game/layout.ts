@@ -11,7 +11,12 @@ export const BASE = 0.15 // sidewalk / lot height
 export { BOUNDS } from '@shared/net/config'
 export const FH = 3.2 // floor height
 
-export type AABB = { min: [number, number, number]; max: [number, number, number] }
+export type AABB = {
+  min: [number, number, number]
+  max: [number, number, number]
+  /** what created this box, so a contact can name itself instead of being anonymous */
+  tag?: string
+}
 export const colliders: AABB[] = []
 
 function box(x0: number, x1: number, z0: number, z1: number, y0 = 0, y1 = 30) {

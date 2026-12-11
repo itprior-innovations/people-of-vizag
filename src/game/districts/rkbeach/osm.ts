@@ -106,13 +106,13 @@ for (const b of BUILDINGS) {
       const inside = x < b.bb[1] + CELL / 2 && inPoly(x, z, b.p)
       if (inside && run === null) run = x - CELL / 2
       if (!inside && run !== null) {
-        osmColliders.push({ min: [run, 0, z - CELL / 2], max: [x - CELL / 2, 30, z + CELL / 2] })
+        osmColliders.push({ min: [run, 0, z - CELL / 2], max: [x - CELL / 2, 30, z + CELL / 2], tag: 'building' })
         run = null
         any = true
       }
     }
   }
-  if (!any) osmColliders.push({ min: [b.bb[0], 0, b.bb[2]], max: [b.bb[1], 30, b.bb[3]] })
+  if (!any) osmColliders.push({ min: [b.bb[0], 0, b.bb[2]], max: [b.bb[1], 30, b.bb[3]], tag: 'building' })
 }
 // the waterline: a chain of blocks so nobody walks into the Bay of Bengal
 for (let i = 1; i < COAST.length; i++) {
@@ -123,7 +123,7 @@ for (let i = 1; i < COAST.length; i++) {
     const x = x0 + ((x1 - x0) * k) / n
     const z = z0 + ((z1 - z0) * k) / n + 1.5
     if (Math.abs(x) > 470 || Math.abs(z) > 470) continue
-    osmColliders.push({ min: [x - 3, 0, z - 3], max: [x + 3, 3, z + 3] })
+    osmColliders.push({ min: [x - 3, 0, z - 3], max: [x + 3, 3, z + 3], tag: 'waterline' })
   }
 }
 // the submarine hull
@@ -132,10 +132,10 @@ for (let i = 1; i < COAST.length; i++) {
   for (let t = -SUB.len / 2; t <= SUB.len / 2; t += 2) {
     const x = SUB.x + t * c
     const z = SUB.z - t * s
-    osmColliders.push({ min: [x - 1.6, 0, z - 1.6], max: [x + 1.6, 6, z + 1.6] })
+    osmColliders.push({ min: [x - 1.6, 0, z - 1.6], max: [x + 1.6, 6, z + 1.6], tag: 'hull' })
   }
 }
-osmColliders.push(...portalColliders(PORTAL.x, PORTAL.z, PORTAL.face))
+osmColliders.push(...portalColliders(PORTAL.x, PORTAL.z, PORTAL.face).map((b) => ({ ...b, tag: 'portal' })))
 
 // ---- palms along the sand edge of Beach Road --------------------------------
 export const PALMS: { x: number; z: number; s: number; seed: number }[] = []
@@ -144,7 +144,7 @@ for (let x = -430, i = 0; x < 430; x += 13, i++) {
   if (z > 430 || z < -430 || inBuilding(x, z) || z > coastZ(x) - 6) continue
   PALMS.push({ x, z, s: 0.95 + hash(i) * 0.25, seed: 600 + i })
 }
-for (const p of PALMS) osmColliders.push({ min: [p.x - 0.28, 0, p.z - 0.28], max: [p.x + 0.28, 4, p.z + 0.28] })
+for (const p of PALMS) osmColliders.push({ min: [p.x - 0.28, 0, p.z - 0.28], max: [p.x + 0.28, 4, p.z + 0.28], tag: 'palm' })
 
 // ---- ground feel -------------------------------------------------------------
 export const OSM_ZONE = {

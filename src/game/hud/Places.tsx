@@ -32,7 +32,7 @@ export function Places() {
         <span className="unslant"><span className="keycap">P</span> PLACES HERE ({list.length + lm.length})</span>
       </button>
       {open && (
-        <div className="panel" style={{ marginBottom: 6, maxHeight: 260, overflowY: 'auto' }}>
+        <div className="panel" style={{ marginBottom: 6, maxHeight: 'min(260px, calc(100vh - 300px))', overflowY: 'auto' }}>
           <div style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
 
             {list.map((p) => (
