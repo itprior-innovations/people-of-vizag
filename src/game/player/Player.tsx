@@ -575,7 +575,7 @@ export function Player() {
         const H = window.innerHeight
         const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
         const sx = clamp(((v.ring.x + 1) / 2) * W, 24, W - 24)
-        const sy = clamp(((1 - v.ring.y) / 2) * H, 24, H * 0.72)
+        const sy = clamp(((1 - v.ring.y) / 2) * H, 24, H * 0.66)
         ring.style.opacity = '1'
         ring.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`
       }
