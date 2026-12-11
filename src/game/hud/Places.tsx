@@ -61,10 +61,16 @@ export function Places() {
     rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r } : undefined })
   }
   rows.sort((a, b) => Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm))
+  const onMap = rows.filter((r) => r.biz || r.lm).length
   return (
     <div className="places-dock">
       <button className="slant hud-find" onClick={() => setOpen(!open)}>
-        <span className="unslant"><span className="keycap">P</span> PLACES HERE ({rows.length})</span>
+        {/* Two numbers, because one was a lie: 50 researched names is what the list holds, but the
+            modelled street can only walk you to the rows with coordinates, and a single count read
+            as "fifty places you can visit". */}
+        <span className="unslant">
+          <span className="keycap">P</span> PLACES HERE ({onMap} ON THE MAP · {rows.length})
+        </span>
       </button>
       {open && (
         <div className="panel" style={{ marginBottom: 6, maxHeight: 'min(260px, calc(100vh - 300px))', overflowY: 'auto' }}>

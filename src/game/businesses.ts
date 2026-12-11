@@ -258,7 +258,10 @@ export function loadBusinesses(): Promise<Business[]> {
       // One pass over the whole set, then one formatter: the rule needs the corpus to tell an
       // abbreviation from a word, and no single row knows that.
       const fmt = displayTextWith(built.flatMap((b) => [b.addressSource ?? '', b.name]))
-      rows = built.map((b) => ({ ...b, address: b.addressSource ? fmt(b.addressSource) : null }))
+      // An address is a place someone has to find, so it carries the city: the rows are all in
+      // Visakhapatnam and the dataset's strings stop at the colony ("thotagaruvu junction,arilova").
+      const withCity = (a: string) => (/visakhapatnam|vizag/i.test(a) ? a : `${a}, Visakhapatnam`)
+      rows = built.map((b) => ({ ...b, address: b.addressSource ? withCity(fmt(b.addressSource)) : null }))
       return rows
     })
     .catch(() => {
