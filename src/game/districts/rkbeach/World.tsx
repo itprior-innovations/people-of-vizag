@@ -88,11 +88,11 @@ function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number;
 /** INS Kursura (S20) — the submarine museum beached on RK Beach sand. */
 function Submarine() {
   const { x, z, len, r: R, rot } = SUB
-  const HULL = '#343A42'
+  const HULL = '#7B848F'
   const m = useMemo(
     () => ({
-      hull: mat(HULL, { rough: 0.5, metal: 0.4 }),
-      dark: mat('#262B31', { rough: 0.55, metal: 0.35 }),
+      hull: mat(HULL, { rough: 0.6, metal: 0.06 }),
+      dark: mat('#4A525C', { rough: 0.6, metal: 0.08 }),
       plinth: mat(C.CONCRETE_AGED, { rough: 0.9 }),
       hullG: cyl(R, R, len - 2 * R, 24),
       capG: sphere(R, 20, 14),
