@@ -7548,8 +7548,11 @@ html.touch .pause-row--primary:focus-visible {
     bottom: calc(var(--band-gap) + var(--band-row));
     max-width: calc(100vw - 120px);
   }
+  /* the thumb hints move out of the bottom band entirely on narrow screens: it is the
+     busiest strip on the page and the hints are the least load-bearing thing in it */
   .touch-tip {
-    bottom: calc(var(--band-gap) + var(--band-row) * 2);
+    bottom: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 214px);
   }
   .places-dock .hud-find {
     font-size: 13px;
