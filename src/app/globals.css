@@ -706,7 +706,9 @@ html.standalone .game-root {
 .prompt {
   position: fixed;
   left: 50%;
-  bottom: 170px;
+  /* above the quest card, using the card's own height, and never lower than the old 170 px
+     floor, which keeps it clear of the bottom band on every width */
+  bottom: max(170px, calc(env(safe-area-inset-bottom, 0px) + 98px + var(--walk-card-h, 0px) + 12px));
   translate: -50% 0;
   border: 0;
   cursor: var(--cur-link);

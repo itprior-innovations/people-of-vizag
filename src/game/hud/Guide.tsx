@@ -21,8 +21,25 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
   const [step, setStep] = useState(0)
   const progress = useRef<WalkProgress>({ next: 0, needsExit: false })
   const arrow = useRef<HTMLSpanElement>(null)
+  const card = useRef<HTMLElement>(null)
   const dist = useRef<HTMLSpanElement>(null)
   const stop = stops[step]
+
+  // The interact prompt sits above this card, so publish the card's real height: a hard-coded
+  // offset is wrong the moment the title wraps or the window narrows, and the prompt lands on it.
+  useEffect(() => {
+    const el = card.current
+    const root = document.documentElement
+    if (!el) return
+    const write = () => root.style.setProperty('--walk-card-h', `${Math.round(el.getBoundingClientRect().height)}px`)
+    write()
+    const ro = new ResizeObserver(write)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.setProperty('--walk-card-h', '0px')
+    }
+  }, [stop, tracking, busy])
 
   useEffect(() => {
     if (!stop || tracking || busy) return
@@ -55,7 +72,7 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
 
   if (!stop || tracking || busy) return null
   return (
-    <aside className="beach-walk" aria-label="RK Beach Walk mission">
+    <aside className="beach-walk" ref={card} aria-label="RK Beach Walk mission">
       <span className="beach-walk-arrow" ref={arrow} aria-hidden="true">▲</span>
       <div className="beach-walk-body">
         <div className="beach-walk-kicker">RK Beach Walk <span>{step + 1}/{stops.length}</span></div>

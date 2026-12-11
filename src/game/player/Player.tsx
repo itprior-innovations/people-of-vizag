@@ -368,7 +368,7 @@ export function Player() {
     s.pos.addScaledVector(s.vel, dt)
     freeX = s.pos.x
     freeZ = s.pos.z
-    resolveBodies(s.pos, RADIUS)
+    resolveBodies(s.pos, RADIUS, v.wish.x, v.wish.z)
     bodyX = s.pos.x
     bodyZ = s.pos.z
     resolveCircle(s.pos, RADIUS)
