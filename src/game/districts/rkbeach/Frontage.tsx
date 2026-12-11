@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { C } from '@/lib/palette'
 import { BASE, FH } from '../../layout'
 import * as THREE from 'three'
-import { glassMat, mat } from '../../materials'
+import { glassMat, mat, roomGlassMat } from '../../materials'
 import { Awning, Box, Cyl, Shutter, Sign } from '../../world/kit'
 import { FRONTAGE, atS, ROAD_LEN, LANE, MEDIAN, FOOTPATH, type FrontagePlot } from './frontage'
 import { AREAS } from './osm'
@@ -171,6 +171,12 @@ function TileRoof({ p }: { p: FrontagePlot }) {
  * set back inside the reveal the piers and bands form. The wall behind is pulled back by `R`, so
  * a window is a hole with a shadowed reveal, not a dark rectangle lying on a flat wall.
  */
+/** Deterministic 0..1 from a plot, a floor and a bay: the same window is always the same. */
+function litHash(n: number): number {
+  const x = Math.sin(n * 12.9898) * 43758.5453
+  return x - Math.floor(x)
+}
+
 function FloorFace({ p, yb, bays, pitch, winW, winH, sillH, R, doorBay }: {
   p: FrontagePlot
   yb: number
@@ -206,7 +212,14 @@ function FloorFace({ p, yb, bays, pitch, winW, winH, sillH, R, doorBay }: {
       out.push(<Box key={`df${i}`} s={[dw + 0.22, 2.32, R - 0.02]} p={[bx, yb + 1.16, zf - R / 2 - 0.01]} c={p.trim} grade={false} shadow={false} />)
       out.push(<Box key={`d${i}g`} s={[dw, 2.15, 0.05]} p={[bx, yb + 1.08, zf - R / 2 + 0.01]} c={C.INTERIOR} grade={false} shadow={false} />)
     } else {
-      out.push(<Box key={`g${i}`} s={[winW, winH, 0.05]} p={[bx, sillY + winH / 2, z]} material={glassMat()} shadow={false} />)
+      // After dusk one window in eight has a room behind it: warm for most, a cool tube for one in
+      // five of those, keyed to the plot, the floor and the bay so the same window is always the
+      // same and the lit ones never fall into a pattern. A dark window stays dark, no grey fill.
+      // One in eight, not half: a photo of this road at 22:06 shows the frontage almost entirely
+      // dark, with two or three lit boards up the road carrying the eye. The lamps light the street.
+      const lit = litHash(p.s * 13.7 + yb * 7.3 + bx * 3.1)
+      const winMat = lit < 0.875 ? glassMat() : roomGlassMat(lit > 0.975 ? 'tube' : 'warm')
+      out.push(<Box key={`g${i}`} s={[winW, winH, 0.05]} p={[bx, sillY + winH / 2, z]} material={winMat} shadow={false} />)
       // frame: a sill that drips and a lintel that shades, both proud of the reveal
       out.push(<Box key={`s${i}`} s={[winW + 0.3, 0.09, 0.26]} p={[bx, sillY - 0.02, zf - R / 2 + 0.1]} c={p.trim} grade={false} shadow={false} />)
       if (p.trim !== p.wall) out.push(<Box key={`l${i}`} s={[winW + 0.24, 0.1, 0.2]} p={[bx, headY + 0.02, zf - R / 2 + 0.07]} c={p.trim} grade={false} shadow={false} />)
