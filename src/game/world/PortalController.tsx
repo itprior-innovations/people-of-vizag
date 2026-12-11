@@ -15,6 +15,10 @@ import { useGame } from '../store'
 const NEAR = 3.2 // prompt appears inside this…
 const FAR = 3.9 // …and stays until you're past this (no flicker at the edge)
 
+// QA: ?portal=1 opens the WHERE TO? picker on load, so the card can be framed and
+// fixed at 390 without walking to a portal first.
+const QA_PORTAL = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('portal')
+
 export function PortalController() {
   const district = useGame((s) => s.district)
   const armed = useRef(true)
@@ -29,6 +33,12 @@ export function PortalController() {
     return () => {
       bodies.delete('portal')
     }
+  }, [district])
+
+  useEffect(() => {
+    if (!QA_PORTAL) return
+    const t = setTimeout(() => useGame.getState().setPortalOpen(true), 1200)
+    return () => clearTimeout(t)
   }, [district])
 
   useFrame(() => {

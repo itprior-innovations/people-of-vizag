@@ -4,6 +4,9 @@
   /* one gutter for the bottom band: every corner item keeps at least this much
      separation from its neighbours and from the screen edge */
   --band-gap: 12px;
+  /* how much of the bottom band the key strip occupies at this width; the band rows are
+     offset by it so nothing draws over the strip */
+  --band-base: 0px;
   --band-row: 34px;
   /* game cursors — see below */
   --cur-default:
@@ -7545,6 +7548,17 @@ html.touch .pause-row--primary:focus-visible {
 }
 
 @media (max-width: 760px) {
+  /* 0. a narrow window on a machine with a keyboard keeps its key strip, so the strip gets
+     the full width of its own row at the bottom and the band moves up by --band-base */
+  :root:not(.touch) {
+    --band-base: 84px;
+  }
+  :root:not(.touch) .hud-keys {
+    left: var(--band-gap);
+    right: var(--band-gap);
+    bottom: 8px;
+  }
+
   /* 1. the key strip and its hint go first on a touch screen, where the thumbs drive; a narrow
      window on a machine with a keyboard keeps them, because hiding the only controls a visitor
      has is not a tidy-up, it is a city they cannot walk. */
@@ -7581,12 +7595,12 @@ html.touch .pause-row--primary:focus-visible {
   /* 5. the bottom band is a stack of rows, each one gutter apart, so an item can never
      land on the row above it at any width */
   .osm-credit {
-    bottom: var(--band-gap);
+    bottom: calc(var(--band-base) + var(--band-gap));
     right: var(--band-gap);
   }
   .places-dock {
     left: var(--band-gap);
-    bottom: calc(var(--band-gap) + var(--band-row));
+    bottom: calc(var(--band-base) + var(--band-gap) + var(--band-row));
     max-width: calc(100vw - 120px);
   }
   /* the thumb hints move out of the bottom band entirely on narrow screens: it is the
@@ -7602,7 +7616,7 @@ html.touch .pause-row--primary:focus-visible {
   .vz-bar {
     /* the pill is taller than a band row on a phone, so give its row the difference: at 80px the
        BECOME VISIBLE pill overlapped the PLACES HERE pill by 2px */
-    bottom: calc(var(--band-gap) + var(--band-row) * 2 + 6px);
+    bottom: calc(var(--band-base) + var(--band-gap) + var(--band-row) * 2 + 6px);
     justify-content: flex-start;
     padding: 0 0 0 var(--band-gap);
   }
@@ -7613,7 +7627,7 @@ html.touch .pause-row--primary:focus-visible {
 
   /* 6. the mission card sits above the whole band */
   .beach-walk {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 130px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 130px + var(--band-base));
     max-width: 94vw;
     padding: 7px 11px;
   }
@@ -7632,7 +7646,7 @@ html.touch .pause-row--primary:focus-visible {
    attribution and has to stay readable, so it moves up a line rather than being covered. */
 @media (max-width: 1100px) {
   .osm-credit {
-    bottom: 6px;
+    bottom: calc(var(--band-base) + 6px);
   }
   .hud-fps:not(.hud-fps--stats) {
     display: none;

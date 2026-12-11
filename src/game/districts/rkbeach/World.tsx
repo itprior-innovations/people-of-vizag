@@ -145,10 +145,11 @@ function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number;
 /** INS Kursura (S20) — the submarine museum beached on RK Beach sand. */
 function Submarine() {
   const { x, z, len, r: R, rot } = SUB
-  const HULL = '#7B848F'
+  const HULL = '#24282E'
   const m = useMemo(
     () => ({
-      hull: mat(HULL, { rough: 0.6, metal: 0.06 }),
+      hull: mat(HULL, { rough: 0.34, metal: 0.14 }),
+      seam: mat('#1B1E23', { rough: 0.5, metal: 0.12 }),
       dark: mat('#4A525C', { rough: 0.6, metal: 0.08 }),
       bridge: mat('#20242A', { rough: 0.8 }),
       plinth: mat(C.CONCRETE_AGED, { rough: 0.9 }),
@@ -164,6 +165,20 @@ function Submarine() {
       <mesh geometry={m.hullG} material={m.hull} rotation={[0, 0, Math.PI / 2]} position={[0, hy, 0]} castShadow receiveShadow />
       <mesh geometry={m.capG} material={m.hull} position={[(len - 2 * R) / 2, hy, 0]} scale={[1.5, 1, 1]} castShadow />
       <mesh geometry={m.capG} material={m.hull} position={[-(len - 2 * R) / 2, hy, 0]} scale={[1.5, 1, 1]} castShadow />
+      {/* plate seams: longitudinal weld lines, tangent to the hull so they hug it the full length */}
+      {[22, -22, 58, -58, 86, -86].map((deg) => {
+        const t = (deg * Math.PI) / 180
+        return (
+          <Box
+            key={`seam${deg}`}
+            s={[len - 2 * R + 3, 0.05, 0.1]}
+            p={[0, hy + R * Math.cos(t), R * Math.sin(t)]}
+            r={[t, 0, 0]}
+            material={m.seam}
+            shadow={false}
+          />
+        )
+      })}
       {/* deck casing: the flat walking deck along the spine, with its edge lip */}
       <Box s={[len - 17, 0.26, 1.9]} p={[0.5, hy + R - 0.04, 0]} material={m.hull} />
       <Box s={[len - 17, 0.12, 2.15]} p={[0.5, hy + R - 0.18, 0]} material={m.dark} />
@@ -171,6 +186,20 @@ function Submarine() {
       {[-1, 1].map((sgn) => (
         <Box key={`rail${sgn}`} s={[len - 22, 0.07, 0.07]} p={[0.5, hy + R + 0.72, sgn * 0.9]} material={m.dark} shadow={false} />
       ))}
+      {[-1, 1].map((sgn) =>
+        Array.from({ length: 10 }, (_, i) => {
+          const px = -33 + i * 7.3
+          return (
+            <Box
+              key={`stan${sgn}-${i}`}
+              s={[0.06, 0.6, 0.06]}
+              p={[px, hy + R + 0.42, sgn * 0.9]}
+              material={m.dark}
+              shadow={false}
+            />
+          )
+        }),
+      )}
       {/* the sail: a fin forward of centre, bridge fairing on top, bridge opening in it */}
       <Box s={[5.4, 2.4, 1.55]} p={[-2.2, hy + R + 1.0, 0]} material={m.dark} radius={0.3} />
       <Box s={[3.3, 0.9, 1.3]} p={[-2.6, hy + R + 2.5, 0]} material={m.dark} radius={0.25} />
@@ -648,7 +677,7 @@ function OsmGround() {
           // period is smaller than a pixel and five of them interfere into a regular lattice, which
           // is the checkerboard the landing showed. They fade out with distance; a slow swell does
           // not, so the sea keeps its shape far away without the grid.
-          float nearFade = 1.0 - smoothstep(18.0, 90.0, camD);
+          float nearFade = 1.0 - smoothstep(18.0, 220.0, camD);
           wv += sin(dot(vW.xz, vec2(0.93, 0.37)) * 0.31 + uT * 0.8) * 0.55;
           wv += sin(dot(vW.xz, vec2(-0.41, 0.91)) * 0.53 + uT * 1.1) * 0.4;
           wv += sin(dot(vW.xz, vec2(0.71, -0.71)) * 1.1 + uT * 1.7) * 0.28 * mix(0.35, 1.0, nearFade);
