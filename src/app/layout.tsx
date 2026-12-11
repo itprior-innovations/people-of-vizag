@@ -85,6 +85,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span>Weather: Open-Meteo (CC BY 4.0)</span>
             <span>Building heights estimated where not mapped</span>
             <span>INS Kursura reference photographs: IM3847 (CC BY-SA 4.0) and Pulkit Sinha (CC BY-SA 2.0), Wikimedia Commons</span>
+            <span>
+              Jagadamba Junction signage from a 28 January 2024 photograph,{' '}
+              <a href="https://commons.wikimedia.org/wiki/File:Jagadamba_Junction_Bus_Stop,_Vizag.jpg" target="_blank" rel="noreferrer">
+                Jagadamba Junction Bus Stop, Vizag
+              </a>{' '}
+              (CC BY 4.0), Wikimedia Commons, photographer credited on the file page
+            </span>
           </div>
         </details>
       </body>

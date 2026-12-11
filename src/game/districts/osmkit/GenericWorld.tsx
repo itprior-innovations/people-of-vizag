@@ -15,6 +15,8 @@ import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { useGLTF } from '@react-three/drei'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { StreetKit } from './CoastExtras'
+import { Box, Sign } from '../../world/kit'
+import type { ZoneBoard, ZoneShelter } from '../dwarakanagar/zone'
 
 /** The zone block plan (signboards, facades, Diamond Park, the bus station) loads only for the district that has one. */
 const ZoneDetail = lazy(() => import('../dwarakanagar/ZoneDetail').then((m) => ({ default: m.ZoneDetail })))
@@ -351,6 +353,39 @@ function Signs({ data }: { data: DistrictData }) {
 
 /** Renders any OSM district: footprints extruded, roads, parks, beach and sea. (c) OpenStreetMap contributors. */
 const seaTime = { value: 0 }
+/** A bus shelter: two posts, a roof slab, a bench and the slat panel that carries the bay's name. */
+function ZoneBusShelter({ s }: { s: ZoneShelter }) {
+  const half = s.w / 2
+  const posts: [number, number][] = [
+    [-half + 0.2, -s.d / 2 + 0.2],
+    [half - 0.2, -s.d / 2 + 0.2],
+    [-half + 0.2, s.d / 2 - 0.2],
+    [half - 0.2, s.d / 2 - 0.2],
+  ]
+  return (
+    <group position={[s.x, 0, s.z]} rotation={[0, s.rot, 0]}>
+      {posts.map(([px, pz], i) => (
+        <Box key={`p${i}`} s={[0.09, s.h, 0.09]} p={[px, s.h / 2, pz]} c="#3A4149" metal={0.35} rough={0.5} grade={false} />
+      ))}
+      <Box s={[s.w, 0.12, s.d]} p={[0, s.h, 0]} c="#2B3138" rough={0.6} grade={false} />
+      {/* the slat panel the bay's name is raised on */}
+      <Box s={[s.w - 0.4, s.h - 0.5, 0.1]} p={[0, (s.h - 0.5) / 2 + 0.25, -s.d / 2 + 0.15]} c="#1B2025" rough={0.7} grade={false} />
+      {Array.from({ length: 11 }).map((_, i) => (
+        <Box
+          key={`s${i}`}
+          s={[0.07, s.h - 0.6, 0.04]}
+          p={[-half + 0.5 + i * ((s.w - 1) / 10), (s.h - 0.6) / 2 + 0.3, -s.d / 2 + 0.21]}
+          c="#333A41"
+          rough={0.8}
+          grade={false}
+        />
+      ))}
+      <Box s={[s.w - 0.9, 0.08, 0.42]} p={[0, 0.46, -s.d / 2 + 0.5]} c="#4A5259" rough={0.7} grade={false} />
+      <Box s={[s.w - 0.9, 0.06, 0.42]} p={[0, 0.86, -s.d / 2 + 0.5]} c="#4A5259" rough={0.7} grade={false} />
+    </group>
+  )
+}
+
 export function GenericWorld({ data, portal, zone }: { data: DistrictData; portal: { x: number; z: number; face: number }; zone?: Zone }) {
   useFrame((s) => {
     seaTime.value = s.clock.elapsedTime
@@ -767,11 +802,15 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
       <Traffic data={data} />
       <Suspense fallback={null}><TrafficCars data={data} /></Suspense>
       {!zone && <Signs data={data} />}
-      {zone && (
+      {zone?.detail === 'dwaraka' && (
         <Suspense fallback={null}>
           <ZoneDetail data={data} zone={zone} />
         </Suspense>
       )}
+      {zone?.boards?.map((b, i) => (
+        <Sign key={`zb${i}`} p={[b.x, b.y, b.z]} r={[0, b.rot, 0]} w={b.w} h={b.h} spec={b.spec} frame={b.frame} />
+      ))}
+      {zone?.shelter && <ZoneBusShelter s={zone.shelter} />}
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       {g.foam && <mesh geometry={g.foam} material={g.foamMat} renderOrder={2} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />

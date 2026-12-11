@@ -61,6 +61,7 @@ export function makeOsmDistrict(id: DistrictId, raw: unknown, label: string, zon
     surface: (x, z) => data.surface(x, z),
     landmarks: [
       { x: portal.x, z: portal.z, r: 8, label: 'PORTAL PLAZA' },
+      ...(zone?.extraLandmarks ?? []),
       ...(zone
         ? [
             { x: (zone.park ? zone.park.reduce((t, q) => t + q[0], 0) / zone.park.length : zone.spawn.x), z: (zone.park ? zone.park.reduce((t, q) => t + q[1], 0) / zone.park.length : zone.spawn.z), r: 55, label: 'DIAMOND PARK' },
