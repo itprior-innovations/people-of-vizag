@@ -749,6 +749,13 @@ body:has(.touch-pause) .hud-status {
   animation: prompt-in 0.28s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
+/* Where the minimap is on screen it owns the bottom-left corner: 128px wide, 10px in. The key
+   strip started 30px in, so its first chip sat on the map's rounded corner. Past the column
+   instead. */
+body:has(.minimap-wrap) .hud-keys {
+  left: 150px;
+}
+
 @keyframes prompt-in {
   from {
     opacity: 0;
