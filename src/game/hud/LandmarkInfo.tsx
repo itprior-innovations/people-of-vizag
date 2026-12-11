@@ -15,6 +15,17 @@ let cache: Promise<Lm[]> | null = null
 const load = () => (cache ??= fetch(withBasePath('/landmarks.json')).then((r) => (r.ok ? r.json() : [])).catch(() => []))
 
 const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
+/**
+ * Registry labels are the head of the mapped name, so an exact key match misses most of them:
+ * the registry says KALI TEMPLE and the write-up says "Kali Temple, RK Beach". Missing the match
+ * left the temple bound to the write-up file's whole-city position, 13 km from where it stands, and
+ * its card then had no shop at all because nothing was near those coordinates.
+ */
+const loose = (a: string, b: string) => {
+  const x = key(a), y = key(b)
+  if (!x || !y) return false
+  return x === y || (x.length >= 6 && y.length >= 6 && (x.startsWith(y) || y.startsWith(x)))
+}
 
 /**
  * Where the landmarks are, and what they are.
@@ -30,20 +41,22 @@ const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
  */
 function candidates(all: Lm[]): Lm[] {
   const out: Lm[] = []
-  const words = new Map(all.map((l) => [key(l.n), l]))
+  const find = (label: string) => all.find((l) => loose(l.n, label))
   const own = new Map((active.def?.places ?? []).map((l) => [key(l.label), l]))
   const put = (m: { x: number; z: number; r: number; label: string }) => {
-    if (out.some((o) => key(o.n) === key(m.label))) return
-    const w = words.get(key(m.label))
-    out.push({ n: m.label, c: w?.c ?? 'Place', x: m.x, z: m.z, r: m.r, sum: w?.sum ?? null, url: w?.url ?? null, zone: !w })
+    if (out.some((o) => loose(o.n, m.label))) return
+    const w = find(m.label)
+    // The write-up's own name is the one a reader should see ("Kali Temple, RK Beach"), while the
+    // position and radius come from the district, which is the frame the world is drawn in.
+    out.push({ n: w?.n ?? m.label, c: w?.c ?? 'Place', x: m.x, z: m.z, r: m.r, sum: w?.sum ?? null, url: w?.url ?? null, zone: !w })
   }
   // A landmark with a write-up can always be read; a place the zone authored can be read even
   // though nothing has been written about it yet. An OSM building with neither is scenery: it
   // still names itself in the area tag, but it does not take the E key from the shop in front of it.
-  for (const m of active.def?.landmarks ?? []) if (words.has(key(m.label)) || own.has(key(m.label))) put(m)
+  for (const m of active.def?.landmarks ?? []) if (find(m.label) || own.has(key(m.label))) put(m)
   for (const m of own.values()) put(m)
   // A row the registry has no position for can still be asked for by name from a places row.
-  for (const l of all) if (!out.some((o) => key(o.n) === key(l.n))) out.push(l)
+  for (const l of all) if (!out.some((o) => loose(o.n, l.n))) out.push(l)
   return out
 }
 
