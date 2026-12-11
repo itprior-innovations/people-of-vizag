@@ -246,34 +246,38 @@ export function Parapet({ w, d, wall, trim = C.WALL_WHITE, y }: { w: number; d: 
 
 type SignProps = { p: V3; r?: V3; w: number; h: number; spec: SignSpec; frame?: string; depth?: number }
 
+/**
+ * One board material per (spec, lit or dark, size), shared by every board that matches. A material
+ * per plot gave every board its own draw call, which is most of what put the street over its budget;
+ * sharing them lets the static merge fold every dark board in a chunk into one draw.
+ */
+const boardMats = new Map<string, THREE.MeshStandardMaterial>()
+function boardMat(spec: SignSpec, w: number, h: number, lit: number) {
+  const key = `${spec.title}|${spec.kn ?? ''}|${spec.sub ?? ''}|${spec.bg}|${spec.fg}|${w.toFixed(2)}|${h.toFixed(2)}|${lit}`
+  const hit = boardMats.get(key)
+  if (hit) return hit
+  const tex = signTexture(spec, w, h)
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, emissive: '#FFFFFF', emissiveMap: tex, emissiveIntensity: 1 })
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uLights = lights
+    sh.uniforms.uLit = { value: lit }
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uLights;\nuniform float uLit;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uLights * uLit * 1.15;')
+  }
+  m.customProgramCacheKey = () => (lit ? 'lit-board' : 'dark-board')
+  boardMats.set(key, m)
+  return m
+}
+
 /** Hand-painted signboard: Kannada + English. */
 export function Sign({ p, r, w, h, spec, frame = C.GRILLE, depth = 0.12 }: SignProps) {
   useFontsReady()
-  const material = useMemo(() => {
-    const tex = signTexture(spec, w, h)
-    // MOST BOARDS ARE DARK. Beach Road after dark shows a couple of lit boards across a long
-    // stretch, so about one board in twelve glows and the rest are painted signs with nothing
-    // behind them. The pick hashes the board's own position, so it is stable across rebuilds.
-    const bh = Math.abs(Math.sin(p[0] * 12.9898 + p[2] * 78.233) * 43758.5453) % 1
-    const lit = bh < 0.09 ? 1 : 0
-    const m = new THREE.MeshStandardMaterial({
-      map: tex,
-      roughness: 0.72,
-      emissive: '#FFFFFF',
-      emissiveMap: tex,
-      emissiveIntensity: 1,
-    })
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uLights = lights
-      sh.uniforms.uLit = { value: lit }
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uLights;\nuniform float uLit;')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uLights * uLit * 1.15;')
-    }
-    m.customProgramCacheKey = () => 'lit-board'
-    return m
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spec.title, spec.kn, spec.sub, spec.bg, spec.fg, w, h])
+  // MOST BOARDS ARE DARK. Beach Road after dark shows a couple of lit boards across a long stretch,
+  // so about one board in twelve glows and the rest are painted signs with nothing behind them. The
+  // pick hashes the board's own position, so it is stable across rebuilds.
+  const bh = Math.abs(Math.sin(p[0] * 12.9898 + p[2] * 78.233) * 43758.5453) % 1
+  const material = boardMat(spec, w, h, bh < 0.09 ? 1 : 0)
   return (
     <group position={p} rotation={r}>
       <Box s={[w + 0.14, h + 0.14, depth]} c={frame} rough={0.6} grade={false} />
