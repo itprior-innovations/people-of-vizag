@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { player } from '../people/bodies'
 import { useGame } from '../store'
-import { loadPlots, nearestBusiness, nearestPlot } from '../businesses'
+import { loadPlots, nearestBusiness, plotFacingFrom } from '../businesses'
 import { active } from '../districts/active'
 import { isTyping } from '../player/input'
 import { withBasePath } from '../districts/city/basePath'
@@ -53,8 +53,10 @@ function candidates(all: Lm[]): Lm[] {
  * Ask the frontage for the plot first (that is the shop you are standing in front of) and fall back
  * to a row, which covers a landmark with shops around it but no plot of its own.
  */
-function shopNear(x: number, z: number): { id?: string; name: string; category: string } | null {
-  const p = nearestPlot(x, z, 30)
+function shopNear(x: number, z: number, r = 0): { id?: string; name: string; category: string } | null {
+  // The frontage row answers "which shop faces this landmark", anchored at the landmark's road edge;
+  // nearest-centre answered "which shop is closest", which was the one next door. See plotFacingFrom.
+  const p = plotFacingFrom(x, z, r)
   if (p) {
     const row = nearestBusiness(p.x, p.z, 12)
     return row ? { id: row.id, name: row.name, category: row.category } : { name: p.name, category: p.category }
@@ -143,7 +145,7 @@ export function LandmarkInfo() {
   }, [near, all, focusId, openId, nearPortal, searchOpen, statusOpen, paused])
 
   if (phase !== 'play') return null
-  const shopHere = near ? shopNear(near.x ?? 0, near.z ?? 0) : null
+  const shopHere = near ? shopNear(near.x ?? 0, near.z ?? 0, near.r ?? 0) : null
   const showPrompt = near && !open && !focusId && !openId && !nearPortal && !searchOpen && !statusOpen && !paused
 
   return (

@@ -288,7 +288,7 @@ export function nearestBusiness(x: number, z: number, maxD: number): Business | 
 /** Shopfronts the scene builds from OSM that have no row in the dataset yet. Loaded on
     idle: a shop with a board but no listing must still answer, and say what it does not
     know, instead of the panel inventing a phone number for it. */
-type Plot = {
+export type Plot = {
   x: number
   z: number
   /** footprint, so a tap can be tested against the building rather than against a dot */
@@ -342,6 +342,65 @@ export function nearestPlot(x: number, z: number, maxD: number): Plot | null {
     }
   }
   return best
+}
+
+/**
+ * The plot in front of a point, measured along the frontage row.
+ *
+ * Straight-line distance answers a different question than the one a player asks. At the Kali Temple
+ * the nearest plot centre was a MOBILES 9.8 m from the temple's edge and the shop actually facing it
+ * was a TIFFIN 5.8 m along the row from its centroid, so the card offered the shop next door. The row
+ * runs along the road, so the shop in front of a landmark is the plot whose own frontage span covers
+ * the landmark's projection onto that row; failing that, the nearest one along the row.
+ *
+ * `maxPerp` keeps a landmark far back from the road from reaching across the district for a shop.
+ */
+export function pickFacing(list: Plot[], x: number, z: number, maxPerp = 45): Plot | null {
+  if (!list.length) return null
+  const rot = list[0].rot
+  const dir = { x: Math.sin(rot), z: -Math.cos(rot) }
+  const perp = { x: Math.cos(rot), z: Math.sin(rot) }
+  const ref = list[0]
+  const u = (px: number, pz: number) => (px - ref.x) * dir.x + (pz - ref.z) * dir.z
+  const v = (px: number, pz: number) => (px - ref.x) * perp.x + (pz - ref.z) * perp.z
+  const u0 = u(x, z)
+  const v0 = v(x, z)
+  let best: Plot | null = null
+  let bd = Infinity
+  for (const p of list) {
+    if (Math.abs(v(p.x, p.z) - v0) > maxPerp) continue
+    const du = Math.abs(u(p.x, p.z) - u0)
+    // a span that covers the point beats any distance: that is the shopfront facing it
+    const score = du <= p.w / 2 ? du / 100 : du
+    if (score < bd) {
+      bd = score
+      best = p
+    }
+  }
+  return best
+}
+
+/** The shop in front of a point, from the loaded frontage. */
+export const plotFacing = (x: number, z: number, maxPerp = 45) => pickFacing(plots, x, z, maxPerp)
+
+/**
+ * The shop in front of a landmark, anchored to the landmark's frontage edge.
+ *
+ * A landmark's position is the middle of its mapped footprint, and the middle of a 57 m temple is 24 m
+ * back from the road: the shop facing it is the one at its road edge, not the one nearest its centre.
+ * Pull the point toward the frontage row by the landmark's own radius, which is the edge as far as a
+ * centre and a radius can describe one, then let the row decide.
+ */
+export function plotFacingFrom(x: number, z: number, r = 0, maxPerp = 45): Plot | null {
+  if (!plots.length) return null
+  const rot = plots[0].rot
+  const perp = { x: Math.cos(rot), z: Math.sin(rot) }
+  const ref = plots[0]
+  const v = (px: number, pz: number) => (px - ref.x) * perp.x + (pz - ref.z) * perp.z
+  const rowV = plots.reduce((t, p) => t + v(p.x, p.z), 0) / plots.length
+  const sign = Math.sign(rowV - v(x, z)) || 1
+  const step = Math.min(Math.max(r, 0), 30)
+  return pickFacing(plots, x + perp.x * step * sign, z + perp.z * step * sign, maxPerp)
 }
 
 /** A row that stands for a plot: same place, within one building's width. */
