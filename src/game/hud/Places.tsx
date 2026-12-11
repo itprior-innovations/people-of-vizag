@@ -189,6 +189,11 @@ export function Places() {
                             snapped: [+px.toFixed(1), +pz.toFixed(1)],
                             landmark: [+at.x.toFixed(1), +at.z.toFixed(1)],
                             stand: own ? [+own.x.toFixed(1), +own.z.toFixed(1)] : null,
+                            // the candidate list as it stood when the loop ran: the stand is first
+                            // here and the arrival still used the second, so the next read says
+                            // whether it is dropped before the loop or the handler runs twice
+                            cands: cands.map(([cx, cz]) => [+cx.toFixed(1), +cz.toFixed(1)]),
+                            runs: (((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1),
                           }
                         }
                         // The frame loop owns the body; ask it to move rather than writing the
@@ -198,6 +203,8 @@ export function Places() {
                         pendingMove.z = pz
                         pendingMove.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
                         pendingMove.pitch = 0.1
+                        ;(window as unknown as { __placesRuns?: number }).__placesRuns =
+                          ((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1
                       }
                       useGame.getState().setLandmark(row.n)
                       useGame.getState().setLandmarkOpen(row.n)
