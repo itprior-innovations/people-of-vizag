@@ -1,0 +1,136 @@
+{
+ "district": "rkbeach",
+ "size": 2048,
+ "grid": 4,
+ "file": "rkbeach.webp",
+ "crops": [
+  {
+   "plot": "placeholder-00",
+   "x": 0,
+   "y": 0,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-01",
+   "x": 512,
+   "y": 0,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-02",
+   "x": 1024,
+   "y": 0,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-03",
+   "x": 1536,
+   "y": 0,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-04",
+   "x": 0,
+   "y": 512,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-05",
+   "x": 512,
+   "y": 512,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-06",
+   "x": 1024,
+   "y": 512,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-07",
+   "x": 1536,
+   "y": 512,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-08",
+   "x": 0,
+   "y": 1024,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-09",
+   "x": 512,
+   "y": 1024,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-10",
+   "x": 1024,
+   "y": 1024,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-11",
+   "x": 1536,
+   "y": 1024,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-12",
+   "x": 0,
+   "y": 1536,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-13",
+   "x": 512,
+   "y": 1536,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-14",
+   "x": 1024,
+   "y": 1536,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  },
+  {
+   "plot": "placeholder-15",
+   "x": 1536,
+   "y": 1536,
+   "w": 512,
+   "h": 512,
+   "placeholder": true
+  }
+ ]
+}
