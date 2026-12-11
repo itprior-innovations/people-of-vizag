@@ -14,6 +14,15 @@ export type DistrictDef = {
   ground: (x: number, z: number) => number
   surface: (x: number, z: number) => Surface
   landmarks: { x: number; z: number; r: number; label: string }[]
+  /**
+   * Places the zone authored itself, which the landmark panel may open even though no write-up
+   * exists for them: a bus bay, a shelter. `landmarks` names everything you can be near (that is
+   * what the HUD tag reads); this is the smaller list of things that can carry a card. Without it
+   * the area tag could say JAGADAMBA BUS BAY while nothing offered to read it, and widening
+   * `landmarks` instead would put an ABOUT prompt on every named OSM building and take the E key
+   * away from the shops in front of them.
+   */
+  places?: { x: number; z: number; r: number; label: string }[]
   /** Fallback HUD sub-label when you're not near a landmark. */
   area: string
   /** Where you appear when you enter the game in this district. */

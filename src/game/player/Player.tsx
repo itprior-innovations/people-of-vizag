@@ -10,7 +10,6 @@ import { active } from '../districts/active'
 import { useGame } from '../store'
 import { Avatar, type AvatarState } from '../characters/Avatar'
 import { camRef, installInput, keys, look, stick } from './input'
-import { auditGeometry } from '../geoAudit'
 import { rayDistance, resolveCircle } from './collision'
 import { bodies, player, resolveBodies } from '../people/bodies'
 import { findPath } from '../nav'
@@ -171,26 +170,6 @@ export function Player() {
     player.pos = st.current.pos
     return () => {
       player.pos = null
-    }
-  }, [])
-
-  // QA: __geoAudit() walks every mesh in the scene and reports geometry that cannot be right:
-  // a NaN or infinite vertex, or one absurdly far from the origin. A merged mesh with one bad
-  // vertex draws triangles that stretch across the world, which is what the horizon streaks look
-  // like. Returns a sorted list, worst first, with the object and material that owns it.
-  useEffect(() => {
-    ;(window as unknown as { __geoAudit?: () => unknown }).__geoAudit = () => {
-      const sc = renderStats.scene
-      if (!sc) return { error: 'no scene yet' }
-      let inspected = 0
-      sc.traverse((o) => {
-        const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined
-        if (g?.getAttribute?.('position')) inspected++
-      })
-      const faults = auditGeometry(sc)
-      // inspected is the number that makes a zero meaningful: no faults in 900 meshes is an answer,
-      // no faults in 0 meshes is a broken hook.
-      return { inspected, meshes: faults.length, totalBad: faults.reduce((t, f) => t + f.bad, 0), faults: faults.slice(0, 20) }
     }
   }, [])
 

@@ -16,6 +16,7 @@ import { Travel } from './hud/Travel'
 import { Player } from './player/Player'
 import { People } from './people/People'
 import { camRef, requestLook } from './player/input'
+import { auditGeometry } from './geoAudit'
 
 /** PERF-1: re-render the shadow map every 3rd frame instead of every frame. The sun
     crawls and casters move slowly enough that the eye can't tell; the shadow pass is
@@ -125,6 +126,29 @@ function Ready() {
  * The shop tap test projects shop positions through camRef. Player sets it once on mount, and
  * this keeps it true for the life of the scene, so a hit test can never run with an empty ref.
  */
+/**
+ * __geoAudit lives inside the canvas on purpose.
+ *
+ * The first version read the scene from a shared slot filled by the player's frame loop, and it
+ * reported zero meshes inspected on two districts with the scene plainly drawn, which is the same
+ * as reporting nothing. Here the scene comes from the canvas itself, so the hook cannot be blind.
+ */
+function GeoAuditHook() {
+  const scene = useThree((s) => s.scene)
+  useEffect(() => {
+    ;(window as unknown as { __geoAudit?: () => unknown }).__geoAudit = () => {
+      let inspected = 0
+      scene.traverse((o) => {
+        const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined
+        if (g?.getAttribute?.('position')) inspected++
+      })
+      const faults = auditGeometry(scene)
+      return { inspected, faulty: faults.length, totalBad: faults.reduce((t, f) => t + f.bad, 0), faults: faults.slice(0, 20) }
+    }
+  }, [scene])
+  return null
+}
+
 function CameraRef() {
   const cam = useThree()
   useFrame(() => {
@@ -176,6 +200,7 @@ export default function Game() {
           <DistrictWorld />
           <PortalController />
           <CameraRef />
+          <GeoAuditHook />
           <Player />
           <People />
           <Trail />

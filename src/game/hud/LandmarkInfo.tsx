@@ -1,26 +1,82 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { player } from '../people/bodies'
 import { useGame } from '../store'
-import { nearestBusiness } from '../businesses'
+import { loadPlots, nearestBusiness, nearestPlot } from '../businesses'
+import { active } from '../districts/active'
 import { isTyping } from '../player/input'
 import { withBasePath } from '../districts/city/basePath'
 
 /** Landmark info panels: walk up to a landmark board, E reads about it.
     Facts are Wikipedia summaries (CC BY-SA), always marked UNVERIFIED; positions and names are OSM (ODbL). */
-type Lm = { n: string; c: string; x: number; z: number; sum?: string | null; url?: string | null; wt?: string | null }
+type Lm = { n: string; c: string; x: number; z: number; r?: number; sum?: string | null; url?: string | null; wt?: string | null; zone?: boolean }
 let cache: Promise<Lm[]> | null = null
 const load = () => (cache ??= fetch(withBasePath('/landmarks.json')).then((r) => (r.ok ? r.json() : [])).catch(() => []))
+
+const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
+
+/**
+ * Where the landmarks are, and what they are.
+ *
+ * Two files hold them and they measure from different origins: the district registry carries the
+ * positions the world is actually drawn from (the zone's own places included, a bus bay among them),
+ * while public/landmarks.json carries the write-ups in the whole-city frame. Reading positions from
+ * the write-up file put every landmark 13 km from where it stands, so walking up to one never found
+ * it, the shop lookup ran at coordinates nothing was near, and a place the zone built itself (the
+ * bus bay, whose area tag the HUD already showed) had nothing to open at all.
+ *
+ * So: position and radius from the registry, words from the write-up file matched by name.
+ */
+function candidates(all: Lm[]): Lm[] {
+  const out: Lm[] = []
+  const words = new Map(all.map((l) => [key(l.n), l]))
+  const own = new Map((active.def?.places ?? []).map((l) => [key(l.label), l]))
+  const put = (m: { x: number; z: number; r: number; label: string }) => {
+    if (out.some((o) => key(o.n) === key(m.label))) return
+    const w = words.get(key(m.label))
+    out.push({ n: m.label, c: w?.c ?? 'Place', x: m.x, z: m.z, r: m.r, sum: w?.sum ?? null, url: w?.url ?? null, zone: !w })
+  }
+  // A landmark with a write-up can always be read; a place the zone authored can be read even
+  // though nothing has been written about it yet. An OSM building with neither is scenery: it
+  // still names itself in the area tag, but it does not take the E key from the shop in front of it.
+  for (const m of active.def?.landmarks ?? []) if (words.has(key(m.label)) || own.has(key(m.label))) put(m)
+  for (const m of own.values()) put(m)
+  // A row the registry has no position for can still be asked for by name from a places row.
+  for (const l of all) if (!out.some((o) => key(o.n) === key(l.n))) out.push(l)
+  return out
+}
+
+/**
+ * The shop in front of a landmark. A shopfront that only ever had a sign has no business row, and
+ * that is most of them, so a business lookup alone leaves the landmark card with no second action.
+ * Ask the frontage for the plot first (that is the shop you are standing in front of) and fall back
+ * to a row, which covers a landmark with shops around it but no plot of its own.
+ */
+function shopNear(x: number, z: number): { id?: string; name: string; category: string } | null {
+  const p = nearestPlot(x, z, 30)
+  if (p) {
+    const row = nearestBusiness(p.x, p.z, 12)
+    return row ? { id: row.id, name: row.name, category: row.category } : { name: p.name, category: p.category }
+  }
+  const row = nearestBusiness(x, z, 30)
+  return row ? { id: row.id, name: row.name, category: row.category } : null
+}
 
 export function LandmarkInfo() {
   const phase = useGame((s) => s.phase)
   const [all, setAll] = useState<Lm[]>([])
   const [near, setNear] = useState<Lm | null>(null)
   const [open, setOpen] = useState(false)
+  // The tick below runs every 400 ms and must not take a card away from the player. A places row
+  // teleports you a few metres off the landmark, which is outside the 10 m the prompt uses, so the
+  // next tick found nothing near and the card closed itself about a second after it opened.
+  const openRef = useRef(false)
+  openRef.current = open
 
   useEffect(() => {
     load().then(setAll)
+    loadPlots()
   }, [])
 
   useEffect(() => {
@@ -30,8 +86,8 @@ export function LandmarkInfo() {
       // list is loaded, and it is the same state the card renders from.
       const want = useGame.getState().landmarkOpen
       if (want && all.length) {
-        const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
-        const hit = all.find((l) => key(l.n) === key(want)) ?? all.find((l) => key(l.n).length > 4 && key(l.n).startsWith(key(want)))
+        const cands0 = candidates(all)
+        const hit = cands0.find((l) => key(l.n) === key(want)) ?? cands0.find((l) => key(l.n).length > 4 && key(l.n).startsWith(key(want)))
         if (hit) {
           setNear(hit)
           setOpen(true)
@@ -39,15 +95,18 @@ export function LandmarkInfo() {
           return
         }
       }
-      if (!player.pos || !all.length || useGame.getState().phase !== 'play') {
+      if (!player.pos || useGame.getState().phase !== 'play') {
         setNear(null)
         return
       }
+      // An open card stays open until the player closes it.
+      if (openRef.current) return
+      const cands = candidates(all)
       let best: Lm | null = null
       let bd = 10
-      for (const l of all) {
+      for (const l of cands) {
         const d = Math.hypot(l.x - player.pos.x, l.z - player.pos.z)
-        if (d < bd) {
+        if (d < bd && d <= Math.max(4, Math.min(l.r ?? 10, 10))) {
           bd = d
           best = l
         }
@@ -84,7 +143,7 @@ export function LandmarkInfo() {
   }, [near, all, focusId, openId, nearPortal, searchOpen, statusOpen, paused])
 
   if (phase !== 'play') return null
-  const shopHere = near ? nearestBusiness(near.x ?? 0, near.z ?? 0, 22) : null
+  const shopHere = near ? shopNear(near.x ?? 0, near.z ?? 0) : null
   const showPrompt = near && !open && !focusId && !openId && !nearPortal && !searchOpen && !statusOpen && !paused
 
   return (
@@ -111,7 +170,12 @@ export function LandmarkInfo() {
             <div className="pp-role">{near.c} · Visakhapatnam</div>
             <section className="pp-section">
               <h3>ABOUT</h3>
-              <p>{near.sum ?? 'No write-up found for this one yet. The name and position come from OpenStreetMap.'}</p>
+              <p>
+                {near.sum ??
+                  (near.zone
+                    ? 'No write-up for this one yet. The district places it, and its name is the one the place goes by.'
+                    : 'No write-up found for this one yet. The name and position come from OpenStreetMap.')}
+              </p>
             </section>
             <div className="pp-links">
               {near.url && (
@@ -126,7 +190,9 @@ export function LandmarkInfo() {
                   className="pp-btn slant"
                   onClick={() => {
                     setOpen(false)
-                    useGame.getState().openBusiness({ id: shopHere.id })
+                    // A plot with no row opens its sign card; the panel already knows how to say
+                    // that this one is a shopfront and not a listed business.
+                    useGame.getState().openBusiness(shopHere.id ? { id: shopHere.id } : { sign: shopHere.name, category: shopHere.category })
                   }}
                 >
                   <span className="unslant">THE SHOP HERE: {shopHere.name.toUpperCase().slice(0, 24)}</span>

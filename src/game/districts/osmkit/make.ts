@@ -71,6 +71,7 @@ export function makeOsmDistrict(id: DistrictId, raw: unknown, label: string, zon
       ...named,
       { x: spawn.x, z: spawn.z, r: 600, label },
     ],
+    places: zone?.extraLandmarks ?? [],
     area: label,
     spawn,
     portal,
