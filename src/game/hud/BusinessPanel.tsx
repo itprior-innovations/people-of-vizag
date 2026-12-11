@@ -107,8 +107,9 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
   // a frontage on the modelled stretch, or none: the shopfronts load on idle, so stay quiet
   // until they are in rather than tell a shop it is off the street before the street is drawn
   const onStreet = plotCount() === 0 || !!nearestPlot(b.x, b.z, 40)
+  const minH = useGame((s) => s.businessMinH)
   return (
-    <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)' }}>
+    <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)', minHeight: minH || undefined }}>
       <div className="pp-inner">
         <div className="pp-top">
           <span className="pp-tag">BUSINESS</span>
@@ -188,8 +189,9 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
 
 /** A shopfront the dataset has no row for: the board's own words, and an honest "not listed". */
 function Signboard({ name, category, unplaced, onClose }: { name: string; category: string; unplaced?: boolean; onClose: () => void }) {
+  const minH = useGame((s) => s.businessMinH)
   return (
-    <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)' }}>
+    <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)', minHeight: minH || undefined }}>
       <div className="pp-inner">
         <div className="pp-top">
           <span className="pp-tag">ON THE SIGNBOARD</span>

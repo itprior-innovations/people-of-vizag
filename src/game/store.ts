@@ -60,6 +60,7 @@ type GameState = {
   setPortalFor: (v: { id: string; district: DistrictId } | null) => void
   openBusiness: (b: { id?: string; sign?: string; category?: string; unplaced?: boolean }) => void
   closeBusiness: () => void
+  businessMinH: number
   setReady: () => void
   enter: () => void
   /** Open "become visible" (character creation + profile). */
@@ -114,6 +115,8 @@ export const useGame = create<GameState>((set, get) => ({
   travel: null,
   portalFor: null,
   business: null,
+  /** The height the landmark panel had when it handed over, so the shop card does not snap shorter. */
+  businessMinH: 0,
   setDistrict: async (requested) => {
     const district = resolveDistrict(requested)
     try {
@@ -133,9 +136,11 @@ export const useGame = create<GameState>((set, get) => ({
   setPortalFor: (portalFor) => set({ portalFor }),
   openBusiness: (business) => {
     releaseMouse()
+    // Keep whatever height the landmark panel had, so the card swapping to a shop does not snap
+    // shorter and throw the whole view. Cleared when the card closes.
     set({ business, openId: null, searchOpen: false, statusOpen: false, connectOpen: false, invitesOpen: false, profileOpen: false, paused: false })
   },
-  closeBusiness: () => set({ business: null }),
+  closeBusiness: () => set({ business: null, businessMinH: 0 }),
   setReady: () => set({ ready: true }),
   enter: () => set({ phase: 'play', enteredAt: performance.now() }),
   startCreate: () => {

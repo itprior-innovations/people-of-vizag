@@ -86,6 +86,7 @@ export function LandmarkInfo() {
   const [all, setAll] = useState<Lm[]>([])
   const [near, setNear] = useState<Lm | null>(null)
   const [open, setOpen] = useState(false)
+  const panelRef = useRef<HTMLElement | null>(null)
   // The tick below runs every 400 ms and must not take a card away from the player. A places row
   // teleports you a few metres off the landmark, which is outside the 10 m the prompt uses, so the
   // next tick found nothing near and the card closed itself about a second after it opened.
@@ -185,7 +186,7 @@ export function LandmarkInfo() {
         </button>
       )}
       {open && near && (
-        <aside className="pp">
+        <aside className="pp" ref={panelRef}>
           <div className="pp-inner">
             <div className="pp-top">
               <span className="pp-tag">LANDMARK</span>
@@ -216,6 +217,9 @@ export function LandmarkInfo() {
                 <button
                   className="pp-btn slant"
                   onClick={() => {
+                    // The shop card replaces this one in the same corner. Remember how tall this was
+                    // so the swap holds the panel's height instead of snapping ~100px shorter.
+                    useGame.setState({ businessMinH: panelRef.current?.offsetHeight ?? 0 })
                     setOpen(false)
                     // A plot with no row opens its sign card; the panel already knows how to say
                     // that this one is a shopfront and not a listed business.
