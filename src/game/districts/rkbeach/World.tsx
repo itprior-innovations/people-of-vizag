@@ -1496,6 +1496,11 @@ function Temple() {
 
 
 export function RKBeachWorld() {
+  // first render of the district: the gap between this mark and scene:ready is geometry, materials
+  // and the first drawn frames
+  try {
+    performance.mark('district:first-render')
+  } catch {}
   return (
     <>
       <OsmGround />

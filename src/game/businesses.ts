@@ -139,8 +139,30 @@ export function categorySells(categoryKey: string): string | null {
   return BY_CATEGORY[categoryKey] ?? null
 }
 
-/** The words the panel uses for a category, when the row only carries an OSM kind. */
+/**
+ * The words the panel uses for a category. OSM kinds are shop=craft and amenity=cafe; the panel needs
+ * the word a person would use. These are the same groups the signage file assigns boards by, so a card
+ * and the board above the door agree: a cafe reads FOOD, a hospital HEALTH, an apartment STAY.
+ */
+const GROUP_OF: Record<string, string> = {
+  cafe: 'Food', coffee: 'Food', restaurant: 'Food', fast_food: 'Food', food_court: 'Food', ice_cream: 'Food',
+  bakery: 'Food', bar: 'Food', pub: 'Food', meals: 'Food',
+  supermarket: 'Shopping', convenience: 'Shopping', clothes: 'Shopping', craft: 'Shopping', gift: 'Shopping',
+  jewellery: 'Shopping', footwear: 'Shopping', mall: 'Shopping', department_store: 'Shopping', books: 'Shopping',
+  electronics: 'Shopping', mobile_phone: 'Shopping', variety_store: 'Shopping', florist: 'Shopping',
+  hospital: 'Health', doctors: 'Health', dentist: 'Health', clinic: 'Health', pharmacy: 'Health', chemist: 'Health',
+  bank: 'Finance', atm: 'Finance', bureau_de_change: 'Finance', insurance: 'Finance',
+  apartment: 'Stay', hotel: 'Stay', guest_house: 'Stay', hostel: 'Stay', resort: 'Stay',
+  artwork: 'Leisure', attraction: 'Leisure', museum: 'Leisure', cinema: 'Leisure', park: 'Leisure',
+  gym: 'Leisure', spa: 'Leisure', fitness_centre: 'Leisure', sports_centre: 'Leisure',
+  place_of_worship: 'Worship',
+  beauty: 'Services', hairdresser: 'Services', tailor: 'Services', laundry: 'Services', car_repair: 'Services',
+  travel_agency: 'Services',
+}
+
 export function prettyCategory(key: string): string {
+  const g = GROUP_OF[key]
+  if (g) return g
   const words = key.replace(/[_-]+/g, ' ').trim()
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Business'
 }

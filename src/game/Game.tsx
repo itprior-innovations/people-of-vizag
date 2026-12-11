@@ -59,6 +59,10 @@ function SceneReady() {
     if (++frames.current < 3) return
     ;(window as unknown as { __sceneReady?: boolean }).__sceneReady = true
     document.documentElement.dataset.sceneReady = '1'
+    // the boot's own timeline, so "slow" can be split into parse, build and first frame
+    try {
+      performance.mark('scene:ready')
+    } catch {}
   })
   return null
 }
