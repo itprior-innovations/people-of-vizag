@@ -4,7 +4,12 @@ import { bengaluruHour, lookAt, parseTime, type Look } from './daylight'
 // The city's clock (design.md §7.3): Bengaluru's real time, so it's night in the game when it's night
 // in the city. "?time=19:30" freezes the clock at that hour (for trying the looks and screenshots).
 
-const fixed = typeof window === 'undefined' ? null : parseTime(new URLSearchParams(window.location.search).get('time'))
+// The city runs at one hour: 15:30, when the sun has crossed to the inland side and the light
+// falls on the promenade flank a player stands beside. A district that followed the real clock
+// would put the hero object's dark side toward the player every morning, and a per-district hour
+// would make the sun jump when a player crossed a road. "?time=HH:MM" still overrides it.
+export const SCENE_HOUR = 15.5
+const fixed = parseTime(typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('time')) ?? SCENE_HOUR
 
 const hourNow = () => fixed ?? bengaluruHour(Date.now())
 
