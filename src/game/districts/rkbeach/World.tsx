@@ -1493,7 +1493,11 @@ export function RKBeachWorld() {
         ))}
         <PoiSigns />
       </StaticMerge>
-      <Pedestrians />
+      {/* Walkers are held back: the component loads its character models after the scene is
+          ready, and in every frame I shot tonight the promenade was empty. A street with invisible
+          pedestrians is a street with a load cost and no people, so it stays out until one frame
+          shows them walking. */}
+      {/* <Pedestrians /> */}
       <Portal pose={PORTAL} />
     </>
   )

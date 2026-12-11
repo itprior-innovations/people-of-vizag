@@ -1,7 +1,7 @@
 'use client'
 
 import * as THREE from 'three'
-import { useMemo, useRef } from 'react'
+import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { CITY_WALK_CHARS, CITY_WALK_NAMES, CITY_WALK_ROLES } from '../city/people'
@@ -78,9 +78,13 @@ export function Pedestrians({ count = 14 }: { count?: number }) {
         s: together ? FROM + ((Math.floor(pair / 2) * 2.37 + (i % 3) * 0.6) % 1) * span : s,
         dir: i % 3 === 0 ? -1 : 1,
         sp: 1.05 + ((i * 7) % 9) / 22,
-        side: i % 5 === 0 ? -1 : 1,
+        // most walk the sea-side footpath, which is the promenade people actually stroll: the
+        // landward path is behind the frontage row and out of sight from the beach
+        side: i % 5 === 0 ? 1 : -1,
         lat: together ? (i % 2 ? 0.42 : -0.42) : ((i * 13) % 5) / 5 - 0.4,
-        char: CITY_WALK_CHARS[i % CITY_WALK_CHARS.length],
+        // four bodies, not ten: every extra character is another model to fetch before the street
+        // is populated, and at this distance four silhouettes read as a crowd
+        char: CITY_WALK_CHARS[i % 4],
         name: CITY_WALK_NAMES[i % CITY_WALK_NAMES.length],
         role: (CITY_WALK_ROLES[CITY_WALK_CHARS[i % CITY_WALK_CHARS.length]] ?? 'LOCAL').toUpperCase(),
         state: { current: { mode: 'walk', speed: 1.1, waveUntil: 0 } as AvatarState },
@@ -107,6 +111,7 @@ export function Pedestrians({ count = 14 }: { count?: number }) {
 
   return (
     <group>
+      <Suspense fallback={null}>
       {walkers.map((w, i) => (
         <group
           key={i}
@@ -118,6 +123,7 @@ export function Pedestrians({ count = 14 }: { count?: number }) {
           <primitive object={tags[i]} />
         </group>
       ))}
+      </Suspense>
     </group>
   )
 }
