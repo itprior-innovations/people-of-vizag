@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useDirectory } from '../people/directory'
 import { useGame } from '../store'
@@ -40,6 +40,31 @@ export function Visible() {
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
+  /**
+   * The prompts above this pill are placed from the pill's own top edge, measured, not from a
+   * number someone guessed: a label that wraps to two lines on a narrow phone is taller than the
+   * assumed height, and the regression pass caught the ABOUT prompt touching the pill by 4 px at
+   * both widths. One measured clearance is published as --vz-clear and the prompts floor on it.
+   */
+  const pillRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const root = document.documentElement
+    const sync = () => {
+      const el = pillRef.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      if (!r.height) return
+      root.style.setProperty('--vz-clear', `${Math.round(window.innerHeight - r.top + 12)}px`)
+    }
+    sync()
+    const ro = typeof ResizeObserver !== 'undefined' && pillRef.current ? new ResizeObserver(sync) : null
+    if (pillRef.current) ro?.observe(pillRef.current)
+    window.addEventListener('resize', sync)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', sync)
+    }
+  }, [me])
   if (me) return null
   const click = () => {
     if (supabase) {
@@ -53,7 +78,7 @@ export function Visible() {
           the ground ring the world draws cannot be seen. This is where he is standing, on
           screen, always: the only thing telling a ghost his own position. */}
       <div className="ghost-marker" aria-hidden="true"><span className="ghost-marker-ring" /></div>
-      <div className="vz-bar"><button className="vz-pill" onClick={click}><span className="keycap">V</span> {supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button></div>
+      <div className="vz-bar"><button ref={pillRef} className="vz-pill" onClick={click}><span className="keycap">V</span> {supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button></div>
       {open && <div role="dialog" aria-label="Account availability" className="vz-notice">
         <div className="vz-head"><h2>GUEST PREVIEW</h2><button className="vz-x" onClick={() => setOpen(false)} aria-label="Close">×</button></div>
         <div className="vz-scroll"><p>Email sign-in and public profiles are not available in this preview. You can explore the city without an account.</p></div>
