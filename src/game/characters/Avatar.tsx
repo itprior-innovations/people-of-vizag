@@ -197,7 +197,9 @@ function buildCharacter(source: THREE.Object3D, def: CharacterDef) {
     m.receiveShadow = true
     m.frustumCulled = false // until setCullBounds() runs on the placed character
     const restyle = (src: THREE.Material): THREE.Material => {
-      if (def.glass?.includes(src.name)) return glassMaterial()
+      // the ghost is glass all over, not just skin and hair: a solid hoodie and shorts
+      // read as a mannequin, and the whole point of the state is that light passes through
+      if (def.id === 'invisible' || def.glass?.includes(src.name)) return glassMaterial()
       const mat = (src as THREE.MeshStandardMaterial).clone()
       const c = def.colors[mat.name]
       if (c && mat.color) mat.color.set(c)
