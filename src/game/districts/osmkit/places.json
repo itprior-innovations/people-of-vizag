@@ -41,10 +41,6 @@
    "w": false
   },
   {
-   "n": "Amma Hospital",
-   "w": false
-  },
-  {
    "n": "Amrutham",
    "w": true
   },
@@ -544,31 +540,11 @@
    "w": false
   },
   {
-   "n": "M.G.R. Hospital",
-   "w": false
-  },
-  {
-   "n": "M.V.P. Hospital",
-   "w": false
-  },
-  {
    "n": "Madhurawada Rythu Bazaar",
    "w": false
   },
   {
    "n": "Madhurawada S.O",
-   "w": false
-  },
-  {
-   "n": "Mahatma Gandhi Cancer Hospital & Research Institute",
-   "w": false
-  },
-  {
-   "n": "Mahatma Gandhi Cancer Hospital & Research Institute, MVP Colony",
-   "w": false
-  },
-  {
-   "n": "Mahatma Gandhi Cancer Hospital and Research Institute",
    "w": false
   },
   {
@@ -593,14 +569,6 @@
   },
   {
    "n": "Maruti Jayabheri Automotives (ARENA)",
-   "w": false
-  },
-  {
-   "n": "Maxivision Eye Hospital, MVP Colony",
-   "w": false
-  },
-  {
-   "n": "Medicover Hospital",
    "w": false
   },
   {
@@ -864,14 +832,6 @@
    "w": false
   },
   {
-   "n": "Sanjivi Hospital",
-   "w": false
-  },
-  {
-   "n": "Sankar Foundation Eye Hospital, Madhurawada",
-   "w": false
-  },
-  {
    "n": "Sarvani Sweets, MVP Colony",
    "w": false
   },
@@ -920,14 +880,6 @@
    "w": false
   },
   {
-   "n": "Sri Krishna Hospital And Mrudula Kidney Centre",
-   "w": false
-  },
-  {
-   "n": "Sri Surya Hospital",
-   "w": false
-  },
-  {
    "n": "Star Health Office Madhurawada",
    "w": false
   },
@@ -962,10 +914,6 @@
   {
    "n": "The Shawarma Company",
    "w": true
-  },
-  {
-   "n": "Tirumala Vijaya Hospital",
-   "w": false
   },
   {
    "n": "Toyota",
@@ -1026,11 +974,6 @@
    "c": "hospital"
   },
   {
-   "n": "Narayana Medciti Hospital - Arilova",
-   "w": false,
-   "c": "hospital"
-  },
-  {
    "n": "CARE Hospitals - Health City, Arilova",
    "w": false,
    "c": "hospital"
@@ -1051,42 +994,12 @@
    "c": "clinic"
   },
   {
-   "n": "HCG Cancer Hospital - Health City, Arilova",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "Vrindaa Super Speciality Hospital - Arilova",
-   "w": false,
-   "c": "hospital"
-  },
-  {
    "n": "Varma Hospitals - Health City, Arilova",
    "w": false,
    "c": "hospital"
   },
   {
-   "n": "Sai Godavari Super Speciality Hospital - Arilova",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "M.B. Multi Speciality Hospital - Health City, Arilova",
-   "w": false,
-   "c": "hospital"
-  },
-  {
    "n": "Star Pinnacle Heart Centre - Arilova",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "Tirumala Vijaya Hospital - MVP Colony Sector 2",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "Sri Krishna Hospital - MVP Colony Sector 11",
    "w": false,
    "c": "hospital"
   },
@@ -1101,22 +1014,12 @@
    "c": "hospital"
   },
   {
-   "n": "Q1 Dental Hospital - Arilova",
-   "w": false,
-   "c": "clinic"
-  },
-  {
    "n": "Smile & Shine Dental - MVP Colony Sector 1",
    "w": false,
    "c": "clinic"
   },
   {
    "n": "Partha Dental - MVP Double Road",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "Sri Satya Dental Hospital - MVP Colony Sector 4",
    "w": false,
    "c": "clinic"
   },
@@ -1214,6 +1117,103 @@
    "n": "Manchukonda Bliss, Venkojipalem",
    "w": false,
    "c": "homes"
+  },
+  {
+   "n": "Amma Hospital",
+   "w": false
+  },
+  {
+   "n": "M.G.R. Hospital",
+   "w": false
+  },
+  {
+   "n": "M.V.P. Hospital",
+   "w": false
+  },
+  {
+   "n": "Mahatma Gandhi Cancer Hospital & Research Institute",
+   "w": false
+  },
+  {
+   "n": "Mahatma Gandhi Cancer Hospital & Research Institute, MVP Colony",
+   "w": false
+  },
+  {
+   "n": "Mahatma Gandhi Cancer Hospital and Research Institute",
+   "w": false
+  },
+  {
+   "n": "Maxivision Eye Hospital, MVP Colony",
+   "w": false
+  },
+  {
+   "n": "Medicover Hospital",
+   "w": false
+  },
+  {
+   "n": "Sanjivi Hospital",
+   "w": false
+  },
+  {
+   "n": "Sankar Foundation Eye Hospital, Madhurawada",
+   "w": false
+  },
+  {
+   "n": "Sri Krishna Hospital And Mrudula Kidney Centre",
+   "w": false
+  },
+  {
+   "n": "Sri Surya Hospital",
+   "w": false
+  },
+  {
+   "n": "Tirumala Vijaya Hospital",
+   "w": false
+  },
+  {
+   "n": "Narayana Medciti Hospital - Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "HCG Cancer Hospital - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Vrindaa Super Speciality Hospital - Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Sai Godavari Super Speciality Hospital - Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "M.B. Multi Speciality Hospital - Health City, Arilova",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Tirumala Vijaya Hospital - MVP Colony Sector 2",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Sri Krishna Hospital - MVP Colony Sector 11",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Q1 Dental Hospital - Arilova",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Sri Satya Dental Hospital - MVP Colony Sector 4",
+   "w": false,
+   "c": "clinic"
   },
   {
    "n": "Axis Bank Akkayyapalem",
@@ -1698,10 +1698,6 @@
    "w": false
   },
   {
-   "n": "BHEL (BHPV) Hospital, Gajuwaka",
-   "w": false
-  },
-  {
    "n": "BP Vizag Steelplant (BPCL)",
    "w": false
   },
@@ -1727,10 +1723,6 @@
   },
   {
    "n": "CHNC",
-   "w": false
-  },
-  {
-   "n": "City Orthopaedic Hospital",
    "w": false
   },
   {
@@ -1786,23 +1778,11 @@
    "w": false
   },
   {
-   "n": "Dr Agarwal's Eye Hospital, Gajuwaka",
-   "w": false
-  },
-  {
-   "n": "Dr Agarwals Eye Hospital, Chaitanya Nagar",
-   "w": false
-  },
-  {
    "n": "Dr Lal PathLabs Patient Service Centre, Old Gajuwaka",
    "w": false
   },
   {
    "n": "Duvvada B.O",
-   "w": false
-  },
-  {
-   "n": "ESI Hospital",
    "w": false
   },
   {
@@ -1883,10 +1863,6 @@
    "w": false
   },
   {
-   "n": "Gowtami Hospital",
-   "w": false
-  },
-  {
    "n": "GRT Jewellers (Gajuwaka)",
    "w": false
   },
@@ -1936,10 +1912,6 @@
   },
   {
    "n": "Happy Mall (Gajuwaka)",
-   "w": false
-  },
-  {
-   "n": "Homi Bhabha Cancer Hospital & Research Centre (Tata Memorial unit)",
    "w": false
   },
   {
@@ -2000,10 +1972,6 @@
   },
   {
    "n": "INOX: CMR Central, Gajuwaka",
-   "w": false
-  },
-  {
-   "n": "IRAJ Hospitals (IRAJ Multi-Speciality Hospital)",
    "w": false
   },
   {
@@ -2123,10 +2091,6 @@
    "w": false
   },
   {
-   "n": "Maxivision Eye Hospital, Gajuwaka",
-   "w": false
-  },
-  {
    "n": "MedPlus 80Ft Cross Road Gajuwaka",
    "w": false
   },
@@ -2221,10 +2185,6 @@
    "c": "salon"
   },
   {
-   "n": "Padmaja Hospital (Gajuwaka)",
-   "w": false
-  },
-  {
    "n": "Padmaja Suzuki (Suzuki Motorcycle)",
    "w": false
   },
@@ -2269,10 +2229,6 @@
    "w": false
   },
   {
-   "n": "Pujitha Hospital",
-   "w": false
-  },
-  {
    "n": "Quantum Speciality Diagnostics, Gajuwaka",
    "w": false
   },
@@ -2293,10 +2249,6 @@
    "w": false
   },
   {
-   "n": "RK Hospital",
-   "w": false
-  },
-  {
    "n": "Royal Enfield dealer, Gajuwaka (Sri Nagar)",
    "w": false
   },
@@ -2311,10 +2263,6 @@
   {
    "n": "RTO Office Gajuwaka (Srinagar, Gajuwaka)",
    "w": false
-  },
-  {
-   "n": "S. J. Hospital",
-   "w": true
   },
   {
    "n": "Sahja Restaurant (Hotel Green Apple)",
@@ -2337,19 +2285,11 @@
    "w": false
   },
   {
-   "n": "Sankar Foundation Eye Hospital",
-   "w": false
-  },
-  {
    "n": "Sarvani Sweets, Malkapuram",
    "w": false
   },
   {
    "n": "Sheelanagar B.O",
-   "w": false
-  },
-  {
-   "n": "Simhagiri Hospital (Gajuwaka)",
    "w": false
   },
   {
@@ -2398,18 +2338,6 @@
   },
   {
    "n": "Sri Ganapathy Agency (IOCL)",
-   "w": false
-  },
-  {
-   "n": "Sri Krishna Orthopaedic Hospital",
-   "w": true
-  },
-  {
-   "n": "Sri Rama Hospital",
-   "w": false
-  },
-  {
-   "n": "Sri Surya Hospital",
    "w": false
   },
   {
@@ -2560,21 +2488,6 @@
    "c": "salon"
   },
   {
-   "n": "KIMS-ICON Hospital - Sheela Nagar",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "St. Ann's Jubilee Memorial Hospital - Malkapuram",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "Visakha Eye Hospital - Gajuwaka",
-   "w": false,
-   "c": "clinic"
-  },
-  {
    "n": "V Dental Clinic - Old Gajuwaka",
    "w": false,
    "c": "clinic"
@@ -2663,6 +2576,93 @@
    "n": "MK Grand, Sheela Nagar",
    "w": true,
    "c": "homes"
+  },
+  {
+   "n": "BHEL (BHPV) Hospital, Gajuwaka",
+   "w": false
+  },
+  {
+   "n": "City Orthopaedic Hospital",
+   "w": false
+  },
+  {
+   "n": "Dr Agarwal's Eye Hospital, Gajuwaka",
+   "w": false
+  },
+  {
+   "n": "Dr Agarwals Eye Hospital, Chaitanya Nagar",
+   "w": false
+  },
+  {
+   "n": "ESI Hospital",
+   "w": false
+  },
+  {
+   "n": "Gowtami Hospital",
+   "w": false
+  },
+  {
+   "n": "Homi Bhabha Cancer Hospital & Research Centre (Tata Memorial unit)",
+   "w": false
+  },
+  {
+   "n": "IRAJ Hospitals (IRAJ Multi-Speciality Hospital)",
+   "w": false
+  },
+  {
+   "n": "Maxivision Eye Hospital, Gajuwaka",
+   "w": false
+  },
+  {
+   "n": "Padmaja Hospital (Gajuwaka)",
+   "w": false
+  },
+  {
+   "n": "Pujitha Hospital",
+   "w": false
+  },
+  {
+   "n": "RK Hospital",
+   "w": false
+  },
+  {
+   "n": "S. J. Hospital",
+   "w": true
+  },
+  {
+   "n": "Sankar Foundation Eye Hospital",
+   "w": false
+  },
+  {
+   "n": "Simhagiri Hospital (Gajuwaka)",
+   "w": false
+  },
+  {
+   "n": "Sri Krishna Orthopaedic Hospital",
+   "w": true
+  },
+  {
+   "n": "Sri Rama Hospital",
+   "w": false
+  },
+  {
+   "n": "Sri Surya Hospital",
+   "w": false
+  },
+  {
+   "n": "KIMS-ICON Hospital - Sheela Nagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "St. Ann's Jubilee Memorial Hospital - Malkapuram",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Visakha Eye Hospital - Gajuwaka",
+   "w": false,
+   "c": "clinic"
   },
   {
    "n": "Axis Bank BC Road",
@@ -2971,10 +2971,6 @@
    "w": false
   },
   {
-   "n": "Care Hospital - Maharanipet",
-   "w": false
-  },
-  {
    "n": "Ceramic Pro Visakhapatnam (SSV Automoto)",
    "w": false
   },
@@ -3048,10 +3044,6 @@
   },
   {
    "n": "Dr Elite Diagnostics, Maharani Peta",
-   "w": false
-  },
-  {
-   "n": "Govt. ENT Hospital",
    "w": false
   },
   {
@@ -3247,14 +3239,6 @@
    "w": false
   },
   {
-   "n": "KGH Hospital",
-   "w": false
-  },
-  {
-   "n": "King George Hospital",
-   "w": false
-  },
-  {
    "n": "KLM Fashion Mall",
    "w": false
   },
@@ -3343,14 +3327,6 @@
    "w": true
   },
   {
-   "n": "Mycure hospital",
-   "w": false
-  },
-  {
-   "n": "NephroPlus Dialysis Clinic, King George Hospital",
-   "w": false
-  },
-  {
    "n": "New U",
    "w": true
   },
@@ -3407,15 +3383,7 @@
    "w": false
   },
   {
-   "n": "Ramya Hospital",
-   "w": false
-  },
-  {
    "n": "Raymond",
-   "w": false
-  },
-  {
-   "n": "RCD Hospital",
    "w": false
   },
   {
@@ -3428,10 +3396,6 @@
   },
   {
    "n": "Rent Controller-cum-IV Additional Civil Judge (Junior Division) Court",
-   "w": false
-  },
-  {
-   "n": "Rhea Hospital",
    "w": false
   },
   {
@@ -3456,10 +3420,6 @@
   },
   {
    "n": "Shri Visakha Jain Dadawadi",
-   "w": false
-  },
-  {
-   "n": "Siddharth Hospital",
    "w": false
   },
   {
@@ -3539,10 +3499,6 @@
    "w": false
   },
   {
-   "n": "St. Joseph's Hospital",
-   "w": false
-  },
-  {
    "n": "The Grand Central Hotel banquet hall",
    "w": false
   },
@@ -3615,20 +3571,12 @@
    "w": false
   },
   {
-   "n": "Vijetha Hospital",
-   "w": false
-  },
-  {
    "n": "Visakha Government Degree College for Women (Autonomous), Suryabagh",
    "w": false
   },
   {
    "n": "Visakha Govt. Degree College for Women",
    "w": true
-  },
-  {
-   "n": "Visakha Hospital",
-   "w": false
   },
   {
    "n": "Visakha Police Stadium",
@@ -3716,17 +3664,7 @@
    "c": "hospital"
   },
   {
-   "n": "Sree Sivani Multispeciality Hospital - Maharanipeta",
-   "w": false,
-   "c": "hospital"
-  },
-  {
    "n": "Simhadri Hospitals - Maharanipeta",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "Vijetha Hospital - KGH Down",
    "w": false,
    "c": "hospital"
   },
@@ -3809,6 +3747,68 @@
    "n": "MK Royale, Maharani Peta",
    "w": true,
    "c": "homes"
+  },
+  {
+   "n": "Care Hospital - Maharanipet",
+   "w": false
+  },
+  {
+   "n": "Govt. ENT Hospital",
+   "w": false
+  },
+  {
+   "n": "KGH Hospital",
+   "w": false
+  },
+  {
+   "n": "King George Hospital",
+   "w": false
+  },
+  {
+   "n": "Mycure hospital",
+   "w": false
+  },
+  {
+   "n": "NephroPlus Dialysis Clinic, King George Hospital",
+   "w": false
+  },
+  {
+   "n": "Ramya Hospital",
+   "w": false
+  },
+  {
+   "n": "RCD Hospital",
+   "w": false
+  },
+  {
+   "n": "Rhea Hospital",
+   "w": false
+  },
+  {
+   "n": "Siddharth Hospital",
+   "w": false
+  },
+  {
+   "n": "St. Joseph's Hospital",
+   "w": false
+  },
+  {
+   "n": "Vijetha Hospital",
+   "w": false
+  },
+  {
+   "n": "Visakha Hospital",
+   "w": false
+  },
+  {
+   "n": "Sree Sivani Multispeciality Hospital - Maharanipeta",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Vijetha Hospital - KGH Down",
+   "w": false,
+   "c": "hospital"
   },
   {
    "n": "Axis Bank Daba Gardens",
@@ -4065,10 +4065,6 @@
    "w": false
   },
   {
-   "n": "Apoorva Hospital",
-   "w": false
-  },
-  {
    "n": "APSRTC Dwaraka Bus Station (RTC Complex / D.B.S. Complex)",
    "w": false
   },
@@ -4213,10 +4209,6 @@
    "w": false
   },
   {
-   "n": "East Coast Rly. Hospital",
-   "w": false
-  },
-  {
    "n": "Fortune Inn Sree Kanya",
    "w": false
   },
@@ -4294,10 +4286,6 @@
    "w": false
   },
   {
-   "n": "Kala Hospital",
-   "w": false
-  },
-  {
    "n": "Kankatala V Square",
    "w": false
   },
@@ -4335,14 +4323,6 @@
   },
   {
    "n": "Maruti Vizag Auto Scans (MASS workshop)",
-   "w": false
-  },
-  {
-   "n": "Maxivision Eye Hospital, Dwaraka Nagar",
-   "w": false
-  },
-  {
-   "n": "Maxivision Super Speciality Eye Hospital, Dwaraka Nagar",
    "w": false
   },
   {
@@ -4430,10 +4410,6 @@
    "w": false
   },
   {
-   "n": "Reddy Hospital",
-   "w": false
-  },
-  {
    "n": "Regus (Naga Chambers)",
    "w": false
   },
@@ -4459,10 +4435,6 @@
   },
   {
    "n": "sai baba temple",
-   "w": false
-  },
-  {
-   "n": "Sai Spoorthy Hospital",
    "w": false
   },
   {
@@ -4598,10 +4570,6 @@
    "w": false
   },
   {
-   "n": "Venkatarama Hospital",
-   "w": false
-  },
-  {
    "n": "Veranda Race",
    "w": false
   },
@@ -4619,10 +4587,6 @@
   },
   {
    "n": "Vijaya Diagnostic Centre, Dwarakanagar",
-   "w": false
-  },
-  {
-   "n": "Visakha Ent Hospital",
    "w": false
   },
   {
@@ -4740,17 +4704,7 @@
    "c": "hospital"
   },
   {
-   "n": "Anupama Surgical & Children Hospital - Dwaraka Nagar",
-   "w": false,
-   "c": "hospital"
-  },
-  {
    "n": "Cancer Treatment & Research Centre - Seethammadhara",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "Padmasree Hospital - Akkayapalem",
    "w": false,
    "c": "hospital"
   },
@@ -4785,22 +4739,7 @@
    "c": "clinic"
   },
   {
-   "n": "Smile Care Super Speciality Dental Hospital - Kancharapalem",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "Dentie MultiSpecialty Dental Hospital - Ramatalkies",
-   "w": false,
-   "c": "clinic"
-  },
-  {
    "n": "DENTCITY Dental Hospitals - Dwaraka Nagar",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "Smile Care Dental Hospital - Seethammadhara",
    "w": false,
    "c": "clinic"
   },
@@ -4908,6 +4847,67 @@
    "n": "MK Towers, Seethammadhara",
    "w": true,
    "c": "homes"
+  },
+  {
+   "n": "Apoorva Hospital",
+   "w": false
+  },
+  {
+   "n": "East Coast Rly. Hospital",
+   "w": false
+  },
+  {
+   "n": "Kala Hospital",
+   "w": false
+  },
+  {
+   "n": "Maxivision Eye Hospital, Dwaraka Nagar",
+   "w": false
+  },
+  {
+   "n": "Maxivision Super Speciality Eye Hospital, Dwaraka Nagar",
+   "w": false
+  },
+  {
+   "n": "Reddy Hospital",
+   "w": false
+  },
+  {
+   "n": "Sai Spoorthy Hospital",
+   "w": false
+  },
+  {
+   "n": "Venkatarama Hospital",
+   "w": false
+  },
+  {
+   "n": "Visakha Ent Hospital",
+   "w": false
+  },
+  {
+   "n": "Anupama Surgical & Children Hospital - Dwaraka Nagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Padmasree Hospital - Akkayapalem",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Smile Care Super Speciality Dental Hospital - Kancharapalem",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Dentie MultiSpecialty Dental Hospital - Ramatalkies",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Smile Care Dental Hospital - Seethammadhara",
+   "w": false,
+   "c": "clinic"
   },
   {
    "n": "Aviva Life Insurance Company India Limited",
@@ -5419,10 +5419,6 @@
    "w": false
   },
   {
-   "n": "Lotus Hospital for Women & Children, Siripuram",
-   "w": false
-  },
-  {
    "n": "Madurai Kitchen",
    "w": true
   },
@@ -5448,10 +5444,6 @@
   },
   {
    "n": "MedPlus Chiina Waltair Main Road",
-   "w": false
-  },
-  {
-   "n": "MedPlus NRI Hospital Road Seethammadhara",
    "w": false
   },
   {
@@ -5484,10 +5476,6 @@
    "w": false
   },
   {
-   "n": "OMNI RK Super Specialty Hospital",
-   "w": true
-  },
-  {
    "n": "Orange Business Centre (OBC)",
    "w": false
   },
@@ -5497,10 +5485,6 @@
   },
   {
    "n": "Pastery, Coffee n Conversation",
-   "w": false
-  },
-  {
-   "n": "R.S.P.R. Govt. Regional Eye Hospital",
    "w": false
   },
   {
@@ -5549,10 +5533,6 @@
   },
   {
    "n": "Seethammadhara Rythu Bazaar",
-   "w": false
-  },
-  {
-   "n": "SevenHills Hospital",
    "w": false
   },
   {
@@ -5660,10 +5640,6 @@
    "w": false
   },
   {
-   "n": "Vasan Eye Care Hospital",
-   "w": false
-  },
-  {
    "n": "Vijaya Krishna Clinic",
    "w": false
   },
@@ -5734,37 +5710,7 @@
    "c": "spa"
   },
   {
-   "n": "Kanakadurga Hospital - Zilla Parishad Junction",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "Giggles by Omni RK Hospital - Ramnagar",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "Omni INCOR Hospital - Ramnagar",
-   "w": false,
-   "c": "hospital"
-  },
-  {
    "n": "Krishna IVF Clinic - Z.P. Junction",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "Dr Agarwal's Eye Hospital - Waltair Main Road",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "Vasan Eye Care Hospital - Ram Nagar",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "AP Superspeciality (APSS) Dental Hospital - Daspalla Hills",
    "w": false,
    "c": "clinic"
   },
@@ -5822,6 +5768,60 @@
    "n": "MK Manor, Ramnagar",
    "w": true,
    "c": "homes"
+  },
+  {
+   "n": "Lotus Hospital for Women & Children, Siripuram",
+   "w": false
+  },
+  {
+   "n": "MedPlus NRI Hospital Road Seethammadhara",
+   "w": false
+  },
+  {
+   "n": "OMNI RK Super Specialty Hospital",
+   "w": true
+  },
+  {
+   "n": "R.S.P.R. Govt. Regional Eye Hospital",
+   "w": false
+  },
+  {
+   "n": "SevenHills Hospital",
+   "w": false
+  },
+  {
+   "n": "Vasan Eye Care Hospital",
+   "w": false
+  },
+  {
+   "n": "Kanakadurga Hospital - Zilla Parishad Junction",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Giggles by Omni RK Hospital - Ramnagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Omni INCOR Hospital - Ramnagar",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Dr Agarwal's Eye Hospital - Waltair Main Road",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Vasan Eye Care Hospital - Ram Nagar",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "AP Superspeciality (APSS) Dental Hospital - Daspalla Hills",
+   "w": false,
+   "c": "clinic"
   },
   {
    "n": "Aditya Birla Sun Life Insurance, Ramnagar branch",
@@ -6198,10 +6198,6 @@
    "w": false
   },
   {
-   "n": "Hymavathi Hospital",
-   "w": false
-  },
-  {
    "n": "Jagadeesh Medicals (Prasanth Nagar, Pendurthi)",
    "w": false
   },
@@ -6455,29 +6451,9 @@
    "c": "salon"
   },
   {
-   "n": "Behara Hospital - Gopalapatnam",
-   "w": false,
-   "c": "hospital"
-  },
-  {
-   "n": "SR Hospital - Gopalapatnam",
-   "w": false,
-   "c": "hospital"
-  },
-  {
    "n": "Dr Demudubabu Kamala Nursing Home - Marripalem",
    "w": false,
    "c": "clinic"
-  },
-  {
-   "n": "Rainbow Eye Hospital - Madhavadhara",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "Sankar Foundation Eye Hospital - Vepagunta",
-   "w": false,
-   "c": "hospital"
   },
   {
    "n": "Smile Care Super Speciality Dental - NAD Kotha Road",
@@ -6653,6 +6629,30 @@
    "n": "Vishwanadh Avenues 25, Chinamushidivada",
    "w": false,
    "c": "homes"
+  },
+  {
+   "n": "Hymavathi Hospital",
+   "w": false
+  },
+  {
+   "n": "Behara Hospital - Gopalapatnam",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "SR Hospital - Gopalapatnam",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Rainbow Eye Hospital - Madhavadhara",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Sankar Foundation Eye Hospital - Vepagunta",
+   "w": false,
+   "c": "hospital"
   },
   {
    "n": "Axis Bank Murali Nagar",
@@ -6873,10 +6873,6 @@
    "w": false
   },
   {
-   "n": "APVVP Community Hospital Araku Valley",
-   "w": false
-  },
-  {
    "n": "Araku Coffee (plantations / GCC and Coffee Board)",
    "w": false
   },
@@ -6885,23 +6881,11 @@
    "w": false
   },
   {
-   "n": "Araku Railway Hospital",
-   "w": false
-  },
-  {
    "n": "Araku railway station",
    "w": false
   },
   {
    "n": "Araku Tribal Museum",
-   "w": false
-  },
-  {
-   "n": "Area Hospital Araku",
-   "w": false
-  },
-  {
-   "n": "Area Hospital Araku Valley",
    "w": false
   },
   {
@@ -6937,10 +6921,6 @@
    "w": false
   },
   {
-   "n": "Nirmala Hospital",
-   "w": false
-  },
-  {
    "n": "Padmapuram Gardens",
    "w": false
   },
@@ -6962,6 +6942,26 @@
   },
   {
    "n": "Tyda Nature Camp (Haritha Jungle Bells)",
+   "w": false
+  },
+  {
+   "n": "APVVP Community Hospital Araku Valley",
+   "w": false
+  },
+  {
+   "n": "Araku Railway Hospital",
+   "w": false
+  },
+  {
+   "n": "Area Hospital Araku",
+   "w": false
+  },
+  {
+   "n": "Area Hospital Araku Valley",
+   "w": false
+  },
+  {
+   "n": "Nirmala Hospital",
    "w": false
   }
  ],
@@ -7024,19 +7024,7 @@
    "w": false
   },
   {
-   "n": "GITAM Dental College and Hospital",
-   "w": false
-  },
-  {
    "n": "GITAM Institute of Medical Sciences and Research",
-   "w": false
-  },
-  {
-   "n": "GITAM Institute of Medical Sciences and Research (GIMSR) hospital",
-   "w": false
-  },
-  {
-   "n": "GITAM Institute of Medical Sciences Hospital",
    "w": false
   },
   {
@@ -7279,11 +7267,6 @@
    "c": "gym"
   },
   {
-   "n": "GITAM Hospital (GIMSR)",
-   "w": false,
-   "c": "hospital"
-  },
-  {
    "n": "Ariya Hospitals - Madhurawada",
    "w": false,
    "c": "hospital"
@@ -7294,27 +7277,12 @@
    "c": "clinic"
   },
   {
-   "n": "Visakha Eye Hospital - PM Palem",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "Malthamba Dental Hospital - PM Palem",
-   "w": false,
-   "c": "clinic"
-  },
-  {
    "n": "Partha Dental - Madhurawada",
    "w": false,
    "c": "clinic"
   },
   {
    "n": "DENTCITY Dental Hospitals - Yendada",
-   "w": false,
-   "c": "clinic"
-  },
-  {
-   "n": "Iconic Dental Hospital - Madhurawada",
    "w": false,
    "c": "clinic"
   },
@@ -7739,6 +7707,38 @@
    "c": "homes"
   },
   {
+   "n": "GITAM Dental College and Hospital",
+   "w": false
+  },
+  {
+   "n": "GITAM Institute of Medical Sciences and Research (GIMSR) hospital",
+   "w": false
+  },
+  {
+   "n": "GITAM Institute of Medical Sciences Hospital",
+   "w": false
+  },
+  {
+   "n": "GITAM Hospital (GIMSR)",
+   "w": false,
+   "c": "hospital"
+  },
+  {
+   "n": "Visakha Eye Hospital - PM Palem",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Malthamba Dental Hospital - PM Palem",
+   "w": false,
+   "c": "clinic"
+  },
+  {
+   "n": "Iconic Dental Hospital - Madhurawada",
+   "w": false,
+   "c": "clinic"
+  },
+  {
    "n": "Apollo Pharmacy P M Palem (Near Syndicate Bank)",
    "w": false
   },
@@ -7825,11 +7825,6 @@
  ],
  "rkbeach": [
   {
-   "n": "Visakha Eye Hospital - Pedda Waltair",
-   "w": false,
-   "c": "clinic"
-  },
-  {
    "n": "More Supermarket - Beach Road",
    "w": false,
    "c": "supermarket"
@@ -7908,6 +7903,11 @@
    "n": "Paradise Vizag Food Court, NTR Beach Road",
    "w": false,
    "c": "restaurant"
+  },
+  {
+   "n": "Visakha Eye Hospital - Pedda Waltair",
+   "w": false,
+   "c": "clinic"
   },
   {
    "n": "Axis Bank Pandurangpuram",
