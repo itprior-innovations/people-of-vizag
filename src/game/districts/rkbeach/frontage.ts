@@ -177,6 +177,8 @@ export type FrontagePlot = {
   compound: boolean
   /** OSM way this plot came from, when it is a real footprint */
   osm: boolean
+  /** a named non-shop place stands here: plain ground floor, no shutter and no board */
+  quiet?: boolean
   /** a plot OSM does not map: deliberately plainer, and never carries a name */
   plain: boolean
 }
@@ -197,7 +199,22 @@ const WALLS = [
 const realBuildings = data.real.filter(
   (b) => b.am !== 'shelter' && b.w >= 4.5 && b.dep >= 4 && b.d < 80 && b.w < 46 && b.dep < 34,
 )
-const namedPois = data.pois.filter((p) => p.n && p.k && p.k !== 'artwork' && p.k !== 'attraction')
+/**
+ * Kinds that actually trade from a shopfront. Everything else - a temple, a hospital, a school, a
+ * clinic, a bus station, a museum, a tourist office - gets no board, no shutter and no goods: a
+ * roller shutter on a temple is not a small inaccuracy, it is a claim about the place.
+ */
+const SHOP_KINDS = new Set([
+  'bank', 'cafe', 'coffee', 'car', 'craft', 'fast_food', 'ice_cream', 'restaurant', 'food_court',
+  'shop', 'bakery', 'supermarket', 'convenience', 'clothes', 'pharmacy', 'department_store', 'mall',
+  'kiosk', 'gift', 'bookshop', 'electronics', 'mobile_phone', 'jewelry', 'hardware', 'butcher',
+  'greengrocer', 'fuel', 'travel_agency',
+])
+const tradesFromShop = (p: RawPoi) => !!p.k && SHOP_KINDS.has(p.k)
+
+const namedPois = data.pois.filter((p) => p.n && p.k && p.k !== 'artwork' && p.k !== 'attraction' && tradesFromShop(p))
+/** Named places that are not shops: they keep their ground floor plain rather than shuttered. */
+const landmarkPois = data.pois.filter((p) => p.n && p.k && !tradesFromShop(p) && p.k !== 'artwork')
 
 /** Real OSM footprints that become detailed plots, so the flat extrusion skips them. */
 export const FRONTAGE_OSM = new Set<number>()
@@ -362,6 +379,25 @@ function build(): FrontagePlot[] {
     if (best && bd < 14 && (!best.shop || !best.shop.real)) {
       best.shop = { sign: signFor(poi, 7), awning: true, shutter: 'open', goods: goods(rng(31)), real: true }
       used.add(poi)
+    }
+  }
+
+  // a temple, a hospital, a school: the nearest mapped plot gives up any unnamed shopfront and
+  // keeps its ground floor plain. A named business at that address keeps its board.
+  for (const poi of landmarkPois) {
+    let best: FrontagePlot | null = null
+    let bd = 1e9
+    for (const p of out) {
+      if (p.plain) continue
+      const dd = Math.abs(p.s - poi.s)
+      if (dd < bd) {
+        bd = dd
+        best = p
+      }
+    }
+    if (best && bd < 14 && (!best.shop || !best.shop.real)) {
+      best.shop = null
+      best.quiet = true
     }
   }
   return out
