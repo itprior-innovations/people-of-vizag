@@ -107,9 +107,20 @@ export function Minimap() {
   return (
     <div className="minimap-wrap">
       <canvas ref={ref} aria-hidden="true" />
-      <a className="minimap-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-        Map data © OpenStreetMap contributors · textures Poly Haven CC0 · landmarks Wikipedia CC BY-SA · weather Open-Meteo CC-BY-4.0 · building heights estimated
-      </a>
+      {/* ODbL needs the map credit to be visible, and five sources at 8px in a 118 px column
+          is not visible. The summary is one legible line; the full list opens from it. */}
+      <details className="minimap-credit">
+        <summary>© OpenStreetMap</summary>
+        <div className="minimap-credit-panel">
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            Map data © OpenStreetMap contributors, ODbL
+          </a>
+          <span>Textures Poly Haven, CC0</span>
+          <span>Landmark text Wikipedia, CC BY-SA</span>
+          <span>Weather Open-Meteo, CC-BY-4.0</span>
+          <span>Building heights estimated</span>
+        </div>
+      </details>
     </div>
   )
 }
