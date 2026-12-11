@@ -12,7 +12,9 @@ import {
   loadBusinesses,
   loadPlots,
   nearestBusiness,
+  frameOffset,
   nearestPlot,
+  plotCount,
   prettyPhone,
   tapAt,
   telHref,
@@ -102,6 +104,9 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
   const menu = b.menuUrl
   const order = b.orderUrl
   const site = b.website
+  // a frontage on the modelled stretch, or none: the shopfronts load on idle, so stay quiet
+  // until they are in rather than tell a shop it is off the street before the street is drawn
+  const onStreet = plotCount() === 0 || !!nearestPlot(b.x, b.z, 40)
   return (
     <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)' }}>
       <div className="pp-inner">
@@ -158,6 +163,13 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
 
         {!menu && !order && (
           <p className="biz-missing biz-missing--inline">No menu or order page published, so there is no MENU button on this one.</p>
+        )}
+
+        {!onStreet && (
+          <p className="biz-missing biz-missing--inline">
+            This shop is off the stretch of Beach Road built here, so there is no frontage to walk up to. The details
+            above are the listing's own.
+          </p>
         )}
 
         <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
@@ -340,6 +352,7 @@ export function BusinessPanel() {
     ;(window as unknown as { __biz?: unknown }).__biz = {
       near: near?.name ?? null,
       district,
+      frame: frameOffset,
       open: (id: string) => {
         const b = businessById(id)
         if (b) useGame.getState().openBusiness({ id: b.id })

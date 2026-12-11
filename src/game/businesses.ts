@@ -5,6 +5,28 @@ import { withBasePath } from './districts/city/basePath'
 import { camRef } from './player/input'
 
 /**
+ * The corridor dataset and the RK Beach district measure from different origins, so the same
+ * shop has two positions in the file and in the street: Araku coffee is at x 13116.6, z -1647.4
+ * in the dataset and at 19.4, -144.6 on the frontage. The dataset measures metres from the
+ * whole-city frame (83.2 E, 17.7 N) that the city district already uses; this district measures
+ * from its own origin, 17.7135 N 83.3235 E, inside that frame. Project the row once with the
+ * same arithmetic and it lands on its own shopfront.
+ *
+ * These are constants, not a fitted sample: a fitted offset drifts the day the data moves and
+ * says nothing while it does. The test beside this file holds them to the shipped data.
+ */
+const KX = 111320 * Math.cos((17.7 * Math.PI) / 180)
+// the corridor data was projected at one scale on both axes, so z uses the same 111320 here;
+// the city district's own gz uses 110574, which would put every shop 10 m north of its frontage
+const KZ = 111320
+const DISTRICT = { lat: 17.7135, lon: 83.3235 }
+const FRAME_DX = (DISTRICT.lon - 83.2) * KX
+const FRAME_DZ = -(DISTRICT.lat - 17.7) * KZ
+
+/** How far the dataset frame sits from this district's frame, in metres. */
+export const frameOffset = () => ({ dx: FRAME_DX, dz: FRAME_DZ })
+
+/**
  * The business layer: what a shop on the street actually is.
  *
  * One row per business, one file (public/businesses.json). The panel shows only what a row
@@ -134,8 +156,8 @@ function normalize(r: Raw, i: number): Business | null {
     website: txt(pick(r, ['website', 'url', 'site'])),
     menuUrl: txt(pick(r, ['menuUrl', 'menu', 'menu_url'])),
     orderUrl: txt(pick(r, ['orderUrl', 'order', 'order_url'])),
-    x,
-    z,
+    x: x - FRAME_DX,
+    z: z - FRAME_DZ,
     s: num(pick(r, ['s'])),
     source: txt(pick(r, ['source'])),
     checked: txt(pick(r, ['checked', 'lastChecked'])),
