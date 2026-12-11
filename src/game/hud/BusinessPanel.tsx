@@ -187,7 +187,7 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
 }
 
 /** A shopfront the dataset has no row for: the board's own words, and an honest "not listed". */
-function Signboard({ name, category, onClose }: { name: string; category: string; onClose: () => void }) {
+function Signboard({ name, category, unplaced, onClose }: { name: string; category: string; unplaced?: boolean; onClose: () => void }) {
   return (
     <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)' }}>
       <div className="pp-inner">
@@ -200,10 +200,11 @@ function Signboard({ name, category, onClose }: { name: string; category: string
         <h2 className="pp-name biz-name">{name}</h2>
         <div className="pp-role">{category}</div>
         <section className="pp-section">
-          <h3>NO LISTING YET</h3>
+          <h3>{unplaced ? 'NOT ON THE MAP YET' : 'NO LISTING YET'}</h3>
           <p>
-            The name is the one on this shop&apos;s board in OpenStreetMap. No phone, menu or opening hours have been checked for it, so
-            there is nothing to call from here and nothing is guessed to fill the gap.
+            {unplaced
+              ? 'This place was confirmed for the area by research, but it has no coordinates, so there is no frontage to walk to and no pin to put on the map. It is listed so the directory is complete, not so you can visit it from here.'
+              : 'The name is the one on this shop’s board in OpenStreetMap. No phone, menu or opening hours have been checked for it, so there is nothing to call from here and nothing is guessed to fill the gap.'}
           </p>
         </section>
         <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
@@ -432,7 +433,14 @@ export function BusinessPanel() {
         </button>
       )}
       {business && row && <Listed b={row} onClose={() => useGame.getState().closeBusiness()} />}
-      {business && !row && <Signboard name={business.sign ?? 'Shop'} category={business.category ?? 'Shopfront'} onClose={() => useGame.getState().closeBusiness()} />}
+      {business && !row && (
+        <Signboard
+          name={business.sign ?? 'Shop'}
+          category={business.category ?? 'Shopfront'}
+          unplaced={business.unplaced}
+          onClose={() => useGame.getState().closeBusiness()}
+        />
+      )}
     </>
   )
 }

@@ -50,7 +50,7 @@ type GameState = {
   /** Heading to the portal to reach someone in another district. */
   portalFor: { id: string; district: DistrictId } | null
   /** Business panel: a row id, or the words on a shopfront's board when there is no row. */
-  business: { id?: string; sign?: string; category?: string } | null
+  business: { id?: string; sign?: string; category?: string; unplaced?: boolean } | null
   setDistrict: (d: DistrictId) => Promise<boolean>
   setPortalOpen: (open: boolean) => void
   setNearPortal: (near: boolean) => void
@@ -58,7 +58,7 @@ type GameState = {
   startTravel: (to: DistrictId, findId?: string) => void
   setTravelStage: (stage: 'cover' | 'card' | 'reveal' | null) => void
   setPortalFor: (v: { id: string; district: DistrictId } | null) => void
-  openBusiness: (b: { id?: string; sign?: string; category?: string }) => void
+  openBusiness: (b: { id?: string; sign?: string; category?: string; unplaced?: boolean }) => void
   closeBusiness: () => void
   setReady: () => void
   enter: () => void

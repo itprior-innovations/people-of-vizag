@@ -44,7 +44,24 @@ export function Places() {
               // and does nothing is worse than a list that says which rows are places you can
               // walk to.
               const row = businesses().find((b) => b.name.trim().toLowerCase() === p.n.trim().toLowerCase())
-              if (!row) return <div key={p.n} style={{ opacity: 0.75 }}>{p.n}</div>
+              if (!row) {
+                // Every row answers. A researched name with no coordinates opens its own card, which
+                // says it is not on the map yet and offers no walk. The list carries a quiet marker
+                // so nobody expects to walk to one of these before they tap it.
+                return (
+                  <button
+                    key={p.n}
+                    className="places-row places-row--unplaced"
+                    onClick={() => {
+                      useGame.getState().openBusiness({ sign: p.n, category: p.c ?? 'Place', unplaced: true })
+                      setOpen(false)
+                    }}
+                  >
+                    {p.n}
+                    <span className="places-tag">not on the map</span>
+                  </button>
+                )
+              }
               return (
                 <button
                   key={p.n}

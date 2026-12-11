@@ -7773,3 +7773,16 @@ html.touch .pause-row--primary:focus-visible {
   cursor: var(--cur-link);
 }
 .places-row:hover { text-decoration: underline; }
+
+/* a researched place with no coordinates: tappable, marked before the tap */
+.places-row--unplaced {
+  color: var(--cream);
+  opacity: 0.72;
+}
+.places-tag {
+  margin-left: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
