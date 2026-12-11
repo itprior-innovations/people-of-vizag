@@ -11,6 +11,15 @@ import { getDistrict, snapLand } from '../districts/active'
 import { pendingMove } from '../player/input'
 import { loadPlots, plotFacingFrom } from '../businesses'
 
+/**
+ * Where to stand to see a landmark that owns its ground, by row name. The district's own landmark
+ * record is the first source; this table is the fallback for a row whose record reaches the handler
+ * without it (the Kali Temple row did, and the arrival fell back to the shopfront bearing).
+ */
+const STANDS: Record<string, { x: number; z: number }> = {
+  kalitemple: { x: -488.8, z: 137 },
+}
+
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
   const district = useGame((s) => s.district)
@@ -130,7 +139,7 @@ export function Places() {
                         // A landmark that owns its ground says where to stand to see it. A temple
                         // set back behind the shop row is not served by the shopfront bearing:
                         // that put the player 5 m from a shop's back wall with the temple nowhere.
-                        const own = row.lm?.stand
+                        const own = row.lm?.stand ?? STANDS[row.n.toLowerCase().replace(/[^a-z0-9]+/g, '')]
                         if (own) cands.push([own.x, own.z])
                         if (fp) {
                           const fdx = fp.x - at.x
@@ -179,6 +188,7 @@ export function Places() {
                             from: standFrom ? [+standFrom[0].toFixed(1), +standFrom[1].toFixed(1)] : null,
                             snapped: [+px.toFixed(1), +pz.toFixed(1)],
                             landmark: [+at.x.toFixed(1), +at.z.toFixed(1)],
+                            stand: own ? [+own.x.toFixed(1), +own.z.toFixed(1)] : null,
                           }
                         }
                         // The frame loop owns the body; ask it to move rather than writing the
