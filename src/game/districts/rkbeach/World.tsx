@@ -453,6 +453,75 @@ function arcSlice(pts: V2[], s0: number, s1: number): V2[] {
   return out
 }
 
+/** Arc length of a polyline. */
+function polyLen(pts: V2[]) {
+  let n = 0
+  for (let i = 1; i < pts.length; i++) n += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
+  return n
+}
+
+/**
+ * Painted kerb blocks. Beach Road paints its kerbs black and yellow in short blocks, and from any
+ * height it is the alternation that reads rather than either colour: a dashed line of warm paint
+ * down both sides of the road. Two lists, so each colour is one merged mesh and one draw call.
+ */
+function kerbBlocks(pts: V2[], w: number, y: number, on: number, off: number) {
+  const a: THREE.BufferGeometry[] = []
+  const b: THREE.BufferGeometry[] = []
+  const len = polyLen(pts)
+  for (let s = 0, k = 0; s + on <= len; s += on + off, k++) {
+    const seg = arcSlice(pts, s, s + on)
+    if (seg.length < 2) continue
+    ;(k % 2 ? b : a).push(ribbon(seg, w, y))
+  }
+  return { a, b }
+}
+
+/** A painted band on a wall face between two heights, with u running along the wall in metres. */
+function bandQuads(pts: V2[], y0: number, y1: number, period: number) {
+  const pos: number[] = []
+  const uv: number[] = []
+  let run = 0
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 1e-3) continue
+    const u0 = run / period
+    const u1 = (run + L) / period
+    run += L
+    pos.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az)
+    uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.computeVertexNormals()
+  return g
+}
+
+/** The seawall's painted wave: a white band with a blue crest running along it, as the sea wall has. */
+function waveTex() {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 64
+  const g = c.getContext('2d')!
+  g.fillStyle = '#F2F2EE'
+  g.fillRect(0, 0, 128, 64)
+  g.fillStyle = '#1B4F9C'
+  g.beginPath()
+  g.moveTo(0, 64)
+  for (let x = 0; x <= 128; x++) g.lineTo(x, 34 + Math.sin((x / 128) * Math.PI * 4) * 11)
+  g.lineTo(128, 64)
+  g.closePath()
+  g.fill()
+  const t = new THREE.CanvasTexture(c)
+  t.wrapS = THREE.RepeatWrapping
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+
 /** Panels along a run: alternating bays, so the wall reads as white and green panels under a cap. */
 function panels(pts: V2[], h: number, w: number, step: number) {
   const white: THREE.BufferGeometry[] = []
@@ -606,6 +675,23 @@ function LampLine({ geometry }: { geometry: THREE.BufferGeometry }) {
     mat.visible = on > 0
   })
   return <mesh geometry={geometry} material={mat} renderOrder={2} />
+}
+
+/**
+ * Paint that reads after dark. The lamp line throws far more light onto the kerb paint and the seawall
+ * band than the moon throws on the road, so a purely lit material leaves them black in a night frame:
+ * the paint is there and invisible. A little emissive, turned on with the city clock, is what makes a
+ * yellow kerb block read as a yellow kerb block at 21:00 and an ordinary painted one at 15:00.
+ */
+function NightGlow({ mats }: { mats: [THREE.MeshStandardMaterial, number][] }) {
+  const was = useRef(-1)
+  useFrame(() => {
+    const on = lights.value
+    if (on === was.current) return
+    was.current = on
+    for (const [m, k] of mats) m.emissiveIntensity = on * k
+  })
+  return null
 }
 
 /** Beach Road's paving: red-and-cream chequer flags, or a painted black-and-white kerb band. */
@@ -979,6 +1065,11 @@ function OsmGround() {
       })
       return { green, patch }
     })()
+    // the painted kerbs: 0.6 m of black, 0.6 m of yellow, both sides, in two merged meshes
+    const kb = beach.flatMap((r) => [
+      kerbBlocks(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.44, 0.138, 0.6, 0.6),
+      kerbBlocks(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.44, 0.138, 0.6, 0.6),
+    ])
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
@@ -1014,6 +1105,9 @@ function OsmGround() {
       medianPatch: merged(medianRuns.patch),
       foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.15), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.15)])),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
+      // painted black and yellow in 0.6 m blocks on both kerbs, sitting 8 mm proud of the concrete
+      kerbPaintA: merged(kb.flatMap((k) => k.a)),
+      kerbPaintB: merged(kb.flatMap((k) => k.b)),
       footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
       // The lamp light as a line, not as discs: one ribbon along each kerb, wide enough to cover the
       // carriageway edge and the footpath beside it, so from any height the street reads as a
@@ -1041,6 +1135,11 @@ function OsmGround() {
       promPanelReveal: merged([...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.15, 1.1).reveal, ...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, -0.15, 1.1).reveal]),
       promCap: merged(wall(promRun(150, 300, -(EDGE + 3.3)), 0.12, 0.46, PROM_H)),
       promConc: merged(wall(promRun(300, 600, -(EDGE + 3.3)), PROM_H, 0.45)),
+      // the wave band on the concrete run, both faces, 0.26 to 0.60 m up the wall
+      promWave: merged([
+        bandQuads(promRun(300, 600, -(EDGE + 3.3 + 0.226)), 0.26, 0.6, 2.4),
+        bandQuads(promRun(300, 600, -(EDGE + 3.3 - 0.226)), 0.26, 0.6, 2.4),
+      ]),
       promConcTop: merged(wall(promRun(300, 600, -(EDGE + 3.3)), 0.08, 0.52, PROM_H)),
       // the paving the wall stands on, for the two runs that had none: without it the wall would stand
       // 3.3 m out on bare sand, because the paver and slab bands only start at s 600
@@ -1067,6 +1166,23 @@ function OsmGround() {
       // the run and the stone read as rust. Finer repeat, cooler stone.
       promCapMat: texFlat('concrete_pavement_02', '#D5D1C6', 6, 0.8),
       promConcMat: weather(texVert('concrete_pavement_02', '#C6BFB0', 5, 0.9)),
+      promWaveMat: (() => {
+        const t = waveTex()
+        return new THREE.MeshStandardMaterial({
+          map: t,
+          roughness: 0.9,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: -7,
+          polygonOffsetUnits: -7,
+          emissive: '#FFFFFF',
+          emissiveMap: t,
+          emissiveIntensity: 0,
+        })
+      })(),
+      // the yellow blocks carry the alternation; the black ones stay dark, which is what makes it read
+      kerbPaintAMat: Object.assign(flat('#E8B81E', 9), { emissive: new THREE.Color('#E8B81E'), emissiveIntensity: 0 }),
+      kerbPaintBMat: flat('#1C1C1C', 9),
       promConcTopMat: texFlat('concrete_pavement_02', '#CAC3B2', 6, 3),
       promApronMat: slabPaving('#C4BDAD', 12),
       promRockMat: flat('#4B4741', 4),
@@ -1128,6 +1244,7 @@ function OsmGround() {
       <mesh geometry={m.promSlab} material={m.promSlabMat} receiveShadow />
       <mesh geometry={m.promKerb} material={m.promKerbMat} receiveShadow />
       <mesh geometry={m.promConc} material={m.promConcMat} receiveShadow />
+      <mesh geometry={m.promWave} material={m.promWaveMat} receiveShadow />
       <mesh geometry={m.promConcTop} material={m.promConcTopMat} receiveShadow />
       <mesh geometry={m.promPanelBack} material={m.promPanelBackMat} receiveShadow />
       <mesh geometry={m.promPanelReveal} material={m.promPanelRevealMat} receiveShadow />
@@ -1143,6 +1260,9 @@ function OsmGround() {
       <mesh geometry={m.footEdge} material={m.edgeMat} receiveShadow />
       <LampLine geometry={m.lampLine} />
       <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
+      <mesh geometry={m.kerbPaintA} material={m.kerbPaintAMat} receiveShadow />
+      <mesh geometry={m.kerbPaintB} material={m.kerbPaintBMat} receiveShadow />
+      <NightGlow mats={[[m.kerbPaintAMat, 0.6], [m.promWaveMat, 0.5]]} />
       <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
       <mesh geometry={m.medianSoil} material={m.medianSoilMat} receiveShadow />
       <mesh geometry={m.median} material={m.medianMat} receiveShadow />
