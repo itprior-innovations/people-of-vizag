@@ -3285,6 +3285,22 @@ html.touch .find-chips {
     padding: 12px 12px 8px;
   }
 
+  /* the portal sheet at 390: the key strip is a fixed overlay, so the list has to end above it
+     rather than run under it, the foot has to wrap instead of pushing STAY HERE off the edge,
+     and the sheet carries its own attribution, so the fixed credit goes */
+  .find-card.warp .find-body {
+    padding-bottom: 84px;
+  }
+  .find-card.warp .find-foot {
+    gap: 10px;
+    font-size: 11px;
+    padding: 10px 12px 12px;
+    flex-wrap: wrap;
+  }
+  body:has(.find-card.warp) .osm-credit {
+    visibility: hidden;
+  }
+
   .find-input {
     padding: 0 12px;
   }
