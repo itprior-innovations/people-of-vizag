@@ -249,7 +249,16 @@ function fallbackFloors(s: number): number {
   return 7 + Math.floor(v * 2)
 }
 
-/** Floors for the plots OSM does not map: the same photographed distribution, never one flat band. */
+/**
+ * Floors for the plots OSM does not map: the same photographed distribution, never one flat band.
+ *
+ * The row is built from one rng stream, one draw per plot, in a fixed order, so a function that
+ * takes a draw shifts every invented plot after it. This one used to take one (`r() < 0.62 ? 5 : 6`)
+ * before it was keyed to the station: dropping that draw moved the row far enough to lose a plot
+ * at the far end, 111 plots became 110, and a height change had quietly changed the row's length.
+ * Keep the draw count stable here, or re-check the plot count and both ends of the row after any
+ * change to it.
+ */
 function floorsAt(s: number, _r: () => number): number {
   return fallbackFloors(s)
 }
