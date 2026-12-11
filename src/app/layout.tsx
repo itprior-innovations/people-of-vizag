@@ -84,6 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span>Landmark text: Wikipedia (CC BY-SA, summaries may change)</span>
             <span>Weather: Open-Meteo (CC BY 4.0)</span>
             <span>Building heights estimated where not mapped</span>
+            <span>INS Kursura reference photographs: IM3847 (CC BY-SA 4.0) and Pulkit Sinha (CC BY-SA 2.0), Wikimedia Commons</span>
           </div>
         </details>
       </body>

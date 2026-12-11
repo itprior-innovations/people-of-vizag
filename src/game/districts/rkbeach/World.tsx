@@ -36,9 +36,21 @@ function sandTex() {
   g.fillStyle = SAND
   g.fillRect(0, 0, 256, 256)
   const r = rng(909)
-  for (let i = 0; i < 5200; i++) {
-    g.fillStyle = r() > 0.5 ? 'rgba(255,246,220,0.16)' : 'rgba(170,140,90,0.12)'
-    g.fillRect(r() * 256, r() * 256, 1.6, 1.6)
+  // grain: the nearest two or three metres are the one place on a beach where grain should be
+  // obvious, so the specks are bigger and stronger than the distance view needs, and there are
+  // pebbles among them. Contrast is what makes it survive bilinear filtering up close.
+  for (let i = 0; i < 7000; i++) {
+    g.fillStyle = r() > 0.5 ? 'rgba(255,246,220,0.22)' : 'rgba(170,140,90,0.17)'
+    const s2 = 1.1 + r() * 1.7
+    g.fillRect(r() * 256, r() * 256, s2, s2)
+  }
+  for (let i = 0; i < 90; i++) {
+    const dark = r() > 0.45
+    g.fillStyle = dark ? 'rgba(120,96,58,0.30)' : 'rgba(255,250,232,0.26)'
+    const s2 = 1.6 + r() * 1.1
+    g.beginPath()
+    g.ellipse(r() * 256, r() * 256, s2, s2 * (0.6 + r() * 0.5), r() * 3.14, 0, Math.PI * 2)
+    g.fill()
   }
   // broad patches first: at ten metres a grain is smaller than a pixel, so without something
   // this size the beach reads as a flat ramp of colour
@@ -58,14 +70,25 @@ function sandTex() {
   // wind ripples: one direction and one period (34 px is about 1.9 m at the 14 m repeat), each a
   // crest with a shadow under it. Two overlapping wobbly sets read as scuffs; a ridge with a
   // shadow reads as sand, and the period is what gives the near field its scale.
-  for (let y = 0; y < 256; y += 34) {
+  let y = 0
+  let k = 0
+  while (y < 256) {
+    // one axis, but the spacing and the angle drift from ridge to ridge the way real ripples do;
+    // dead-even spacing across the whole tile reads as a ploughed field
+    const tilt = (((k * 7) % 5) - 2) * 0.8
+    const bow = (k % 2 ? 1 : -1) * (1.5 + (k % 3))
     for (const [dy, w, col] of [[0, 5, 'rgba(186,155,104,0.30)'], [-5, 3, 'rgba(255,247,224,0.22)']] as [number, number, string][]) {
       g.strokeStyle = col
       g.lineWidth = w
       g.beginPath()
-      for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + dy + Math.sin(x / 60) * 1.6)
+      for (let x = 0; x <= 256; x += 8) {
+        const u = x / 256
+        g.lineTo(x, y + dy + Math.sin(x / 60 + k) * 1.6 + u * bow + u * tilt * 4)
+      }
       g.stroke()
     }
+    y += 26 + ((k * 13) % 9)
+    k++
   }
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
