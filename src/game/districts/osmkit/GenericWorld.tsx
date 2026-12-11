@@ -19,9 +19,6 @@ import { StreetKit } from './CoastExtras'
 /** The zone block plan (signboards, facades, Diamond Park, the bus station) loads only for the district that has one. */
 const ZoneDetail = lazy(() => import('../dwarakanagar/ZoneDetail').then((m) => ({ default: m.ZoneDetail })))
 
-/** The zone block plan (signboards, facades, Diamond Park, the bus station) loads only for the district that has one. */
-const ZoneDetail = lazy(() => import('../dwarakanagar/ZoneDetail').then((m) => ({ default: m.ZoneDetail })))
-
 /** Walker hair-cap colours (dark, natural). */
 
 /** Saree/long-skirt tones for the women walkers. */
