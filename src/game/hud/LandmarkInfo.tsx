@@ -12,7 +12,10 @@ import { withBasePath } from '../districts/city/basePath'
     Facts are Wikipedia summaries (CC BY-SA), always marked UNVERIFIED; positions and names are OSM (ODbL). */
 type Lm = { n: string; c: string; x: number; z: number; r?: number; sum?: string | null; url?: string | null; wt?: string | null; zone?: boolean }
 let cache: Promise<Lm[]> | null = null
-const load = () => (cache ??= fetch(withBasePath('/landmarks.json')).then((r) => (r.ok ? r.json() : [])).catch(() => []))
+// Keyed by build: the file changes with the build, and a cached copy is how a landmark kept saying
+// it had no write-up after the write-up was added.
+const BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? 'dev'
+const load = () => (cache ??= fetch(withBasePath(`/landmarks.json?v=${BUILD}`)).then((r) => (r.ok ? r.json() : [])).catch(() => []))
 
 const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
 /**
