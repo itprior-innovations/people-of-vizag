@@ -353,22 +353,12 @@ export function BusinessPanel() {
       near: near?.name ?? null,
       district,
       frame: frameOffset,
-      open: (id: string) => {
-        const b = businessById(id)
-        if (b) useGame.getState().openBusiness({ id: b.id })
-      },
-      close: () => useGame.getState().closeBusiness(),
-      rows: () => businesses().map((b) => ({ id: b.id, name: b.name, phone: !!b.phone, menu: !!b.menuUrl })),
-      /** stand 9 m off a row, facing it: for scripted screenshots only */
-      goto: (id: string) => {
-        const b = businessById(id)
-        if (!b || !player.pos) return false
-        const px = b.x + 9
-        const pz = b.z
-        player.pos.set(px, 0, pz)
-        look.yaw = Math.atan2(-(b.x - px), -(b.z - pz))
-        look.pitch = 0.04
-        return true
+      /** QA: is the hit test's camera wired, and what does a tap at this point find? */
+      cam: () => !!camRef.current,
+      tap: (x: number, y: number) => {
+        const hit = tapAt(x, y)
+        if (!hit) return null
+        return hit.kind === 'business' ? { kind: 'business', id: hit.business.id, name: hit.business.name } : { kind: 'sign', name: hit.name, category: hit.category }
       },
     }
   }, [near, district])
