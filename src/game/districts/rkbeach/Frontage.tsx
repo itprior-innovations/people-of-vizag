@@ -309,9 +309,9 @@ function Plot({ p }: { p: FrontagePlot }) {
       {face}
       {bal}
       {gnd}
-      {/* the roof deck: dark by day and near black at night, because from any height a lit roof is
-          the thing that makes a city read as a model. The parapet still catches the light. */}
-      <Box s={[p.w - 0.02, 0.06, p.d - 0.02]} p={[0, H + 0.03, 0]} c="#26262A" rough={0.95} grade={false} shadow={false} />
+      {/* the roof deck: a concrete or tar tone that varies plot by plot, not one near-black across the
+          row. From any height the roofs are most of the frame, and one flat black read as a model. */}
+      <Box s={[p.w - 0.02, 0.06, p.d - 0.02]} p={[0, H + 0.03, 0]} c={deckTone(p)} rough={0.95} grade={false} shadow={false} />
       {/* parapet + roof clutter */}
       <Box s={[p.w, ph, 0.24]} p={[0, H + ph / 2, p.d / 2 - 0.12]} c={p.wall} grade={false} />
       <Box s={[p.w, ph, 0.24]} p={[0, H + ph / 2, -p.d / 2 + 0.12]} c={p.wall} grade={false} />
@@ -509,6 +509,13 @@ function SignalMast({ x, z, rot }: { x: number; z: number; rot: number }) {
 }
 
 /** The row, plus the street's light furniture: median lamps, hedge, kiosks, carts, parked bikes. */
+/** Roof-deck tone for a plot: stable for the same plot, varied along the row. */
+const DECK_TONES = ['#9A9790', '#6E6E72', '#8C8A83', '#B9B3A4', '#7F7A6C', '#A2705A']
+function deckTone(p: { w: number; d: number; floors: number }) {
+  const h = (Math.round(p.w * 7) + Math.round(p.d * 13) + p.floors * 31) | 0
+  return DECK_TONES[Math.abs(h) % DECK_TONES.length]
+}
+
 export function FrontageRow() {
   const lamps: { x: number; z: number; rot: number }[] = []
   const hedge: { x: number; z: number; rot: number }[] = []

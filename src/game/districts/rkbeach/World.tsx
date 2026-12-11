@@ -1337,6 +1337,16 @@ function OsmGround() {
 // QA-only: &conf=1 paints every building by how its height was arrived at, from heights.json.
 // Green measured, amber derived from levels, red inferred from the neighbourhood model, purple
 // unmatched. The frame exists so a reader can see what is measured and what is assumed.
+// Roof tones, picked per building from its own footprint so the same block always gets the same
+// roof. An aerial is mostly roof: one black tone across every block is what made the city read as
+// a model. Concrete, tar, weathered grey, terrace brick and the odd pale terrace, none of them black.
+const ROOF_TONES = ['#9A9790', '#6E6E72', '#8C8A83', '#B9B3A4', '#7F7A6C', '#A2705A', '#616669', '#B4AE9F']
+function roofTone(b: { p: number[][]; h: number }) {
+  let h1 = 0
+  for (const [x, z] of b.p) h1 = (h1 * 31 + Math.round(x * 3) + Math.round(z * 7) + Math.round(b.h * 11)) | 0
+  return ROOF_TONES[Math.abs(h1) % ROOF_TONES.length]
+}
+
 const CONF_COLOUR: Record<string, string> = { measured: '#2E7D32', derived_levels: '#F2A03D', inferred: '#C0392B', unmatched: '#7B4FA0' }
 
 function OsmBuildings() {
@@ -1353,7 +1363,7 @@ function OsmBuildings() {
       const g = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false })
       g.rotateX(-Math.PI / 2)
       const col = confMode ? new THREE.Color(CONF_COLOUR[b.conf] ?? '#888888') : new THREE.Color(b.color)
-      const roofCol = confMode ? col.clone().multiplyScalar(1.12) : new THREE.Color('#26262A').lerp(col, 0.12)
+      const roofCol = confMode ? col.clone().multiplyScalar(1.12) : new THREE.Color(roofTone(b))
       for (const grp of g.groups) {
         const part = new THREE.BufferGeometry()
         for (const name of ['position', 'normal', 'uv'] as const) {
