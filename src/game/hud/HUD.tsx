@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useGame } from '../store'
 import { districtInfo } from '../districts/registry'
 import { ConnectHud } from './Connections'
@@ -72,6 +73,7 @@ export function HUD() {
             </span>
           </div>
         )}
+        <Fps />
       </div>
 
       <div className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
@@ -100,6 +102,37 @@ export function HUD() {
           <span className="unslant">CLICK TO LOOK AROUND</span>
         </div>
       )}
+    </div>
+  )
+}
+
+/**
+ * Frames per second, on screen: a report that says "walked 4 m in 8 s" means nothing
+ * without it, because movement is frame-bound and a software renderer walks at a
+ * fraction of the pace the same code gives on real hardware.
+ */
+function Fps() {
+  const [fps, setFps] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    let frames = 0
+    let last = performance.now()
+    const tick = () => {
+      frames++
+      const now = performance.now()
+      if (now - last >= 500) {
+        setFps(Math.round((frames * 1000) / (now - last)))
+        frames = 0
+        last = now
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return (
+    <div className="slant hud-weather hud-weather--fps" title="Frames per second, measured live">
+      <span className="unslant">{fps} FPS</span>
     </div>
   )
 }

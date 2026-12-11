@@ -7347,7 +7347,7 @@ html.touch .pause-row--primary:focus-visible {
 .joy--idle { opacity: 0.5; pointer-events: none; }
 
 /* Become Visible (Vizag), layout after the owner's reference screens, own colours */
-.vz-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:flex-end;padding:0 clamp(16px,18vw,230px) max(12px,env(safe-area-inset-bottom)) 0;pointer-events:none}
+.vz-bar{position:fixed;left:0;right:0;bottom:64px;z-index:60;display:flex;justify-content:flex-end;padding:0 clamp(16px,18vw,230px) 0 0;pointer-events:none}
 .vz-pill{pointer-events:auto;font-family:var(--font-display),sans-serif;font-weight:800;font-size:14px;letter-spacing:.1em;color:#08202c;background:#ffc23a;border:0;padding:12px 22px;transform:skewX(-8deg);box-shadow:4px 4px 0 #08202c;cursor:pointer}
 .vz-wait{pointer-events:auto;width:100%;background:#0c1b27;border-top:2px solid #243746;color:#cfe0e8;display:flex;gap:12px;align-items:center;padding:12px 14px;font-size:13px}
 .vz-wait b{font-family:var(--font-display),sans-serif;font-style:italic;font-size:17px;color:#fff;white-space:nowrap}
@@ -7467,3 +7467,4 @@ html.touch .pause-row--primary:focus-visible {
 .vz-notice h2{margin:0 0 10px;font-family:var(--font-display),sans-serif;font-style:italic;font-size:20px}
 .vz-notice p{margin:0;font-size:15px;line-height:1.35;opacity:.85}
 .vz-notice .vz-x{cursor:pointer;pointer-events:auto;float:right;margin:-6px -6px 0 10px;width:34px;height:34px;border:1px solid #4a5d6e;border-radius:10px;background:none;color:#fff;font-size:17px}
+.hud-weather--fps{opacity:.55;font-size:11px;letter-spacing:.14em;margin-top:2px}

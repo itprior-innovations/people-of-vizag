@@ -125,7 +125,7 @@ export function Player() {
   )
 
   useFrame((state, rawDt) => {
-    const dt = Math.min(rawDt, 0.05)
+    const dt = Math.min(rawDt, 0.1)
     const s = st.current
     if (avatarHide.current) avatarHide.current.visible = !ride.mounted
     const game = useGame.getState()
