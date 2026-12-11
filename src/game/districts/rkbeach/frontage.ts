@@ -214,10 +214,26 @@ const inPoly = (x: number, z: number, p: [number, number][]) => {
   }
   return c
 }
-const onWorshipGround = (x: number, z: number) => WORSHIP.some((p) => inPoly(x, z, p))
+/**
+ * Ground a mapped place of worship owns. Testing the centre alone let a plot stand with its middle
+ * just outside the compound and its walls across the temple's frontage, which is what put a
+ * seventeen-metre building between the road and the Kali shrine: the arrival could not see the
+ * temple from anywhere a person can stand. A plot that touches the compound at all is the temple's
+ * frontage, and a temple's frontage is a gate, not a shop.
+ */
+const onWorshipGround = (x: number, z: number, w = 0, dep = 0, rot = 0) => {
+  const c = Math.cos(rot)
+  const sn = Math.sin(rot)
+  const hw = w / 2
+  const hd = dep / 2
+  const pts: [number, number][] = [[x, z]]
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [1, 0], [0, 1], [-1, 0]] as [number, number][])
+    pts.push([x + sx * hw * c - sz * hd * sn, z + sx * hw * sn + sz * hd * c])
+  return WORSHIP.some((p) => pts.some(([px, pz]) => inPoly(px, pz, p)))
+}
 
 const realBuildings = data.real.filter(
-  (b) => b.am !== 'shelter' && b.w >= 4.5 && b.dep >= 4 && b.d < 80 && b.w < 46 && b.dep < 34 && !onWorshipGround(b.x, b.z),
+  (b) => b.am !== 'shelter' && b.w >= 4.5 && b.dep >= 4 && b.d < 80 && b.w < 46 && b.dep < 34 && !onWorshipGround(b.x, b.z, b.w, b.dep, 0),
 )
 /**
  * Kinds that actually trade from a shopfront. Everything else - a temple, a hospital, a school, a
@@ -442,7 +458,7 @@ function generic(r: () => number): SignSpec {
   return { title: g.title, kn: g.kn, sub: g.sub, bg: g.bg, fg: g.fg }
 }
 
-export const FRONTAGE: FrontagePlot[] = build().filter((p) => !onWorshipGround(p.x, p.z))
+export const FRONTAGE: FrontagePlot[] = build().filter((p) => !onWorshipGround(p.x, p.z, p.w, p.dep, p.rot))
 
 /** Footprints of the authored plots, so you cannot walk through the frontage row. */
 export const FRONTAGE_COLLIDERS: AABB[] = FRONTAGE.map((p) => {
