@@ -462,7 +462,8 @@ function polyLen(pts: V2[]) {
 }
 
 /**
- * Painted kerb blocks. Beach Road paints its kerbs black and yellow in short blocks, and from any
+ * Painted kerb blocks. Beach Road paints its kerbs black and white in short blocks (2018 photographs
+ * show black and yellow; every 2025 photograph is black and white, so the road was repainted), and from any
  * height it is the alternation that reads rather than either colour: a dashed line of warm paint
  * down both sides of the road. Two lists, so each colour is one merged mesh and one draw call.
  */
@@ -1120,7 +1121,7 @@ function OsmGround() {
       })
       return { green, patch }
     })()
-    // the painted kerbs: 0.6 m of black, 0.6 m of yellow, both sides, in two merged meshes
+    // the painted kerbs: 0.6 m of black, 0.6 m of white, both sides, in two merged meshes
     const kb = beach.flatMap((r, i) => [
       kerbBlocks(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.44, 0.138, 101 + i * 17),
       kerbBlocks(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.44, 0.138, 211 + i * 23),
@@ -1160,7 +1161,7 @@ function OsmGround() {
       medianPatch: merged(medianRuns.patch),
       foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.15), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.15)])),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
-      // painted black and yellow in 0.6 m blocks on both kerbs, sitting 8 mm proud of the concrete
+      // painted black and white in 0.6 m blocks on both kerbs, sitting 8 mm proud of the concrete
       kerbPaintA: merged(kb.flatMap((k) => k.a)),
       kerbPaintB: merged(kb.flatMap((k) => k.b)),
       footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
@@ -1240,7 +1241,10 @@ function OsmGround() {
         })
       })(),
       // the yellow blocks carry the alternation; the black ones stay dark, which is what makes it read
-      kerbPaintAMat: Object.assign(flat('#E8B81E', 9), { emissive: new THREE.Color('#E8B81E'), emissiveIntensity: 0 }),
+      // black and white, not black and yellow: the yellow scheme is a 2018 photograph, and the
+      // 2025 photographs of the same road at three chainages are all black and white on the median
+      // and on the footpath edge. The road was repainted; there is no yellow section today.
+      kerbPaintAMat: Object.assign(flat('#F2F0EA', 9), { emissive: new THREE.Color('#F2F0EA'), emissiveIntensity: 0 }),
       kerbPaintBMat: flat('#1C1C1C', 9),
       promConcTopMat: texFlat('concrete_pavement_02', '#CAC3B2', 6, 3),
       promApronMat: slabPaving('#C4BDAD', 12),
