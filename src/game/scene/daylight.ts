@@ -183,7 +183,9 @@ export function sunDirAt(hour: number, date = new Date(), latDeg = CITY_LAT): [n
   const cosEl = Math.cos(el)
   const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(decl) * Math.cos(lat))
   const y = Math.max(0.06, Math.sin(el))
-  // +x east, +z south: the sun rises east and sets west, so it shines from +x in the morning
+  // +x east, +z south (z sign as returned below is inverted from that note: at local noon in
+  // December the sun comes back at -z). The sun rises east and sets west, so it shines from +x
+  // in the morning and from -x in the afternoon.
   return [cosEl * Math.sin(az) * -1, y, cosEl * Math.cos(az) * -1]
 }
 
