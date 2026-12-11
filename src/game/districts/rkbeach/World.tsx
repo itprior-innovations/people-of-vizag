@@ -175,6 +175,7 @@ function Submarine() {
     () => ({
       hull: mat(HULL, { rough: 0.34, metal: 0.14 }),
       seam: mat('#0D0F12', { rough: 0.45, metal: 0.2 }),
+      seamLight: mat('#4A525C', { rough: 0.3, metal: 0.25 }),
       dark: mat('#4A525C', { rough: 0.6, metal: 0.08 }),
       bridge: mat('#20242A', { rough: 0.8 }),
       plinth: mat(C.CONCRETE_AGED, { rough: 0.9 }),
@@ -194,14 +195,18 @@ function Submarine() {
       {[22, -22, 58, -58, 86, -86].map((deg) => {
         const t = (deg * Math.PI) / 180
         return (
-          <Box
-            key={`seam${deg}`}
-            s={[len - 2 * R + 3, 0.09, 0.17]}
-            p={[0, hy + R * Math.cos(t), R * Math.sin(t)]}
-            r={[t, 0, 0]}
-            material={m.seam}
-            shadow={false}
-          />
+          <group key={`seam${deg}`}>
+            <Box s={[len - 2 * R + 3, 0.09, 0.17]} p={[0, hy + R * Math.cos(t), R * Math.sin(t)]} r={[t, 0, 0]} material={m.seam} shadow={false} />
+            {/* the bead above each weld catches the light, which is what carries the line at
+                distance; the dark groove alone disappears into the hull by about 40 m */}
+            <Box
+              s={[len - 2 * R + 3, 0.03, 0.05]}
+              p={[0, hy + (R + 0.09) * Math.cos(t), (R + 0.09) * Math.sin(t)]}
+              r={[t, 0, 0]}
+              material={m.seamLight}
+              shadow={false}
+            />
+          </group>
         )
       })}
       {/* deck casing: the flat walking deck along the spine, with its edge lip */}
