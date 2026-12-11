@@ -549,7 +549,8 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
         const cz = b.p.reduce((s, p2) => s + p2[1], 0) / b.p.length
         let nx = -(w[1] - q[1]) / bl
         let nz = (w[0] - q[0]) / bl
-        if (((q[0] + w[0]) / 2 - cx) * nx + ((q[1] + w[1]) / 2 - cz) * nz < 0) { nx = -nx; nz = -nz }
+        let flipped = false
+        if (((q[0] + w[0]) / 2 - cx) * nx + ((q[1] + w[1]) / 2 - cz) * nz < 0) { nx = -nx; nz = -nz; flipped = true }
         const y = Math.max(2.95, Math.min(3.5, b.h - 0.7))
         const names = b.shops.slice(0, 2)
         for (let si = 0; si < names.length; si++) {
@@ -557,10 +558,16 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
           const wd = Math.min(bl * 0.8, 3.8)
           const hg = wd * 0.22
           const t0 = names.length > 1 ? (si === 0 ? 0.08 : 0.5) : 0.5 - wd / bl / 2
-          const ax = q[0] + ((w[0] - q[0]) / bl) * wd * 0 + (w[0] - q[0]) * t0
-          const az = q[1] + (w[1] - q[1]) * t0
-          const bx = ax + ((w[0] - q[0]) / bl) * wd
-          const bz = az + ((w[1] - q[1]) / bl) * wd
+          let ax = q[0] + ((w[0] - q[0]) / bl) * wd * 0 + (w[0] - q[0]) * t0
+          let az = q[1] + (w[1] - q[1]) * t0
+          let bx = ax + ((w[0] - q[0]) / bl) * wd
+          let bz = az + ((w[1] - q[1]) / bl) * wd
+          // The quad is laid along the raw footprint edge, but the normal above may have been flipped
+          // toward the centroid. When it was, the edge still runs the other way, so the triangles wind
+          // against the normal they declare and the board reads mirrored from the street (SABARI MESS
+          // showed as SSEM IRABAS). Order the quad along the tangent of the final normal instead:
+          // with the edge swapped, A->B follows t = (nz, -nx), and cross(t, up) = n again.
+          if (flipped) { const sx = ax, sz = az; ax = bx; az = bz; bx = sx; bz = sz }
           const off = 0.17
           const ax2 = ax + nx * off
           const az2 = az + nz * off
