@@ -201,14 +201,23 @@ html.standalone .game-root {
 }
 
 .hud-keys {
+  /* A layout, not a set of offsets: the chips flow in one row, wrap onto a second when the
+     window is narrow, and each chip owns its width, so two chips can never sit on each other
+     at any viewport. */
   position: absolute;
   left: 30px;
+  right: 30px;
   bottom: 26px;
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px 18px;
+  max-height: 78px;
 }
 
 .hud-key {
+  flex: 0 0 auto;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -7563,7 +7572,19 @@ html.touch .pause-row--primary:focus-visible {
 /* Below the widest layouts the key strip runs under the map credit. The credit is
    attribution and has to stay readable, so it moves up a line rather than being covered. */
 @media (max-width: 1100px) {
+  /* the credit and the frame rate keep the right corner to themselves: the key strip is not
+     allowed to reach into it, and wraps instead */
+  .hud-keys {
+    right: 220px;
+  }
   .osm-credit {
-    bottom: 44px;
+    bottom: 6px;
+  }
+  .hud-fps:not(.hud-fps--stats) {
+    display: none;
+  }
+  .hud-fps--stats {
+    bottom: 32px;
+    right: 10px;
   }
 }
