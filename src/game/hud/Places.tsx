@@ -216,7 +216,11 @@ export function Places() {
                         pendingMove.x = px
                         pendingMove.z = pz
                         pendingMove.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
-                        pendingMove.pitch = 0.1
+                        // Aim at the middle of the landmark rather than at a fixed few degrees:
+                        // a 16 m gopuram six metres away is entirely above a 0.1 rad view, which is
+                        // why the Kali Temple arrival framed a wall under a board it never showed.
+                        const eye = 1.7
+                        pendingMove.pitch = Math.min(0.34, Math.max(0.05, Math.atan2(4.5 - eye, Math.hypot(at.x - px, at.z - pz) || 1)))
                         ;(window as unknown as { __placesRuns?: number }).__placesRuns =
                           ((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1
                       }
