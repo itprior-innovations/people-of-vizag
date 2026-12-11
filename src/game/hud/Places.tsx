@@ -134,7 +134,11 @@ export function Places() {
                           // than a wall: about 1.5x its own radius from the centre, on the same
                           // bearing as the shopfront that faces it. The snap pulls the point back to
                           // the street when that bearing runs into the buildings behind.
-                          const back = Math.max(14, (at.r ?? 12) * 1.5)
+                          // Never past the shopfront that faces it: 1.5x the radius is the aim, but
+                          // the street here is only 21 m out, so the aim is clamped to the road side
+                          // of the shop or the player ends up behind the row looking back through it.
+                          const roadSide = Math.max(10, fL - (fp.d ?? 12) / 2 - 2)
+                          const back = Math.min(Math.max(14, (at.r ?? 12) * 1.5), roadSide)
                           cands.push([at.x + (fdx / fL) * back, at.z + (fdz / fL) * back])
                           cands.push([fp.x - (fdx / fL) * 5, fp.z - (fdz / fL) * 5])
                           cands.push([fp.x, fp.z])
