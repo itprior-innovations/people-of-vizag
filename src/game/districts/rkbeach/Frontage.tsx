@@ -292,6 +292,9 @@ function Plot({ p }: { p: FrontagePlot }) {
           block stops above the shopfront and the ground floor steps back to the shop's back wall: one
           box set back only by the reveal stands in front of the interior, the counter and the goods,
           and the opening reads as a closed shutter under a board. */}
+      {p.board && !p.shop && (
+        <Sign p={[0, G + 0.72, p.d / 2 + 0.04]} w={Math.min(p.w - 0.9, 6.6)} h={1.12} spec={p.board} frame={C.WALL_WHITE} />
+      )}
       {p.shop ? (
         <>
           <Box s={[p.w, H - G, p.d - R]} p={[0, G + (H - G) / 2, -R / 2]} c={p.wall} />

@@ -4,6 +4,7 @@ import { rng } from '../../textures'
 import type { SignSpec } from '../../textures'
 import { AREAS, BUILDINGS } from './osm'
 import raw from './frontage.json'
+import signsRaw from './signs.json'
 
 // Beach Road, block by block.
 //
@@ -79,31 +80,14 @@ export function atS(s: number) {
 
 // --- signboards --------------------------------------------------------------
 
+// Telugu on a board is only used where the object is civic and the name is sourced: the temple, the
+// two museums, the beach itself and the civic bazar. Nothing here is invented for a shop, and no
+// shop name is transliterated: an English board is honest, an invented Telugu one is not.
 const TE = {
-  'Union Bank of India': 'యూనియన్ బ్యాంక్',
-  'RK Beach': 'ఆర్కే బీచ్',
-  'Mayuri Restaurant': 'మయూరి',
-  'Food World': 'ఫుడ్ వరల్డ్',
-  'Bezawada Foods': 'బెజవాడ ఫుడ్స్',
-  MG: 'ఎంజీ',
+  'RK Beach': 'ఆర్‌కే బీచ్',
   'Kali Temple': 'కాళీ దేవాలయం',
-  'Cafe Coffee Day': 'కేఫ్ కాఫీ డే',
-  'A N Beach Hospital': 'బీచ్ హాస్పిటల్',
   Matsyadarshini: 'మత్స్యదర్శిని',
   'GVMC - Eco Bazar': 'ఈకో బజార్',
-  'Baba Cha': 'బాబా చా',
-  Ibaco: 'ఇబాకో',
-  'Shubham Cafe': 'శుభం కేఫ్',
-  'Stark Cafe': 'స్టార్క్ కేఫ్',
-  'Beach View Holiday Home': 'బీచ్ వ్యూ',
-  Amul: 'అముల్',
-  'Araku coffee': 'అరకు కాఫీ',
-  'AP Tourism Information Center': 'పర్యాటక సమాచార కేంద్రం',
-  Barista: 'బరిస్టా',
-  'The Thickshake Factory': 'థిక్షేక్ ఫ్యాక్టరీ',
-  Kandhari: 'కంధారి',
-  Ramyun: 'రామ్యున్',
-  'Madras Filter Coffee': 'మద్రాస్ ఫిల్టర్ కాఫీ',
   'VMRDA Sea Harrier Museum': 'సీ హ్యారియర్ మ్యూజియం',
   'VMDRA Sea King Museum': 'సీ కింగ్ మ్యూజియం',
 } as const
@@ -129,12 +113,12 @@ const KIND: Record<string, { bg: string; fg: string; sub: string }> = {
 
 /** Shop categories for the plots OSM has no name for: painted boards, no invented brands. */
 const GENERIC: { title: string; kn: string; sub: string; bg: string; fg: string }[] = [
-  { title: 'KIRANA', kn: 'కిరాణా', sub: 'PROVISIONS · GENERAL STORES', bg: C.SIGN_RED, fg: C.WALL_BUTTER },
-  { title: 'TIFFIN', kn: 'టిఫిన్', sub: 'IDLI · DOSA · POORI', bg: '#1F5A4A', fg: '#FFF6E5' },
-  { title: 'MOBILES', kn: 'మొబైల్స్', sub: 'RECHARGE · REPAIRS', bg: C.BMTC_BLUE, fg: '#FFF6E5' },
-  { title: 'BAKERY', kn: 'బేకరీ', sub: 'BUNS · PUFFS · CAKE', bg: '#B64E7A', fg: '#FFF6E5' },
-  { title: 'TAILOR', kn: 'టైలర్', sub: 'STITCHING · ALTERATIONS', bg: '#2B3A55', fg: '#FFF6E5' },
-  { title: 'FISH', kn: 'చేపలు', sub: 'FRESH CATCH · DAILY', bg: C.BMTC_BLUE, fg: '#FFF6E5' },
+  { title: 'KIRANA', kn: '', sub: 'PROVISIONS · GENERAL STORES', bg: C.SIGN_RED, fg: C.WALL_BUTTER },
+  { title: 'TIFFIN', kn: '', sub: 'IDLI · DOSA · POORI', bg: '#1F5A4A', fg: '#FFF6E5' },
+  { title: 'MOBILES', kn: '', sub: 'RECHARGE · REPAIRS', bg: C.BMTC_BLUE, fg: '#FFF6E5' },
+  { title: 'BAKERY', kn: '', sub: 'BUNS · PUFFS · CAKE', bg: '#B64E7A', fg: '#FFF6E5' },
+  { title: 'TAILOR', kn: '', sub: 'STITCHING · ALTERATIONS', bg: '#2B3A55', fg: '#FFF6E5' },
+  { title: 'FISH', kn: '', sub: 'FRESH CATCH · DAILY', bg: C.BMTC_BLUE, fg: '#FFF6E5' },
 ]
 
 function signFor(p: RawPoi, seed: number): SignSpec {
@@ -177,8 +161,10 @@ export type FrontagePlot = {
   compound: boolean
   /** OSM way this plot came from, when it is a real footprint */
   osm: boolean
-  /** a named non-shop place stands here: plain ground floor, no shutter and no board */
+  /** a named non-shop place stands here: plain ground floor, no shutter and no shopfront */
   quiet?: boolean
+  /** a board with no shop under it: a museum, an aquarium, a temple's street board */
+  board?: SignSpec
   /** a plot OSM does not map: deliberately plainer, and never carries a name */
   plain: boolean
 }
@@ -476,6 +462,96 @@ function generic(r: () => number): SignSpec {
 }
 
 const ROW = build().filter((p) => !onWorshipGround(p.x, p.z, p.w, p.d, p.rot))
+
+// --- boards, from the signage file -------------------------------------------
+//
+// signs.json is the corridor's signage, not a guess: every named place OSM or Overture puts within
+// 60 m of Beach Road, its chainage along the road, which side it is on, and the board colour for its
+// category. A board goes on the plot nearest that chainage, so a name sits where the map puts it and
+// not wherever the row happened to fall. Boards whose place has a real footprint claim their plot
+// first; the rest take the nearest plot still free, and a plot with no name of its own keeps the
+// painted category board it already had.
+type RawSign = {
+  id: string
+  name: string | null
+  name_te: string | null
+  group: string
+  chainage_m: number
+  offset_m: number
+  side: string
+  building_i: number | null
+  in_render: boolean
+  segment: string
+  board: { bg: string; text: string }
+}
+
+const GROUP_WORD: Record<string, string> = {
+  food: 'FOOD',
+  shopping: 'SHOPPING',
+  health: 'HEALTH',
+  services: 'SERVICES',
+  leisure: 'LEISURE',
+  stay: 'STAY',
+  finance: 'FINANCE',
+  education: 'EDUCATION',
+  worship: 'WORSHIP',
+  transport: 'TRANSPORT',
+}
+
+export const BOARD_REPORT = (() => {
+  const signs = (signsRaw as { signs: RawSign[] }).signs.filter((g) => g.name)
+  // a place with a footprint first, then the rest in road order
+  signs.sort((a, b) => Number(b.in_render) - Number(a.in_render) || a.chainage_m - b.chainage_m)
+  const taken = new Set<FrontagePlot>()
+  let placed = 0
+  const kali: { name: string; s: number; landed: boolean }[] = []
+  for (const g of signs) {
+    const isKali = g.segment === 'kali-kursura'
+    let best: FrontagePlot | null = null
+    let bd = 1e9
+    for (const p of ROW) {
+      if (taken.has(p)) continue
+      const dd = Math.abs(p.s - g.chainage_m)
+      if (dd < bd) {
+        bd = dd
+        best = p
+      }
+    }
+    const reach = g.offset_m < 34 ? 16 : 26
+    const ok = !!best && bd <= reach
+    if (isKali) kali.push({ name: g.name!, s: g.chainage_m, landed: ok })
+    if (!ok || !best) continue
+    taken.add(best)
+    placed++
+    const spec = {
+      title: g.name!.toUpperCase().slice(0, 26),
+      kn: g.name_te ?? undefined,
+      sub: GROUP_WORD[g.group] ?? 'BEACH ROAD',
+      bg: g.board.bg,
+      fg: g.board.text,
+    }
+    // a temple, a museum, an aquarium: the board hangs on the plot but there is no shop under it
+    if (best.quiet) {
+      best.board = spec
+      continue
+    }
+    best.shop = {
+      sign: spec,
+      awning: true,
+      shutter: 'open',
+      goods: goods(rng(Math.round(g.chainage_m * 31) + 7)),
+      real: true,
+    }
+  }
+  return {
+    signs: signs.length,
+    placed,
+    kali: kali.length,
+    kaliLanded: kali.filter((k) => k.landed).length,
+    kaliMissing: kali.filter((k) => !k.landed).map((k) => k.name),
+  }
+})()
+
 /**
  * Heights now come from the footprints around each plot, and two neighbouring plots can share the
  * same neighbourhood. Walk the row in road order and lift a fourth block that would repeat the
