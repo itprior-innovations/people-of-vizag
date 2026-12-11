@@ -497,6 +497,73 @@ function rubble(pts: V2[], spread: number): THREE.BufferGeometry[] {
 }
 
 /** A continuous low wall along a polyline: one box per segment, overlapped at the joints so corners close. */
+function paintBays(pts: V2[], h: number, off: number, bay: number) {
+  const white: THREE.BufferGeometry[] = []
+  const green: THREE.BufferGeometry[] = []
+  const reveal: THREE.BufferGeometry[] = []
+  // Stations one bay apart, so a bay is a quad and the paint changes at a station and nowhere else.
+  const st: { x: number; z: number }[] = []
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 1e-4) continue
+    const n = Math.max(1, Math.round(L / bay))
+    for (let k = 0; k < n; k++) st.push({ x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n })
+  }
+  const last = pts[pts.length - 1]
+  st.push({ x: last[0], z: last[1] })
+  // The normal at a station is mitred from the line either side of it, so a bay on a curve meets its
+  // neighbour along a shared edge instead of leaving a wedge that shows the wall body behind.
+  const nx: number[] = []
+  const nz: number[] = []
+  for (let i = 0; i < st.length; i++) {
+    const a = st[Math.max(0, i - 1)]
+    const b = st[Math.min(st.length - 1, i + 1)]
+    const dx = b.x - a.x
+    const dz = b.z - a.z
+    const L = Math.hypot(dx, dz) || 1
+    nx.push(dz / L)
+    nz.push(-dx / L)
+  }
+  // A box per bay gives every bay two side faces, and on a curve those faces open at the joints and
+  // catch the sun as a pale divider between two paints. Flat quads have no side faces at all.
+  // A painted panel is not a painted plane: where two panels meet there is a joint, and the joint is a
+  // shadow because the paint stops short and the surface steps back a centimetre and a half. The bays
+  // therefore stop 1 cm short of every station and a dark strip fills the gap, recessed. This is not the
+  // pale divider that came out earlier: that one stood proud and caught the sun, this one sits back.
+  const REVEAL = 0.01
+  const DEPTH = 0.015
+  const q = (list: THREE.BufferGeometry[], a: number[], b: number[], height: number, outward: boolean) => {
+    const g = new THREE.BufferGeometry()
+    const v = outward
+      ? [b[0], 0, b[1], a[0], 0, a[1], a[0], height, a[1], b[0], 0, b[1], a[0], height, a[1], b[0], height, b[1]]
+      : [a[0], 0, a[1], b[0], 0, b[1], b[0], height, b[1], a[0], 0, a[1], b[0], height, b[1], a[0], height, a[1]]
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3))
+    g.computeVertexNormals()
+    list.push(g)
+  }
+  for (let i = 0; i + 1 < st.length; i++) {
+    const seg = Math.hypot(st[i + 1].x - st[i].x, st[i + 1].z - st[i].z) || 1
+    const t0 = REVEAL / seg
+    const t1 = 1 - REVEAL / seg
+    const at = (t: number, side: number) => {
+      const px = st[i].x + (st[i + 1].x - st[i].x) * t
+      const pz = st[i].z + (st[i + 1].z - st[i].z) * t
+      const mx = nx[i] + (nx[i + 1] - nx[i]) * t
+      const mz = nz[i] + (nz[i + 1] - nz[i]) * t
+      const L = Math.hypot(mx, mz) || 1
+      return [px + (mx / L) * side, pz + (mz / L) * side]
+    }
+    q(i % 2 === 0 ? white : green, at(t0, off), at(t1, off), h, off > 0)
+    if (i > 0) {
+      const back = off - Math.sign(off) * DEPTH
+      q(reveal, at(0, back - REVEAL / 2), at(0, back + REVEAL / 2), h, off > 0)
+    }
+  }
+  return { white, green, reveal }
+}
+
 function wall(pts: V2[], h: number, w: number, y = 0): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = []
   for (let i = 1; i < pts.length; i++) {
@@ -844,8 +911,15 @@ function OsmGround() {
       // The wall stands on the sand edge with the promenade paving inland of it, which is the order the
       // 2019 photos show: paving, wall, then hedge and rock down onto the beach. It used to stand at the
       // inland edge of the paving, leaving three metres of paving beyond the cap with nothing at the drop.
-      promPanelW: merged(panels(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.3, 2.2).white),
-      promPanelG: merged(panels(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.3, 2.2).green),
+      // the wall body is one continuous run and the paint is flat quads laid on its two faces, one bay
+      // per quad at a 1.1 m pitch measured off the photo. Boxes per bay gave every bay side faces, and
+      // on a curve those opened at the joints and caught the sun as a pale divider between two paints.
+      promPanelBack: merged(wall(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.29)),
+      promPanelW: merged([...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.15, 1.1).white, ...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, -0.15, 1.1).white]),
+      promPanelG: merged([...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.15, 1.1).green, ...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, -0.15, 1.1).green]),
+      // 2 cm of dark at every bay boundary, stepped back into the wall, so two paints never touch and
+      // never leave a pale strip between them either
+      promPanelReveal: merged([...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.15, 1.1).reveal, ...paintBays(promRun(150, 300, -(EDGE + 3.3)), PROM_H, -0.15, 1.1).reveal]),
       promCap: merged(wall(promRun(150, 300, -(EDGE + 3.3)), 0.12, 0.46, PROM_H)),
       promConc: merged(wall(promRun(300, 600, -(EDGE + 3.3)), PROM_H, 0.45)),
       promConcTop: merged(wall(promRun(300, 600, -(EDGE + 3.3)), 0.08, 0.52, PROM_H)),
@@ -905,6 +979,10 @@ function OsmGround() {
         return out
       })),
       parkingBayMat: deepOffset(flat('#DDD6C2', 9)),
+      // the wall body behind the paint, and the dark reveal between two bays: both belong to the
+      // panel run, and they live here so this patch touches nothing the material patch touches
+      promPanelBackMat: texFlat('concrete_pavement_02', '#A8A296', 5, 0.9),
+      promPanelRevealMat: flat('#4A463E', 5, 0.95),
       pool: merged(area(['swimming_pool']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.035))),
     }
   }, [])
@@ -923,6 +1001,8 @@ function OsmGround() {
       <mesh geometry={m.promKerb} material={m.promKerbMat} receiveShadow />
       <mesh geometry={m.promConc} material={m.promConcMat} receiveShadow />
       <mesh geometry={m.promConcTop} material={m.promConcTopMat} receiveShadow />
+      <mesh geometry={m.promPanelBack} material={m.promPanelBackMat} receiveShadow />
+      <mesh geometry={m.promPanelReveal} material={m.promPanelRevealMat} receiveShadow />
       <mesh geometry={m.promPanelW} material={m.promPanelWMat} receiveShadow />
       <mesh geometry={m.promPanelG} material={m.promPanelGMat} receiveShadow />
       <mesh geometry={m.promCap} material={m.promCapMat} receiveShadow />
