@@ -12,7 +12,7 @@ import { applySurfaceKind, surfaceKind } from '../materials'
  * chunk is small, everything behind the camera or outside the sun's shadow box is
  * skipped instead of drawn every frame.
  */
-const CHUNK = 45 // metres
+const CHUNK = 240 // metres: bigger chunks mean fewer merged meshes and fewer draws, at the cost of drawing more of the street when only part of it is in view
 
 /**
  * Plain painted materials differ only by colour. Those are baked into vertex colours
@@ -72,11 +72,14 @@ export function StaticMerge({ children }: { children: ReactNode }) {
       const big = m.geometry.boundingSphere!.radius * m.matrixWorld.getMaxScaleOnAxis() > CHUNK
       const cell = big ? 'all' : `${Math.floor(center.x / CHUNK)},${Math.floor(center.z / CHUNK)}`
       const surface = surfaceKey(m.material)
-      const key = `${surface ?? m.material.uuid}|${m.castShadow}|${cell}`
+      // castShadow is deliberately NOT part of the key: a piece that does not cast and a piece that
+      // does share a material and a chunk, and the merged mesh casts for both. Splitting them doubled
+      // the mesh count for a shadow difference of a few centimetres on a kerb.
+      const key = `${surface ?? m.material.uuid}|${cell}`
       let g = groups.get(key)
       if (!g) {
         const mat = surface ? surfaceMaterial(surface, m.material as THREE.MeshStandardMaterial) : m.material
-        g = { mat, cast: m.castShadow, geos: [] }
+        g = { mat, cast: true, geos: [] }
         groups.set(key, g)
       }
       // plain copy: RoundedBoxGeometry.clone() first builds a whole default rounded box
