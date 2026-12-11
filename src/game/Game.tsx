@@ -15,7 +15,7 @@ import { PortalPicker } from './hud/PortalPicker'
 import { Travel } from './hud/Travel'
 import { Player } from './player/Player'
 import { People } from './people/People'
-import { requestLook } from './player/input'
+import { camRef, requestLook } from './player/input'
 
 /** PERF-1: re-render the shadow map every 3rd frame instead of every frame. The sun
     crawls and casters move slowly enough that the eye can't tell; the shadow pass is
@@ -119,6 +119,20 @@ function Ready() {
   return null
 }
 
+/**
+ * Keep the shared camera ref pointed at the live camera for the whole session.
+ *
+ * The shop tap test projects shop positions through camRef. Player sets it once on mount, and
+ * this keeps it true for the life of the scene, so a hit test can never run with an empty ref.
+ */
+function CameraRef() {
+  const cam = useThree()
+  useFrame(() => {
+    camRef.current = cam.camera
+  })
+  return null
+}
+
 export default function Game() {
   const level = useQuality((s) => s.level)
   const emergency = useQuality((s) => s.emergency)
@@ -161,6 +175,7 @@ export default function Game() {
           <Lighting />
           <DistrictWorld />
           <PortalController />
+          <CameraRef />
           <Player />
           <People />
           <Trail />

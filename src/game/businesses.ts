@@ -268,17 +268,22 @@ export function tapAt(cx: number, cy: number): TapHit | null {
   let best: TapHit | null = null
   let bestScore = Infinity
 
+  // Two probes per candidate, head height and chest height. Standing close to a shopfront, a
+  // single anchor at 2.6 m can sit above the top of the screen, and the tap then finds nothing
+  // even though the shop fills the view.
   const consider = (x: number, z: number, y: number, worldD: number, hit: () => TapHit) => {
-    v.set(x, y, z).project(cam)
-    if (v.z > 1) return
-    const sx = ((v.x + 1) / 2) * w
-    const sy = ((1 - v.y) / 2) * h
-    const sd = Math.hypot(sx - cx, sy - cy)
-    if (sd > near) return
-    const score = sd + worldD * 0.6
-    if (score < bestScore) {
-      bestScore = score
-      best = hit()
+    for (const yy of [y, y * 0.5]) {
+      v.set(x, yy, z).project(cam)
+      if (v.z > 1) continue
+      const sx = ((v.x + 1) / 2) * w
+      const sy = ((1 - v.y) / 2) * h
+      const sd = Math.hypot(sx - cx, sy - cy)
+      if (sd > near) continue
+      const score = sd + worldD * 0.6
+      if (score < bestScore) {
+        bestScore = score
+        best = hit()
+      }
     }
   }
 
