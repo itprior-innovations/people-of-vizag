@@ -20,7 +20,7 @@ import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
 import { Portal } from '../../world/Portal'
 import { AREAS, BUILDINGS, COAST, PALMS, POIS, PORTAL, ROADS, SUB, roadZ, type V2 } from './osm'
-import { FRONTAGE_OSM } from './frontage'
+import { FRONTAGE_OSM, LANE, MEDIAN, FOOTPATH } from './frontage'
 import { FrontageRow } from './Frontage'
 
 const EXT = 120
@@ -57,28 +57,66 @@ function slab(x0: number, x1: number, z0: number, z1: number, m: THREE.Material,
   return <mesh geometry={rbox(x1 - x0, y, z1 - z0, 0.03)} material={m} position={[(x0 + x1) / 2, y / 2, (z0 + z1) / 2]} receiveShadow />
 }
 
-/** A low-poly coconut palm: leaning trunk, drooping fronds, two coconuts. */
+/**
+ * A coconut palm crown: nine fronds, each a rachis that arcs out and droops with leaflets hanging
+ * off both sides, shortening toward the tip. One geometry shared by every palm in the district.
+ */
+function crownGeometry(): THREE.BufferGeometry {
+  const pos: number[] = []
+  const tri = (a: number[], b: number[], c: number[]) => pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2])
+  const FRONDS = 13
+  const SEG = 16
+  for (let f = 0; f < FRONDS; f++) {
+    const az = (f / FRONDS) * Math.PI * 2 + (f % 3) * 0.11
+    const ca = Math.cos(az)
+    const sa = Math.sin(az)
+    const L = 3.2 + ((f * 5) % 7) * 0.13
+    const lift = 1.35 + ((f * 3) % 5) * 0.06
+    const fall = 2.4 + ((f * 2) % 4) * 0.12
+    // The spine leaves the crown at about fifty degrees, arches over the top of the arc and then
+    // hangs: a coconut frond is not a spoke. The blade hangs below the rib on both sides, and its
+    // edge steps in and out every segment so the silhouette reads as leaflets rather than a strip.
+    const at = (t: number, side: number, edge: boolean): number[] => {
+      const r = t * L
+      const y = lift * t - fall * t * t * t - (edge ? 0.16 + 0.22 * t : 0)
+      const w = edge ? 0.34 * Math.sin(Math.PI * Math.pow(t, 0.62)) * (1 + 0.22 * ((Math.round(t * SEG) % 2) * 2 - 1)) : 0
+      return [r * ca - side * w * sa, y, r * sa + side * w * ca]
+    }
+    for (let i = 1; i <= SEG; i++) {
+      const t0 = (i - 1) / SEG
+      const t1 = i / SEG
+      for (const side of [-1, 1]) {
+        tri(at(t0, 0, false), at(t0, side, true), at(t1, side, true))
+        tri(at(t0, 0, false), at(t1, side, true), at(t1, 0, false))
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.computeVertexNormals()
+  return g
+}
+
+/** A coconut palm: leaning trunk, a crown of drooping fronds, two coconuts. */
 function PalmTree({ p, s = 1, seed }: { p: [number, number, number]; s?: number; seed: number }) {
-  const { nutG, nutM } = useMemo(() => ({ nutG: sphere(0.17, 8, 6), nutM: mat('#7A5A38', { rough: 0.85 }) }), [])
+  const { nutG, nutM, crown, leafM } = useMemo(() => {
+    const leaf = mat(C.LEAF_MID, { rough: 0.92, grade: false })
+    leaf.side = THREE.DoubleSide
+    return { nutG: sphere(0.17, 8, 6), nutM: mat('#7A5A38', { rough: 0.85 }), crown: crownGeometry(), leafM: leaf }
+  }, [])
   const r = rng(seed)
   const lean = (r() - 0.5) * 0.3
   const yaw = r() * Math.PI * 2
-  const fronds = Array.from({ length: 7 }, (_, i) => i)
   return (
     <group position={p} scale={s} rotation={[0, yaw, 0]}>
       <group rotation={[lean, 0, lean * 0.7]}>
         <Cyl rt={0.13} rb={0.22} h={4.8} p={[0, 2.4, 0]} c={C.TRUNK} rough={0.9} seg={7} />
-        <group position={[0, 4.75, 0]}>
-          {fronds.map((i) => {
-            const a = (i / fronds.length) * Math.PI * 2 + r() * 0.35
-            const droop = 0.45 + r() * 0.35
-            return (
-              <group key={i} rotation={[0, a, 0]}>
-                <Box s={[2.7, 0.07, 0.6]} p={[1.3, -0.4, 0]} r={[0, 0, -droop]} c={i % 2 ? C.LEAF_MID : C.LEAF_DEEP} />
-                <Box s={[1.4, 0.06, 0.4]} p={[2.6, -0.95, 0]} r={[0, 0, -droop - 0.5]} c={C.LEAF_MID} />
-              </group>
-            )
-          })}
+        {/* leaf scars: a palm trunk is ringed, and a bare taper reads as a lamppost */}
+        {[0.9, 1.7, 2.5, 3.3, 4.0, 4.5].map((ry, i) => (
+          <Cyl key={i} rt={0.152 - i * 0.006} rb={0.158 - i * 0.006} h={0.075} p={[0, ry, 0]} c={C.TRUNK} rough={0.98} seg={7} grade={false} />
+        ))}
+        <group position={[0, 4.75, 0]} rotation={[0, r() * Math.PI * 2, 0]} scale={[0.9 + r() * 0.25, 0.9 + r() * 0.2, 0.9 + r() * 0.25]}>
+          <mesh geometry={crown} material={leafM} castShadow />
           <mesh geometry={nutG} material={nutM} position={[0.2, -0.12, 0.1]} />
           <mesh geometry={nutG} material={nutM} position={[-0.16, -0.14, -0.08]} />
         </group>
@@ -274,8 +312,172 @@ function edgeTex(kind: 'foam' | 'wet' | 'shallow') {
   t.wrapS = t.wrapT = THREE.RepeatWrapping
   return t
 }
+
 const edgeMat = (kind: 'foam' | 'wet' | 'shallow', layer: number) =>
   new THREE.MeshBasicMaterial({ map: edgeTex(kind), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+
+/** Offset a polyline sideways: + is landward on Beach Road, - is the sea side. */
+function offsetLine(pts: V2[], d: number): V2[] {
+  const out: V2[] = []
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)]
+    const b = pts[Math.min(pts.length - 1, i + 1)]
+    const dx = b[0] - a[0]
+    const dz = b[1] - a[1]
+    const L = Math.hypot(dx, dz) || 1
+    out.push([pts[i][0] + (dz / L) * d, pts[i][1] - (dx / L) * d])
+  }
+  return out
+}
+
+/** Arc-length slice of a polyline: the part between s0 and s1 metres from its start. */
+function arcSlice(pts: V2[], s0: number, s1: number): V2[] {
+  const out: V2[] = []
+  let run = 0
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 1e-4) continue
+    const a0 = run
+    const a1 = run + L
+    run = a1
+    if (a1 <= s0 || a0 >= s1) continue
+    const t0 = Math.max(0, (s0 - a0) / L)
+    const t1 = Math.min(1, (s1 - a0) / L)
+    if (!out.length) out.push([ax + (bx - ax) * t0, az + (bz - az) * t0])
+    out.push([ax + (bx - ax) * t1, az + (bz - az) * t1])
+  }
+  return out
+}
+
+/** Panels along a run: alternating bays, so the wall reads as white and green panels under a cap. */
+function panels(pts: V2[], h: number, w: number, step: number) {
+  const white: THREE.BufferGeometry[] = []
+  const green: THREE.BufferGeometry[] = []
+  let n = 0
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 1e-3) continue
+    const bays = Math.max(1, Math.round(L / step))
+    for (let k = 0; k < bays; k++) {
+      const x0 = ax + ((bx - ax) * k) / bays
+      const z0 = az + ((bz - az) * k) / bays
+      const x1 = ax + ((bx - ax) * (k + 1)) / bays
+      const z1 = az + ((bz - az) * (k + 1)) / bays
+      const g = new THREE.BoxGeometry(Math.hypot(x1 - x0, z1 - z0) * 0.94, h, w)
+      g.rotateY(-Math.atan2(z1 - z0, x1 - x0))
+      g.translate((x0 + x1) / 2, h / 2, (z0 + z1) / 2)
+      ;(n++ % 2 === 0 ? white : green).push(g)
+    }
+  }
+  return { white, green }
+}
+
+/** Loose rock below a parapet: flattened boulders scattered over the sand side. */
+function rubble(pts: V2[], spread: number): THREE.BufferGeometry[] {
+  const r = rng(31)
+  const out: THREE.BufferGeometry[] = []
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 0.5) continue
+    const n = Math.ceil(L / 1.5)
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n
+      const s = 0.3 + r() * 0.5
+      const g = new THREE.SphereGeometry(s, 6, 4)
+      g.scale(1, 0.55, 1)
+      g.translate(ax + (bx - ax) * t + (r() - 0.5) * spread, s * 0.3, az + (bz - az) * t + (r() - 0.5) * spread)
+      out.push(g)
+    }
+  }
+  return out
+}
+
+/** A continuous low wall along a polyline: one box per segment, overlapped at the joints so corners close. */
+function wall(pts: V2[], h: number, w: number, y = 0): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = []
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const len = Math.hypot(bx - ax, bz - az)
+    if (len < 0.05) continue
+    const g = new THREE.BoxGeometry(len + w, h, w)
+    g.rotateY(-Math.atan2(bz - az, bx - ax))
+    g.translate((ax + bx) / 2, y + h / 2, (az + bz) / 2)
+    out.push(g)
+  }
+  return out
+}
+
+/** Beach Road's paving: red-and-cream chequer flags, or a painted black-and-white kerb band. */
+function chequerTex(a: string, b: string, n = 2) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')!
+  const q = 64 / n
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      g.fillStyle = (x + y) % 2 ? a : b
+      g.fillRect(x * q, y * q, q, q)
+    }
+  }
+  g.strokeStyle = 'rgba(0,0,0,0.16)'
+  g.lineWidth = 1
+  for (let i = 0; i <= n; i++) {
+    g.beginPath()
+    g.moveTo(i * q, 0)
+    g.lineTo(i * q, 64)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(0, i * q)
+    g.lineTo(64, i * q)
+    g.stroke()
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.anisotropy = 4
+  return t
+}
+
+/** A world-space tiled material from any texture, for the merged road ribbons (they carry no UVs). */
+function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: number) {
+  const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.94, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTex = { value: tex }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb *= texture2D(uTex, vW.xz / ${metres.toFixed(1)}).rgb * 1.25;`)
+  }
+  return m
+}
+
+
+
+/** Flat paint on a big flat surface: the depth range here is kilometres wide, so polygon offset has to be pushed hard or the paint stipples into dashes. */
+function deepOffset(m: THREE.MeshStandardMaterial) {
+  m.polygonOffsetFactor = -4
+  m.polygonOffsetUnits = -400
+  return m
+}
+
+/** Push a polygon's corners outward from its centre, for a kerb ring around a flat area. */
+function expand(pts: V2[], d: number): V2[] {
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length
+  const cz = pts.reduce((s, p) => s + p[1], 0) / pts.length
+  return pts.map(([x, z]) => {
+    const dx = x - cx
+    const dz = z - cz
+    const l = Math.hypot(dx, dz) || 1
+    return [x + (dx / l) * d, z + (dz / l) * d] as V2
+  })
+}
 
 function chaikin(pts: V2[], n = 3): V2[] {
   let q = pts
@@ -361,6 +563,7 @@ function OsmGround() {
     const roads = ROADS.filter((r) => r.k !== 'footway' && r.k !== 'steps' && r.k !== 'cycleway')
     const paths = ROADS.filter((r) => r.k === 'footway' || r.k === 'steps' || r.k === 'cycleway')
     const wide = roads.filter((r) => r.k === 'primary' || r.k === 'tertiary')
+    const beach = roads.filter((r) => r.k === 'primary')
     const area = (k: string[]) => AREAS.filter((a) => k.includes(a.k) && a.p.length > 3)
     const sandG = AREAS.filter((a) => a.k === "beach").map((a) => new THREE.ShapeGeometry(poly(a.p)))
     const rot = (g: THREE.BufferGeometry, y: number) => (g.rotateX(-Math.PI / 2), g.translate(0, y, 0), g)
@@ -388,6 +591,38 @@ function OsmGround() {
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.78, 0.86), far * 0.35);`,
         )
     }
+    // The promenade sits on the seaward edge of the footpath, in metres from the road centre, and rides
+    // the same offset line the footpath ribbon uses so it cannot drift off the paving it belongs to.
+    const EDGE = MEDIAN / 2 + LANE + FOOTPATH + 0.25
+    const PROM_H = 0.9 // derived from the lean height of the people in the 2019 photos, not a measured dimension
+    const prom = beach.reduce((a, b) => (a.p[0][0] < b.p[0][0] ? a : b)).p
+    const promRun = (s0: number, s1: number, d: number) => offsetLine(arcSlice(prom, s0, s1), d)
+    // The median planting is not one green ribbon: it runs in clumps of uneven length with bare soil
+    // between them, and soil breaks through the clumps themselves, so it reads as planting rather than
+    // as a strip of astroturf. Seeds are fixed, so the layout is the same on every build.
+    const medianRuns = (() => {
+      const green: THREE.BufferGeometry[] = []
+      const patch: THREE.BufferGeometry[] = []
+      beach.forEach((r, ri) => {
+        const rnd = rng(ri * 7919 + Math.round(Math.abs(r.p[0][0])))
+        let run = 0
+        for (let i = 1; i < r.p.length; i++) run += Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1])
+        let s = 3 + rnd() * 5
+        while (s + 3 < run) {
+          const len = 4 + rnd() * 6
+          const end = Math.min(run, s + len)
+          green.push(ribbon(arcSlice(r.p, s, end), MEDIAN - 0.1, 0.24))
+          const n = len > 6 ? 2 : 1
+          for (let k = 0; k < n; k++) {
+            const ps = s + (len * (k + 0.35 + rnd() * 0.3)) / n
+            const pl = 0.7 + rnd() * 0.5
+            if (ps + pl < end) patch.push(ribbon(arcSlice(r.p, ps, ps + pl), 0.7 + rnd() * 0.5, 0.26))
+          }
+          s = end + 2.5 + rnd() * 4
+        }
+      })
+      return { green, patch }
+    })()
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
@@ -395,6 +630,15 @@ function OsmGround() {
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
+      footMat: texFlat('concrete_pavement_02', '#D3CCBE', 6, 4),
+      // plain paving at the kerb: no alternating pattern, which at this scale reads as a racing kerb
+      edgeMat: texFlat('concrete_pavement_02', '#C8BFAB', 7, 2),
+      kerbMat: texFlat('concrete_pavement_02', '#B9B2A0', 8, 2),
+      medianCurbMat: texFlat('concrete_pavement_02', '#CFC7B6', 5, 3),
+      // muted and dusted toward the soil: a saturated green here reads as a toy lawn
+      medianMat: flat('#6B6A54', 6, 0.95),
+      medianSoilMat: flat('#8A7C63', 5),
+      medianPatchMat: flat('#857458', 8, 0.95),
       sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
       seaMat: sea,
       foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
@@ -403,11 +647,75 @@ function OsmGround() {
       foamMat: edgeMat('foam', 8),
       wetMat: edgeMat('wet', 6),
       shallowMat: edgeMat('shallow', 7),
-      pave: merged([...wide.map((r) => ribbon(r.p, r.w + 5, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
+      pave: merged([...wide.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w + 5, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
       road: merged(roads.filter((r) => r.k !== 'primary').map((r) => ribbon(r.p, r.w, 0.04))),
-      primary: merged(roads.filter((r) => r.k === 'primary').map((r) => ribbon(r.p, r.w, 0.05))),
+      // Beach Road: two carriageways, a raised planted median, painted kerbs and chequer footpaths
+      lanes: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE / 2), LANE, 0.05), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE / 2)), LANE, 0.05)])),
+      medianCurb: merged(beach.map((r) => ribbon(r.p, MEDIAN + 0.36, 0.15))),
+      // planting broken into runs with bare soil between them, so the verge is not one green ribbon
+      medianSoil: merged(beach.map((r) => ribbon(r.p, MEDIAN - 0.1, 0.225))),
+      median: merged(medianRuns.green),
+      medianPatch: merged(medianRuns.patch),
+      foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.03), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.03)])),
+      kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
+      footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
-      parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.03))),
+      // the promenade edge: a low parapet where the paving meets the sand, so the sea is not pasted on the road.
+      // The beach polygon is a ring: the coast leg runs out to the far end, then the inland leg comes back.
+      // The promenade edge in three runs, placed where the dated 2019 photos put them along this stretch:
+      // panels and a cap by the submarine museum (s 150-300), plain beveled concrete about 100 m on
+      // (s 300-600), then a paver and slab band with a low kerb and an earth strip past that, by YMCA
+      // (s 600 on). The white and green panels are real; the green is kept muted so it does not read as a toy.
+      promPanelW: merged(panels(promRun(150, 300, -(EDGE + 0.16)), PROM_H, 0.3, 2.2).white),
+      promPanelG: merged(panels(promRun(150, 300, -(EDGE + 0.16)), PROM_H, 0.3, 2.2).green),
+      promCap: merged(wall(promRun(150, 300, -(EDGE + 0.16)), 0.12, 0.46, PROM_H)),
+      promConc: merged(wall(promRun(300, 600, -(EDGE + 0.22)), PROM_H, 0.45)),
+      promConcTop: merged(wall(promRun(300, 600, -(EDGE + 0.26)), 0.08, 0.52, PROM_H)),
+      promRock: merged(rubble(promRun(300, 600, -(EDGE + 0.7)), 2.6)),
+      // the two bands tile from EDGE+0.10 out to EDGE+3.30 rather than overlapping: the slab used to be
+      // declared 3.2 m wide with half of it lying under the pavers, so its drawn width was a fiction.
+      // The 2019 photo of this stretch shows the pale slab wider than the paver band, about 1.4 to 1.
+      promPave: merged([ribbon(promRun(600, 2200, -(EDGE + 0.775)), 1.35, 0.12)]),
+      promSlab: merged([ribbon(promRun(600, 2200, -(EDGE + 2.375)), 1.85, 0.13)]),
+      promKerb: merged(wall(promRun(600, 2200, -(EDGE + 3.42)), 0.2, 0.3)),
+      promEarth: merged([ribbon(promRun(600, 2200, -(EDGE + 4.85)), 2.5, 0.1)]),
+      promPanelWMat: texFlat('concrete_pavement_02', '#E4DECD', 5, 3),
+      promPanelGMat: texFlat('concrete_pavement_02', '#74815C', 5, 3),
+      promCapMat: texFlat('concrete_pavement_02', '#EDE7D8', 6, 3),
+      promConcMat: texFlat('concrete_pavement_02', '#BFB8A8', 5, 3),
+      promConcTopMat: texFlat('concrete_pavement_02', '#CAC3B2', 6, 3),
+      promRockMat: flat('#4B4741', 4),
+      promPaveMat: texFlat('concrete_pavement_02', '#9A6A4E', 15, 2),
+      promSlabMat: texFlat('concrete_pavement_02', '#C6BFB0', 14, 3),
+      promKerbMat: texFlat('concrete_pavement_02', '#B3AC9C', 5, 2),
+      promEarthMat: flat('#5C4C38', 13),
+      parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.02))),
+      parkingMat: texWorldMat(worldTex('asphalt_02'), '#C2B9A4', 3, 7),
+      // a kerbed edge and painted bays, so a car park reads as a car park and not a slab dropped on the sand
+      parkingKerb: merged(area(['parking']).map((a) => {
+        const ring = new THREE.Shape(expand(a.p, 1.0).map(([x, z]) => new THREE.Vector2(x, -z)))
+        // hole wound the other way round, or the triangulator fills it in instead of cutting it out
+        ring.holes.push(new THREE.Path(a.p.slice().reverse().map(([x, z]) => new THREE.Vector2(x, -z))))
+        return rot(new THREE.ShapeGeometry(ring), 0.09)
+      })),
+      parkingKerbMat: texFlat('concrete_pavement_02', '#B4AC98', 4, 3),
+      parkingBays: merged(area(['parking']).flatMap((a) => {
+        const xs = a.p.map((q) => q[0])
+        const zs = a.p.map((q) => q[1])
+        const x0 = Math.min(...xs) + 1.6
+        const x1 = Math.max(...xs) - 1.6
+        const z0 = Math.min(...zs) + 1.6
+        const z1 = Math.max(...zs) - 1.6
+        const out: THREE.BufferGeometry[] = []
+        for (let x = x0; x <= x1 + 0.01; x += 2.8) {
+          const g = new THREE.PlaneGeometry(0.2, z1 - z0)
+          g.rotateX(-Math.PI / 2)
+          g.translate(x, 0.15, (z0 + z1) / 2)
+          out.push(g)
+        }
+        return out
+      })),
+      parkingBayMat: deepOffset(flat('#DDD6C2', 9)),
       pool: merged(area(['swimming_pool']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.035))),
     }
   }, [])
@@ -417,12 +725,33 @@ function OsmGround() {
       {m.sand.map((g, i) => (
         <mesh key={i} geometry={g} material={m.sandMat} receiveShadow />
       ))}
-      <mesh geometry={m.green} material={flat('#7FA866', 2)} receiveShadow />
-      <mesh geometry={m.parking} material={flat('#8D8F92', 2)} receiveShadow />
+      <mesh geometry={m.green} material={flat('#77805D', 2)} receiveShadow />
+      <mesh geometry={m.promEarth} material={m.promEarthMat} receiveShadow />
+      <mesh geometry={m.promRock} material={m.promRockMat} receiveShadow />
+      <mesh geometry={m.promPave} material={m.promPaveMat} receiveShadow />
+      <mesh geometry={m.promSlab} material={m.promSlabMat} receiveShadow />
+      <mesh geometry={m.promKerb} material={m.promKerbMat} receiveShadow />
+      <mesh geometry={m.promConc} material={m.promConcMat} receiveShadow />
+      <mesh geometry={m.promConcTop} material={m.promConcTopMat} receiveShadow />
+      <mesh geometry={m.promPanelW} material={m.promPanelWMat} receiveShadow />
+      <mesh geometry={m.promPanelG} material={m.promPanelGMat} receiveShadow />
+      <mesh geometry={m.promCap} material={m.promCapMat} receiveShadow />
+      <mesh geometry={m.parking} material={m.parkingMat} receiveShadow />
+      <mesh geometry={m.parkingBays} material={m.parkingBayMat} receiveShadow />
+      <mesh geometry={m.parkingKerb} material={m.parkingKerbMat} receiveShadow />
       <mesh geometry={m.pool} material={flat('#4FB0D0', 2, 0.3)} />
       <mesh geometry={m.pave} material={m.paveMat} receiveShadow />
+      <mesh geometry={m.foot} material={m.footMat} receiveShadow />
+      <mesh geometry={m.footEdge} material={m.edgeMat} receiveShadow />
+      <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
+      <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
+      <mesh geometry={m.medianSoil} material={m.medianSoilMat} receiveShadow />
+      <mesh geometry={m.median} material={m.medianMat} receiveShadow />
+      <mesh geometry={m.medianPatch} material={m.medianPatchMat} receiveShadow />
+      <mesh geometry={m.lanes} material={m.primaryMat} receiveShadow />
       <mesh geometry={m.road} material={m.roadMat} receiveShadow />
-      <mesh geometry={m.primary} material={m.primaryMat} receiveShadow />
+      {/* main's sea tint is kept; the single primary ribbon is not, because the two carriageway
+          ribbons above already paint the same ground at the same height with the same material */}
       <SeaTint mat={m.seaMat} />
       <mesh geometry={m.sea} material={m.seaMat} />
       <mesh geometry={m.wet} material={m.wetMat} />

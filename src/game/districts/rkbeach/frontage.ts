@@ -47,6 +47,11 @@ type RawPoi = { n: string | null; k: string | null; s: number; x: number; z: num
 
 const data = raw as unknown as { road: [number, number][]; roadLen: number; real: RawReal[]; pois: RawPoi[] }
 
+/** Beach Road section: two 7.2 m carriageways either side of a 1.6 m raised planted median. */
+export const LANE = 7.2
+export const MEDIAN = 1.6
+export const FOOTPATH = 3.4
+
 export const ROAD_LINE = data.road
 export const ROAD_LEN = data.roadLen
 
@@ -172,6 +177,8 @@ export type FrontagePlot = {
   compound: boolean
   /** OSM way this plot came from, when it is a real footprint */
   osm: boolean
+  /** a plot OSM does not map: deliberately plainer, and never carries a name */
+  plain: boolean
 }
 
 const WALLS = [
@@ -187,18 +194,8 @@ const WALLS = [
   '#EFE7D6',
 ]
 
-/** Floors from the reference: the Beach Road frontage is low-rise, taller at the two busy nodes. */
-function floorsAt(s: number, r: () => number): number {
-  const busy = (s > -10 && s < 70) || (s > 500 && s < 580) || (s > 1120 && s < 1180)
-  if (busy) return r() < 0.35 ? 5 : 4
-  const v = r()
-  if (v < 0.46) return 2
-  if (v < 0.86) return 3
-  return 4
-}
-
 const realBuildings = data.real.filter(
-  (b) => b.am !== 'shelter' && b.w >= 4.5 && b.dep >= 4 && b.d < 50 && b.w < 46 && b.dep < 34,
+  (b) => b.am !== 'shelter' && b.w >= 4.5 && b.dep >= 4 && b.d < 80 && b.w < 46 && b.dep < 34,
 )
 const namedPois = data.pois.filter((p) => p.n && p.k && p.k !== 'artwork' && p.k !== 'attraction')
 
@@ -210,67 +207,81 @@ for (const [i, b] of BUILDINGS.entries()) {
   if (realBuildings.some((r) => Math.hypot(r.x - cx, r.z - cz) < 4)) FRONTAGE_OSM.add(i)
 }
 
+/** Muted, unpainted concrete: the plots OSM does not map are deliberately plainer than the mapped ones. */
+const PLAIN = ['#DCD7CB', '#D3CEC2', '#E2DDD1', '#CFC9BC', '#D8D2C6']
+
+/** Floors for the plots OSM does not map: 5-6, the band the tagged frontage buildings and the photos show. */
+function floorsAt(_s: number, r: () => number): number {
+  return r() < 0.62 ? 5 : 6
+}
+
 function build(): FrontagePlot[] {
   const out: FrontagePlot[] = []
   const used = new Set<RawPoi>()
   let seed = 9001
   let s = 4
-  const real = [...realBuildings].sort((a, b) => a.s - b.s)
+  const reals = [...realBuildings].sort((a, b) => a.s - b.s)
+  const frontRow = reals.filter((b) => b.d < 30)
+  const backRow = reals.filter((b) => b.d >= 30)
   let ri = 0
   const inBounds = (x: number, z: number) => Math.abs(x) < 600 && Math.abs(z) < 430
 
+  const realPlot = (b: RawReal, front: boolean): FrontagePlot | null => {
+    if (!inBounds(b.x, b.z)) return null
+    const p = atS(b.s)
+    const r = rng(seed++)
+    const w = Math.max(5, Math.min(30, b.w))
+    const d = Math.max(7, Math.min(26, b.dep))
+    const floors = b.lv ? Math.max(1, Math.min(9, b.lv)) : front ? 5 : 4
+    const poi = front ? namedPois.find((q) => !used.has(q) && Math.abs(q.s - b.s) < Math.max(7, w / 2) && q.d < 46) : undefined
+    if (poi) used.add(poi)
+    return {
+      s: b.s,
+      x: b.x,
+      z: b.z,
+      rot: p.rot,
+      w,
+      d,
+      floors,
+      wall: b.n ? '#EFE7D6' : WALLS[Math.floor(r() * WALLS.length)],
+      trim: C.WALL_WHITE,
+      accent: r() < 0.5 ? C.TERRACOTTA : C.WALL_BUTTER,
+      stilt: floors >= 4 && r() < 0.4,
+      balconies: r() < 0.45 ? 'all' : r() < 0.75 ? 'alt' : 'none',
+      tanks: 1 + Math.floor(r() * 2),
+      mumty: true,
+      seed: seed * 7 + 13,
+      roof: b.roof === 'gabled' || r() < 0.14 ? 'tile' : 'flat',
+      shop: poi
+        ? { sign: signFor(poi, seed), awning: r() < 0.7, shutter: r() < 0.6 ? 'open' : r() < 0.85 ? 'half' : 'closed', goods: goods(r), real: true }
+        : r() < 0.5
+          ? { sign: generic(r), awning: r() < 0.6, shutter: r() < 0.7 ? 'open' : 'half', goods: goods(r), real: false }
+          : null,
+      compound: false,
+      osm: true,
+      plain: false,
+    }
+  }
+
   while (s < ROAD_LEN - 4) {
     const r = rng(seed++)
-    // a real footprint that starts here
-    if (ri < real.length && real[ri].s <= s + 2.5) {
-      const b = real[ri++]
-      const p = atS(b.s)
-      const w = Math.max(5, Math.min(30, b.w))
-      const d = Math.max(7, Math.min(26, b.dep))
-      const floors = b.lv ? Math.max(1, Math.min(8, b.lv)) : floorsAt(b.s, r)
-      const poi = namedPois.find((q) => !used.has(q) && Math.abs(q.s - b.s) < Math.max(7, w / 2) && q.d < 46)
-      if (poi) used.add(poi)
-      if (inBounds(b.x, b.z)) {
-        out.push({
-          s: b.s,
-          x: b.x,
-          z: b.z,
-          rot: p.rot,
-          w,
-          d,
-          floors,
-          wall: b.n ? '#EFE7D6' : WALLS[Math.floor(r() * WALLS.length)],
-          trim: C.WALL_WHITE,
-          accent: r() < 0.5 ? C.TERRACOTTA : C.WALL_BUTTER,
-          stilt: floors >= 4 && r() < 0.4,
-          balconies: r() < 0.45 ? 'all' : r() < 0.75 ? 'alt' : 'none',
-          tanks: 1 + Math.floor(r() * 2),
-          mumty: true,
-          seed: seed * 7 + 13,
-          roof: b.roof === 'gabled' || r() < 0.14 ? 'tile' : 'flat',
-          shop: poi
-            ? { sign: signFor(poi, seed), awning: r() < 0.7, shutter: r() < 0.6 ? 'open' : r() < 0.85 ? 'half' : 'closed', goods: goods(r), real: true }
-            : r() < 0.5
-              ? { sign: generic(r), awning: r() < 0.6, shutter: r() < 0.7 ? 'open' : 'half', goods: goods(r), real: false }
-              : null,
-          compound: false,
-          osm: true,
-        })
-      }
-      s = Math.max(s, b.s + w + 1.2)
+    // a mapped footprint on the front line, at its own position and size
+    if (ri < frontRow.length && frontRow[ri].s <= s + 2.5) {
+      const b = frontRow[ri++]
+      const p = realPlot(b, true)
+      if (p) out.push(p)
+      s = Math.max(s, b.s + (p ? p.w : 10) + 1.2)
       continue
     }
-    // fill the gap with an authored plot on the same building line
+    // the row between mapped buildings: plainer, and further back from the kerb
     const w = 7 + Math.floor(r() * 8) + (r() < 0.2 ? 6 : 0)
     const d = 10 + Math.floor(r() * 7)
-    const setback = 3 + r() * 3.4
+    const setback = 13 + r() * 4.5 // front face, measured from the road centreline
     const p = atS(s + w / 2)
     const off = setback + d / 2
     const x = p.x + p.nx * off
     const z = p.z + p.nz * off
-    const poi = namedPois.find((q) => !used.has(q) && Math.abs(q.s - (s + w / 2)) < w / 2 + 3 && q.d < 40)
     if (inBounds(x, z)) {
-      if (poi) used.add(poi)
       out.push({
         s: s + w / 2,
         x,
@@ -279,33 +290,37 @@ function build(): FrontagePlot[] {
         w,
         d,
         floors: floorsAt(s, r),
-        wall: WALLS[Math.floor(r() * WALLS.length)],
+        wall: PLAIN[Math.floor(r() * PLAIN.length)],
         trim: C.WALL_WHITE,
-        accent: r() < 0.5 ? C.TERRACOTTA : C.WALL_BUTTER,
+        accent: C.CONCRETE_AGED,
         stilt: false,
-        balconies: r() < 0.5 ? 'all' : r() < 0.8 ? 'alt' : 'none',
+        balconies: 'none',
         tanks: 1 + Math.floor(r() * 2),
-        mumty: r() < 0.85,
+        mumty: r() < 0.6,
         seed: seed * 7 + 13,
-        roof: r() < 0.2 ? 'tile' : 'flat',
-        shop: poi
-          ? { sign: signFor(poi, seed), awning: r() < 0.75, shutter: r() < 0.7 ? 'open' : 'half', goods: goods(r), real: true }
-          : r() < 0.62
-            ? { sign: generic(r), awning: r() < 0.7, shutter: r() < 0.75 ? 'open' : 'half', goods: goods(r), real: false }
-            : null,
+        roof: 'flat',
+        shop: null,
         compound: false,
         osm: false,
+        plain: true,
       })
     }
     s += w + 0.9 + r() * 1.8
   }
 
-  // named POIs OSM puts between the plots still get their board on the nearest frontage
+  // mapped buildings behind the front line: real heights, real footprints, no invented board
+  for (const b of backRow) {
+    const p = realPlot(b, false)
+    if (p) out.push(p)
+  }
+
+  // named POIs OSM puts between the plots still get their board on the nearest mapped frontage
   for (const poi of namedPois) {
     if (used.has(poi)) continue
     let best: FrontagePlot | null = null
     let bd = 1e9
     for (const p of out) {
+      if (p.plain) continue
       const dd = Math.abs(p.s - poi.s)
       if (dd < bd) {
         bd = dd
@@ -317,7 +332,6 @@ function build(): FrontagePlot[] {
       used.add(poi)
     }
   }
-  for (const p of out) if (!p.shop && p.floors <= 2 && rng(p.seed)() < 0.3) p.compound = true
   return out
 }
 
@@ -352,3 +366,30 @@ export const FRONTAGE_COLLIDERS: AABB[] = FRONTAGE.map((p) => {
   }
   return { min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), 30, Math.max(...zs)] }
 })
+
+// The bus bay back panel and the signal mast stand on the seaward footpath, so a player
+// walking the promenade goes round them. The canopy itself stays open to walk under.
+for (const [s, hw, hd, lz, off2] of [
+  [508, 7.0, 0.35, -1.42, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.6)],
+  [531, 0.85, 0.85, 0, -(MEDIAN / 2 + LANE + 1.0)],
+] as const) {
+  const a = atS(s)
+  const cx0 = a.x + a.nx * off2
+  const cz0 = a.z + a.nz * off2
+  const c = Math.cos(a.rot)
+  const sn = Math.sin(a.rot)
+  const cx = cx0 + lz * sn
+  const cz = cz0 + lz * c
+  const xs: number[] = []
+  const zs: number[] = []
+  for (const [lx, lzz] of [
+    [-hw, -hd],
+    [hw, -hd],
+    [hw, hd],
+    [-hw, hd],
+  ]) {
+    xs.push(cx + lx * c + lzz * sn)
+    zs.push(cz - lx * sn + lzz * c)
+  }
+  FRONTAGE_COLLIDERS.push({ min: [Math.min(...xs), 0, Math.min(...zs)], max: [Math.max(...xs), 6.5, Math.max(...zs)] })
+}

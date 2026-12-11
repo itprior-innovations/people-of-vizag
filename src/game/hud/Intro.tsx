@@ -37,6 +37,15 @@ export function Intro() {
     void a.checkCode()
   }, [])
 
+  // QA: ?enter walks straight into the city, so a screenshot rig never has to click.
+  const autoEnter = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('enter')
+  useEffect(() => {
+    if (!autoEnter || !ready) return
+    const t = setTimeout(() => void start(), 400)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoEnter, ready])
+
   const start = async () => {
     if (!ready || entering) return
     setEntryError(false)
@@ -56,6 +65,8 @@ export function Intro() {
     useGame.getState().startCreate()
   }
 
+  // QA: ?hud=off drops the title card, so a screenshot rig sees the city itself.
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hud') === 'off') return null
   if (phase !== 'intro') return null
   return (
     <div className={`intro${ready ? ' intro--ready' : ''}`}>
