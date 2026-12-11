@@ -7625,6 +7625,28 @@ html.touch .pause-row--primary:focus-visible {
     left: var(--band-gap);
     right: var(--band-gap);
     bottom: 8px;
+    /* One row, scrolling sideways if it must. Wrapped, a second row climbed up onto the copyright
+       line, and the strip's first chip sat inside the minimap's corner because the media query's
+       left/right beat the minimap rule above. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-height: none;
+    scrollbar-width: none;
+    gap: 8px 12px;
+  }
+  :root:not(.touch) .hud-keys::-webkit-scrollbar {
+    display: none;
+  }
+  /* where a minimap owns the bottom-left corner, the strip starts past its column, as at every
+     other width: the media query above is more specific than the bare minimap rule. */
+  :root:not(.touch) body:has(.minimap-wrap) .hud-keys {
+    left: 150px;
+  }
+  /* the bottom band owns its rows: a prompt never drops onto the BECOME VISIBLE pill, the places
+     dock or the credit, which is what the 200px override here used to do with a three-line prompt. */
+  .prompt,
+  .prompt--lm {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 216px);
   }
 
   /* 1. the key strip and its hint go first on a touch screen, where the thumbs drive; a narrow

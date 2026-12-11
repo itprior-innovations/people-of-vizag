@@ -124,6 +124,12 @@ export function Places() {
                           // person stands is on the shopfront's landmark side, not past it: 4 m the
                           // other way is inside the shop building, which is why the snap threw the
                           // player 26 m down the street.
+                          // Stand back far enough that a large landmark reads as a building rather
+                          // than a wall: about 1.5x its own radius from the centre, on the same
+                          // bearing as the shopfront that faces it. The snap pulls the point back to
+                          // the street when that bearing runs into the buildings behind.
+                          const back = Math.max(14, (at.r ?? 12) * 1.5)
+                          cands.push([at.x + (fdx / fL) * back, at.z + (fdz / fL) * back])
                           cands.push([fp.x - (fdx / fL) * 5, fp.z - (fdz / fL) * 5])
                           cands.push([fp.x, fp.z])
                         }
