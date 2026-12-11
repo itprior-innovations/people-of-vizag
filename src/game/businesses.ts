@@ -1,0 +1,291 @@
+'use client'
+
+import * as THREE from 'three'
+import { withBasePath } from './districts/city/basePath'
+import { camRef } from './player/input'
+
+/**
+ * The business layer: what a shop on the street actually is.
+ *
+ * One row per business, one file (public/businesses.json). The panel shows only what a row
+ * carries, so a row with no phone has no CALL button and a row with no menu has no MENU
+ * button. Nothing here invents a name, a number, a price or an opening time: a field that
+ * the source did not publish stays null, and the panel says so in words.
+ *
+ * Contract and field-by-field provenance: docs/business-panel-contract.md.
+ * The reader accepts a bare array or {rows:[...]}, and the short key aliases the corridor
+ * dataset uses (n/k/tel/url), so the business-layer pass can land without a rewrite here.
+ */
+
+export type Business = {
+  id: string
+  /** as it is signwritten, verbatim, never re-cased or completed */
+  name: string
+  nameSource: string | null
+  category: string
+  categoryKey: string
+  /** what it sells, only when a source says so (own menu/site) or from its category */
+  sells: string | null
+  sellsSource: string | null
+  address: string | null
+  phone: string | null
+  phoneSource: string | null
+  hours: string | null
+  hoursSource: string | null
+  website: string | null
+  menuUrl: string | null
+  orderUrl: string | null
+  x: number
+  z: number
+  /** metres along the road the corridor dataset measures from, when it carries one */
+  s: number | null
+  source: string | null
+  checked: string | null
+}
+
+type Raw = Record<string, unknown>
+
+const txt = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null)
+const num = (v: unknown): number | null => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN
+  return Number.isFinite(n) ? n : null
+}
+const pick = (r: Raw, keys: string[]): unknown => {
+  for (const k of keys) if (r[k] !== undefined && r[k] !== null && r[k] !== '') return r[k]
+  return undefined
+}
+
+/** What a shop of this kind sells, at the level of its category. Used only when the row has
+    no published menu, and always labelled as the category, not as a menu. */
+const BY_CATEGORY: Record<string, string> = {
+  cafe: 'Coffee, tea and snacks',
+  coffee: 'Coffee, tea and snacks',
+  fast_food: 'Fast food and quick meals',
+  restaurant: 'Meals and à la carte dishes',
+  ice_cream: 'Ice cream, sundaes and desserts',
+  dessert: 'Desserts and shakes',
+  bakery: 'Bakery items and cakes',
+  supermarket: 'Groceries and household goods',
+  hospital: 'Hospital care',
+  clinic: 'Clinic consultations',
+  doctors: 'Clinic consultations',
+  dentist: 'Dental care',
+  pharmacy: 'Medicines',
+  museum: 'Exhibits and entry tickets',
+  place_of_worship: 'A place of worship, open to visitors',
+  craft: 'Handicrafts and local goods',
+  market: 'Local goods and produce',
+  information: 'Tourist information',
+  bank: 'Banking services',
+  atm: 'Cash machine',
+  clothes: 'Clothing and textiles',
+  beauty: 'Salon services',
+  hotel: 'Rooms and food',
+  guest_house: 'Rooms',
+  apartment: 'Holiday rooms',
+  travel_agency: 'Travel bookings',
+  car: 'Vehicle sales and service',
+  electronics: 'Electronics and appliances',
+  jewellery: 'Jewellery',
+  gym: 'Gym and fitness',
+  school: 'Schooling',
+  college: 'Higher education',
+  government: 'Government office',
+  police: 'Police station',
+  post_office: 'Postal services',
+  fuel: 'Fuel',
+  parking: 'Parking',
+  toilets: 'Public toilets',
+}
+
+export function categorySells(categoryKey: string): string | null {
+  return BY_CATEGORY[categoryKey] ?? null
+}
+
+/** The words the panel uses for a category, when the row only carries an OSM kind. */
+export function prettyCategory(key: string): string {
+  const words = key.replace(/[_-]+/g, ' ').trim()
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Business'
+}
+
+function normalize(r: Raw, i: number): Business | null {
+  const name = txt(pick(r, ['name', 'n', 'title']))
+  const x = num(pick(r, ['x', 'lon_x']))
+  const z = num(pick(r, ['z', 'lon_z']))
+  if (!name || x === null || z === null) return null
+  const categoryKeyRaw = txt(pick(r, ['categoryKey', 'k', 'kind', 'category', 'type'])) ?? ''
+  const categoryKey = categoryKeyRaw.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+  const category = txt(pick(r, ['category', 'c'])) ?? prettyCategory(categoryKey)
+  const ownSells = txt(pick(r, ['sells', 'goods', 'products']))
+  const sellsSource = txt(pick(r, ['sellsSource']))
+  return {
+    id: txt(pick(r, ['id'])) ?? `biz-${i + 1}`,
+    name,
+    nameSource: txt(pick(r, ['nameSource'])),
+    category,
+    categoryKey,
+    sells: ownSells ?? categorySells(categoryKey),
+    sellsSource: ownSells ? (sellsSource ?? 'own menu') : categorySells(categoryKey) ? 'category' : null,
+    address: txt(pick(r, ['address', 'addr'])),
+    phone: txt(pick(r, ['phone', 'tel', 'telephone', 'mobile'])),
+    phoneSource: txt(pick(r, ['phoneSource', 'phone_source'])),
+    hours: txt(pick(r, ['hours', 'opening_hours'])),
+    hoursSource: txt(pick(r, ['hoursSource'])),
+    website: txt(pick(r, ['website', 'url', 'site'])),
+    menuUrl: txt(pick(r, ['menuUrl', 'menu', 'menu_url'])),
+    orderUrl: txt(pick(r, ['orderUrl', 'order', 'order_url'])),
+    x,
+    z,
+    s: num(pick(r, ['s'])),
+    source: txt(pick(r, ['source'])),
+    checked: txt(pick(r, ['checked', 'lastChecked'])),
+  }
+}
+
+let rows: Business[] = []
+let loading: Promise<Business[]> | null = null
+
+/** Load once, in the background. The scene never waits for this. */
+export function loadBusinesses(): Promise<Business[]> {
+  if (loading) return loading
+  loading = fetch(withBasePath('/businesses.json'))
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data: unknown) => {
+      const list = Array.isArray(data) ? data : (data as { rows?: unknown })?.rows
+      rows = Array.isArray(list) ? (list as Raw[]).map(normalize).filter((b): b is Business => !!b) : []
+      return rows
+    })
+    .catch(() => {
+      rows = []
+      return rows
+    })
+  return loading
+}
+
+export const businesses = () => rows
+export const businessById = (id: string) => rows.find((b) => b.id === id) ?? null
+
+/** Nearest row to a point on the ground, in metres. */
+export function nearestBusiness(x: number, z: number, maxD: number): Business | null {
+  let best: Business | null = null
+  let bd = maxD
+  for (const b of rows) {
+    const d = Math.hypot(b.x - x, b.z - z)
+    if (d < bd) {
+      bd = d
+      best = b
+    }
+  }
+  return best
+}
+
+/** Shopfronts the scene builds from OSM that have no row in the dataset yet. Loaded on
+    idle: a shop with a board but no listing must still answer, and say what it does not
+    know, instead of the panel inventing a phone number for it. */
+type Plot = { x: number; z: number; name: string; category: string }
+let plots: Plot[] = []
+let plotsLoading = false
+
+export function loadPlots() {
+  if (plotsLoading) return
+  plotsLoading = true
+  import('./districts/rkbeach/frontage')
+    .then((m) => {
+      const list: Plot[] = []
+      for (const p of m.FRONTAGE) {
+        if (!p.shop?.real) continue
+        const title = p.shop.sign.title?.trim()
+        if (!title) continue
+        list.push({ x: p.x, z: p.z, name: title, category: p.shop.sign.sub ?? 'Shop' })
+      }
+      plots = list
+    })
+    .catch(() => {
+      plots = []
+    })
+}
+
+export const plotCount = () => plots.length
+
+export function nearestPlot(x: number, z: number, maxD: number): Plot | null {
+  let best: Plot | null = null
+  let bd = maxD
+  for (const p of plots) {
+    const d = Math.hypot(p.x - x, p.z - z)
+    if (d < bd) {
+      bd = d
+      best = p
+    }
+  }
+  return best
+}
+
+/** A row that stands for a plot: same place, within one building's width. */
+export function businessNearPlot(p: Plot, maxD = 16): Business | null {
+  return nearestBusiness(p.x, p.z, maxD)
+}
+
+export type TapHit = { kind: 'business'; business: Business } | { kind: 'sign'; name: string; category: string }
+
+const v = new THREE.Vector3()
+
+/**
+ * What was tapped, if anything: project each known business (and each named shopfront) to
+ * the screen and take the one under the finger. Cheap and frame-free — it runs on a tap,
+ * never per frame, so the scene pays nothing for it.
+ */
+export function tapAt(cx: number, cy: number): TapHit | null {
+  const cam = camRef.current
+  if (!cam) return null
+  const w = window.innerWidth
+  const h = window.innerHeight
+  const near = Math.min(w, h) * 0.24
+  let best: TapHit | null = null
+  let bestScore = Infinity
+
+  const consider = (x: number, z: number, y: number, worldD: number, hit: () => TapHit) => {
+    v.set(x, y, z).project(cam)
+    if (v.z > 1) return
+    const sx = ((v.x + 1) / 2) * w
+    const sy = ((1 - v.y) / 2) * h
+    const sd = Math.hypot(sx - cx, sy - cy)
+    if (sd > near) return
+    const score = sd + worldD * 0.6
+    if (score < bestScore) {
+      bestScore = score
+      best = hit()
+    }
+  }
+
+  const camPos = cam.position
+  for (const b of rows) {
+    const d = Math.hypot(b.x - camPos.x, b.z - camPos.z)
+    if (d > 90) continue
+    consider(b.x, b.z, 2.6, d, () => ({ kind: 'business', business: b }))
+  }
+  if (!best) {
+    for (const p of plots) {
+      const d = Math.hypot(p.x - camPos.x, p.z - camPos.z)
+      if (d > 90) continue
+      consider(p.x, p.z, 2.6, d, () => ({ kind: 'sign', name: p.name, category: p.category }))
+    }
+  }
+  return best
+}
+
+/** "9912878166" → "+91 99128 78166" for the tel: link and the printed number. */
+export function telHref(phone: string): string {
+  const digits = phone.replace(/[^\d+]/g, '')
+  if (digits.startsWith('+')) return digits
+  if (digits.length === 10) return `+91${digits}`
+  if (digits.length === 11 && digits.startsWith('0')) return `+91${digits.slice(1)}`
+  return digits
+}
+
+export function prettyPhone(phone: string): string {
+  const href = telHref(phone)
+  const local = href.startsWith('+91') ? href.slice(3) : href.replace(/^\+/, '')
+  if (local.length === 10) return `${local.slice(0, 5)} ${local.slice(5)}`
+  if (local.length === 11 && local.startsWith('0')) return `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}`
+  return local
+}

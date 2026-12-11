@@ -25,7 +25,7 @@ export function HUD() {
   const phase = useGame((s) => s.phase)
   const landmark = useGame((s) => s.landmark)
   const locked = useGame((s) => s.pointerLocked)
-  const talking = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen)
+  const talking = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen || !!s.business)
   const district = useGame((s) => s.district)
   const info = districtInfo(district)
   // Vizag's time, the same clock the light runs on

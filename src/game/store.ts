@@ -49,6 +49,8 @@ type GameState = {
   travel: Travel
   /** Heading to the portal to reach someone in another district. */
   portalFor: { id: string; district: DistrictId } | null
+  /** Business panel: a row id, or the words on a shopfront's board when there is no row. */
+  business: { id?: string; sign?: string; category?: string } | null
   setDistrict: (d: DistrictId) => Promise<boolean>
   setPortalOpen: (open: boolean) => void
   setNearPortal: (near: boolean) => void
@@ -56,6 +58,8 @@ type GameState = {
   startTravel: (to: DistrictId, findId?: string) => void
   setTravelStage: (stage: 'cover' | 'card' | 'reveal' | null) => void
   setPortalFor: (v: { id: string; district: DistrictId } | null) => void
+  openBusiness: (b: { id?: string; sign?: string; category?: string }) => void
+  closeBusiness: () => void
   setReady: () => void
   enter: () => void
   /** Open "become visible" (character creation + profile). */
@@ -106,6 +110,7 @@ export const useGame = create<GameState>((set, get) => ({
   nearPortal: false,
   travel: null,
   portalFor: null,
+  business: null,
   setDistrict: async (requested) => {
     const district = resolveDistrict(requested)
     try {
@@ -123,6 +128,11 @@ export const useGame = create<GameState>((set, get) => ({
   startTravel: (to, findId) => set({ travel: { to, stage: 'cover', findId }, portalOpen: false, nearPortal: false, searchOpen: false, openId: null, portalFor: null, trackId: null, trackStage: null }),
   setTravelStage: (stage) => set((s) => ({ travel: stage && s.travel ? { ...s.travel, stage } : null })),
   setPortalFor: (portalFor) => set({ portalFor }),
+  openBusiness: (business) => {
+    releaseMouse()
+    set({ business, openId: null, searchOpen: false, statusOpen: false, connectOpen: false, invitesOpen: false, profileOpen: false, paused: false })
+  },
+  closeBusiness: () => set({ business: null }),
   setReady: () => set({ ready: true }),
   enter: () => set({ phase: 'play', enteredAt: performance.now() }),
   startCreate: () => {

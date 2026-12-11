@@ -1,0 +1,219 @@
+/* In-scene business panel. Sits in the profile panel's shell (.pp) so it slides in the same
+   way and covers the same strip of world; everything below is what a business adds. */
+
+.biz-prompt {
+  border-left-color: var(--saffron);
+  max-width: min(92vw, 420px);
+}
+
+.biz-prompt-name {
+  font-size: 21px;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* above the landmark prompt, so a shop and a landmark never print on top of each other */
+.prompt--biz {
+  bottom: max(170px, calc(env(safe-area-inset-bottom, 0px) + 98px + var(--walk-card-h, 0px) + 66px));
+}
+
+.biz-name {
+  font-size: clamp(30px, 6vw, 44px);
+  line-height: 1.02;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.biz-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.biz-actions-row {
+  display: flex;
+  gap: 10px;
+}
+
+.biz-actions-row .biz-act {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.biz-act {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 0 16px;
+  background: var(--ink-soft);
+  color: var(--cream);
+  text-decoration: none;
+  border-bottom: 3px solid rgba(255, 246, 229, 0.22);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+  transition: transform 0.14s cubic-bezier(0.2, 1.5, 0.4, 1), background 0.14s ease;
+}
+
+.biz-act:hover {
+  transform: translateY(-2px);
+}
+
+.biz-act:active {
+  transform: translateY(2px);
+}
+
+.biz-act--primary {
+  background: var(--saffron);
+  color: var(--ink);
+  border-bottom: 0;
+  box-shadow: 0 6px 0 #b36f00, 0 8px 0 rgba(0, 0, 0, 0.4);
+  min-height: 66px;
+}
+
+.biz-act-ico {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+}
+
+.biz-act-ico svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.biz-act-ico svg .biz-ico-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.biz-act-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+
+.biz-act-label {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+}
+
+.biz-act-sub {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.biz-field {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 246, 229, 0.14);
+}
+
+.biz-field-ico {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  opacity: 0.75;
+}
+
+.biz-field-ico svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.biz-field-ico svg .biz-ico-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.biz-field-body {
+  min-width: 0;
+}
+
+.biz-field h3 {
+  margin: 0 0 3px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  font-weight: 800;
+  opacity: 0.6;
+}
+
+.biz-value {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.32;
+  color: var(--cream);
+  font-family: var(--font-body), sans-serif;
+}
+
+.biz-value--num {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.biz-src {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.3;
+  opacity: 0.55;
+}
+
+.biz-missing {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.34;
+  font-family: var(--font-body), sans-serif;
+  opacity: 0.72;
+}
+
+.biz-missing--inline {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 246, 229, 0.14);
+  font-size: 13px;
+}
+
+/* phone: the panel takes the whole width and the thumb sits at the bottom */
+@media (max-width: 520px) {
+  .pp.biz {
+    width: 100vw;
+    min-width: 0;
+  }
+
+  .pp.biz .pp-inner {
+    clip-path: none;
+    padding: 22px 18px calc(20px + env(safe-area-inset-bottom, 0px)) 18px;
+  }
+
+  .biz-name {
+    font-size: 30px;
+  }
+
+  .prompt--biz {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 208px);
+    left: 12px;
+    right: 12px;
+    translate: 0 0;
+    width: auto;
+  }
+}

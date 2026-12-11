@@ -1,0 +1,385 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useGame } from '../store'
+import { isTouch } from '../device'
+import { isTyping, look } from '../player/input'
+import { player } from '../people/bodies'
+import {
+  businessById,
+  businessNearPlot,
+  businesses,
+  loadBusinesses,
+  loadPlots,
+  nearestBusiness,
+  nearestPlot,
+  prettyPhone,
+  tapAt,
+  telHref,
+  type Business,
+} from '../businesses'
+import './business-panel.css'
+
+/* Real icons, drawn here as paths: a phone handset, a menu card, a globe, a clock, a pin.
+   No emoji anywhere in this panel. */
+const Icon = {
+  phone: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6.6 3.2 9 3a1.4 1.4 0 0 1 1.5 1.1l.6 3a1.4 1.4 0 0 1-.7 1.5l-1.5.9a11 11 0 0 0 5.4 5.4l.9-1.5a1.4 1.4 0 0 1 1.5-.7l3 .6A1.4 1.4 0 0 1 21 14.4l-.2 2.4a2.6 2.6 0 0 1-2.8 2.3C10.6 18.6 5.4 13.4 4.3 6A2.6 2.6 0 0 1 6.6 3.2Z" />
+    </svg>
+  ),
+  menu: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M9 10h6M9 14h6M9 18h4" className="biz-ico-line" />
+    </svg>
+  ),
+  bag: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 8h14l-1.2 12H6.2z" />
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" className="biz-ico-line" />
+    </svg>
+  ),
+  globe: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18" className="biz-ico-line" />
+    </svg>
+  ),
+  clock: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5.4l3.4 2" className="biz-ico-line" />
+    </svg>
+  ),
+  pin: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" />
+      <circle cx="12" cy="10" r="2.6" className="biz-ico-line" />
+    </svg>
+  ),
+}
+
+function Action({
+  icon,
+  label,
+  sub,
+  href,
+  primary,
+}: {
+  icon: keyof typeof Icon
+  label: string
+  sub?: string
+  href: string
+  primary?: boolean
+}) {
+  return (
+    <a className={`biz-act${primary ? ' biz-act--primary' : ''}`} href={href} target={href.startsWith('tel:') ? undefined : '_blank'} rel="noopener noreferrer">
+      <span className="biz-act-ico">{Icon[icon]}</span>
+      <span className="biz-act-text">
+        <span className="biz-act-label">{label}</span>
+        {sub && <span className="biz-act-sub">{sub}</span>}
+      </span>
+    </a>
+  )
+}
+
+function Field({ icon, title, children }: { icon: keyof typeof Icon; title: string; children: React.ReactNode }) {
+  return (
+    <section className="biz-field">
+      <span className="biz-field-ico">{Icon[icon]}</span>
+      <div className="biz-field-body">
+        <h3>{title}</h3>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+/** A listed business: name as signwritten, what it sells, and only the actions its data supports. */
+function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
+  const callable = !!b.phone
+  const menu = b.menuUrl
+  const order = b.orderUrl
+  const site = b.website
+  return (
+    <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)' }}>
+      <div className="pp-inner">
+        <div className="pp-top">
+          <span className="pp-tag">BUSINESS</span>
+          <button className="pp-close" onClick={onClose} aria-label="Close business">
+            <span className="keycap">ESC</span>
+          </button>
+        </div>
+        <h2 className="pp-name biz-name">{b.name}</h2>
+        <div className="pp-role">{b.category}</div>
+
+        <div className="biz-actions">
+          {callable && <Action icon="phone" label="CALL" sub={prettyPhone(b.phone as string)} href={`tel:${telHref(b.phone as string)}`} primary />}
+          {(menu || order || site) && (
+            <div className="biz-actions-row">
+              {order && <Action icon="bag" label="ORDER" href={order} />}
+              {menu && <Action icon="menu" label="MENU" href={menu} />}
+              {site && <Action icon="globe" label="WEBSITE" href={site} />}
+            </div>
+          )}
+        </div>
+
+        {b.sells && (
+          <Field icon="bag" title="WHAT IT SELLS">
+            <p className="biz-value">{b.sells}</p>
+            <span className="biz-src">{b.sellsSource === 'category' ? 'from its category, not from a menu' : `from ${b.sellsSource ?? 'its own listing'}`}</span>
+          </Field>
+        )}
+
+        <Field icon="phone" title="PHONE">
+          {callable ? (
+            <>
+              <p className="biz-value biz-value--num">{prettyPhone(b.phone as string)}</p>
+              <span className="biz-src">{b.phoneSource ? `from ${b.phoneSource}` : 'published by the business'}</span>
+            </>
+          ) : (
+            <p className="biz-missing">No number published for this shop, so there is nothing here to call.</p>
+          )}
+        </Field>
+
+        {b.hours && (
+          <Field icon="clock" title="OPENING HOURS">
+            <p className="biz-value">{b.hours}</p>
+            {b.hoursSource && <span className="biz-src">from {b.hoursSource}</span>}
+          </Field>
+        )}
+
+        {b.address && (
+          <Field icon="pin" title="ADDRESS">
+            <p className="biz-value">{b.address}</p>
+          </Field>
+        )}
+
+        {!menu && !order && (
+          <p className="biz-missing biz-missing--inline">No menu or order page published, so there is no MENU button on this one.</p>
+        )}
+
+        <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+          {b.source ? `${b.source} · ` : ''}
+          {b.checked ? `checked ${b.checked} · ` : ''}
+          fields the source did not publish stay empty · map data © OpenStreetMap contributors
+        </a>
+      </div>
+    </aside>
+  )
+}
+
+/** A shopfront the dataset has no row for: the board's own words, and an honest "not listed". */
+function Signboard({ name, category, onClose }: { name: string; category: string; onClose: () => void }) {
+  return (
+    <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)' }}>
+      <div className="pp-inner">
+        <div className="pp-top">
+          <span className="pp-tag">ON THE SIGNBOARD</span>
+          <button className="pp-close" onClick={onClose} aria-label="Close business">
+            <span className="keycap">ESC</span>
+          </button>
+        </div>
+        <h2 className="pp-name biz-name">{name}</h2>
+        <div className="pp-role">{category}</div>
+        <section className="pp-section">
+          <h3>NO LISTING YET</h3>
+          <p>
+            The name is the one on this shop&apos;s board in OpenStreetMap. No phone, menu or opening hours have been checked for it, so
+            there is nothing to call from here and nothing is guessed to fill the gap.
+          </p>
+        </section>
+        <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+          shopfront and name from OpenStreetMap, ODbL · no other field checked
+        </a>
+      </div>
+    </aside>
+  )
+}
+
+/**
+ * In-scene business panel (task: tap a building, see what it is).
+ *
+ *  · walking past a shop raises a one-line prompt naming it
+ *  · tapping the shopfront (or E, or a click under the crosshair) opens the panel
+ *  · the panel offers CALL only when a number is published, MENU/ORDER only when a menu or
+ *    order page is published, and says so in words when a field is missing
+ *
+ * Cost to the scene: one interval reading a few hundred coordinates, and a fetch that runs
+ * after the scene is ready. No per-frame work, no per-mesh event handlers.
+ */
+export function BusinessPanel() {
+  const phase = useGame((s) => s.phase)
+  const business = useGame((s) => s.business)
+  const paused = useGame((s) => s.paused)
+  const focusId = useGame((s) => s.focusId)
+  const openId = useGame((s) => s.openId)
+  const searchOpen = useGame((s) => s.searchOpen)
+  const statusOpen = useGame((s) => s.statusOpen)
+  const nearPortal = useGame((s) => s.nearPortal)
+  const portalOpen = useGame((s) => s.portalOpen)
+  const travel = useGame((s) => s.travel)
+  const district = useGame((s) => s.district)
+  const [near, setNear] = useState<{ name: string; category: string; id?: string; sign?: string } | null>(null)
+  const [, setLoaded] = useState(0)
+
+  // load after the scene is up, never in front of it
+  useEffect(() => {
+    const start = () => {
+      loadBusinesses().then(() => setLoaded((n) => n + 1))
+      loadPlots()
+    }
+    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
+    const id = idle ? idle(start) : window.setTimeout(start, 1200)
+    return () => {
+      if (!idle) window.clearTimeout(id as number)
+    }
+  }, [])
+
+  // what shop is in front of you, if any
+  useEffect(() => {
+    if (phase !== 'play') return
+    const t = setInterval(() => {
+      const g = useGame.getState()
+      if (g.phase !== 'play' || g.paused || g.openId || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) {
+        setNear(null)
+        return
+      }
+      if (!player.pos) return
+      const x = player.pos.x
+      const z = player.pos.z
+      const b = nearestBusiness(x, z, 30)
+      const p = b ? null : nearestPlot(x, z, 26)
+      if (b) setNear({ name: b.name, category: b.category, id: b.id })
+      else if (p) {
+        const row = businessNearPlot(p)
+        setNear(row ? { name: row.name, category: row.category, id: row.id } : { name: p.name, category: p.category, sign: p.name })
+      } else setNear(null)
+    }, 500)
+    return () => clearInterval(t)
+  }, [phase])
+
+  // tap / click in the world opens the shop under the finger
+  useEffect(() => {
+    if (phase !== 'play') return
+    let downAt = 0
+    let downX = 0
+    let downY = 0
+    const open = (hit: ReturnType<typeof tapAt>) => {
+      if (!hit) return
+      const g = useGame.getState()
+      if (g.openId) return // a person was tapped: their panel wins
+      if (hit.kind === 'business') g.openBusiness({ id: hit.business.id })
+      else g.openBusiness({ sign: hit.name, category: hit.category })
+    }
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return
+      downAt = performance.now()
+      downX = e.clientX
+      downY = e.clientY
+    }
+    const up = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return
+      if (!downAt || performance.now() - downAt > 320) return
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 12) return
+      const g = useGame.getState()
+      if (g.phase !== 'play' || g.paused || g.business || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) return
+      const el = e.target as HTMLElement | null
+      if (el && el.closest('.pp, .hud, .biz-prompt')) return
+      open(tapAt(e.clientX, e.clientY))
+    }
+    const click = (e: MouseEvent) => {
+      if (isTouch) return
+      const g = useGame.getState()
+      if (g.phase !== 'play' || g.paused || g.business || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) return
+      const el = e.target as HTMLElement | null
+      if (!el || el.tagName !== 'CANVAS') return
+      // with the mouse locked the crosshair is the pointer, so a click asks about the centre
+      const cx = document.pointerLockElement ? window.innerWidth / 2 : e.clientX
+      const cy = document.pointerLockElement ? window.innerHeight / 2 : e.clientY
+      open(tapAt(cx, cy))
+    }
+    window.addEventListener('pointerdown', down)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('click', click)
+    return () => {
+      window.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('click', click)
+    }
+  }, [phase])
+
+  // E, the same key the landmark panels use, but never over a landmark's own prompt
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const g = useGame.getState()
+      if (g.phase !== 'play' || isTyping(e) || g.paused || e.repeat) return
+      if (e.code === 'Escape') {
+        if (g.business) g.closeBusiness()
+        return
+      }
+      if (e.code !== 'KeyE' || !near) return
+      if (g.business || g.openId || g.focusId || g.nearPortal || g.searchOpen || g.statusOpen || g.portalOpen || g.travel) return
+      const lm = (window as unknown as { __lm?: { near?: string | null } }).__lm
+      if (lm?.near) return // a landmark is closer: it owns E here
+      g.openBusiness(near.id ? { id: near.id } : { sign: near.sign, category: near.category })
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [near])
+
+  const row = business?.id ? businessById(business.id) : null
+
+  // QA hooks, the same shape the landmark pass exposes: ?biz=1 is not needed, they are read-only
+  useEffect(() => {
+    ;(window as unknown as { __biz?: unknown }).__biz = {
+      near: near?.name ?? null,
+      district,
+      open: (id: string) => {
+        const b = businessById(id)
+        if (b) useGame.getState().openBusiness({ id: b.id })
+      },
+      close: () => useGame.getState().closeBusiness(),
+      rows: () => businesses().map((b) => ({ id: b.id, name: b.name, phone: !!b.phone, menu: !!b.menuUrl })),
+      /** stand 9 m off a row, facing it: for scripted screenshots only */
+      goto: (id: string) => {
+        const b = businessById(id)
+        if (!b || !player.pos) return false
+        const px = b.x + 9
+        const pz = b.z
+        player.pos.set(px, 0, pz)
+        look.yaw = Math.atan2(-(b.x - px), -(b.z - pz))
+        look.pitch = 0.04
+        return true
+      },
+    }
+  }, [near, district])
+
+  if (phase !== 'play') return null
+
+  const busy = !!openId || searchOpen || statusOpen || nearPortal || portalOpen || !!travel || paused
+  const showPrompt = near && !business && !busy
+
+  return (
+    <>
+      {showPrompt && (
+        <button
+          className="prompt prompt--biz slant biz-prompt"
+          onClick={() => useGame.getState().openBusiness(near.id ? { id: near.id } : { sign: near.sign, category: near.category })}
+          aria-label={`Open ${near.name}`}
+        >
+          <span className="unslant prompt-body">
+            <span className="prompt-name biz-prompt-name">{near.name}</span>
+            <span className="prompt-role">{near.category}</span>
+            <span className="prompt-action">
+              <span className="keycap">{isTouch ? 'TAP' : 'E'}</span> {near.id ? 'OPEN SHOP' : 'SEE WHAT IS KNOWN'}
+            </span>
+          </span>
+        </button>
+      )}
+      {business && row && <Listed b={row} onClose={() => useGame.getState().closeBusiness()} />}
+      {business && !row && <Signboard name={business.sign ?? 'Shop'} category={business.category ?? 'Shopfront'} onClose={() => useGame.getState().closeBusiness()} />}
+    </>
+  )
+}

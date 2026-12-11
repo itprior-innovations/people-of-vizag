@@ -75,6 +75,7 @@ import { Net } from './net/Net'
 import { LiveElsewhere } from './hud/LiveElsewhere'
 import { Interaction } from './hud/Interaction'
 import { LandmarkInfo } from './hud/LandmarkInfo'
+import { BusinessPanel } from './hud/BusinessPanel'
 import { Search } from './hud/Search'
 import { Tracker } from './hud/Tracker'
 import { Trail } from './world/Trail'
@@ -173,6 +174,7 @@ export default function Game() {
       <TouchControls />
       <Interaction />
       <LandmarkInfo />
+      <BusinessPanel />
       <Tracker />
       <Search />
       <PortalPicker />

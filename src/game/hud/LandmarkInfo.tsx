@@ -50,7 +50,7 @@ export function LandmarkInfo() {
     const onKey = (e: KeyboardEvent) => {
       const g = useGame.getState()
       if (g.phase !== 'play' || isTyping(e) || g.paused) return
-      if (e.code === 'KeyE' && !e.repeat && near && !g.openId && !g.focusId && !g.nearPortal && !g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.portalOpen && !g.travel) setOpen((o) => !o)
+      if (e.code === 'KeyE' && !e.repeat && near && !g.openId && !g.focusId && !g.nearPortal && !g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.portalOpen && !g.travel && !g.business) setOpen((o) => !o)
       if (e.code === 'Escape') setOpen(false)
     }
     window.addEventListener('keydown', onKey)
