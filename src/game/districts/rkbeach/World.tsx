@@ -150,6 +150,7 @@ function Submarine() {
     () => ({
       hull: mat(HULL, { rough: 0.6, metal: 0.06 }),
       dark: mat('#4A525C', { rough: 0.6, metal: 0.08 }),
+      bridge: mat('#20242A', { rough: 0.8 }),
       plinth: mat(C.CONCRETE_AGED, { rough: 0.9 }),
       hullG: cyl(R, R, len - 2 * R, 24),
       capG: sphere(R, 20, 14),
@@ -163,14 +164,31 @@ function Submarine() {
       <mesh geometry={m.hullG} material={m.hull} rotation={[0, 0, Math.PI / 2]} position={[0, hy, 0]} castShadow receiveShadow />
       <mesh geometry={m.capG} material={m.hull} position={[(len - 2 * R) / 2, hy, 0]} scale={[1.5, 1, 1]} castShadow />
       <mesh geometry={m.capG} material={m.hull} position={[-(len - 2 * R) / 2, hy, 0]} scale={[1.5, 1, 1]} castShadow />
-      {/* the sail (conning tower) with periscope masts */}
-      <Box s={[5.2, 2.1, 1.8]} p={[-1.5, hy + R - 0.3 + 1.0, 0]} material={m.dark} />
-      <Box s={[3.6, 0.9, 1.5]} p={[-1.7, hy + R + 1.75, 0]} material={m.dark} />
-      <Cyl rt={0.07} rb={0.07} h={1.6} p={[-2.4, hy + R + 2.9, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
-      <Cyl rt={0.06} rb={0.06} h={1.1} p={[-1.2, hy + R + 2.6, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
+      {/* deck casing: the flat walking deck along the spine, with its edge lip */}
+      <Box s={[len - 17, 0.26, 1.9]} p={[0.5, hy + R - 0.04, 0]} material={m.hull} />
+      <Box s={[len - 17, 0.12, 2.15]} p={[0.5, hy + R - 0.18, 0]} material={m.dark} />
+      {/* deck rails: one continuous top rail each side of the casing */}
+      {[-1, 1].map((sgn) => (
+        <Box key={`rail${sgn}`} s={[len - 22, 0.07, 0.07]} p={[0.5, hy + R + 0.72, sgn * 0.9]} material={m.dark} shadow={false} />
+      ))}
+      {/* the sail: a fin forward of centre, bridge fairing on top, bridge opening in it */}
+      <Box s={[5.4, 2.4, 1.55]} p={[-2.2, hy + R + 1.0, 0]} material={m.dark} radius={0.3} />
+      <Box s={[3.3, 0.9, 1.3]} p={[-2.6, hy + R + 2.5, 0]} material={m.dark} radius={0.25} />
+      <Box s={[1.5, 0.6, 1.5]} p={[-0.85, hy + R + 1.95, 0]} material={m.bridge} />
+      {/* periscopes and snorkel */}
+      <Cyl rt={0.07} rb={0.07} h={2.0} p={[-3.3, hy + R + 3.1, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
+      <Cyl rt={0.06} rb={0.06} h={1.5} p={[-2.2, hy + R + 2.9, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
+      <Cyl rt={0.09} rb={0.09} h={1.1} p={[-1.4, hy + R + 2.7, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
       {/* stern planes + rudder */}
       <Box s={[2.6, 0.18, 5.6]} p={[-len / 2 + 2.2, hy - 0.4, 0]} material={m.dark} />
       <Box s={[2.2, 3.2, 0.18]} p={[-len / 2 + 1.6, hy + 0.6, 0]} material={m.dark} />
+      {/* three shafts and propellers, as she sits */}
+      {[-0.78, 0, 0.78].map((pz) => (
+        <group key={`prop${pz}`}>
+          <Cyl rt={0.16} rb={0.16} h={1.5} p={[-len / 2 + 1.4, hy - 0.55, pz]} r={[0, 0, Math.PI / 2]} c={'#8C6B3F'} metal={0.5} rough={0.5} grade={false} shadow={false} />
+          <Cyl rt={0.82} rb={0.82} h={0.1} p={[-len / 2 + 0.72, hy - 0.55, pz]} r={[0, 0, Math.PI / 2]} c={'#8C6B3F'} metal={0.5} rough={0.5} grade={false} seg={5} shadow={false} />
+        </group>
+      ))}
       {/* bow planes */}
       <Box s={[2.0, 0.16, 4.6]} p={[len / 2 - 3.4, hy + 0.2, 0]} material={m.dark} />
       {/* plinth blocks it rests on */}
