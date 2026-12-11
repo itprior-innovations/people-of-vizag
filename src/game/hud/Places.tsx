@@ -9,6 +9,7 @@ import { look } from '../player/input'
 import { player } from '../people/bodies'
 import { getDistrict } from '../districts/active'
 import { pendingMove } from '../player/input'
+import { loadPlots, plotFacingFrom } from '../businesses'
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
@@ -18,6 +19,7 @@ export function Places() {
   const lm = (landmarks as Record<string, string[]>)[district] ?? []
   // Under pointer lock a click never reaches the HUD, so the panel needs a key of its own.
   useEffect(() => {
+    loadPlots()
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyP' || e.repeat) return
       const g = useGame.getState()
@@ -48,7 +50,7 @@ export function Places() {
       marks.find((m) => key(m.label).length > 4 && (k.startsWith(key(m.label)) || key(m.label).startsWith(k)))
     )
   }
-  type Row = { n: string; c?: string; biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]; lm?: { x: number; z: number } }
+  type Row = { n: string; c?: string; biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]; lm?: { x: number; z: number; r: number } }
   const rows: Row[] = []
   for (const p of list) {
     const biz = businesses().find((b) => b.name.trim().toLowerCase() === p.n.trim().toLowerCase())
@@ -56,7 +58,7 @@ export function Places() {
   }
   for (const n of lm) {
     const at = findMark(n)
-    rows.push({ n, lm: at ? { x: at.x, z: at.z } : undefined })
+    rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r } : undefined })
   }
   rows.sort((a, b) => Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm))
   return (
@@ -105,16 +107,20 @@ export function Places() {
                     className="places-row"
                     onClick={() => {
                       if (player.pos) {
-                        // Stand off the landmark on the side the player is already on, close enough
-                        // that it fills the frame, and face it. A fixed +12/+12 corner put the
-                        // player inside the compound of a large one (the Kali Temple footprint is
-                        // 57 m across) and left the card naming something behind the camera.
-                        const dx = player.pos.x - at.x
-                        const dz = player.pos.z - at.z
+                        // Stand on the frontage beside the shop that faces the landmark, which is
+                        // walkable by construction and is where a person stands to look at it. A
+                        // fixed radius from the centre landed inside the compound of a large one
+                        // (the Kali Temple footprint is 57 m across) and the walkable-ground snap
+                        // then pushed the player 54 m out, with the card naming something behind him.
+                        const fp = plotFacingFrom(at.x, at.z, at.r)
+                        const dx = fp ? fp.x - at.x : player.pos.x - at.x
+                        const dz = fp ? fp.z - at.z : player.pos.z - at.z
                         const L = Math.hypot(dx, dz) || 1
-                        const stand = 14
-                        const px = at.x + (dx / L) * stand
-                        const pz = at.z + (dz / L) * stand
+                        // beside the facing shopfront when there is one, otherwise 14 m out from the
+                        // centre on the side the player came from
+                        const reach = fp ? L + 3 : 14
+                        const px = at.x + (dx / L) * reach
+                        const pz = at.z + (dz / L) * reach
                         // The frame loop owns the body; ask it to move rather than writing the
                         // vector the physics is about to run collision against.
                         pendingMove.on = true
