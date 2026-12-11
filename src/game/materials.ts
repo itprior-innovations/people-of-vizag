@@ -146,7 +146,7 @@ export function applySurfaceKind(m: THREE.Material, kind: 'painted' | Room | nul
 let lamp: THREE.MeshStandardMaterial | null = null
 /** A street-lamp head: pale enamel by day, the brightest thing on the street at night (it blooms). */
 export function lampMat() {
-  return (lamp ??= new THREE.MeshStandardMaterial({ color: '#E9E4DA', roughness: 0.5, emissive: '#FFD9A0', emissiveIntensity: 0 }))
+  return (lamp ??= new THREE.MeshStandardMaterial({ color: '#E9E4DA', roughness: 0.5, emissive: '#E8F0FF', emissiveIntensity: 0 }))
 }
 
 let leaf: THREE.MeshStandardMaterial | null = null
