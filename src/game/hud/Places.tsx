@@ -29,7 +29,7 @@ export function Places() {
   return (
     <div style={{ position: 'absolute', left: 16, bottom: 96, pointerEvents: 'auto', maxWidth: 300, display: 'flex', flexDirection: 'column-reverse', alignItems: 'flex-start' }}>
       <button className="slant hud-find" onClick={() => setOpen(!open)}>
-        <span className="unslant"><span className="keycap">P</span> PLACES HERE ({list.length})</span>
+        <span className="unslant"><span className="keycap">P</span> PLACES HERE ({list.length + lm.length})</span>
       </button>
       {open && (
         <div className="panel" style={{ marginBottom: 6, maxHeight: 260, overflowY: 'auto' }}>

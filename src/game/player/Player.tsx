@@ -46,6 +46,7 @@ function dampAngle(a: number, b: number, rate: number, dt: number) {
 export function Player() {
   const root = useRef<THREE.Group>(null!)
   const avatarHide = useRef<THREE.Group>(null)
+  const blob = useRef<THREE.Mesh>(null)
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const scene = useThree((s) => s.scene)
   const gl = useThree((s) => s.gl)
@@ -383,6 +384,10 @@ export function Player() {
       camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 60 : 56, 4, dt)
       camera.updateProjectionMatrix()
     }
+    if (blob.current) {
+      blob.current.position.set(s.pos.x, s.pos.y + 0.03, s.pos.z)
+      blob.current.visible = !ride.mounted
+    }
     camera.position.copy(s.camPos)
     camera.lookAt(s.lookAt)
     // QA-only: &cam=x,y,z,tx,ty,tz pins the camera for showcase shots
@@ -423,6 +428,11 @@ export function Player() {
 
   return (
     <group ref={root}>
+      {/* contact shadow: the figure stands on the sand instead of floating over it */}
+      <mesh ref={blob} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} renderOrder={1}>
+        <circleGeometry args={[0.55, 24]} />
+        <meshBasicMaterial map={blobTex()} transparent opacity={0.34} depthWrite={false} />
+      </mesh>
       <Suspense fallback={null}>
         <group ref={avatarHide}>
         <Avatar
@@ -448,4 +458,21 @@ export function Player() {
       )}
     </group>
   )
+}
+
+/** Soft round shadow under the player: one texture, generated once. */
+let blobCache: THREE.Texture | null = null
+function blobTex() {
+  if (blobCache) return blobCache
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')!
+  const grd = g.createRadialGradient(32, 32, 2, 32, 32, 30)
+  grd.addColorStop(0, 'rgba(0,0,0,0.85)')
+  grd.addColorStop(0.6, 'rgba(0,0,0,0.35)')
+  grd.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = grd
+  g.fillRect(0, 0, 64, 64)
+  blobCache = new THREE.CanvasTexture(c)
+  return blobCache
 }
