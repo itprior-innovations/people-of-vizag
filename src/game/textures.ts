@@ -254,13 +254,22 @@ export function useFontsReady() {
   throw fontPromise
 }
 
+const signTexCache = new Map<string, THREE.CanvasTexture>()
+
 export function signTexture(spec: SignSpec, w: number, h: number) {
+  // A board is a texture, and a street of boards is texture memory. At 320 px tall and up to 2048
+  // wide one board was 2.4 MB, and the row carries well over a hundred of them: that is what put a
+  // phone over its texture budget on the way into the city. Capped at 512 wide (about 0.17 MB) and
+  // shared by spec, so two plots with the same board cost one upload.
   let H = 320
   let W = Math.round((H * w) / h)
-  if (W > 2048) {
-    W = 2048
-    H = Math.round((2048 * h) / w)
+  if (W > 512) {
+    W = 512
+    H = Math.round((512 * h) / w)
   }
+  const key = `${spec.title}|${spec.kn ?? ''}|${spec.sub ?? ''}|${spec.bg}|${spec.fg}|${W}x${H}`
+  const hit = signTexCache.get(key)
+  if (hit) return hit
   const [c, ctx] = canvas(W, H)
   const display = fontVar('--font-display')
   const body = fontVar('--font-body')
@@ -315,7 +324,9 @@ export function signTexture(spec: SignSpec, w: number, h: number) {
     ctx.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
     ctx.fillRect(r() * W, r() * H, 2 + r() * 3, 2 + r() * 3)
   }
-  return toTex(c, false)
+  const tex = toTex(c, false)
+  signTexCache.set(key, tex)
+  return tex
 }
 
 // ---------------------------------------------------------------------------
