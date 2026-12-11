@@ -3,7 +3,8 @@
 import type { ReactElement } from 'react'
 import { C } from '@/lib/palette'
 import { BASE, FH } from '../../layout'
-import { glassMat } from '../../materials'
+import * as THREE from 'three'
+import { glassMat, mat } from '../../materials'
 import { Awning, Box, Cyl, Shutter, Sign } from '../../world/kit'
 import { FRONTAGE, atS, ROAD_LEN, LANE, MEDIAN, FOOTPATH, type FrontagePlot } from './frontage'
 import { AREAS } from './osm'
@@ -25,6 +26,22 @@ import { rng } from '../../textures'
 const G = 3.5 // ground floor: shop height
 const SHOP_DEPTH = 2.1 // how far the shop interior runs back from the street face
 
+// Shopfront glazing is the one see-through surface on the row: the room behind it has to read
+// through the glass, so it is drawn without a depth write and the mullions in front of it carry
+// the frame. Everything else on the row stays opaque.
+let shopGlass: THREE.MeshStandardMaterial | undefined
+function shopGlassMat() {
+  return (shopGlass ??= new THREE.MeshStandardMaterial({
+    color: '#DCE8EC',
+    roughness: 0.08,
+    metalness: 0.2,
+    transparent: true,
+    opacity: 0.2,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  }))
+}
+
 /** Ground-floor shopfront: piers, lintel, open interior, shutter, board, awning, step. */
 function ShopFront({ p }: { p: FrontagePlot }) {
   const shop = p.shop
@@ -38,20 +55,36 @@ function ShopFront({ p }: { p: FrontagePlot }) {
       <Box s={[0.6, G, 0.8]} p={[-w / 2 + 0.35, G / 2, zf - 0.4]} c={p.trim} />
       <Box s={[0.6, G, 0.8]} p={[w / 2 - 0.35, G / 2, zf - 0.4]} c={p.trim} />
       <Box s={[w, 0.62, 0.8]} p={[0, G - 0.31, zf - 0.4]} c={p.wall} />
-      <Box s={[w - 1.3, 2.75, 0.14]} p={[0, 1.45, zf - 0.95]} c={C.INTERIOR} rough={0.95} grade={false} shadow={false} />
-      {/* a warmer light inside than the street has: a lit ceiling strip and a back doorway, so the
-          opening reads as a room you could walk into rather than a panel where a shop should be */}
-      <Box s={[w - 1.9, 0.07, 0.42]} p={[0, 2.66, zf - 0.78]} c="#FFE2B4" grade={false} shadow={false} />
-      <Box s={[1.05, 2.1, 0.1]} p={[-w / 2 + 1.5, 1.05, zf - 1.02]} c="#2A2320" grade={false} shadow={false} />
-      <Box s={[0.34, 1.15, 0.26]} p={[w / 2 - 1.9, 0.58, zf - 1.7]} c="#241E1A" grade={false} shadow={false} />
-      <Box s={[w - 1.5, 0.06, 2.4]} p={[0, 0.03, zf - 2.0]} c={C.KOTA} grade={false} shadow={false} />
-      <Box s={[w - 2.2, 0.9, 0.55]} p={[0, 0.45, zf - 1.5]} c={C.WOOD} rough={0.7} />
-      <Box s={[w - 2.1, 0.06, 0.62]} p={[0, 0.93, zf - 1.5]} c={C.WALL_WHITE} rough={0.4} grade={false} />
+      {/* the room: back wall two metres in, so the opening reads as a space rather than a panel,
+          and it carries its own light because no street light reaches inside a recess this deep */}
+      <Box
+        s={[w - 1.35, 2.8, 0.14]}
+        p={[0, 1.4, zf - 2.02]}
+        c="#6E5340"
+        grade={false}
+        shadow={false}
+        material={mat('#6E5340', { emissive: '#4A3527', emissiveIntensity: 0.5, rough: 0.95, grade: false })}
+      />
+      {/* the shop's own light: a warm soffit panel at the head of the opening, the brightest thing inside */}
+      <Box
+        s={[w - 1.8, 0.1, 1.3]}
+        p={[0, 2.6, zf - 1.2]}
+        c="#FFE7BE"
+        grade={false}
+        shadow={false}
+        material={mat('#FFE7BE', { emissive: '#FFC98A', emissiveIntensity: 1.1, grade: false })}
+      />
+      {/* a doorway at the back and a silhouette at the counter: shapes to read inside, not texture */}
+      <Box s={[1.0, 2.05, 0.1]} p={[-w / 2 + 1.6, 1.02, zf - 1.94]} c="#2A2320" grade={false} shadow={false} />
+      <Box s={[0.36, 1.08, 0.3]} p={[w / 2 - 2.1, 0.54, zf - 1.55]} c="#241E1A" grade={false} shadow={false} />
+      <Box s={[w - 1.5, 0.06, 2.2]} p={[0, 0.03, zf - 1.9]} c={C.KOTA} grade={false} shadow={false} />
+      <Box s={[w - 2.4, 0.9, 0.55]} p={[0, 0.45, zf - 1.15]} c={C.WOOD} rough={0.7} />
+      <Box s={[w - 2.3, 0.06, 0.62]} p={[0, 0.93, zf - 1.15]} c={C.WALL_WHITE} rough={0.4} grade={false} />
       {Array.from({ length: nGoods }, (_, i) => (
         <Box
           key={i}
           s={[0.34 + (i % 3) * 0.08, 0.24 + (i % 2) * 0.1, 0.34]}
-          p={[-w / 2 + 1.6 + i * 1.35, 1.06, zf - 1.6]}
+          p={[-w / 2 + 1.6 + i * 1.35, 1.12, zf - 1.88]}
           c={shop.goods[i % shop.goods.length]}
           rough={0.6}
           grade={false}
@@ -59,6 +92,31 @@ function ShopFront({ p }: { p: FrontagePlot }) {
         />
       ))}
       <Box s={[w - 1.35, 0.26, 0.3]} p={[0, G - 0.75, zf - 0.12]} c="#8E98A3" metal={0.3} rough={0.5} grade={false} />
+      {/* glazing: a door at one end, one pane across the rest, mullions and a transom in front of it.
+          A shopfront is glass you look through, not a hole across the whole frontage: the frames give
+          the eye something at the opening to read the depth against. */}
+      {(() => {
+        const ow = w - 1.2
+        const doorW = 1.05
+        const glazedW = ow - doorW
+        const mull = '#3F4548'
+        const doorX = -ow / 2 + doorW / 2
+        const bays = Math.max(2, Math.round(glazedW / 2.3))
+        const parts: ReactElement[] = []
+        parts.push(<Box key="gl" s={[glazedW, 2.35, 0.03]} p={[doorW / 2, 1.31, zf - 0.1]} material={shopGlassMat()} shadow={false} />)
+        parts.push(<Box key="glh" s={[glazedW, 0.1, 0.09]} p={[doorW / 2, 2.5, zf - 0.06]} c={mull} metal={0.2} rough={0.5} grade={false} />)
+        parts.push(<Box key="gls" s={[glazedW, 0.16, 0.14]} p={[doorW / 2, 0.14, zf - 0.06]} c={C.WALL_WHITE} rough={0.5} grade={false} />)
+        parts.push(<Box key="glt" s={[glazedW, 0.07, 0.09]} p={[doorW / 2, 2.12, zf - 0.06]} c={mull} metal={0.2} rough={0.5} grade={false} />)
+        for (let i = 0; i <= bays; i++) {
+          const x = doorW / 2 - glazedW / 2 + (i * glazedW) / bays
+          parts.push(<Box key={`m${i}`} s={[0.09, 2.42, 0.12]} p={[x, 1.35, zf - 0.06]} c={mull} metal={0.2} rough={0.5} grade={false} />)
+        }
+        parts.push(<Box key="door" s={[doorW - 0.08, 2.35, 0.07]} p={[doorX, 1.2, zf - 0.09]} c={C.WOOD} rough={0.65} />)
+        parts.push(<Box key="doorv" s={[doorW - 0.42, 0.85, 0.03]} p={[doorX, 1.62, zf - 0.13]} material={shopGlassMat()} shadow={false} />)
+        parts.push(<Box key="doorj" s={[0.09, 2.42, 0.12]} p={[doorX + doorW / 2, 1.35, zf - 0.06]} c={mull} metal={0.2} rough={0.5} grade={false} />)
+        parts.push(<Box key="doorh" s={[0.05, 0.26, 0.06]} p={[doorX + doorW / 2 - 0.16, 1.02, zf - 0.15]} c="#B9BEC2" metal={0.7} rough={0.3} grade={false} />)
+        return parts
+      })()}
       {shop.shutter === 'half' && <Shutter p={[0, G - 1.15, zf - 0.05]} w={w - 1.35} h={1.0} />}
       {shop.shutter === 'closed' && <Shutter p={[0, 1.5, zf - 0.05]} w={w - 1.35} h={2.9} />}
       <Sign p={[0, G + 0.72, zf + 0.04]} w={bw} h={1.12} spec={shop.sign} frame={shop.real ? C.WALL_WHITE : C.GRILLE} />
