@@ -1,6 +1,7 @@
 import { portalColliders } from '../koramangala'
 import type { AABB } from '../../layout'
 import raw from './osm.json'
+import heights from './heights.json'
 
 // Real RK Beach, Visakhapatnam, from OpenStreetMap (ODbL, © OpenStreetMap contributors).
 // Local metres: +X east, +Z south, origin 17.7135°N 83.3235°E. Building heights come from
@@ -8,7 +9,8 @@ import raw from './osm.json'
 
 export type V2 = [number, number]
 type RawBuilding = { p: V2[]; l: number | null; h: number | null; t: string; n: string }
-export type OsmBuilding = { p: V2[]; h: number; color: string; inferred: boolean; name: string; bb: [number, number, number, number] }
+export type HeightConf = 'measured' | 'derived_levels' | 'inferred' | 'unmatched'
+export type OsmBuilding = { p: V2[]; h: number; color: string; inferred: boolean; name: string; bb: [number, number, number, number]; conf: HeightConf; err: number | null }
 export type OsmRoad = { k: string; w: number; n: string; p: V2[] }
 export type OsmArea = { k: string; n: string; p: V2[] }
 export type OsmPoi = { n: string; k: string; x: number; z: number }
@@ -42,8 +44,9 @@ const inFootprint = (x: number, z: number, poly: V2[]) => {
  * into a shop's back wall and the temple had nowhere to stand. The landmark builds its own building
  * on that ground (rkbeach/World.tsx) and the colliders below are built from this same list.
  */
+const HEIGHT_BY_I = new Map((heights.buildings as { i: number; h: number; conf: HeightConf; err: number | null }[]).map((x) => [x.i, x]))
 const WORSHIP_GROUND = data.areas.filter((a) => a.k === 'place_of_worship' && (a.p?.length ?? 0) > 2).map((a) => a.p as V2[])
-const FOOTPRINTS = data.buildings.filter((b) => {
+const FOOTPRINTS = data.buildings.map((b, i) => ({ b, i })).filter(({ b }) => {
   const xs = b.p.map((q) => q[0])
   const zs = b.p.map((q) => q[1])
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2
@@ -51,10 +54,14 @@ const FOOTPRINTS = data.buildings.filter((b) => {
   return !WORSHIP_GROUND.some((poly) => inFootprint(cx, cz, poly))
 })
 
-export const BUILDINGS: OsmBuilding[] = FOOTPRINTS.map((b, i) => {
+export const BUILDINGS: OsmBuilding[] = FOOTPRINTS.map(({ b, i }) => {
   const r = hash(i)
-  const inferred = !b.h && !b.l
-  let h = b.h ?? (b.l ? b.l * 3.2 : 0)
+  // Heights come from the heights line (heights.json): one entry per osm.json footprint, keyed by
+  // its index, so the filtered list here still finds the right one. Its `.conf` says how each number
+  // was arrived at, and the confidence frame colours by it. Never infer a second set in parallel.
+  const hb = HEIGHT_BY_I.get(i)
+  const inferred = hb ? hb.conf === 'inferred' || hb.conf === 'unmatched' : !b.h && !b.l
+  let h = hb?.h ?? b.h ?? (b.l ? b.l * 3.2 : 0)
   if (!h) {
     if (b.t === 'kiosk') h = 3
     else if (b.t === 'house') h = 6.4
@@ -64,7 +71,7 @@ export const BUILDINGS: OsmBuilding[] = FOOTPRINTS.map((b, i) => {
   }
   const xs = b.p.map((q) => q[0])
   const zs = b.p.map((q) => q[1])
-  return { p: b.p, h, color: WALLS[Math.floor(hash(i + 77) * WALLS.length)], inferred, name: b.n, bb: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }
+  return { p: b.p, h, color: WALLS[Math.floor(hash(i + 77) * WALLS.length)], inferred, name: b.n, bb: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], conf: (hb?.conf ?? (inferred ? 'inferred' : 'measured')) as HeightConf, err: hb?.err ?? null }
 })
 
 export function inPoly(x: number, z: number, p: V2[]) {

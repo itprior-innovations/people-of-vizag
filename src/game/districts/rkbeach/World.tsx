@@ -1130,7 +1130,13 @@ function OsmGround() {
   )
 }
 
+// QA-only: &conf=1 paints every building by how its height was arrived at, from heights.json.
+// Green measured, amber derived from levels, red inferred from the neighbourhood model, purple
+// unmatched. The frame exists so a reader can see what is measured and what is assumed.
+const CONF_COLOUR: Record<string, string> = { measured: '#2E7D32', derived_levels: '#F2A03D', inferred: '#C0392B', unmatched: '#7B4FA0' }
+
 function OsmBuildings() {
+  const confMode = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('conf') === '1'
   const { sides, roofs, mat: wallMat } = useMemo(() => {
     const sideG: THREE.BufferGeometry[] = []
     const roofG: THREE.BufferGeometry[] = []
@@ -1142,8 +1148,8 @@ function OsmBuildings() {
       const shape = poly(pts)
       const g = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false })
       g.rotateX(-Math.PI / 2)
-      const col = new THREE.Color(b.color)
-      const roofCol = new THREE.Color('#9A9890').lerp(col, 0.25)
+      const col = confMode ? new THREE.Color(CONF_COLOUR[b.conf] ?? '#888888') : new THREE.Color(b.color)
+      const roofCol = confMode ? col.clone().multiplyScalar(1.12) : new THREE.Color('#9A9890').lerp(col, 0.25)
       for (const grp of g.groups) {
         const part = new THREE.BufferGeometry()
         for (const name of ['position', 'normal', 'uv'] as const) {
@@ -1179,7 +1185,7 @@ function OsmBuildings() {
       roofs: join(roofG),
       mat: { wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })), roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) },
     }
-  }, [])
+  }, [confMode])
   return (
     <>
       <mesh geometry={sides} material={wallMat.wall} castShadow receiveShadow />

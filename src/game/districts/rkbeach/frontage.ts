@@ -458,7 +458,7 @@ function generic(r: () => number): SignSpec {
   return { title: g.title, kn: g.kn, sub: g.sub, bg: g.bg, fg: g.fg }
 }
 
-export const FRONTAGE: FrontagePlot[] = build().filter((p) => !onWorshipGround(p.x, p.z, p.w, p.dep, p.rot))
+export const FRONTAGE: FrontagePlot[] = build().filter((p) => !onWorshipGround(p.x, p.z, p.w, p.d, p.rot))
 
 /** Footprints of the authored plots, so you cannot walk through the frontage row. */
 export const FRONTAGE_COLLIDERS: AABB[] = FRONTAGE.map((p) => {
