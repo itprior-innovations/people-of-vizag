@@ -155,9 +155,13 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
           </Field>
         )}
 
-        {b.address && (
+        {b.address ? (
           <Field icon="pin" title="ADDRESS">
             <p className="biz-value">{b.address}</p>
+          </Field>
+        ) : (
+          <Field icon="pin" title="ADDRESS">
+            <p className="biz-value biz-value--none">The source did not publish an address for this one.</p>
           </Field>
         )}
 
@@ -265,13 +269,18 @@ export function BusinessPanel() {
       if (!at) return
       const x = at.x
       const z = at.z
-      const b = nearestBusiness(x, z, 30)
-      const p = b ? null : nearestPlot(x, z, 26)
-      if (b) setNear({ name: b.name, category: b.category, id: b.id })
-      else if (p) {
-        const row = businessNearPlot(p)
+      // The building first, then its row. The other way round, the prompt read whichever row sat
+      // nearest the player and named a shop across the road while the card and the tap both
+      // resolved the building in front of them: two answers to "which shop is this".
+      const p = nearestPlot(x, z, 26)
+      const row = p ? businessNearPlot(p) : null
+      if (p) {
         setNear(row ? { name: row.name, category: row.category, id: row.id } : { name: p.name, category: p.category, sign: p.name })
-      } else setNear(null)
+      } else {
+        const b = nearestBusiness(x, z, 30)
+        if (b) setNear({ name: b.name, category: b.category, id: b.id })
+        else setNear(null)
+      }
     }, 500)
     return () => clearInterval(t)
   }, [phase])
