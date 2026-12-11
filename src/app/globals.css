@@ -7608,9 +7608,11 @@ html.touch .pause-row--primary:focus-visible {
    frame, so the world-space ring cannot be seen and this carries the position instead. */
 .ghost-marker {
   position: fixed;
-  left: 50%;
-  bottom: calc(var(--band-gap) + var(--band-row) * 3);
-  transform: translateX(-50%);
+  left: 0;
+  top: 0;
+  /* placed every frame from the player's own feet, projected to the screen (Player.tsx) */
+  transform: translate3d(-200px, -200px, 0) translate(-50%, -50%);
+  will-change: transform;
   z-index: 26;
   pointer-events: none;
 }

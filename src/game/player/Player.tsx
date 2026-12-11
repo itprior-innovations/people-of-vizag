@@ -104,6 +104,7 @@ export function Player() {
   const avatarHide = useRef<THREE.Group>(null)
   const avatarFade = useRef(1)
   const blob = useRef<THREE.Mesh>(null)
+  const ghostRing = useRef<HTMLElement | null | undefined>(undefined)
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const scene = useThree((s) => s.scene)
   const gl = useThree((s) => s.gl)
@@ -198,6 +199,7 @@ export function Player() {
       face: new THREE.Vector3(),
       mid: new THREE.Vector3(),
       p: new THREE.Vector3(),
+      ring: new THREE.Vector3(),
     }),
     [],
   )
@@ -551,6 +553,25 @@ export function Player() {
     // The renderer keeps its own counters; R3F clears them at the start of each render, so
     // they must be read after a frame has been drawn, not here. Hand the renderer over.
     renderStats.gl = gl
+    // A ghost's ring is drawn where he is actually standing, not at a fixed place on the screen:
+    // a fixed ring landed on the quest card at every width and on the bottom band on a phone, which
+    // is HUD furniture, not the world. Project a point on the ground just ahead of his feet and hide
+    // the ring when that point is behind the camera.
+    if (ghostRing.current === undefined) ghostRing.current = document.querySelector<HTMLElement>('.ghost-marker')
+    const ring = ghostRing.current
+    if (ring) {
+      v.dir.set(Math.sin(look.yaw), 0, Math.cos(look.yaw)).normalize()
+      v.ring.set(s.pos.x + v.dir.x * 1.5, s.pos.y + 0.05, s.pos.z + v.dir.z * 1.5).project(camera)
+      if (v.ring.z > 1) {
+        ring.style.opacity = '0'
+      } else {
+        const sx = ((v.ring.x + 1) / 2) * window.innerWidth
+        const sy = ((1 - v.ring.y) / 2) * window.innerHeight
+        ring.style.opacity = '1'
+        ring.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`
+      }
+    }
+
     // QA-only: &cam=x,y,z,tx,ty,tz pins the camera for showcase shots
     if (camPin) {
       camera.position.set(camPin[0], camPin[1], camPin[2])
