@@ -627,6 +627,42 @@ function worldTex(name: string) {
   }
   return t
 }
+const WEATHER_GLSL = `#include <color_fragment>
+  float wBase = smoothstep(0.34, 0.02, vW.y);
+  float wTop = smoothstep(0.42, 0.66, vW.y);
+  float wStreak = 0.93 + 0.07 * sin(vW.x * 2.7 + vW.z * 3.1 + sin(vW.x * 0.7) * 2.0);
+  // mid-wall grime: patches that drift across the face, not a wash, so the eye reads a surface that has
+  // been rained on for twenty years rather than a gradient someone painted on
+  float wMot = 0.86 + 0.14 * (0.5 + 0.5 * sin(vW.x * 1.9 + vW.z * 2.6)) * (0.65 + 0.35 * sin(vW.y * 6.0 + vW.x * 0.8));
+  diffuseColor.rgb *= (1.0 - 0.40 * wBase) * (1.0 - 0.34 * wTop) * wStreak * wMot;`
+
+function weather(m: THREE.MeshStandardMaterial) {
+  const prev = m.onBeforeCompile
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r)
+    sh.vertexShader = sh.vertexShader.includes('varying vec3 vW;')
+      ? sh.vertexShader
+      : sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
+      .replace('#include <color_fragment>', WEATHER_GLSL)
+  }
+  return m
+}
+
+function texVert(name: string, tint: string, layer: number, metres: number) {
+  const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+  const tex = worldTex(name)
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTex = { value: tex }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n vec2 uvV = vec2((vW.x + vW.z) * 0.7071, vW.y) / ${metres.toFixed(2)};\n diffuseColor.rgb *= texture2D(uTex, uvV).rgb * 1.5;`)
+  }
+  return m
+}
+
 function texFlat(name: string, tint: string, layer: number, metres: number) {
   const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
   const tex = worldTex(name)
@@ -824,10 +860,15 @@ function OsmGround() {
       promSlab: merged([ribbon(promRun(600, 2200, -(EDGE + 2.375)), 1.85, 0.13)]),
       promKerb: merged(wall(promRun(600, 2200, -(EDGE + 3.42)), 0.2, 0.3)),
       promEarth: merged([ribbon(promRun(600, 2200, -(EDGE + 4.85)), 2.5, 0.1)]),
-      promPanelWMat: texFlat('concrete_pavement_02', '#EFEAE0', 5, 3),
-      promPanelGMat: texFlat('concrete_pavement_02', '#5F8A46', 5, 3),
-      promCapMat: texFlat('concrete_pavement_02', '#EDE7D8', 6, 3),
-      promConcMat: texFlat('concrete_pavement_02', '#BFB8A8', 5, 3),
+      // measured off the 2019 photo (vizag_02): cream renders (106,92,71) hue 36 sat 33 against the
+      // reference's hue 35 sat 32, green renders (70,107,41) hue 93 sat 62 against (72,107,41) hue 92
+      // sat 62. Flat fills, because a texture repeat on a 0.3 m thick wall showed a stretched slice.
+      promPanelWMat: weather(flat('#FFE3AE', 5) as THREE.MeshStandardMaterial),
+      promPanelGMat: weather(flat('#ACFF64', 5) as THREE.MeshStandardMaterial),
+      // the cap is 0.46 m wide, so a 3 m world repeat showed a 15% slice of the texture stretched along
+      // the run and the stone read as rust. Finer repeat, cooler stone.
+      promCapMat: texFlat('concrete_pavement_02', '#D5D1C6', 6, 0.8),
+      promConcMat: weather(texVert('concrete_pavement_02', '#C6BFB0', 5, 0.9)),
       promConcTopMat: texFlat('concrete_pavement_02', '#CAC3B2', 6, 3),
       promApronMat: slabPaving('#C4BDAD', 12),
       promRockMat: flat('#4B4741', 4),
