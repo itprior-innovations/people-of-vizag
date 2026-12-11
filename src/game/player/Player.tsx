@@ -182,8 +182,15 @@ export function Player() {
     ;(window as unknown as { __geoAudit?: () => unknown }).__geoAudit = () => {
       const sc = renderStats.scene
       if (!sc) return { error: 'no scene yet' }
+      let inspected = 0
+      sc.traverse((o) => {
+        const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined
+        if (g?.getAttribute?.('position')) inspected++
+      })
       const faults = auditGeometry(sc)
-      return { meshes: faults.length, totalBad: faults.reduce((t, f) => t + f.bad, 0), faults: faults.slice(0, 20) }
+      // inspected is the number that makes a zero meaningful: no faults in 900 meshes is an answer,
+      // no faults in 0 meshes is a broken hook.
+      return { inspected, meshes: faults.length, totalBad: faults.reduce((t, f) => t + f.bad, 0), faults: faults.slice(0, 20) }
     }
   }, [])
 
@@ -267,7 +274,11 @@ export function Player() {
         // A pose beats everything else: exact position, exact heading, camera snapped with the body.
         s.pos.set(qaPose.x, active.def.ground(qaPose.x, qaPose.z), qaPose.z)
         s.vel.set(0, 0, 0)
-        look.yaw = qaPose.yaw
+        // pose takes the direction you LOOK. The camera sits behind the head along
+        // (sin yaw, cos yaw) and looks back at it, so the view direction is the negative of that:
+        // a look heading is the player yaw plus half a turn. Without this the pose aims backwards,
+        // which is exactly how a pose frame ends up facing away from the thing it named.
+        look.yaw = qaPose.yaw + Math.PI
         look.pitch = qaPose.pitch
         s.camPos.set(qaPose.x, 1.7, qaPose.z)
       }

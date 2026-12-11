@@ -389,8 +389,8 @@ export function BusinessPanel() {
         const px = b.x + 9
         const pz = b.z + 9
         player.pos.set(px, 0, pz)
-        // dir = (sin yaw, cos yaw): facing the row is atan2(dx, dz), not its negation
-        look.yaw = Math.atan2(b.x - px, b.z - pz)
+        // the camera looks along -(sin yaw, cos yaw): facing the row is the negated offset
+        look.yaw = Math.atan2(-(b.x - px), -(b.z - pz))
         look.pitch = 0.04
         return true
       },

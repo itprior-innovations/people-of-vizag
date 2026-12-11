@@ -25,6 +25,20 @@ export function LandmarkInfo() {
 
   useEffect(() => {
     const t = setInterval(() => {
+      // A places row asked for this landmark by name. Handled here, in the loop that already owns
+      // `near`, so it cannot race the landmark list arriving: the request stays pending until the
+      // list is loaded, and it is the same state the card renders from.
+      const want = useGame.getState().landmarkOpen
+      if (want && all.length) {
+        const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
+        const hit = all.find((l) => key(l.n) === key(want)) ?? all.find((l) => key(l.n).length > 4 && key(l.n).startsWith(key(want)))
+        if (hit) {
+          setNear(hit)
+          setOpen(true)
+          useGame.getState().setLandmarkOpen(null)
+          return
+        }
+      }
       if (!player.pos || !all.length || useGame.getState().phase !== 'play') {
         setNear(null)
         return
@@ -57,20 +71,6 @@ export function LandmarkInfo() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [near])
-
-  // A places row walked you to this landmark, so the landmark owns the card, not whatever shop
-  // happens to be nearest the pavement you arrived on.
-  const lmOpen = useGame((s) => s.landmarkOpen)
-  useEffect(() => {
-    if (!lmOpen || !all.length) return
-    const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
-    const hit = all.find((l) => key(l.n) === key(lmOpen)) ?? all.find((l) => key(l.n).length > 4 && key(l.n).startsWith(key(lmOpen)))
-    if (hit) {
-      setNear(hit)
-      setOpen(true)
-    }
-    useGame.getState().setLandmarkOpen(null)
-  }, [lmOpen, all])
 
   const nearPortal = useGame((s) => s.nearPortal)
   const focusId = useGame((s) => s.focusId)

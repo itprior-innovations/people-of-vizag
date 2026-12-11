@@ -82,10 +82,10 @@ export function Places() {
                         const px = biz.x + 10
                         const pz = biz.z + 10
                         player.pos.set(px, 0, pz)
-                        // dir = (sin yaw, cos yaw) in this camera, so facing a target is
-                        // atan2(dx, dz). Negating it, as this did, aims the view 180 degrees away:
-                        // that is why a teleport landed next to a landmark looking at sky.
-                        look.yaw = Math.atan2(biz.x - px, biz.z - pz)
+                        // The camera looks along -(sin yaw, cos yaw), so facing a target is
+                        // atan2 of the negated offset. Both forms were tried today; this is the
+                        // one that matches the camera code in Player.tsx.
+                        look.yaw = Math.atan2(-(biz.x - px), -(biz.z - pz))
                         look.pitch = 0.04
                       }
                       useGame.getState().openBusiness({ id: biz.id })
@@ -107,7 +107,7 @@ export function Places() {
                         const px = at.x + 12
                         const pz = at.z + 12
                         player.pos.set(px, 0, pz)
-                        look.yaw = Math.atan2(at.x - px, at.z - pz)
+                        look.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
                         look.pitch = 0.04
                       }
                       useGame.getState().setLandmark(row.n)
