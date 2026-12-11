@@ -52,6 +52,28 @@ A field that no source published stays `null`, and the panel says so in words:
 
 So the honest answer to "why is this shop empty?" is a row with fewer fields, never a filled-in guess.
 
+## The two coordinate frames, and the ten metres between them
+
+Rows arrive in the **city frame**: metres from 83.2 E, 17.7 N, projected at
+`KX = 111320 * cos(17.7 deg)` on x and `111320` on z. The RK Beach district is drawn from its own
+origin, 17.7135 N 83.3235 E, inside that frame, so the loader subtracts the district origin once
+(`FRAME_DX` 13097.2 m, `FRAME_DZ` -1502.8 m) and every row is in scene metres from then on. Skip
+that step and every shop sits 13 km off the map: taps miss, the proximity prompt stays quiet, and a
+shop with a published number is told it has none.
+
+Two things to know before touching it:
+
+- **The city district's own `gz` uses `KZ = 110574`, not `111320`.** The corridor was projected at
+  111320 on both axes, so the two disagree by about 10 m of north drift, which on this row is a
+  shopfront. The panel uses 111320 because the shipped data is what it has to match, and
+  `businesses.frame.test.ts` holds it there: Araku coffee must land within 1 m of its own board and
+  at least 80 percent of same-named shops within 3 m. **If those two ever have to agree, find out
+  which one is wrong before picking one.** Nobody has yet.
+- **Most rows are not on the modelled street.** The corridor runs kilometres past the ~1.3 km of
+  frontage built here; 51 of 1092 rows land within the 26 m prompt radius of a named shopfront. A
+  row with no frontage nearby is still openable by id, and the panel says in words that there is no
+  frontage to walk up to.
+
 ## Cost
 
 The panel fetches this file once, after the scene is ready (idle callback), and scans it only on a

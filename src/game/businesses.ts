@@ -16,8 +16,11 @@ import { camRef } from './player/input'
  * says nothing while it does. The test beside this file holds them to the shipped data.
  */
 const KX = 111320 * Math.cos((17.7 * Math.PI) / 180)
-// the corridor data was projected at one scale on both axes, so z uses the same 111320 here;
-// the city district's own gz uses 110574, which would put every shop 10 m north of its frontage
+// The corridor data was projected at one scale on both axes, so z uses the same 111320 here. The
+// city district's own gz uses 110574, which would put every shop 10 m north of its frontage, and on
+// this row 10 m is a shopfront. This file follows the data because the data is what the panel has to
+// match (see businesses.frame.test.ts). If the two ever have to agree, find out which is wrong first:
+// nobody has checked which projection the corridor generator actually used.
 const KZ = 111320
 const DISTRICT = { lat: 17.7135, lon: 83.3235 }
 const FRAME_DX = (DISTRICT.lon - 83.2) * KX
