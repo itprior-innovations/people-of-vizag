@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { BOUNDS } from '../layout'
 import { RUN, WALK } from '@shared/net/config'
-import { active, snapLand } from '../districts/active'
+import { active } from '../districts/active'
 import { useGame } from '../store'
 import { Avatar, type AvatarState } from '../characters/Avatar'
 import { camRef, installInput, keys, look, pendingMove, stick } from './input'
@@ -232,7 +232,10 @@ export function Player() {
       // A HUD move lands whole: place the body, face it, snap the camera, and let this frame draw
       // without running collision against a position nothing walked to.
       pendingMove.on = false
-      const [mx, mz] = snapLand(pendingMove.x, pendingMove.z, 2)
+      // Already snapped to walkable ground by the caller: snapping again here moved the body a
+      // further 26 m down the street when the first answer was a metre from a wall.
+      const mx = pendingMove.x
+      const mz = pendingMove.z
       s.pos.set(mx, active.def.ground(mx, mz), mz)
       s.vel.set(0, 0, 0)
       if (pendingMove.yaw != null) look.yaw = pendingMove.yaw

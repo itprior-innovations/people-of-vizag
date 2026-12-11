@@ -120,7 +120,11 @@ export function Places() {
                           const fdx = fp.x - at.x
                           const fdz = fp.z - at.z
                           const fL = Math.hypot(fdx, fdz) || 1
-                          cands.push([fp.x + (fdx / fL) * 4, fp.z + (fdz / fL) * 4])
+                          // The road runs between the landmark and its shopfronts, so the place a
+                          // person stands is on the shopfront's landmark side, not past it: 4 m the
+                          // other way is inside the shop building, which is why the snap threw the
+                          // player 26 m down the street.
+                          cands.push([fp.x - (fdx / fL) * 5, fp.z - (fdz / fL) * 5])
                           cands.push([fp.x, fp.z])
                         }
                         const pdx = player.pos.x - at.x
