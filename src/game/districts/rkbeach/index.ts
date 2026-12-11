@@ -10,14 +10,19 @@ const cafes = POIS.filter((p) => p.k === 'cafe' || p.k === 'restaurant').slice(0
 
 registerDistrict({
   id: 'rkbeach',
-  colliders: [...osmColliders, ...FRONTAGE_COLLIDERS],
+  colliders: [
+    ...osmColliders,
+    ...FRONTAGE_COLLIDERS,
+    // the temple plinth, so you walk round the shrine instead of through it
+    { min: [-503.5, 0, 118.5], max: [-488.5, 9, 131.5] },
+  ],
   ground: () => 0,
   blocked: (x, z) => z > coastZ(x) + 6,
   surface: (x, z) => OSM_ZONE.surface(x, z),
   landmarks: [
     { x: PORTAL.x, z: PORTAL.z, r: 8, label: 'PORTAL PLAZA' },
     { x: SUB.x, z: SUB.z, r: 18, label: 'INS KURSURA · SUBMARINE MUSEUM' },
-    { x: -494, z: 122, r: 24, label: 'KALI TEMPLE' },
+    { x: -494, z: 122, r: 24, label: 'KALI TEMPLE', stand: { x: -488.8, z: 137 } },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },

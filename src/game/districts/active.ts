@@ -13,7 +13,18 @@ export type DistrictDef = {
   colliders: AABB[]
   ground: (x: number, z: number) => number
   surface: (x: number, z: number) => Surface
-  landmarks: { x: number; z: number; r: number; label: string }[]
+  landmarks: {
+    x: number
+    z: number
+    r: number
+    label: string
+    /**
+     * Where the places list puts you when you pick this landmark. A landmark that owns its ground
+     * declares its own frontage; without it the arrival is computed from the shopfront facing it,
+     * which is right for a shop and wrong for a temple set back behind one.
+     */
+    stand?: { x: number; z: number }
+  }[]
   /**
    * Places the zone authored itself, which the landmark panel may open even though no write-up
    * exists for them: a bus bay, a shelter. `landmarks` names everything you can be near (that is

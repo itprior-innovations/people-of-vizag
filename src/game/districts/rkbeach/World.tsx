@@ -1226,6 +1226,63 @@ function SeaTint({ mat }: { mat: THREE.MeshStandardMaterial }) {
   return null
 }
 
+/**
+ * Kali Temple, RK Beach. OSM maps the compound as a place_of_worship area but no building inside
+ * it, so until now the landmark was a card with nothing behind it: the frontage row built five
+ * unnamed shop footprints on the temple's own ground and the arrival looked at their back wall.
+ * The compound is left to the temple now (frontage.ts skips it) and the shrine stands here: a
+ * plinth, a sanctum with its door, and a gopuram of five tapering tiers. The tiers are a stylised
+ * reading of a South Indian gopuram, not a survey of this one; the name on the board is the one
+ * OSM carries for the place, and the Telugu is the translation the frontage table already holds.
+ */
+function Temple() {
+  const stone = '#D9C7A6'
+  const band = '#B5523A'
+  const tiers: [number, number, number][] = [
+    [8.6, 2.6, 7.6],
+    [7.4, 2.2, 6.5],
+    [6.2, 1.9, 5.5],
+    [5.0, 1.6, 4.5],
+    [3.8, 1.3, 3.6],
+  ]
+  let y = 7.0
+  return (
+    <group position={[-496, 0, 125]}>
+      {/* plinth and the two steps up to the door */}
+      <Box s={[15, 1.0, 13]} p={[0, 0.5, 0]} c={C.CONCRETE_AGED} />
+      <Box s={[4.4, 0.5, 0.7]} p={[0, 0.25, 6.2]} c={C.CONCRETE_AGED} />
+      <Box s={[4.4, 0.25, 1.5]} p={[0, 0.125, 7.3]} c={C.CONCRETE_AGED} />
+      {/* sanctum */}
+      <Box s={[9, 6, 8]} p={[0, 4.0, 0]} c={C.CONCRETE_WARM} />
+      <Box s={[2.4, 3.4, 0.35]} p={[0, 2.7, 4.02]} c="#241E1A" shadow={false} />
+      <Box s={[0.7, 4.6, 0.6]} p={[-2.6, 3.3, 4.02]} c={C.CONCRETE_WARM} />
+      <Box s={[0.7, 4.6, 0.6]} p={[2.6, 3.3, 4.02]} c={C.CONCRETE_WARM} />
+      {/* the board over the door */}
+      <Sign
+        p={[0, 5.55, 4.35]}
+        w={5.6}
+        h={1.1}
+        spec={{ title: 'KALI TEMPLE', kn: 'కాళీ దేవాలయం', sub: 'SRI KALIMATHA · RK BEACH', bg: '#7A2B2B', fg: '#FFF6E5' }}
+        frame={C.STEEL}
+      />
+      {/* gopuram: each tier narrower and shorter than the one under it, with a terracotta band */}
+      {tiers.map(([w, h, d], i) => {
+        const at = y
+        y += h
+        return (
+          <group key={i}>
+            <Box s={[w, h, d]} p={[0, at + h / 2, 0]} c={stone} />
+            <Box s={[w + 0.16, 0.18, d + 0.16]} p={[0, at + 0.09, 0]} c={band} shadow={false} />
+          </group>
+        )
+      })}
+      <Box s={[3.0, 0.5, 2.8]} p={[0, y + 0.25, 0]} c={stone} />
+      <Cyl rt={0.34} rb={0.5} h={1.1} p={[0, y + 1.05, 0]} c="#C9A227" metal={0.6} />
+      <mesh geometry={sphere(0.3, 12, 10)} position={[0, y + 1.75, 0]} material={mat('#C9A227', { metal: 0.6, rough: 0.35 })} />
+    </group>
+  )
+}
+
 export function RKBeachWorld() {
   return (
     <>
@@ -1234,6 +1291,7 @@ export function RKBeachWorld() {
       <StaticMerge>
         <FrontageRow />
         <Submarine />
+        <Temple />
         {PALMS.map((t) => (
           <PalmTree key={t.seed} p={[t.x, BASE, t.z]} s={t.s} seed={t.seed} />
         ))}

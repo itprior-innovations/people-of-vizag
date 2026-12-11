@@ -50,7 +50,12 @@ export function Places() {
       marks.find((m) => key(m.label).length > 4 && (k.startsWith(key(m.label)) || key(m.label).startsWith(k)))
     )
   }
-  type Row = { n: string; c?: string; biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]; lm?: { x: number; z: number; r: number } }
+  type Row = {
+    n: string
+    c?: string
+    biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]
+    lm?: { x: number; z: number; r: number; stand?: { x: number; z: number } }
+  }
   const rows: Row[] = []
   for (const p of list) {
     const biz = businesses().find((b) => b.name.trim().toLowerCase() === p.n.trim().toLowerCase())
@@ -58,7 +63,7 @@ export function Places() {
   }
   for (const n of lm) {
     const at = findMark(n)
-    rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r } : undefined })
+    rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : undefined })
   }
   rows.sort((a, b) => Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm))
   const onMap = rows.filter((r) => r.biz || r.lm).length
@@ -122,6 +127,11 @@ export function Places() {
                         // __placesLast for a tester to read.
                         const fp = plotFacingFrom(at.x, at.z, at.r)
                         const cands: [number, number][] = []
+                        // A landmark that owns its ground says where to stand to see it. A temple
+                        // set back behind the shop row is not served by the shopfront bearing:
+                        // that put the player 5 m from a shop's back wall with the temple nowhere.
+                        const own = row.lm?.stand
+                        if (own) cands.push([own.x, own.z])
                         if (fp) {
                           const fdx = fp.x - at.x
                           const fdz = fp.z - at.z

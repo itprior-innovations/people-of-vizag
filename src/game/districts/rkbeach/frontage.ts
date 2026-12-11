@@ -2,7 +2,7 @@ import { C } from '@/lib/palette'
 import type { AABB } from '../../layout'
 import { rng } from '../../textures'
 import type { SignSpec } from '../../textures'
-import { BUILDINGS } from './osm'
+import { AREAS, BUILDINGS } from './osm'
 import raw from './frontage.json'
 
 // Beach Road, block by block.
@@ -196,8 +196,28 @@ const WALLS = [
   '#EFE7D6',
 ]
 
+/**
+ * Ground a mapped place of worship owns. The row must not build over a temple compound: five
+ * unnamed OSM footprints sat inside the Kali Temple area, so selecting the temple walked you into
+ * the back of a shop block and the temple itself had never been built. The landmark's own building
+ * stands there now (rkbeach/World.tsx), and the row leaves the compound alone.
+ */
+const WORSHIP = (AREAS as { k?: string; p?: [number, number][] }[])
+  .filter((a) => a.k === 'place_of_worship' && (a.p?.length ?? 0) > 2)
+  .map((a) => a.p as [number, number][])
+const inPoly = (x: number, z: number, p: [number, number][]) => {
+  let c = false
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [xi, zi] = p[i]
+    const [xj, zj] = p[j]
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c
+  }
+  return c
+}
+const onWorshipGround = (x: number, z: number) => WORSHIP.some((p) => inPoly(x, z, p))
+
 const realBuildings = data.real.filter(
-  (b) => b.am !== 'shelter' && b.w >= 4.5 && b.dep >= 4 && b.d < 80 && b.w < 46 && b.dep < 34,
+  (b) => b.am !== 'shelter' && b.w >= 4.5 && b.dep >= 4 && b.d < 80 && b.w < 46 && b.dep < 34 && !onWorshipGround(b.x, b.z),
 )
 /**
  * Kinds that actually trade from a shopfront. Everything else - a temple, a hospital, a school, a
@@ -422,7 +442,7 @@ function generic(r: () => number): SignSpec {
   return { title: g.title, kn: g.kn, sub: g.sub, bg: g.bg, fg: g.fg }
 }
 
-export const FRONTAGE: FrontagePlot[] = build()
+export const FRONTAGE: FrontagePlot[] = build().filter((p) => !onWorshipGround(p.x, p.z))
 
 /** Footprints of the authored plots, so you cannot walk through the frontage row. */
 export const FRONTAGE_COLLIDERS: AABB[] = FRONTAGE.map((p) => {
