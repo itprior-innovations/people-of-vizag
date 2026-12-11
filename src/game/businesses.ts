@@ -414,7 +414,10 @@ export function tapAt(cx: number, cy: number): TapHit | null {
   let hitT = Infinity
   for (const p of plots) {
     const t = rayHitsPlot(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, p)
-    if (t !== null && t < hitT) {
+    // A hit at zero distance means the camera is standing inside that footprint, and then every
+    // ray in every direction "hits" it. You cannot tap a building you are inside, and letting one
+    // swallowed the whole view: four taps hundreds of pixels apart all resolved to one row.
+    if (t !== null && t > 0.5 && t < hitT) {
       hitT = t
       hitPlot = p
     }
