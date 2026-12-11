@@ -61,6 +61,23 @@ const qaLook =
         }
       })()
     : null
+/**
+ * QA pose: ?pose=x,z,yawDeg stands the player at world x,z in the district's own frame and points
+ * the camera along yawDeg, with no mouse at all.
+ *
+ * This exists because a software rasteriser draws at about 1 FPS, and dragging a camera at 1 FPS
+ * produces identical frames, so a tester cannot look around to frame a shot. One parameter, one
+ * deterministic frame, every district.
+ */
+const qaPose = (() => {
+  if (typeof window === 'undefined') return null
+  const raw = new URLSearchParams(window.location.search).get('pose')
+  if (!raw) return null
+  const [x, z, yawDeg, pitchDeg] = raw.split(',').map(Number)
+  if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(yawDeg)) return null
+  return { x, z, yaw: (yawDeg * Math.PI) / 180, pitch: Number.isFinite(pitchDeg) ? (pitchDeg * Math.PI) / 180 : 0 }
+})()
+
 const ARRIVE = 2.3
 const FLY = 2.4 // seconds: camera arcs over the city to them
 const HOLD = 1.6 // seconds: camera holds on them
@@ -231,6 +248,14 @@ export function Player() {
         look.pitch = 0.2
         if (qaLook?.yaw != null) look.yaw = qaLook.yaw
         if (qaLook?.pitch != null) look.pitch = qaLook.pitch
+      }
+      if (qaPose) {
+        // A pose beats everything else: exact position, exact heading, camera snapped with the body.
+        s.pos.set(qaPose.x, active.def.ground(qaPose.x, qaPose.z), qaPose.z)
+        s.vel.set(0, 0, 0)
+        look.yaw = qaPose.yaw
+        look.pitch = qaPose.pitch
+        s.camPos.set(qaPose.x, 1.7, qaPose.z)
       }
       if (!first) {
         look.yaw = p.face + Math.PI
