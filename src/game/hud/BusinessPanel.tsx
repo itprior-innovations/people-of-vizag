@@ -136,7 +136,7 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
           {callable ? (
             <>
               <p className="biz-value biz-value--num">{prettyPhone(b.phone as string)}</p>
-              <span className="biz-src">{b.phoneSource ? `from ${b.phoneSource}` : 'published by the business'}</span>
+              {b.phoneSource && <span className="biz-src">from {b.phoneSource}</span>}
             </>
           ) : (
             <p className="biz-missing">No number published for this shop, so there is nothing here to call.</p>
