@@ -63,6 +63,14 @@ function dampAngle(a: number, b: number, rate: number, dt: number) {
   return a + d * (1 - Math.exp(-rate * dt))
 }
 
+/** Is this point inside a solid collider? Used to keep the camera out of geometry. */
+function insideSolid(x: number, y: number, z: number, pad = 0.35) {
+  for (const b of active.def.colliders) {
+    if (x > b.min[0] - pad && x < b.max[0] + pad && z > b.min[2] - pad && z < b.max[2] + pad && y > b.min[1] - pad && y < b.max[1] + pad) return true
+  }
+  return false
+}
+
 const TRACE: Record<string, unknown>[] = []
 let traceOn = false
 if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('refuse') === '1') {
@@ -492,6 +500,12 @@ export function Player() {
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
       v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
       s.camPos.lerp(v.goal, 1 - Math.exp(-rate * dt))
+      // A lerp can still finish inside a solid (a wall behind the head, the submarine hull
+      // beside it). Walk the camera back toward the head until it is out in the open, so the
+      // near plane never slices through geometry and shows a hard edge across the frame.
+      for (let k = 0; k < 12 && insideSolid(s.camPos.x, s.camPos.y, s.camPos.z); k++) {
+        s.camPos.lerp(v.head, 0.18)
+      }
       if (avatarHide.current) avatarHide.current.visible = !ride.mounted && s.camPos.distanceTo(v.head) > 1.4
       s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
       camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 60 : 56, 4, dt)
