@@ -7,7 +7,7 @@ import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { look } from '../player/input'
 import { player } from '../people/bodies'
-import { getDistrict } from '../districts/active'
+import { getDistrict, snapLand } from '../districts/active'
 import { pendingMove } from '../player/input'
 import { loadPlots, plotFacingFrom } from '../businesses'
 
@@ -107,20 +107,50 @@ export function Places() {
                     className="places-row"
                     onClick={() => {
                       if (player.pos) {
-                        // Stand on the frontage beside the shop that faces the landmark, which is
-                        // walkable by construction and is where a person stands to look at it. A
-                        // fixed radius from the centre landed inside the compound of a large one
-                        // (the Kali Temple footprint is 57 m across) and the walkable-ground snap
-                        // then pushed the player 54 m out, with the card naming something behind him.
+                        // Stand where a person stands to look at the landmark: on the road side of the
+                        // shopfront that faces it. A fixed radius from the centre lands inside the
+                        // compound of a large landmark (the Kali Temple footprint is 57 m across) and
+                        // the walkable-ground snap then throws the player tens of metres out, with the
+                        // card naming something behind him. Candidates are tried in order and the first
+                        // one the snap does not have to move wins; what was chosen is left on
+                        // __placesLast for a tester to read.
                         const fp = plotFacingFrom(at.x, at.z, at.r)
-                        const dx = fp ? fp.x - at.x : player.pos.x - at.x
-                        const dz = fp ? fp.z - at.z : player.pos.z - at.z
-                        const L = Math.hypot(dx, dz) || 1
-                        // beside the facing shopfront when there is one, otherwise 14 m out from the
-                        // centre on the side the player came from
-                        const reach = fp ? L + 3 : 14
-                        const px = at.x + (dx / L) * reach
-                        const pz = at.z + (dz / L) * reach
+                        const cands: [number, number][] = []
+                        if (fp) {
+                          const fdx = fp.x - at.x
+                          const fdz = fp.z - at.z
+                          const fL = Math.hypot(fdx, fdz) || 1
+                          cands.push([fp.x + (fdx / fL) * 4, fp.z + (fdz / fL) * 4])
+                          cands.push([fp.x, fp.z])
+                        }
+                        const pdx = player.pos.x - at.x
+                        const pdz = player.pos.z - at.z
+                        const pL = Math.hypot(pdx, pdz) || 1
+                        cands.push([at.x + (pdx / pL) * 14, at.z + (pdz / pL) * 14])
+                        let stand: [number, number] | null = null
+                        let standFrom: [number, number] | null = null
+                        for (const [cx, cz] of cands) {
+                          const [sx, sz] = snapLand(cx, cz, 2)
+                          if (!stand) {
+                            stand = [sx, sz]
+                            standFrom = [cx, cz]
+                          }
+                          if (Math.hypot(sx - cx, sz - cz) <= 6) {
+                            stand = [sx, sz]
+                            standFrom = [cx, cz]
+                            break
+                          }
+                        }
+                        const [px, pz] = stand ?? cands[cands.length - 1]
+                        if (typeof window !== 'undefined') {
+                          ;(window as unknown as { __placesLast?: unknown }).__placesLast = {
+                            row: row.n,
+                            facing: fp ? { name: fp.name, x: +fp.x.toFixed(1), z: +fp.z.toFixed(1) } : null,
+                            from: standFrom ? [+standFrom[0].toFixed(1), +standFrom[1].toFixed(1)] : null,
+                            snapped: [+px.toFixed(1), +pz.toFixed(1)],
+                            landmark: [+at.x.toFixed(1), +at.z.toFixed(1)],
+                          }
+                        }
                         // The frame loop owns the body; ask it to move rather than writing the
                         // vector the physics is about to run collision against.
                         pendingMove.on = true
