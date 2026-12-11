@@ -303,6 +303,9 @@ function Plot({ p }: { p: FrontagePlot }) {
       {face}
       {bal}
       {gnd}
+      {/* the roof deck: dark by day and near black at night, because from any height a lit roof is
+          the thing that makes a city read as a model. The parapet still catches the light. */}
+      <Box s={[p.w - 0.02, 0.06, p.d - 0.02]} p={[0, H + 0.03, 0]} c="#26262A" rough={0.95} grade={false} shadow={false} />
       {/* parapet + roof clutter */}
       <Box s={[p.w, ph, 0.24]} p={[0, H + ph / 2, p.d / 2 - 0.12]} c={p.wall} grade={false} />
       <Box s={[p.w, ph, 0.24]} p={[0, H + ph / 2, -p.d / 2 + 0.12]} c={p.wall} grade={false} />

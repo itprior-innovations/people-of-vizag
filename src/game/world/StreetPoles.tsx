@@ -38,7 +38,7 @@ function Pole({ x, z, ax, az, transformer }: { x: number; z: number; ax: number;
 
 // Lamp light on the ground: a soft warm disc, added on top of the road (no real lights: dozens of
 // point lights would cost more than the whole city). Fades in with the night.
-const poolGeo = new THREE.CircleGeometry(5.5, 40)
+const poolGeo = new THREE.CircleGeometry(20, 40)
 const poolTex = (() => {
   if (typeof document === 'undefined') return null
   const c = document.createElement('canvas')
@@ -74,7 +74,7 @@ function LampsOn() {
     if (on === was.current) return
     was.current = on
     lampMat().emissiveIntensity = on * 8
-    poolMat.opacity = on * 0.5
+    poolMat.opacity = on * 0.22
     poolMat.visible = on > 0
   })
   return null

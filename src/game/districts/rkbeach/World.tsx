@@ -1149,7 +1149,7 @@ function OsmBuildings() {
       const g = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false })
       g.rotateX(-Math.PI / 2)
       const col = confMode ? new THREE.Color(CONF_COLOUR[b.conf] ?? '#888888') : new THREE.Color(b.color)
-      const roofCol = confMode ? col.clone().multiplyScalar(1.12) : new THREE.Color('#9A9890').lerp(col, 0.25)
+      const roofCol = confMode ? col.clone().multiplyScalar(1.12) : new THREE.Color('#26262A').lerp(col, 0.12)
       for (const grp of g.groups) {
         const part = new THREE.BufferGeometry()
         for (const name of ['position', 'normal', 'uv'] as const) {
