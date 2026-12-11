@@ -7594,7 +7594,9 @@ html.touch .pause-row--primary:focus-visible {
   }
   .hud-fps {
     right: 8px;
-    bottom: 6px;
+    /* the stats line carries draw calls and triangles and is wider than a bare FPS, so it moves
+       up to its own row above the key strip instead of running under the last chips */
+    bottom: calc(var(--band-base) + 72px);
     font-size: 10px;
   }
 
@@ -7668,7 +7670,7 @@ html.touch .pause-row--primary:focus-visible {
     display: none;
   }
   .hud-fps--stats {
-    bottom: 32px;
+    bottom: calc(var(--band-base) + 32px);
     right: 10px;
   }
 }

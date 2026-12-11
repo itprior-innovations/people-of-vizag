@@ -55,13 +55,15 @@ function sandTex() {
     g.arc(x, y, rad, 0, Math.PI * 2)
     g.fill()
   }
-  // wind ripples: strong enough to survive being averaged down at distance
-  for (const [w, a] of [[3.2, 0.2], [1.6, 0.13]] as [number, number][]) {
-    g.strokeStyle = `rgba(176,146,96,${a})`
-    g.lineWidth = w
-    for (let y = 6; y < 256; y += 26) {
+  // wind ripples: one direction and one period (34 px is about 1.9 m at the 14 m repeat), each a
+  // crest with a shadow under it. Two overlapping wobbly sets read as scuffs; a ridge with a
+  // shadow reads as sand, and the period is what gives the near field its scale.
+  for (let y = 0; y < 256; y += 34) {
+    for (const [dy, w, col] of [[0, 5, 'rgba(186,155,104,0.30)'], [-5, 3, 'rgba(255,247,224,0.22)']] as [number, number, string][]) {
+      g.strokeStyle = col
+      g.lineWidth = w
       g.beginPath()
-      for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 26 + y / 9) * 5)
+      for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + dy + Math.sin(x / 60) * 1.6)
       g.stroke()
     }
   }
