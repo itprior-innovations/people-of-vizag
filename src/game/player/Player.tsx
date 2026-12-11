@@ -37,6 +37,9 @@ const camPin =
 // and the colliders the capsule is touching, readable as window.__refuse on the live page.
 const qaTrace = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('refuse') === '1'
 const qaAutoWalkRaw = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('autowalk') : null
+// QA-only: &ringlog=1 records every frame's ghost-ring projection, so a marker that stops updating
+// can be told apart from one that is projected to the wrong place.
+const qaRingLog = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('ringlog') : false
 const qaAutoWalk = qaAutoWalkRaw !== null
 // &autowalk=x,z steers toward a world point instead of walking into whatever is straight ahead.
 // A straight line into a diagonal wall is not a walk: a player steers, and so must the harness.
@@ -560,7 +563,16 @@ export function Player() {
     // the ring when that point is behind the camera.
     // The marker mounts when the HUD does, not on the first frame, so keep looking until it is
     // there: caching the first miss left the ring at its off-screen placeholder for good.
-    if (!ghostRing.current && (frameN.current++ & 15) === 0) ghostRing.current = document.querySelector<HTMLElement>('.ghost-marker')
+    // Retry every frame while it is missing, not every sixteenth: at 0.1 fps on a software renderer
+    // sixteen frames never arrive, and the ring sat at its off-screen placeholder for good. A
+    // remounted HUD also gets picked up, because a detached node is dropped here.
+    if (!ghostRing.current || !ghostRing.current.isConnected) ghostRing.current = document.querySelector<HTMLElement>('.ghost-marker')
+    frameN.current++
+    if (qaRingLog) {
+      const w = window as unknown as { __ring?: unknown[] }
+      const L = (w.__ring = w.__ring || [])
+      if (L.length < 900) L.push({ t: Math.round(performance.now()), el: !!ghostRing.current, f: frameN.current })
+    }
     const ring = ghostRing.current
     if (ring) {
       v.dir.set(Math.sin(look.yaw), 0, Math.cos(look.yaw)).normalize()
@@ -578,6 +590,11 @@ export function Player() {
         const sy = clamp(((1 - v.ring.y) / 2) * H, 24, H * 0.66)
         ring.style.opacity = '1'
         ring.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`
+        if (qaRingLog) {
+          const w = window as unknown as { __ring?: unknown[] }
+          const L = (w.__ring = w.__ring || [])
+          if (L.length < 900) L.push({ t: Math.round(performance.now()), z: +v.ring.z.toFixed(3), x: +sx.toFixed(1), y: +sy.toFixed(1), nan: Number.isNaN(sx) || Number.isNaN(sy) })
+        }
       }
     }
 

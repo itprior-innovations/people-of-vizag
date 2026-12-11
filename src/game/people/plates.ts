@@ -30,7 +30,10 @@ export function declutter(width: number, height: number) {
       const [w, base] = SIZE[lod]
       const h = base + (p.tall ? STATUS_H[lod] : 0)
       const r: [number, number, number, number] = [cx - w / 2, cy - h, cx + w / 2, cy]
-      const hit = placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
+      // An edge counts as occupied: a plate half outside the window showed as a clipped green
+      // badge at 800, so a plate that would be cut is demoted or dropped instead.
+      const edge = r[0] < 4 || r[2] > width - 4 || r[1] < 4 || r[3] > height - 4
+      const hit = edge || placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
       if (!hit) {
         placed.push(r)
         break
