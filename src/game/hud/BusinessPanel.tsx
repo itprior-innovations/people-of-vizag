@@ -230,10 +230,11 @@ export function BusinessPanel() {
       loadBusinesses().then(() => setLoaded((n) => n + 1))
       loadPlots()
     }
-    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
-    const id = idle ? idle(start) : window.setTimeout(start, 1200)
+    // requestIdleCallback must be called on window, not on a copy of the function
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
+    const id = ric ? ric.call(window, start) : window.setTimeout(start, 1200)
     return () => {
-      if (!idle) window.clearTimeout(id as number)
+      if (!ric) window.clearTimeout(id as number)
     }
   }, [])
 
