@@ -149,7 +149,7 @@ function Submarine() {
   const m = useMemo(
     () => ({
       hull: mat(HULL, { rough: 0.34, metal: 0.14 }),
-      seam: mat('#1B1E23', { rough: 0.5, metal: 0.12 }),
+      seam: mat('#0D0F12', { rough: 0.45, metal: 0.2 }),
       dark: mat('#4A525C', { rough: 0.6, metal: 0.08 }),
       bridge: mat('#20242A', { rough: 0.8 }),
       plinth: mat(C.CONCRETE_AGED, { rough: 0.9 }),
@@ -171,7 +171,7 @@ function Submarine() {
         return (
           <Box
             key={`seam${deg}`}
-            s={[len - 2 * R + 3, 0.05, 0.1]}
+            s={[len - 2 * R + 3, 0.09, 0.17]}
             p={[0, hy + R * Math.cos(t), R * Math.sin(t)]}
             r={[t, 0, 0]}
             material={m.seam}
@@ -220,9 +220,10 @@ function Submarine() {
       ))}
       {/* bow planes */}
       <Box s={[2.0, 0.16, 4.6]} p={[len / 2 - 3.4, hy + 0.2, 0]} material={m.dark} />
-      {/* plinth blocks it rests on */}
-      {[-8, -2.5, 3, 8.5].map((px) => (
-        <Box key={px} s={[1.6, 1.1, 4.4]} p={[px, 0.55, 0]} material={m.plinth} />
+      {/* keel blocks: a run the length of the hull, tall enough to grip its curve rather than
+          touch it at a tangent line (which is what made the boat read as hovering) */}
+      {[-40, -34.4, -25.8, -17.2, -8.6, 0, 8.6, 17.2, 25.8, 34.4, 40].map((px) => (
+        <Box key={px} s={[6.0, 1.5, 5.6]} p={[px, 0.75, 0]} material={m.plinth} />
       ))}
       {/* museum sign on two posts, facing the promenade (−Z) */}
       <group position={[-8, 0, -6]} rotation={[0, Math.PI, 0]}>
