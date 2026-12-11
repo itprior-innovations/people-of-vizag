@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { bengaluruHour, litShareAt, lookAt, nightnessAt, parseTime, type Look } from './daylight'
+import { bengaluruHour, lookAt, parseTime, type Look } from './daylight'
 
 // The city's clock (design.md §7.3): Bengaluru's real time, so it's night in the game when it's night
 // in the city. "?time=19:30" freezes the clock at that hour (for trying the looks and screenshots).
@@ -27,15 +27,7 @@ const hourNow = () => fixed ?? (SCENE_LOOK === 'day' ? DAY_HOUR : bengaluruHour(
  * once a second (the light moves with the hour; nothing needs it faster). `v` bumps when it changes,
  * so readers only touch their materials then.
  */
-// the hour keys give the colours; the sun's own elevation gives how dark it is, so the lamps and
-// the lit windows switch on at the real dusk and not at a clock time that was picked in December
-const lookNow = (h: number): Look => ({ ...lookAt(h), night: nightnessAt(h) })
-export const daylight: { hour: number; look: Look; litShare: number; v: number } = {
-  hour: hourNow(),
-  look: lookNow(hourNow()),
-  litShare: litShareAt(hourNow()),
-  v: 0,
-}
+export const daylight: { hour: number; look: Look; v: number } = { hour: hourNow(), look: lookAt(hourNow()), v: 0 }
 let last = 0
 
 export function tickDaylight(now = performance.now()) {
@@ -44,8 +36,7 @@ export function tickDaylight(now = performance.now()) {
   const hour = hourNow()
   if (Math.abs(hour - daylight.hour) > 1e-4 || daylight.v === 0) {
     daylight.hour = hour
-    daylight.look = lookNow(hour)
-    daylight.litShare = litShareAt(hour)
+    daylight.look = lookAt(hour)
     daylight.v++
   }
   return daylight
