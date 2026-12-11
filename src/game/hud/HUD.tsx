@@ -61,26 +61,28 @@ export function HUD() {
         <div className="hud-find-row">
           <InvitesHud />
           <ConnectHud />
+          {/* Clock and weather share one pill, and it sits in the same row as the find button:
+              stacked under it the column reached down to the height where street signs hang, and
+              at 1280 it covered the top third of the JAGADAMBA JUNCTION sign. One row keeps the
+              whole top-right block in the band above them. */}
+          <div className="slant hud-weather" title={wx ? `Vizag: ${weatherLabel(wx).toLowerCase()}, Open-Meteo` : 'Time in Vizag'}>
+            <span className="unslant">
+              <span className="hud-clock">
+                {phaseAt(hour) === 'night' ? '☾' : '☀'} {clockText(hour)}
+              </span>
+              {wx && (
+                <span className="hud-weather--temp">
+                  {' '}
+                  {Math.round(wx.temp)}°C {weatherLabel(wx)}
+                </span>
+              )}
+            </span>
+          </div>
           <button className="slant hud-find" onClick={() => useGame.getState().setSearch(true)}>
             <span className="unslant">
               <span className="find-glass" /> FIND SOMEONE <span className="keycap">F</span>
             </span>
           </button>
-        </div>
-        {/* Clock and weather share one pill: stacked they covered twice as much of the world
-            behind them, and at 1280 they cut the JAGAMBA JUNCTION sign in half between them. */}
-        <div className="slant hud-weather" title={wx ? `Vizag: ${weatherLabel(wx).toLowerCase()}, Open-Meteo` : 'Time in Vizag'}>
-          <span className="unslant">
-            <span className="hud-clock">
-              {phaseAt(hour) === 'night' ? '☾' : '☀'} {clockText(hour)}
-            </span>
-            {wx && (
-              <span className="hud-weather--temp">
-                {' '}
-                {Math.round(wx.temp)}°C {weatherLabel(wx)}
-              </span>
-            )}
-          </span>
         </div>
         <Fps />
       </div>
