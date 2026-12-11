@@ -466,14 +466,28 @@ function polyLen(pts: V2[]) {
  * height it is the alternation that reads rather than either colour: a dashed line of warm paint
  * down both sides of the road. Two lists, so each colour is one merged mesh and one draw call.
  */
-function kerbBlocks(pts: V2[], w: number, y: number, on: number, off: number) {
+function kerbBlocks(pts: V2[], w: number, y: number, seed = 1) {
   const a: THREE.BufferGeometry[] = []
   const b: THREE.BufferGeometry[] = []
   const len = polyLen(pts)
-  for (let s = 0, k = 0; s + on <= len; s += on + off, k++) {
+  const r = rng(seed)
+  // A painted kerb is paint, not a texture: the blocks are roughly 0.6 m but never exactly, the gaps
+  // drift, and a run stops where a shopfront pier or a gate breaks it. An identical block at an
+  // identical pitch for 300 m is the one thing on this street that reads as wallpaper.
+  let s = 0
+  let k = 0
+  while (s < len - 0.6) {
+    const on = 0.5 + r() * 0.45
+    const off = 0.3 + r() * 0.55
+    if (r() < 0.07) {
+      // a break in the run: a pier, a gate, a driveway mouth
+      s += 1.6 + r() * 2.4
+      continue
+    }
     const seg = arcSlice(pts, s, s + on)
-    if (seg.length < 2) continue
-    ;(k % 2 ? b : a).push(ribbon(seg, w, y))
+    if (seg.length >= 2) (k % 2 ? b : a).push(ribbon(seg, w, y))
+    s += on + off
+    k++
   }
   return { a, b }
 }
@@ -1100,9 +1114,9 @@ function OsmGround() {
       return { green, patch }
     })()
     // the painted kerbs: 0.6 m of black, 0.6 m of yellow, both sides, in two merged meshes
-    const kb = beach.flatMap((r) => [
-      kerbBlocks(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.44, 0.138, 0.6, 0.6),
-      kerbBlocks(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.44, 0.138, 0.6, 0.6),
+    const kb = beach.flatMap((r, i) => [
+      kerbBlocks(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.44, 0.138, 101 + i * 17),
+      kerbBlocks(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.44, 0.138, 211 + i * 23),
     ])
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
