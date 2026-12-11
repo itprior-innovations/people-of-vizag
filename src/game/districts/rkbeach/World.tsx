@@ -233,14 +233,18 @@ function Submarine() {
           )
         }),
       )}
-      {/* the sail: a fin forward of centre, bridge fairing on top, bridge opening in it */}
-      <Box s={[5.4, 2.4, 1.55]} p={[-2.2, hy + R + 1.0, 0]} material={m.dark} radius={0.3} />
-      <Box s={[3.3, 0.9, 1.3]} p={[-2.6, hy + R + 2.5, 0]} material={m.dark} radius={0.25} />
-      <Box s={[1.5, 0.6, 1.5]} p={[-0.85, hy + R + 1.95, 0]} material={m.bridge} />
-      {/* periscopes and snorkel */}
-      <Cyl rt={0.07} rb={0.07} h={2.0} p={[-3.3, hy + R + 3.1, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
-      <Cyl rt={0.06} rb={0.06} h={1.5} p={[-2.2, hy + R + 2.9, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
-      <Cyl rt={0.09} rb={0.09} h={1.1} p={[-1.4, hy + R + 2.7, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
+      {/* the sail: a fin forward of centre, bridge fairing on top, bridge opening in it.
+          4.5 m above the deck casing, measured off a broadside photograph of the boat as she sits
+          (sail top to deck line 207 px, hull crown to keel 365 px at the same station, so the sail is
+          0.57 of the 8.0 m hull diameter). The old 2.4 m box put the top 2.2 m above the crown, which
+          read as a hump on a long dark line rather than a sail, and gave the hull no vertical at all. */}
+      <Box s={[5.4, 4.7, 1.55]} p={[-2.2, hy + R + 2.15, 0]} material={m.dark} radius={0.3} />
+      <Box s={[3.3, 0.9, 1.3]} p={[-2.6, hy + R + 4.05, 0]} material={m.dark} radius={0.25} />
+      <Box s={[1.5, 0.6, 1.5]} p={[-0.85, hy + R + 3.6, 0]} material={m.bridge} />
+      {/* periscopes and snorkel, standing clear of the sail top instead of inside it */}
+      <Cyl rt={0.07} rb={0.07} h={2.0} p={[-3.3, hy + R + 5.5, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
+      <Cyl rt={0.06} rb={0.06} h={1.5} p={[-2.2, hy + R + 5.25, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
+      <Cyl rt={0.09} rb={0.09} h={1.1} p={[-1.4, hy + R + 5.05, 0]} c={C.STEEL} metal={0.6} rough={0.4} grade={false} />
       {/* stern planes + rudder */}
       <Box s={[2.6, 0.18, 5.6]} p={[-len / 2 + 2.2, hy - 0.4, 0]} material={m.dark} />
       <Box s={[2.2, 3.2, 0.18]} p={[-len / 2 + 1.6, hy + 0.6, 0]} material={m.dark} />
