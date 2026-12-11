@@ -7616,10 +7616,15 @@ html.touch .pause-row--primary:focus-visible {
 }
 .ghost-marker-ring {
   display: block;
-  width: 54px;
-  height: 22px;
-  border: 2px solid rgba(255, 194, 58, 0.9);
+  width: 78px;
+  height: 30px;
+  border: 3px solid rgba(255, 194, 58, 0.95);
   border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(12, 14, 22, 0.35), inset 0 0 0 3px rgba(12, 14, 22, 0.25);
-  background: rgba(255, 194, 58, 0.14);
+  /* a contact shadow, so the ring sits on the ground instead of floating over it, and a dark
+     core so it reads against pale sand as well as dark paving. No animation: a pulse in the
+     corner of the eye all evening would be worse than a quiet ring. */
+  background: radial-gradient(ellipse at center, rgba(12, 14, 22, 0.42), rgba(255, 194, 58, 0.12));
+  box-shadow:
+    0 10px 16px rgba(12, 14, 22, 0.45),
+    inset 0 0 0 3px rgba(12, 14, 22, 0.35);
 }
