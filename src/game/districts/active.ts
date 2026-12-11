@@ -1,4 +1,4 @@
-import type { AABB } from '../layout'
+import { BOUNDS, type AABB } from '../layout'
 import type { DistrictId } from './registry'
 
 // The currently loaded district. Collision, routing, footsteps, landmarks and
@@ -61,6 +61,30 @@ export function activateDistrict(id: DistrictId) {
   const d = registry.get(id)
   if (!d) return false
   if (active.def === d) return true
+  /**
+   * The walkable box comes from the district's own geometry, not from a constant.
+   *
+   * The player was clamped to +/-BOUNDS (440 m) unless a district overrode it, and RK Beach does not:
+   * its frontage runs to x -530 and the Kali Temple stands at x -494, so the western end of the
+   * district, temple included, was outside the clamp. Nothing could walk there, and a places row that
+   * asked the body to go there was clamped back to -440 in the following frame, which is why a
+   * landmark row appeared to do nothing and the card named something 54 m behind the camera.
+   */
+  // Only ever widen: a district whose geometry runs past the constant keeps its own extent, and
+  // nothing that is inside the old box can be pushed out by this. Colliders are not used because
+  // OSM districts add theirs per tile, after activation, so a box built from them would be too small
+  // and would clamp the player into the first tile.
+  if (!d.bbox) {
+    let x0 = -BOUNDS, x1 = BOUNDS, z0 = -BOUNDS, z1 = BOUNDS
+    for (const l of d.landmarks) {
+      if (!Number.isFinite(l.x) || !Number.isFinite(l.z)) continue
+      if (l.x - 80 < x0) x0 = l.x - 80
+      if (l.x + 80 > x1) x1 = l.x + 80
+      if (l.z - 80 < z0) z0 = l.z - 80
+      if (l.z + 80 > z1) z1 = l.z + 80
+    }
+    d.bbox = [x0, x1, z0, z1]
+  }
   active.def = d
   listeners.forEach((fn) => fn(d))
   return true
