@@ -137,10 +137,13 @@ function Compound({ p }: { p: FrontagePlot }) {
   const seg = (w - gate) / 2
   return (
     <group>
-      <Box s={[seg, h, 0.24]} p={[-w / 2 + seg / 2, h / 2, zf]} c={p.wall} />
-      <Box s={[seg, h, 0.24]} p={[w / 2 - seg / 2, h / 2, zf]} c={p.wall} />
-      <Box s={[seg + 0.1, 0.12, 0.34]} p={[-w / 2 + seg / 2, h, zf]} c={p.trim} grade={false} />
-      <Box s={[seg + 0.1, 0.12, 0.34]} p={[w / 2 - seg / 2, h, zf]} c={p.trim} grade={false} />
+      {/* The compound walls on this road are painted bright red with white railings on top; the
+          dated Matsyadarshini photo is the reference. Under a cool lamp pool the red must hold its
+          R with G and B well under it, so the albedo stays saturated rather than dusty. */}
+      <Box s={[seg, h, 0.24]} p={[-w / 2 + seg / 2, h / 2, zf]} c="#C0392B" rough={0.9} grade={false} />
+      <Box s={[seg, h, 0.24]} p={[w / 2 - seg / 2, h / 2, zf]} c="#C0392B" rough={0.9} grade={false} />
+      <Box s={[seg + 0.1, 0.12, 0.34]} p={[-w / 2 + seg / 2, h, zf]} c="#F2F2EE" grade={false} />
+      <Box s={[seg + 0.1, 0.12, 0.34]} p={[w / 2 - seg / 2, h, zf]} c="#F2F2EE" grade={false} />
       <Box s={[0.34, h + 0.5, 0.34]} p={[-gate / 2 - 0.1, (h + 0.5) / 2, zf]} c={p.trim} />
       <Box s={[0.34, h + 0.5, 0.34]} p={[gate / 2 + 0.1, (h + 0.5) / 2, zf]} c={p.trim} />
       <Box s={[gate, 0.06, 0.08]} p={[0, 1.35, zf]} c={C.GRILLE} metal={0.4} rough={0.5} grade={false} />
