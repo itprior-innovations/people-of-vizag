@@ -132,7 +132,7 @@ for (let i = 1; i < COAST.length; i++) {
   for (let t = -SUB.len / 2; t <= SUB.len / 2; t += 2) {
     const x = SUB.x + t * c
     const z = SUB.z - t * s
-    osmColliders.push({ min: [x - 1.6, 0, z - 1.6], max: [x + 1.6, 6, z + 1.6], tag: 'hull' })
+    osmColliders.push({ min: [x - SUB.r, 0, z - SUB.r], max: [x + SUB.r, 6, z + SUB.r], tag: 'hull' })
   }
 }
 osmColliders.push(...portalColliders(PORTAL.x, PORTAL.z, PORTAL.face).map((b) => ({ ...b, tag: 'portal' })))
