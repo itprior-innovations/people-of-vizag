@@ -986,10 +986,10 @@ function OsmGround() {
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
-      footMat: texFlat('concrete_pavement_02', '#D3CCBE', 6, 4),
+      footMat: texFlat('concrete_pavement_02', '#A8532F', 6, 4), // terracotta pavers
       // plain paving at the kerb: no alternating pattern, which at this scale reads as a racing kerb
-      edgeMat: texFlat('concrete_pavement_02', '#C8BFAB', 7, 2),
-      kerbMat: texFlat('concrete_pavement_02', '#B9B2A0', 8, 2),
+      edgeMat: texFlat('concrete_pavement_02', '#E6E2D8', 7, 2), // the white edging band
+      kerbMat: texFlat('concrete_pavement_02', '#3A3A3A', 8, 2),
       medianCurbMat: texFlat('concrete_pavement_02', '#CFC7B6', 5, 3),
       // muted and dusted toward the soil: a saturated green here reads as a toy lawn
       medianMat: flat('#6B6A54', 6, 0.95),
