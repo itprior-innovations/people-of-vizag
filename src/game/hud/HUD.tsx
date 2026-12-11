@@ -67,18 +67,21 @@ export function HUD() {
             </span>
           </button>
         </div>
-        <div className="slant hud-weather" title="Time in Vizag">
+        {/* Clock and weather share one pill: stacked they covered twice as much of the world
+            behind them, and at 1280 they cut the JAGAMBA JUNCTION sign in half between them. */}
+        <div className="slant hud-weather" title={wx ? `Vizag: ${weatherLabel(wx).toLowerCase()}, Open-Meteo` : 'Time in Vizag'}>
           <span className="unslant">
-            {phaseAt(hour) === 'night' ? '☾' : '☀'} {clockText(hour)}
+            <span className="hud-clock">
+              {phaseAt(hour) === 'night' ? '☾' : '☀'} {clockText(hour)}
+            </span>
+            {wx && (
+              <span className="hud-weather--temp">
+                {' '}
+                {Math.round(wx.temp)}°C {weatherLabel(wx)}
+              </span>
+            )}
           </span>
         </div>
-        {wx && (
-          <div className="slant hud-weather hud-weather--temp" title={`Live weather in Vizag, Open-Meteo: ${weatherLabel(wx).toLowerCase()}`}>
-            <span className="unslant">
-              {Math.round(wx.temp)}°C {weatherLabel(wx)}
-            </span>
-          </div>
-        )}
         <Fps />
       </div>
 

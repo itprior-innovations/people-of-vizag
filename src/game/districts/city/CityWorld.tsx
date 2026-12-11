@@ -1178,16 +1178,21 @@ function makePrompt(text: string) {
 const _v = new THREE.Vector3()
 const _p = new THREE.Vector3()
 const _right = new THREE.Vector3()
-function keepPromptInFrame(sp: THREE.Sprite, cam: THREE.Camera, limit = 0.86) {
+function keepPromptInFrame(sp: THREE.Sprite, cam: THREE.Camera, margin = 0.04) {
   const parent = sp.parent
-  if (!parent) return
+  if (!parent || !(cam instanceof THREE.PerspectiveCamera)) return
   sp.getWorldPosition(_v)
   _p.copy(_v).project(cam)
-  const over = Math.abs(_p.x) - limit
-  if (over <= 0 || !(cam instanceof THREE.PerspectiveCamera)) return
   const depth = _v.distanceTo(cam.position)
   const halfH = Math.tan((cam.fov * Math.PI) / 360) * depth
-  const shift = Math.sign(_p.x) * over * halfH * cam.aspect
+  const halfW = halfH * cam.aspect
+  // The label's own half-width in NDC at this depth: a centre-only test lets the text run off
+  // the edge even when the centre is inside the frame, which is what "R RID" at 390 was.
+  const ndcHalf = halfW > 0 ? sp.scale.x / 2 / halfW : 0
+  const limit = Math.max(0, 1 - margin - ndcHalf)
+  const over = Math.abs(_p.x) - limit
+  if (over <= 0) return
+  const shift = Math.sign(_p.x) * over * halfW
   _right.setFromMatrixColumn(cam.matrixWorld, 0).normalize()
   _v.addScaledVector(_right, -shift)
   parent.worldToLocal(_v)

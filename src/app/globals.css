@@ -3201,11 +3201,12 @@ html.touch .find-chips {
   }
 
   
-  .hud-weather {
+  /* one pill now: the clock drops out on a phone, the temperature stays */
+  .hud-weather .hud-clock {
     display: none;
   }
   .hud-weather--temp {
-    display: block;
+    display: inline;
   }
 
   
