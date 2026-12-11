@@ -659,6 +659,91 @@ function chaikin(pts: V2[], n = 3): V2[] {
 }
 const COAST_S = chaikin(COAST, 5)
 
+function hedge(pts: V2[], h: number, w: number): THREE.BufferGeometry[] {
+  // A clipped hedge is a solid with an even top and a leafy skin, not a row of bushes. The top
+  // undulates a few centimetres along the run the way a trimmed hedge does, and the leaf detail comes
+  // from the material. Clumps sitting on top of it read as eggs on a tray, so there are none.
+  const st: { x: number; z: number }[] = []
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const L = Math.hypot(bx - ax, bz - az)
+    if (L < 1e-4) continue
+    const n = Math.max(1, Math.round(L / 0.35))
+    for (let k = 0; k < n; k++) st.push({ x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n })
+  }
+  const last = pts[pts.length - 1]
+  st.push({ x: last[0], z: last[1] })
+  const nx: number[] = []
+  const nz: number[] = []
+  for (let i = 0; i < st.length; i++) {
+    const a = st[Math.max(0, i - 1)]
+    const b = st[Math.min(st.length - 1, i + 1)]
+    const dx = b.x - a.x
+    const dz = b.z - a.z
+    const L = Math.hypot(dx, dz) || 1
+    nx.push(dz / L)
+    nz.push(-dx / L)
+  }
+  // The top has to move enough to read at four metres: two long waves, about 6 cm either way, so the
+  // silhouette against the paving is a hedge line and not a box edge. And the run wanders a few
+  // centimetres in plan, so the surface is not a constant distance from the camera.
+  const top = (i: number) => h * (0.92 + 0.07 * Math.sin(i * 0.31) + 0.04 * Math.sin(i * 0.83 + 1.1))
+  const wander = (i: number) => 0.045 * Math.sin(i * 0.57 + 0.4) + 0.025 * Math.sin(i * 1.9 + 2.2)
+  const out: THREE.BufferGeometry[] = []
+  const quad = (a: number[], b: number[], c: number[], d: number[]) => {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3))
+    g.computeVertexNormals()
+    out.push(g)
+  }
+  for (let i = 0; i + 1 < st.length; i++) {
+    const w0 = wander(i)
+    const w1 = wander(i + 1)
+    const f0x = st[i].x + nx[i] * (w / 2 + w0)
+    const f0z = st[i].z + nz[i] * (w / 2 + w0)
+    const b0x = st[i].x - nx[i] * (w / 2 - w0)
+    const b0z = st[i].z - nz[i] * (w / 2 - w0)
+    const f1x = st[i + 1].x + nx[i + 1] * (w / 2 + w1)
+    const f1z = st[i + 1].z + nz[i + 1] * (w / 2 + w1)
+    const b1x = st[i + 1].x - nx[i + 1] * (w / 2 - w1)
+    const b1z = st[i + 1].z - nz[i + 1] * (w / 2 - w1)
+    const h0 = top(i)
+    const h1 = top(i + 1)
+    quad([f1x, 0, f1z], [f0x, 0, f0z], [f0x, h0, f0z], [f1x, h1, f1z])
+    quad([b0x, 0, b0z], [b1x, 0, b1z], [b1x, h1, b1z], [b0x, h0, b0z])
+    quad([b0x, h0, b0z], [b1x, h1, b1z], [f1x, h1, f1z], [f0x, h0, f0z])
+  }
+  return out
+}
+
+function leafSkin(m: THREE.MeshStandardMaterial) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vL;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvL = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vL;\nfloat lh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat ln(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(lh(i),lh(i+vec2(1.0,0.0)),f.x),mix(lh(i+vec2(0.0,1.0)),lh(i+vec2(1.0,1.0)),f.x),f.y);}',
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Three scales at once, because one scale reads as green static however sharp it is: clumps at
+        // about 8 cm, leaf detail at 3 cm, grain at 1 cm, and a dark term where the clumps meet so the
+        // light has somewhere not to reach.
+        float clump = ln(vL.xz * 12.0 + vL.y * 8.0);
+        float leaf = ln(vL.xz * 34.0 + vL.y * 22.0) * 0.6 + ln(vL.xz * 90.0 + vL.y * 55.0) * 0.4;
+        float gap = smoothstep(0.46, 0.06, clump);
+        float shade = mix(0.56 + leaf * 0.52, 0.26 + leaf * 0.26, gap);
+        float blotch = ln(vL.xz * 1.7 + vL.y * 0.9);
+        diffuseColor.rgb *= shade * (0.88 + blotch * 0.24);`,
+      )
+  }
+  return m
+}
+
 function merged(geoms: THREE.BufferGeometry[]) {
   const nonIdx = geoms.map((g) => g.toNonIndexed())
   let n = 0
@@ -927,6 +1012,11 @@ function OsmGround() {
       // 3.3 m out on bare sand, because the paver and slab bands only start at s 600
       promApron: merged([ribbon(promRun(150, 600, -(EDGE + 1.7)), 3.2, 0.12)]),
       promRock: merged(rubble(promRun(300, 600, -(EDGE + 3.95)), 2.6)),
+      // the hedge the 2019 photo shows at the foot of the panel run, on the sand side of the wall:
+      // bare earth first, then the hedge band, then rock and sand. It is not flush against the wall,
+      // and the ground in front of it is what stops it reading as part of the wall.
+      promHedgeEarth: merged([ribbon(promRun(150, 300, -(EDGE + 4.2)), 1.8, 0.13)]),
+      promHedge: merged(hedge(promRun(152, 298, -(EDGE + 5.1)), 0.5, 0.9)),
       // the two bands tile from EDGE+0.10 out to EDGE+3.30 rather than overlapping: the slab used to be
       // declared 3.2 m wide with half of it lying under the pavers, so its drawn width was a fiction.
       // The 2019 photo of this stretch shows the pale slab wider than the paver band, about 1.4 to 1.
@@ -950,8 +1040,10 @@ function OsmGround() {
       promSlabMat: slabPaving('#C6BFB0', 14),
       promKerbMat: texFlat('concrete_pavement_02', '#B3AC9C', 5, 2),
       promEarthMat: flat('#5C4C38', 13),
-      // 0.13, not 0.02: the beach sand polygon sits at 0.011, and 9 mm is inside the depth buffer's
-      // noise at promenade range, so the apron and the sand fought and the winner moved with draw order
+      // a clipped hedge, not a painted panel: darker and cooler than the panel green, with leaf-scale
+      // noise in the shader so the two never read as the same surface
+      promHedgeMat: leafSkin(flat('#486747', 4) as THREE.MeshStandardMaterial),
+      promHedgeEarthMat: texFlat('concrete_pavement_02', '#6B5A44', 13, 1.1),
       parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.13))),
       parkingMat: texWorldMat(worldTex('asphalt_02'), '#C2B9A4', 3, 7),
       // a kerbed edge and painted bays, so a car park reads as a car park and not a slab dropped on the sand
@@ -996,6 +1088,8 @@ function OsmGround() {
       <mesh geometry={m.promEarth} material={m.promEarthMat} receiveShadow />
       <mesh geometry={m.promApron} material={m.promApronMat} receiveShadow />
       <mesh geometry={m.promRock} material={m.promRockMat} receiveShadow />
+      <mesh geometry={m.promHedgeEarth} material={m.promHedgeEarthMat} receiveShadow />
+      <mesh geometry={m.promHedge} material={m.promHedgeMat} receiveShadow />
       <mesh geometry={m.promPave} material={m.promPaveMat} receiveShadow />
       <mesh geometry={m.promSlab} material={m.promSlabMat} receiveShadow />
       <mesh geometry={m.promKerb} material={m.promKerbMat} receiveShadow />
