@@ -102,3 +102,18 @@ cites Wikimedia Commons photos. No street-level imagery was copied, traced or ba
 - Four-head signal mast at the bus-bay junction
 - Statues and memorials on the seaward edge as objects (OSM carries 22 artworks, 13 memorials)
 - The 6-8 floor blocks behind the row beyond 80 m are still flat extrusions
+
+## Cost, and where the shopfront spends it
+
+Measured on the live build through the cloud browser, which is a software rasteriser at 1 FPS, so
+the seconds are a ceiling and not a target:
+
+- 671ce6e7: `__sceneReady` at 26.6 s (Cafe Coffee Day camera) and 30.8 s (sand camera), page still
+  alive and rendering at 85 s. Not measured on real hardware yet.
+- Shopfront glazing (0014) adds one transparent pane per shop: 62 extra draw calls on the row. The
+  mullions, door, sill and transom are opaque and merge with the rest of the plot, so the pane is
+  the whole cost of the glazing.
+- The interior light is two emissive materials per shop, which `StaticMerge` skips for the same
+  reason: those are not merged either. If the row's draw calls need cutting, that is the pair to
+  look at first, and the day value can become a plain light material with the emissive kept for
+  after dark.
