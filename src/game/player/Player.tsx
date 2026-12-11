@@ -21,6 +21,7 @@ import { DraftPlate } from '../hud/DraftPlate'
 import { MyStatusBubble } from '../hud/MyStatusBubble'
 import { footstep } from '../audio/footsteps'
 import { ride } from '../ride'
+import { renderStats } from '../stats'
 
 const RADIUS = 0.38
 const spawnOf = () => new THREE.Vector3(active.def.spawn.x, 0, active.def.spawn.z)
@@ -498,6 +499,9 @@ export function Player() {
     }
     camera.position.copy(s.camPos)
     camera.lookAt(s.lookAt)
+    // draw calls and triangles of the frame the renderer last finished
+    renderStats.calls = gl.info.render.calls
+    renderStats.tris = gl.info.render.triangles
     // QA-only: &cam=x,y,z,tx,ty,tz pins the camera for showcase shots
     if (camPin) {
       camera.position.set(camPin[0], camPin[1], camPin[2])

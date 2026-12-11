@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '../store'
 import { districtInfo } from '../districts/registry'
+import { flag, showQualityDebug } from '../device'
+import { renderStats } from '../stats'
 import { ConnectHud } from './Connections'
 import { InvitesHud } from './Invites'
 import { Missions } from './Missions'
@@ -112,6 +114,9 @@ export function HUD() {
  * without it, because movement is frame-bound and a software renderer walks at a
  * fraction of the pace the same code gives on real hardware.
  */
+/** ?stats=1 (or ?debug) puts draw calls and triangles beside the frame rate. */
+const showStats = flag('stats') !== null || showQualityDebug
+
 function Fps() {
   const [fps, setFps] = useState(0)
   useEffect(() => {
@@ -131,7 +136,17 @@ function Fps() {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [])
+  const [load, setLoad] = useState('')
+  useEffect(() => {
+    if (!showStats) return
+    const id = setInterval(() => {
+      setLoad(`${renderStats.calls} calls · ${(renderStats.tris / 1000).toFixed(0)}k tris`)
+    }, 500)
+    return () => clearInterval(id)
+  }, [])
   return (
-    <div className="hud-fps" title="Frames per second, measured live">{fps} FPS</div>
+    <div className="hud-fps" title="Frames per second, and the draw calls and triangles behind them">
+      {fps} FPS{showStats && load ? ` · ${load}` : ''}
+    </div>
   )
 }
