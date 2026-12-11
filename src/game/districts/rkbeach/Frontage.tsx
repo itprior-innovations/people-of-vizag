@@ -63,7 +63,7 @@ function ShopFront({ p }: { p: FrontagePlot }) {
         c="#6E5340"
         grade={false}
         shadow={false}
-        material={mat('#6E5340', { emissive: '#4A3527', emissiveIntensity: 0.5, rough: 0.95, grade: false })}
+        material={mat('#6E5340', { emissive: '#4A3527', emissiveIntensity: 0.8, rough: 0.95, grade: false })}
       />
       {/* the shop's own light: a warm soffit panel at the head of the opening, the brightest thing inside */}
       <Box
@@ -72,7 +72,7 @@ function ShopFront({ p }: { p: FrontagePlot }) {
         c="#FFE7BE"
         grade={false}
         shadow={false}
-        material={mat('#FFE7BE', { emissive: '#FFC98A', emissiveIntensity: 1.1, grade: false })}
+        material={mat('#FFE7BE', { emissive: '#FFC98A', emissiveIntensity: 1.5, grade: false })}
       />
       {/* a doorway at the back and a silhouette at the counter: shapes to read inside, not texture */}
       <Box s={[1.0, 2.05, 0.1]} p={[-w / 2 + 1.6, 1.02, zf - 1.94]} c="#2A2320" grade={false} shadow={false} />

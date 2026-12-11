@@ -270,33 +270,42 @@ function hash01(n: number): number {
 }
 
 /**
- * Height for a plot with no level tag.
- *
- * The Beach Road photographs show mostly low blocks with a few taller ones: 2-4 storeys dominate,
- * 5-6 are common, 7-8 are rare. One flat fallback made 33 of 40 frontage blocks exactly five
- * storeys, and a uniform roofline is the strongest tell that a row was generated rather than
- * photographed. Keyed to the station along the road so the same plot always gets the same height.
+ * Storeys for a plot with no level tag: the nearest OSM footprint the heights line covers, and the
+ * district median when that footprint is too far to mean anything. One height system, not a second
+ * one: this row used to invent its own storeys from a hash of the station along the road, so the
+ * blocks a player sees first had heights nothing else in the city agreed with.
  */
-function fallbackFloors(s: number): number {
-  const h = hash01(s)
-  const v = hash01(s + 17.3)
-  if (h < 0.42) return 2 + Math.floor(v * 3)
-  if (h < 0.78) return 5 + Math.floor(v * 2)
-  return 7 + Math.floor(v * 2)
-}
-
+const HEIGHT_POINTS = BUILDINGS.map((b) => ({
+  x: (b.bb[0] + b.bb[1]) / 2,
+  z: (b.bb[2] + b.bb[3]) / 2,
+  fl: Math.max(1, Math.min(12, Math.round(b.h / 3.2))),
+}))
+const MEDIAN_STOREYS = (() => {
+  const v = HEIGHT_POINTS.map((p) => p.fl).sort((a, b) => a - b)
+  return v[Math.floor(v.length / 2)] ?? 4
+})()
 /**
- * Floors for the plots OSM does not map: the same photographed distribution, never one flat band.
+ * Storeys for a plot with no level tag, from the heights line: the median of the five nearest
+ * covered OSM footprints, so the number moves along the row with the buildings around it instead of
+ * jumping to one district-wide value. One height system, not a second one: this row used to invent
+ * storeys from a hash of the station along the road, so the blocks a player sees first had heights
+ * nothing else in the city agreed with.
  *
- * The row is built from one rng stream, one draw per plot, in a fixed order, so a function that
- * takes a draw shifts every invented plot after it. This one used to take one (`r() < 0.62 ? 5 : 6`)
- * before it was keyed to the station: dropping that draw moved the row far enough to lose a plot
- * at the far end, 111 plots became 110, and a height change had quietly changed the row's length.
- * Keep the draw count stable here, or re-check the plot count and both ends of the row after any
- * change to it.
+ * `recent` holds the two plots before this one: three identical blocks in a row is the uniform
+ * roofline this row was built to avoid, so a plot that would repeat both takes the next value the
+ * neighbourhood offers.
  */
-function floorsAt(s: number, _r: () => number): number {
-  return fallbackFloors(s)
+function storeysNear(x: number, z: number, recent: number[] = []): number {
+  const near = HEIGHT_POINTS.map((p) => ({ d: (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z), fl: p.fl }))
+    .sort((m, n) => m.d - n.d)
+    .slice(0, 5)
+    .map((c) => c.fl)
+    .sort((m, n) => m - n)
+  if (!near.length) return MEDIAN_STOREYS
+  const med = near[Math.floor(near.length / 2)]
+  if (!recent.includes(med)) return med
+  const other = near.find((f) => f !== med)
+  return other ?? (med < 8 ? med + 1 : med - 1)
 }
 
 function build(): FrontagePlot[] {
@@ -308,6 +317,7 @@ function build(): FrontagePlot[] {
   const frontRow = reals.filter((b) => b.d < 30)
   const backRow = reals.filter((b) => b.d >= 30)
   let ri = 0
+  const recentFloors: number[] = []
   const inBounds = (x: number, z: number) => Math.abs(x) < 600 && Math.abs(z) < 430
 
   const realPlot = (b: RawReal, front: boolean): FrontagePlot | null => {
@@ -316,7 +326,9 @@ function build(): FrontagePlot[] {
     const r = rng(seed++)
     const w = Math.max(5, Math.min(30, b.w))
     const d = Math.max(7, Math.min(26, b.dep))
-    const floors = b.lv ? Math.max(1, Math.min(9, b.lv)) : fallbackFloors(b.s)
+    const floors = b.lv ? Math.max(1, Math.min(9, b.lv)) : storeysNear(b.x, b.z, recentFloors)
+    recentFloors.push(floors)
+    if (recentFloors.length > 3) recentFloors.shift()
     const poi = front ? namedPois.find((q) => !used.has(q) && Math.abs(q.s - b.s) < Math.max(7, w / 2) && q.d < 46) : undefined
     if (poi) used.add(poi)
     return {
@@ -374,7 +386,12 @@ function build(): FrontagePlot[] {
         rot: p.rot,
         w,
         d,
-        floors: floorsAt(s, r),
+        floors: (() => {
+          const f = storeysNear(x, z, recentFloors)
+          recentFloors.push(f)
+          if (recentFloors.length > 3) recentFloors.shift()
+          return f
+        })(),
         wall: PLAIN[Math.floor(r() * PLAIN.length)],
         trim: C.WALL_WHITE,
         accent: C.CONCRETE_AGED,
@@ -458,7 +475,25 @@ function generic(r: () => number): SignSpec {
   return { title: g.title, kn: g.kn, sub: g.sub, bg: g.bg, fg: g.fg }
 }
 
-export const FRONTAGE: FrontagePlot[] = build().filter((p) => !onWorshipGround(p.x, p.z, p.w, p.d, p.rot))
+const ROW = build().filter((p) => !onWorshipGround(p.x, p.z, p.w, p.d, p.rot))
+/**
+ * Heights now come from the footprints around each plot, and two neighbouring plots can share the
+ * same neighbourhood. Walk the row in road order and lift a fourth block that would repeat the
+ * three before it, so the row keeps the pipeline rule: never more than three identical storeys.
+ */
+const road = [...ROW].sort((m, n) => m.s - n.s)
+for (let pass = 0; pass < 6; pass++) {
+  let changed = false
+  for (let i = 3; i < road.length; i++) {
+    const f = road[i].floors
+    if (road[i - 1].floors === f && road[i - 2].floors === f && road[i - 3].floors === f) {
+      road[i].floors = f < 9 ? f + 1 : f - 1
+      changed = true
+    }
+  }
+  if (!changed) break
+}
+export const FRONTAGE: FrontagePlot[] = ROW
 
 /** Footprints of the authored plots, so you cannot walk through the frontage row. */
 export const FRONTAGE_COLLIDERS: AABB[] = FRONTAGE.map((p) => {

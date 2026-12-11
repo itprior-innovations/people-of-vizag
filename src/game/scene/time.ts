@@ -8,7 +8,13 @@ import { bengaluruHour, lookAt, parseTime, type Look } from './daylight'
 // falls on the promenade flank a player stands beside. A district that followed the real clock
 // would put the hero object's dark side toward the player every morning, and a per-district hour
 // would make the sun jump when a player crossed a road. "?time=HH:MM" still overrides it.
-export const SCENE_HOUR = 15.5
+export const DAY_HOUR = 15.5
+export const NIGHT_HOUR = 20.5
+// The city opens after dark: that is the look the first frame is judged on. ?look=day gives the old
+// daylight back, and ?time=HH:MM still wins over both.
+export const SCENE_LOOK: 'night' | 'day' =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('look') === 'day' ? 'day' : 'night'
+export const SCENE_HOUR = SCENE_LOOK === 'day' ? DAY_HOUR : NIGHT_HOUR
 const fixed = parseTime(typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('time')) ?? SCENE_HOUR
 
 const hourNow = () => fixed ?? bengaluruHour(Date.now())

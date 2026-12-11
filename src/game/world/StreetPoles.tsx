@@ -73,8 +73,8 @@ function LampsOn() {
     const on = lights.value
     if (on === was.current) return
     was.current = on
-    lampMat().emissiveIntensity = on * 7
-    poolMat.opacity = on * 0.32
+    lampMat().emissiveIntensity = on * 8
+    poolMat.opacity = on * 0.42
     poolMat.visible = on > 0
   })
   return null

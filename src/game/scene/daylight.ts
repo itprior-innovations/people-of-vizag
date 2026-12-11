@@ -112,19 +112,22 @@ const DUSK: Look = {
 const NIGHT: Look = {
   sunDir: [0.35, 0.8, 0.5],
   sun: '#BDC1C9',
-  sunI: 0.7,
-  sky: '#6E747F',
-  ground: '#5D5045',
-  hemiI: 1.3,
+  // From 70 m up the hemisphere light is most of what lights a roof, and at 1.3 the city read as
+  // flat grey dusk rather than night. Held lower so the sky is dark and the lit windows and boards
+  // carry the frame. Street level may want its own floor: see the night line's handover.
+  sunI: 0.35,
+  sky: '#39414F',
+  ground: '#2A2522',
+  hemiI: 0.45,
   rim: '#A7AEBC',
   rimI: 0.75,
   skyTop: '#131924',
   horizon: '#544840',
   glow: '#E2E6EC',
   envTop: '#474C58',
-  fog: '#3B3734',
+  fog: '#242220',
   clouds: '#423B3A',
-  envI: 0.45,
+  envI: 0.3,
   night: 1,
 }
 
