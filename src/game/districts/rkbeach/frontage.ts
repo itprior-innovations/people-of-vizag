@@ -322,7 +322,14 @@ function build(): FrontagePlot[] {
         mumty: r() < 0.6,
         seed: seed * 7 + 13,
         roof: 'flat',
-        shop: null,
+        // a completed plot may carry an unnamed shopfront; it may never carry a named business,
+        // because we do not know where that business actually is. Drawn from its own stream so the
+        // row's plot positions stay exactly as they were.
+        shop: (() => {
+          const rs = rng(Math.round((s + w / 2) * 977) + 13)
+          if (rs() >= 0.55) return null
+          return { sign: generic(rs), awning: rs() < 0.3, shutter: rs() < 0.5 ? 'open' : rs() < 0.8 ? 'half' : 'closed', goods: goods(rs), real: false }
+        })(),
         compound: false,
         osm: false,
         plain: true,
@@ -350,7 +357,9 @@ function build(): FrontagePlot[] {
         best = p
       }
     }
-    if (best && bd < 14 && !best.shop) {
+    // a named business takes the slot from an unnamed one: the plot is mapped and the
+    // business is within 14 m of where OSM puts it, so the name is honest there
+    if (best && bd < 14 && (!best.shop || !best.shop.real)) {
       best.shop = { sign: signFor(poi, 7), awning: true, shutter: 'open', goods: goods(rng(31)), real: true }
       used.add(poi)
     }
