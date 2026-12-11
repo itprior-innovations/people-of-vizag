@@ -542,6 +542,35 @@ function texFlat(name: string, tint: string, layer: number, metres: number) {
   return m
 }
 
+/** Promenade paving: 45 by 30 cm slabs in a running bond, each its own shade, joints in shadow.
+ *  A texture repeat cannot do this: at any repeat big enough to cover a 2 km ribbon the slabs come out
+ *  metres across, and people stop looking like people standing on them. */
+function slabPaving(tint: string, layer: number) {
+  const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
+  const tex = worldTex('concrete_pavement_02')
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTex = { value: tex }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        vec2 cell = vec2(0.45, 0.30);
+        vec2 g = vW.xz / cell;
+        g.x += mod(floor(g.y), 2.0) * 0.5;
+        vec2 id = floor(g);
+        vec2 f = fract(g);
+        float joint = smoothstep(0.0, 0.05, f.x) * smoothstep(1.0, 0.95, f.x) * smoothstep(0.0, 0.07, f.y) * smoothstep(1.0, 0.93, f.y);
+        float shade = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
+        float grain = texture2D(uTex, vW.xz / 1.3).r;
+        vec3 slab = diffuseColor.rgb * (0.86 + 0.24 * shade) * (0.80 + 0.40 * grain);
+        diffuseColor.rgb = mix(diffuseColor.rgb * 0.40, slab, joint);`,
+      )
+  }
+  return m
+}
+
 /** CC0 worn_plaster_wall (Poly Haven) as a world-space grain over the window texture. */
 function wallPlaster(m: THREE.MeshStandardMaterial) {
   const tex = worldTex('worn_plaster_wall')
@@ -594,7 +623,10 @@ function OsmGround() {
     // The promenade sits on the seaward edge of the footpath, in metres from the road centre, and rides
     // the same offset line the footpath ribbon uses so it cannot drift off the paving it belongs to.
     const EDGE = MEDIAN / 2 + LANE + FOOTPATH + 0.25
-    const PROM_H = 0.9 // derived from the lean height of the people in the 2019 photos, not a measured dimension
+    // 0.70 m, derived from the man sitting on the parapet in the 2019 photo (vizag_02): the wall is
+    // 0.8 of his seated head-to-seat span, which puts it at about 0.70 m. It is a proportion read off a
+    // photograph, not a measured dimension, and it is what lets people sit on it and lean on it.
+    const PROM_H = 0.7
     const prom = beach.reduce((a, b) => (a.p[0][0] < b.p[0][0] ? a : b)).p
     const promRun = (s0: number, s1: number, d: number) => offsetLine(arcSlice(prom, s0, s1), d)
     // The median planting is not one green ribbon: it runs in clumps of uneven length with bare soil
@@ -666,12 +698,18 @@ function OsmGround() {
       // panels and a cap by the submarine museum (s 150-300), plain beveled concrete about 100 m on
       // (s 300-600), then a paver and slab band with a low kerb and an earth strip past that, by YMCA
       // (s 600 on). The white and green panels are real; the green is kept muted so it does not read as a toy.
-      promPanelW: merged(panels(promRun(150, 300, -(EDGE + 0.16)), PROM_H, 0.3, 2.2).white),
-      promPanelG: merged(panels(promRun(150, 300, -(EDGE + 0.16)), PROM_H, 0.3, 2.2).green),
-      promCap: merged(wall(promRun(150, 300, -(EDGE + 0.16)), 0.12, 0.46, PROM_H)),
-      promConc: merged(wall(promRun(300, 600, -(EDGE + 0.22)), PROM_H, 0.45)),
-      promConcTop: merged(wall(promRun(300, 600, -(EDGE + 0.26)), 0.08, 0.52, PROM_H)),
-      promRock: merged(rubble(promRun(300, 600, -(EDGE + 0.7)), 2.6)),
+      // The wall stands on the sand edge with the promenade paving inland of it, which is the order the
+      // 2019 photos show: paving, wall, then hedge and rock down onto the beach. It used to stand at the
+      // inland edge of the paving, leaving three metres of paving beyond the cap with nothing at the drop.
+      promPanelW: merged(panels(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.3, 2.2).white),
+      promPanelG: merged(panels(promRun(150, 300, -(EDGE + 3.3)), PROM_H, 0.3, 2.2).green),
+      promCap: merged(wall(promRun(150, 300, -(EDGE + 3.3)), 0.12, 0.46, PROM_H)),
+      promConc: merged(wall(promRun(300, 600, -(EDGE + 3.3)), PROM_H, 0.45)),
+      promConcTop: merged(wall(promRun(300, 600, -(EDGE + 3.3)), 0.08, 0.52, PROM_H)),
+      // the paving the wall stands on, for the two runs that had none: without it the wall would stand
+      // 3.3 m out on bare sand, because the paver and slab bands only start at s 600
+      promApron: merged([ribbon(promRun(150, 600, -(EDGE + 1.7)), 3.2, 0.12)]),
+      promRock: merged(rubble(promRun(300, 600, -(EDGE + 3.95)), 2.6)),
       // the two bands tile from EDGE+0.10 out to EDGE+3.30 rather than overlapping: the slab used to be
       // declared 3.2 m wide with half of it lying under the pavers, so its drawn width was a fiction.
       // The 2019 photo of this stretch shows the pale slab wider than the paver band, about 1.4 to 1.
@@ -679,14 +717,15 @@ function OsmGround() {
       promSlab: merged([ribbon(promRun(600, 2200, -(EDGE + 2.375)), 1.85, 0.13)]),
       promKerb: merged(wall(promRun(600, 2200, -(EDGE + 3.42)), 0.2, 0.3)),
       promEarth: merged([ribbon(promRun(600, 2200, -(EDGE + 4.85)), 2.5, 0.1)]),
-      promPanelWMat: texFlat('concrete_pavement_02', '#E4DECD', 5, 3),
-      promPanelGMat: texFlat('concrete_pavement_02', '#74815C', 5, 3),
+      promPanelWMat: texFlat('concrete_pavement_02', '#EFEAE0', 5, 3),
+      promPanelGMat: texFlat('concrete_pavement_02', '#5F8A46', 5, 3),
       promCapMat: texFlat('concrete_pavement_02', '#EDE7D8', 6, 3),
       promConcMat: texFlat('concrete_pavement_02', '#BFB8A8', 5, 3),
       promConcTopMat: texFlat('concrete_pavement_02', '#CAC3B2', 6, 3),
+      promApronMat: slabPaving('#C4BDAD', 12),
       promRockMat: flat('#4B4741', 4),
-      promPaveMat: texFlat('concrete_pavement_02', '#9A6A4E', 15, 2),
-      promSlabMat: texFlat('concrete_pavement_02', '#C6BFB0', 14, 3),
+      promPaveMat: slabPaving('#9A6A4E', 15),
+      promSlabMat: slabPaving('#C6BFB0', 14),
       promKerbMat: texFlat('concrete_pavement_02', '#B3AC9C', 5, 2),
       promEarthMat: flat('#5C4C38', 13),
       parking: merged(area(['parking']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.02))),
@@ -727,6 +766,7 @@ function OsmGround() {
       ))}
       <mesh geometry={m.green} material={flat('#77805D', 2)} receiveShadow />
       <mesh geometry={m.promEarth} material={m.promEarthMat} receiveShadow />
+      <mesh geometry={m.promApron} material={m.promApronMat} receiveShadow />
       <mesh geometry={m.promRock} material={m.promRockMat} receiveShadow />
       <mesh geometry={m.promPave} material={m.promPaveMat} receiveShadow />
       <mesh geometry={m.promSlab} material={m.promSlabMat} receiveShadow />
