@@ -117,7 +117,8 @@ export function HUD() {
             </span>
           </button>
         </div>
-        <Fps />
+        {/* the frame counter is a diagnostic, not part of the street: it only appears with &stats */}
+        {showStats && <Fps />}
       </div>
 
       <div ref={keysRef} className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>

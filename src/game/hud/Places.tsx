@@ -27,8 +27,13 @@ export function Places() {
   const list = (places as Record<string, { n: string; w: boolean; c?: string }[]>)[district]
   const lm = (landmarks as Record<string, string[]>)[district] ?? []
   // Under pointer lock a click never reaches the HUD, so the panel needs a key of its own.
+  // The shop rows resolve through businesses(), which is empty until loadPlots() has imported the
+  // frontage. Without a re-render after that lands, the dock counted whatever was loaded at the first
+  // paint, so the same build showed "1 on the map" and "15 on the map" depending on timing.
+  const [, bump] = useState(0)
   useEffect(() => {
     loadPlots()
+    const id = setTimeout(() => bump((v) => v + 1), 800)
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyP' || e.repeat) return
       const g = useGame.getState()
@@ -39,7 +44,10 @@ export function Places() {
       setOpen((v) => !v)
     }
     window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
+    return () => {
+      clearTimeout(id)
+      window.removeEventListener('keydown', onKey, true)
+    }
   }, [])
   if (!list?.length) return null
   // One list, resolvable rows first. The dock's count is this list's length, so the number on the
@@ -65,10 +73,21 @@ export function Places() {
     biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]
     lm?: { x: number; z: number; r: number; stand?: { x: number; z: number } }
   }
+  // Same matcher as the landmarks below, for the same reason: an exact name comparison missed
+  // nearly every shop, because the research name carries a branch tail ("More Supermarket - Beach
+  // Road") that the modelled sign does not. Letters and digits only, then a prefix match either way.
+  const bizByKey = (n: string) => {
+    const k = key(n)
+    if (!k) return undefined
+    const all = businesses()
+    return (
+      all.find((b) => key(b.name) === k) ??
+      all.find((b) => key(b.name).length > 4 && (k.startsWith(key(b.name)) || key(b.name).startsWith(k)))
+    )
+  }
   const rows: Row[] = []
   for (const p of list) {
-    const biz = businesses().find((b) => b.name.trim().toLowerCase() === p.n.trim().toLowerCase())
-    rows.push({ n: p.n, c: p.c, biz })
+    rows.push({ n: p.n, c: p.c, biz: bizByKey(p.n) })
   }
   for (const n of lm) {
     const at = findMark(n)
@@ -83,7 +102,7 @@ export function Places() {
             modelled street can only walk you to the rows with coordinates, and a single count read
             as "fifty places you can visit". */}
         <span className="unslant">
-          <span className="keycap">P</span> PLACES HERE ({onMap} ON THE MAP · {rows.length})
+          <span className="keycap">P</span> PLACES HERE ({rows.length} NAMED · {onMap} ON THE MAP)
         </span>
       </button>
       {open && (
