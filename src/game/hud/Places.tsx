@@ -7,7 +7,8 @@ import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { look } from '../player/input'
 import { player } from '../people/bodies'
-import { active, getDistrict, snapLand } from '../districts/active'
+import { getDistrict } from '../districts/active'
+import { pendingMove } from '../player/input'
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
@@ -112,10 +113,15 @@ export function Places() {
                         const dz = player.pos.z - at.z
                         const L = Math.hypot(dx, dz) || 1
                         const stand = 14
-                        const [px, pz] = snapLand(at.x + (dx / L) * stand, at.z + (dz / L) * stand, 2)
-                        player.pos.set(px, active.def.ground(px, pz), pz)
-                        look.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
-                        look.pitch = 0.1
+                        const px = at.x + (dx / L) * stand
+                        const pz = at.z + (dz / L) * stand
+                        // The frame loop owns the body; ask it to move rather than writing the
+                        // vector the physics is about to run collision against.
+                        pendingMove.on = true
+                        pendingMove.x = px
+                        pendingMove.z = pz
+                        pendingMove.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
+                        pendingMove.pitch = 0.1
                       }
                       useGame.getState().setLandmark(row.n)
                       useGame.getState().setLandmarkOpen(row.n)

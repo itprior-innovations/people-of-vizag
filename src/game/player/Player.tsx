@@ -6,10 +6,10 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { BOUNDS } from '../layout'
 import { RUN, WALK } from '@shared/net/config'
-import { active } from '../districts/active'
+import { active, snapLand } from '../districts/active'
 import { useGame } from '../store'
 import { Avatar, type AvatarState } from '../characters/Avatar'
-import { camRef, installInput, keys, look, stick } from './input'
+import { camRef, installInput, keys, look, pendingMove, stick } from './input'
 import { rayDistance, resolveCircle } from './collision'
 import { bodies, player, resolveBodies } from '../people/bodies'
 import { findPath } from '../nav'
@@ -228,6 +228,23 @@ export function Player() {
   useFrame((state, rawDt) => {
     const dt = Math.min(rawDt, 0.1)
     const s = st.current
+    if (pendingMove.on) {
+      // A HUD move lands whole: place the body, face it, snap the camera, and let this frame draw
+      // without running collision against a position nothing walked to.
+      pendingMove.on = false
+      const [mx, mz] = snapLand(pendingMove.x, pendingMove.z, 2)
+      s.pos.set(mx, active.def.ground(mx, mz), mz)
+      s.vel.set(0, 0, 0)
+      if (pendingMove.yaw != null) look.yaw = pendingMove.yaw
+      if (pendingMove.pitch != null) look.pitch = pendingMove.pitch
+      pendingMove.yaw = null
+      pendingMove.pitch = null
+      s.camPos.set(mx, active.def.ground(mx, mz) + 2.2, mz)
+      s.lookAt.set(mx - Math.sin(look.yaw) * 6, active.def.ground(mx, mz) + 1.6, mz - Math.cos(look.yaw) * 6)
+      camera.position.copy(s.camPos)
+      camera.lookAt(s.lookAt)
+      return
+    }
     if (avatarHide.current) avatarHide.current.visible = !ride.mounted
     const game = useGame.getState()
     const talking = game.openId ? bodies.get(game.openId) : undefined

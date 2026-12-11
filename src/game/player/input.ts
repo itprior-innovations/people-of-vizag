@@ -13,6 +13,17 @@ export const isTyping = (e: KeyboardEvent) => {
 export const look = { yaw: 0, pitch: 0.22, dragging: false }
 
 /**
+ * A move asked for by the HUD, applied by the frame loop that owns the body.
+ *
+ * Places rows and cards used to write `player.pos` directly. That vector is the body's, but the
+ * frame that follows still runs the collision, water and bbox stages against it, so a jump to a
+ * point the physics dislikes is undone in the same frame and the player never moves: a places row
+ * for the Kali Temple left the player exactly where he was, 54 m from the place its card named.
+ * The loop consumes this at the top of a frame and skips that frame's physics instead.
+ */
+export const pendingMove = { on: false, x: 0, z: 0, yaw: null as number | null, pitch: null as number | null }
+
+/**
  * How far the camera may tilt, shared by the mouse and the touch thumb.
  *
  * Pitch is the camera's elevation above the player's head, so a large positive pitch looks down at
