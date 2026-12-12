@@ -48,17 +48,19 @@ function refuse(row: string, reason: string) {
   }
 }
 
-function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void }) {
+type ArriveResult = { ok: true } | { ok: false; reason: string }
+
+function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void }): ArriveResult {
   const activeDistrict = useGame.getState().district
   const toast = (msg: string) => useGame.getState().showToast(msg, 'bad')
-  if (!player.pos) return
+  if (!player.pos) return { ok: false, reason: 'the visitor is not on the ground yet' }
   if (!o.stand) {
     // Where somebody has already worked out why, say that instead of the bare refusal: "no stand
     // point" is true but useless, "its only known coordinate is 83 m from Beach Road" is an answer.
     const why = whyUnreachable(activeDistrict, o.row) ?? 'no stand point authored for this place'
     refuse(o.row, why)
     toast(`Cannot stand at ${o.row}: ${why}`)
-    return
+    return { ok: false, reason: why }
   }
   // Zero nudge: the stand point is exact, or the row refuses. "Nearest clear point within six
   // metres" is satisfied by any pavement near the aim, which is how a bank landed on a plaza.
@@ -66,7 +68,7 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
   if (!a.ok) {
     refuse(o.row, a.reason)
     toast(`Cannot stand at ${o.row}: ${a.reason}`)
-    return
+    return { ok: false, reason: a.reason }
   }
   const px = a.x
   const pz = a.z
@@ -96,6 +98,7 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
     pendingMove.pitch = 0.1
   })
   o.onMoved?.()
+  return { ok: true }
 }
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
@@ -117,6 +120,12 @@ export function Places() {
         window.setTimeout(tryClick, 400)
         return
       }
+      // Wait for the frontage as well as the scene: a click before loadPlots() lands on the
+      // "not on the map" row for a shop that is on the map, which is not the path a visitor takes.
+      if (!plotsLoaded()) {
+        window.setTimeout(tryClick, 400)
+        return
+      }
       const rows = Array.from(document.querySelectorAll<HTMLElement>('.places-row'))
       rows.find((e) => (e.textContent || '').toLowerCase().includes(q.toLowerCase()))?.click()
     }
@@ -133,6 +142,9 @@ export function Places() {
   // paint, so the same build showed "1 on the map" and "15 on the map" depending on timing.
   const [, bump] = useState(0)
   const [loaded, setLoaded] = useState(() => plotsLoaded())
+  // A refusal has to stay on screen where the row is. The toast is three seconds and the visitor is
+  // looking at the panel; a refusal nobody reads is worse than the wrong arrival it replaced.
+  const [refusal, setRefusal] = useState<{ row: string; why: string } | null>(null)
   useEffect(() => {
     loadPlots().then(() => {
       setLoaded(plotsLoaded())
@@ -238,6 +250,15 @@ export function Places() {
       </button>
       {open && (
         <div className="panel" style={{ marginBottom: 6, maxHeight: 'min(260px, calc(100vh - 300px))', overflowY: 'auto' }}>
+          {refusal && (
+            <div className="places-refusal" role="status">
+              <strong>{refusal.row}</strong>
+              <span>{refusal.why}</span>
+              <button className="places-refusal-x" onClick={() => setRefusal(null)} aria-label="Dismiss">
+                ×
+              </button>
+            </div>
+          )}
           <div style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
             {rows.map((row) => {
               // Every row answers. A shop on the built street walks you to it and opens its card; a
@@ -251,13 +272,16 @@ export function Places() {
                     key={row.n}
                     className="places-row"
                     onClick={() => {
-                      arrive({
+                      const res = arrive({
                         row: row.n,
                         stand: standFor(district, row.n),
                         look: { x: biz.x, z: biz.z },
                         onMoved: () => useGame.getState().openBusiness({ id: biz.id }),
                       })
-                      setOpen(false)
+                      if (res.ok) {
+                        setRefusal(null)
+                        setOpen(false)
+                      } else setRefusal({ row: row.n, why: res.reason })
                     }}
                   >
                     {row.n}
@@ -271,7 +295,7 @@ export function Places() {
                     key={row.n}
                     className="places-row"
                     onClick={() => {
-                      arrive({
+                      const res = arrive({
                         row: row.n,
                         // The landmark's own record first, then the authored table.
                         stand: at.stand ?? standFor(district, row.n),
@@ -281,7 +305,10 @@ export function Places() {
                           useGame.getState().setLandmarkOpen(row.n)
                         },
                       })
-                      setOpen(false)
+                      if (res.ok) {
+                        setRefusal(null)
+                        setOpen(false)
+                      } else setRefusal({ row: row.n, why: res.reason })
                     }}
                   >
                     {row.n}
@@ -301,15 +328,18 @@ export function Places() {
                     // from one record. Without one, say why rather than doing nothing.
                     const st = standFor(district, row.n)
                     if (st && Number.isFinite(st.px) && Number.isFinite(st.pz)) {
-                      arrive({ row: row.n, stand: st, look: { x: st.px!, z: st.pz! } })
-                      setOpen(false)
+                      const res = arrive({ row: row.n, stand: st, look: { x: st.px!, z: st.pz! } })
+                      if (res.ok) {
+                        setRefusal(null)
+                        setOpen(false)
+                      } else setRefusal({ row: row.n, why: res.reason })
                       return
                     }
                     const why = whyUnreachable(district, row.n) ?? 'no coordinate for this place yet'
                     refuse(row.n, why)
                     useGame.getState().showToast(`${row.n}: ${why}`, 'info')
+                    setRefusal({ row: row.n, why })
                     useGame.getState().openBusiness({ sign: row.n, category: row.c ?? 'Place', unplaced: true })
-                    setOpen(false)
                   }}
                 >
                   {row.n}

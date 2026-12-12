@@ -2218,6 +2218,50 @@ a.pp-btn:active {
 
 /* --- Toast ---------------------------------------------------------------- */
 
+.places-refusal {
+  /* In flow, block, own height: the reason gets its own line under the row name and the list starts
+     after it. Sticky and flex-wrap both let the first row draw over the second line. */
+  position: relative;
+  z-index: 3;
+  display: block;
+  padding: 8px 30px 10px 10px;
+  background: var(--action);
+  color: var(--cream);
+  font-size: 12px;
+  line-height: 1.45;
+  border-bottom: 2px solid rgba(12, 14, 22, 0.5);
+}
+
+.places-refusal strong {
+  font-family: var(--font-display), sans-serif;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.places-refusal span {
+  display: block;
+  margin-top: 2px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+
+.places-refusal-x {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
 .toast {
   position: fixed;
   top: 92px;
