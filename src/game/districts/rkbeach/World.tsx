@@ -1603,58 +1603,85 @@ function SeaTint({ mat }: { mat: THREE.MeshStandardMaterial }) {
 }
 
 /**
- * Kali Temple, RK Beach. OSM maps the compound as a place_of_worship area but no building inside
- * it, so until now the landmark was a card with nothing behind it: the frontage row built five
- * unnamed shop footprints on the temple's own ground and the arrival looked at their back wall.
- * The compound is left to the temple now (frontage.ts skips it) and the shrine stands here: a
- * plinth, a sanctum with its door, and a gopuram of five tapering tiers. The tiers are a stylised
- * reading of a South Indian gopuram, not a survey of this one; the name on the board is the one
- * OSM carries for the place, and the Telugu is the translation the frontage table already holds.
+ * Kali Temple, RK Beach. Rebuilt from the block-1 reality record (rk-beach-01) rather than from a
+ * generic South Indian reading: Sri Kalimatha is a Bengali navaratna temple, nine spires round a
+ * taller centre, built 1984 and modelled on Dakshineswar, with an east-facing sanctum. The stepped
+ * gopuram that stood here before was the wrong building for this temple and is gone.
+ *
+ * Nine spires: one centre on the sanctum roof, four on the axes, four at the corners, each a
+ * tapered ridged shaft with a gold finial. Cream plaster, a moulded cornice under the spires, a
+ * dark red base band, a pilastered verandah and an arched entrance with the sanctum lit behind it,
+ * which is the thing that reads from the road. Placed on the record's own coordinates,
+ * 17.71246 N 83.3188 E = (-499, 116) in this district's frame; the registry said (-494, 122).
  */
 function Temple() {
-  const stone = '#D9C7A6'
-  const band = '#B5523A'
-  const tiers: [number, number, number][] = [
-    [8.6, 2.6, 7.6],
-    [7.4, 2.2, 6.5],
-    [6.2, 1.9, 5.5],
-    [5.0, 1.6, 4.5],
-    [3.8, 1.3, 3.6],
+  const cream = '#EFE7D6'
+  const creamDeep = '#E2D7C2'
+  const red = '#8E3B2E'
+  const gold = '#C9A227'
+  // [x, z, height, top radius, bottom radius] - centre tallest, then the axes, then the corners.
+  const spires: [number, number, number, number, number][] = [
+    [0, 0, 7.0, 0.52, 1.55],
+    [-3.0, 0, 5.0, 0.45, 1.25],
+    [3.0, 0, 5.0, 0.45, 1.25],
+    [0, -2.8, 5.0, 0.45, 1.25],
+    [0, 2.8, 5.0, 0.45, 1.25],
+    [-3.0, -2.8, 4.2, 0.4, 1.1],
+    [3.0, -2.8, 4.2, 0.4, 1.1],
+    [-3.0, 2.8, 4.2, 0.4, 1.1],
+    [3.0, 2.8, 4.2, 0.4, 1.1],
   ]
-  let y = 7.0
+  const roof = 8.65
   return (
-    <group position={[-496, 0, 125]}>
-      {/* plinth and the two steps up to the door */}
-      <Box s={[15, 1.0, 13]} p={[0, 0.5, 0]} c={C.CONCRETE_AGED} />
-      <Box s={[4.4, 0.5, 0.7]} p={[0, 0.25, 6.2]} c={C.CONCRETE_AGED} />
-      <Box s={[4.4, 0.25, 1.5]} p={[0, 0.125, 7.3]} c={C.CONCRETE_AGED} />
-      {/* sanctum */}
-      <Box s={[9, 6, 8]} p={[0, 4.0, 0]} c={C.CONCRETE_WARM} />
-      <Box s={[2.4, 3.4, 0.35]} p={[0, 2.7, 4.02]} c="#241E1A" shadow={false} />
-      <Box s={[0.7, 4.6, 0.6]} p={[-2.6, 3.3, 4.02]} c={C.CONCRETE_WARM} />
-      <Box s={[0.7, 4.6, 0.6]} p={[2.6, 3.3, 4.02]} c={C.CONCRETE_WARM} />
+    <group position={[-499, 0, 116]}>
+      {/* plinth and the steps up to the door */}
+      <Box s={[17, 1.0, 15]} p={[0, 0.5, 0]} c={C.CONCRETE_AGED} />
+      <Box s={[5.0, 0.5, 0.8]} p={[0, 0.25, 7.9]} c={C.CONCRETE_AGED} />
+      <Box s={[5.0, 0.25, 1.8]} p={[0, 0.125, 9.2]} c={C.CONCRETE_AGED} />
+      {/* the red base band, and the verandah above it */}
+      <Box s={[13.2, 1.1, 11.2]} p={[0, 1.55, 0]} c={red} shadow={false} />
+      <Box s={[13.0, 3.1, 11.0]} p={[0, 3.65, 0]} c={cream} />
+      <Box s={[13.6, 0.35, 11.6]} p={[0, 5.35, 0]} c={creamDeep} shadow={false} />
+      {/* pilasters along the front, between the openings */}
+      {[-5.6, -3.4, -1.2, 1.2, 3.4, 5.6].map((x) => (
+        <Box key={x} s={[0.45, 3.1, 0.45]} p={[x, 3.65, 5.35]} c={creamDeep} />
+      ))}
+      {/* the sanctum storey */}
+      <Box s={[8.0, 3.2, 7.0]} p={[0, 6.95, 0]} c={cream} />
+      <Box s={[8.6, 0.3, 7.6]} p={[0, 8.5, 0]} c={creamDeep} shadow={false} />
+      {/* arched entrance: recess, then the lit sanctum behind it */}
+      <Box s={[3.0, 3.4, 0.4]} p={[0, 3.0, 5.55]} c="#2A211C" shadow={false} />
+      <Box s={[2.2, 2.9, 0.12]} p={[0, 2.85, 5.78]} c="#E8B267" shadow={false} />
+      <Box s={[3.6, 0.3, 0.5]} p={[0, 4.85, 5.55]} c={creamDeep} shadow={false} />
       {/* the board over the door */}
       <Sign
-        p={[0, 5.55, 4.35]}
-        w={5.6}
-        h={1.1}
+        p={[0, 5.85, 5.6]}
+        w={5.2}
+        h={1.0}
         spec={{ title: 'KALI TEMPLE', kn: 'కాళీ దేవాలయం', sub: 'SRI KALIMATHA · RK BEACH', bg: '#7A2B2B', fg: '#FFF6E5' }}
         frame={C.STEEL}
       />
-      {/* gopuram: each tier narrower and shorter than the one under it, with a terracotta band */}
-      {tiers.map(([w, h, d], i) => {
-        const at = y
-        y += h
-        return (
-          <group key={i}>
-            <Box s={[w, h, d]} p={[0, at + h / 2, 0]} c={stone} />
-            <Box s={[w + 0.16, 0.18, d + 0.16]} p={[0, at + 0.09, 0]} c={band} shadow={false} />
-          </group>
-        )
-      })}
-      <Box s={[3.0, 0.5, 2.8]} p={[0, y + 0.25, 0]} c={stone} />
-      <Cyl rt={0.34} rb={0.5} h={1.1} p={[0, y + 1.05, 0]} c="#C9A227" metal={0.6} />
-      <mesh geometry={sphere(0.3, 12, 10)} position={[0, y + 1.75, 0]} material={mat('#C9A227', { metal: 0.6, rough: 0.35 })} />
+      {/* nine spires: drum, ridged shaft, finial */}
+      {spires.map(([x, z, h, rt, rb], i) => (
+        <group key={i}>
+          <Box s={[rb * 2.3, 0.6, rb * 2.3]} p={[x, roof + 0.3, z]} c={cream} />
+          <Cyl rt={rt} rb={rb} h={h} p={[x, roof + 0.6 + h / 2, z]} c={cream} />
+          <Cyl rt={rt * 1.15} rb={rt * 1.15} h={0.22} p={[x, roof + 0.6 + h + 0.1, z]} c={creamDeep} shadow={false} />
+          <mesh geometry={sphere(rt * 0.95, 12, 10)} position={[x, roof + 0.85 + h, z]} material={mat(gold, { metal: 0.6, rough: 0.35 })} />
+          <Cyl rt={0.04} rb={0.09} h={0.7} p={[x, roof + 1.55 + h, z]} c={gold} metal={0.6} />
+        </group>
+      ))}
+      {/* compound wall with its gate facing the road, and the forecourt it encloses */}
+      <Box s={[24, 0.95, 0.35]} p={[0, 0.47, 11.5]} c={creamDeep} />
+      <Box s={[24, 0.95, 0.35]} p={[0, 0.47, -11.5]} c={creamDeep} />
+      <Box s={[0.35, 0.95, 23]} p={[-11.8, 0.47, 0]} c={creamDeep} />
+      <Box s={[0.35, 0.95, 23]} p={[11.8, 0.47, 0]} c={creamDeep} />
+      <Box s={[5.0, 0.95, 0.35]} p={[-9.0, 0.47, 11.5]} c={creamDeep} />
+      <Box s={[5.0, 0.95, 0.35]} p={[9.0, 0.47, 11.5]} c={creamDeep} />
+      <Box s={[24.2, 0.12, 0.45]} p={[0, 1.0, 11.5]} c={red} shadow={false} />
+      <Box s={[24.2, 0.12, 0.45]} p={[0, 1.0, -11.5]} c={red} shadow={false} />
+      <Box s={[0.45, 0.12, 23.2]} p={[-11.8, 1.0, 0]} c={red} shadow={false} />
+      <Box s={[0.45, 0.12, 23.2]} p={[11.8, 1.0, 0]} c={red} shadow={false} />
     </group>
   )
 }
