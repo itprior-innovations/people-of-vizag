@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { INTRO_TAGLINE } from '@/game/hud/introCopy'
 import { requestEnter, useBootFlag } from '@/game/boot'
 
@@ -24,6 +25,13 @@ import { requestEnter, useBootFlag } from '@/game/boot'
 export default function BootIntro() {
   const worldReady = useBootFlag('worldReady')
   const enterRequested = useBootFlag('enterRequested')
+  // A live count from the first moment, not a spinner: with a request blocked the world took 28 s to
+  // report ready, and a screen that says nothing for half a minute is where people close the tab.
+  const [secs, setSecs] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setSecs((v) => v + 1), 1000)
+    return () => clearInterval(t)
+  }, [])
   if (worldReady) return null
   // QA: ?hud=off drops the title card for the screenshot rig, exactly as the world's intro does
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hud') === 'off') return null
@@ -41,12 +49,21 @@ export default function BootIntro() {
             <div className="loader slant" role="status">
               <span className="loader-label">PREPARING THE CITY…</span>
             </div>
-            <p className="intro-boot-note">You are in the queue: the city opens the moment it is ready.</p>
+            <p className="intro-boot-note">
+              {secs < 15
+                ? `Still loading the city · ${secs}s. You go straight in when it is ready.`
+                : `Still loading the city · ${secs}s. This is slower than usual, but nothing is stuck: the city opens the moment it is ready.`}
+            </p>
           </>
         ) : (
-          <button className="btn-primary slant" onClick={requestEnter} autoFocus>
-            <span className="unslant">ENTER THE CITY ▸</span>
-          </button>
+          <>
+            <button className="btn-primary slant" onClick={requestEnter} autoFocus>
+              <span className="unslant">ENTER THE CITY ▸</span>
+            </button>
+            <p className="intro-boot-note" role="status">
+              {secs < 15 ? `Loading the city · ${secs}s` : `Still loading the city · ${secs}s. Slower than usual, but nothing is stuck.`}
+            </p>
+          </>
         )}
       </div>
     </div>
