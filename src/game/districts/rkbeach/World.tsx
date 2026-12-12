@@ -1103,12 +1103,17 @@ function OsmGround() {
           // is the checkerboard the landing showed. They fade out with distance; a slow swell does
           // not, so the sea keeps its shape far away without the grid.
           float nearFade = 1.0 - smoothstep(18.0, 220.0, camD);
+          // From the air the mid-frequency waves tile into a visible crosshatch: their period is a
+          // few pixels up there, so they beat against each other into a regular lattice. They carry
+          // the surface at street level and nothing from 140 m, so they fade out entirely with
+          // altitude and the long swell carries the water from height.
+          float airFade = 1.0 - smoothstep(150.0, 700.0, camD);
           // the two mid-frequency terms fade with distance as well: at 300 m their period is a few
           // pixels and they beat against each other into a regular lattice, which read as a moire
           // grid across the bay. The swell below carries the surface out there instead.
-          wv += sin(dot(vW.xz, vec2(0.93, 0.37)) * 0.31 + uT * 0.8) * 0.55 * mix(0.18, 1.0, nearFade);
-          wv += sin(dot(vW.xz, vec2(-0.41, 0.91)) * 0.53 + uT * 1.1) * 0.4 * mix(0.18, 1.0, nearFade);
-          wv += sin(dot(vW.xz, vec2(0.71, -0.71)) * 1.1 + uT * 1.7) * 0.28 * mix(0.35, 1.0, nearFade);
+          wv += sin(dot(vW.xz, vec2(0.93, 0.37)) * 0.31 + uT * 0.8) * 0.55 * mix(0.18, 1.0, nearFade) * airFade;
+          wv += sin(dot(vW.xz, vec2(-0.41, 0.91)) * 0.53 + uT * 1.1) * 0.4 * mix(0.18, 1.0, nearFade) * airFade;
+          wv += sin(dot(vW.xz, vec2(0.71, -0.71)) * 1.1 + uT * 1.7) * 0.28 * mix(0.35, 1.0, nearFade) * airFade;
           wv += sin(dot(vW.xz, vec2(0.2, 0.98)) * 2.3 + uT * 2.4) * 0.16 * nearFade;
           wv += sin(dot(vW.xz, vec2(0.6, 0.8)) * 3.7 + uT * 3.1) * 0.08 * nearFade;
           // a swell whose period is tens of metres, so the surface has scale instead of an even weave
@@ -1437,7 +1442,79 @@ function OsmBuildings() {
         part.setAttribute('color', new THREE.BufferAttribute(cols, 3))
         ;(grp.materialIndex === 0 ? roofG : sideG).push(part)
       }
-      pts = pts
+      // A parapet lip round the roof edge. From the air a bare extruded box reads as an untextured
+      // block: the lip gives every roof an edge, a shadow line and a little relief, which is most of
+      // what separates a city from a pile of blocks at 140 m.
+      // Rooftop plant: a stair head and the black water tanks that stand on nearly every Vizag
+      // terrace. At 140 m a parapet lip is two pixels and reads as nothing; these are metres across
+      // and they are what actually tells you a roof is a roof.
+      let minX = Infinity
+      let maxX = -Infinity
+      let minZ = Infinity
+      let maxZ = -Infinity
+      let area = 0
+      for (let i = 0; i < pts.length; i++) {
+        const [ax, az] = pts[i]
+        const [bx, bz] = pts[(i + 1) % pts.length]
+        minX = Math.min(minX, ax)
+        maxX = Math.max(maxX, ax)
+        minZ = Math.min(minZ, az)
+        maxZ = Math.max(maxZ, az)
+        area += ax * bz - bx * az
+      }
+      area = Math.abs(area) / 2
+      const cx = (minX + maxX) / 2
+      const cz = (minZ + maxZ) / 2
+      const seed = Math.abs(Math.round(cx * 7 + cz * 13)) % 97
+      const addBox = (g: THREE.BufferGeometry, c: THREE.Color) => {
+        const ng = g.toNonIndexed()
+        const n = ng.getAttribute('position').count
+        const cols = new Float32Array(n * 3)
+        for (let k = 0; k < n; k++) cols.set([c.r, c.g, c.b], k * 3)
+        ng.setAttribute('color', new THREE.BufferAttribute(cols, 3))
+        roofG.push(ng)
+      }
+      if (area > 180 && maxX - minX > 6 && maxZ - minZ > 6) {
+        // stair head, set off centre so it does not read as a chimney on every block
+        const sw = 2.6
+        const sd = 2.2
+        const sh = 2.4
+        const sx = cx + ((seed % 5) - 2) * 0.18 * (maxX - minX) * 0.25
+        const sz = cz + ((seed % 3) - 1) * 0.18 * (maxZ - minZ) * 0.25
+        const stair = new THREE.BoxGeometry(sw, sh, sd)
+        stair.translate(sx, b.h + sh / 2, sz)
+        addBox(stair, col.clone().multiplyScalar(0.92))
+        // water tanks: black cylinders, one on a mid roof, two on a big one
+        const tanks = area > 500 ? 2 : 1
+        for (let t = 0; t < tanks; t++) {
+          const r = 0.9 + ((seed + t * 17) % 5) * 0.12
+          const hgt = 1.5 + ((seed + t * 11) % 4) * 0.18
+          const tx = cx + (t === 0 ? -0.28 : 0.3) * (maxX - minX) * 0.35
+          const tz = cz + (t === 0 ? 0.3 : -0.26) * (maxZ - minZ) * 0.35
+          const tank = new THREE.CylinderGeometry(r, r, hgt, 10)
+          tank.translate(tx, b.h + hgt / 2, tz)
+          addBox(tank, new THREE.Color('#2B2C31'))
+        }
+      }
+      const lip = 0.55
+      const thick = 0.3
+      const lipCol = roofCol.clone().multiplyScalar(0.82)
+      for (let i = 0; i < pts.length; i++) {
+        const ax = pts[i][0]
+        const az = pts[i][1]
+        const bx = pts[(i + 1) % pts.length][0]
+        const bz = pts[(i + 1) % pts.length][1]
+        const len = Math.hypot(bx - ax, bz - az)
+        if (len < 0.8) continue
+        const box = new THREE.BoxGeometry(len, lip, thick).toNonIndexed()
+        box.rotateY(-Math.atan2(bz - az, bx - ax))
+        box.translate((ax + bx) / 2, b.h + lip / 2, (az + bz) / 2)
+        const n = box.getAttribute('position').count
+        const cols = new Float32Array(n * 3)
+        for (let k = 0; k < n; k++) cols.set([lipCol.r, lipCol.g, lipCol.b], k * 3)
+        box.setAttribute('color', new THREE.BufferAttribute(cols, 3))
+        roofG.push(box)
+      }
     }
     const join = (arr: THREE.BufferGeometry[]) => {
       let n = 0
