@@ -6,7 +6,7 @@ import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { player } from '../people/bodies'
-import { getDistrict, planArrival } from '../districts/active'
+import { getDistrict, planArrival, walkable as walkableAt, sightClear } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
 import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
@@ -248,7 +248,9 @@ export function Places() {
       const list = st.cands ?? [[st.x, st.z]]
       const tried = list.map(([cx, cz], i) => {
         const a = planArrival(cx, cz, place.x, place.z, 0)
-        return { i, x: cx, z: cz, ok: a.ok, why: a.ok ? null : a.reason }
+        // The two halves of the arrival's own test, separately: "not clear ground" covers both a body
+        // that cannot stand there and a sight line that is blocked, and they are different bugs.
+        return { i, x: cx, z: cz, ok: a.ok, why: a.ok ? null : a.reason, walk: walkableAt(cx, cz), sight: sightClear(cx, cz, place.x, place.z) }
       })
       out[r.n] = { place: [+place.x.toFixed(1), +place.z.toFixed(1)], first: tried.find((t) => t.ok) ?? null, tried }
     }

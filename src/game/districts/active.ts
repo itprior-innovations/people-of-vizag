@@ -200,6 +200,13 @@ export function walkable(px: number, pz: number, r = 0.6): boolean {
  */
 export const STAND_ON_ROAD_MAX = 26
 
+/**
+ * How far outside its own collider box a place node may sit and still count as the building itself.
+ * 3 m is one grid cell plus a margin: the collider scan is on a 2.5 m grid, so a node on a facade can
+ * fall just outside the last cell of its own footprint.
+ */
+const TARGET_OWN_MASS = 3
+
 /** How far an arrival is allowed to nudge before it gives up and refuses the move. */
 export const ARRIVE_MAX_NUDGE = 6
 
@@ -265,8 +272,12 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
 export function sightClear(x: number, z: number, tx: number, tz: number, r = 0.6): boolean {
   const d = active.def
   const hits = (b: { min: number[]; max: number[] }) => {
-    // A box the target stands inside is the landmark's own mass, not something in the way.
-    if (tx > b.min[0] && tx < b.max[0] && tz > b.min[2] && tz < b.max[2]) return false
+    // A box the target stands inside is the landmark's own mass, not something in the way. The margin
+    // matters: an OSM place node sits on the building, and the collider boxes follow the footprint in
+    // 2.5 m cells, so a shop's own node can land a hand's width outside its own box. Measured on
+    // Ibaco: its node is 0.1 m outside the box for its building, and that box blocked the sight line
+    // from all 120 stand candidates - the shop's own facade was being treated as an obstruction.
+    if (tx > b.min[0] - TARGET_OWN_MASS && tx < b.max[0] + TARGET_OWN_MASS && tz > b.min[2] - TARGET_OWN_MASS && tz < b.max[2] + TARGET_OWN_MASS) return false
     let t0 = 0
     let t1 = 1
     const dx = tx - x
