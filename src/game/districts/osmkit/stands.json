@@ -11,57 +11,120 @@
   "kalitemple": {
    "x": -494,
    "z": 152
+  },
+  "hdfcbankbeachroad": {
+   "x": 194.6,
+   "z": -213.4
+  },
+  "hdfcbankrkbeach": {
+   "x": 194.6,
+   "z": -213.4
+  },
+  "matsyadarshini": {
+   "x": -369.4,
+   "z": 83.3
+  },
+  "ramakrishnabeach": {
+   "x": -276.0,
+   "z": 50.3
+  },
+  "amul": {
+   "x": 18.7,
+   "z": -126.7
+  },
+  "aptourisminformationcenter": {
+   "x": 36.0,
+   "z": -135.1
+  },
+  "aquasportscomplex": {
+   "x": 234.6,
+   "z": -233.7
+  },
+  "arakucoffee": {
+   "x": 26.2,
+   "z": -130.4
+  },
+  "auconventioncenter": {
+   "x": 569.8,
+   "z": -396.4
+  },
+  "payilaclassicavenue": {
+   "x": 106.2,
+   "z": -169.4
+  },
+  "sagarvihar": {
+   "x": -413.5,
+   "z": 109.2
+  },
+  "sirivinayagar": {
+   "x": 125.8,
+   "z": -179.2
+  },
+  "swagruhacoral": {
+   "x": -198.9,
+   "z": -16.7
+  },
+  "vishwapriyafunctionhall": {
+   "x": -257.4,
+   "z": 17.2
+  },
+  "thesquarenovotel": {
+   "x": -579.7,
+   "z": 217.3
+  },
+  "zaffrannovotel": {
+   "x": -579.7,
+   "z": 217.3
+  },
+  "harbourvuebarnovotel": {
+   "x": -579.7,
+   "z": 217.3
+  },
+  "inbalancegymnovotel": {
+   "x": -579.7,
+   "z": 217.3
+  },
+  "calmspanovotelvarunbeach": {
+   "x": -579.7,
+   "z": 217.3
+  },
+  "redbowlnovotel": {
+   "x": -579.7,
+   "z": 217.3
+  },
+  "sugarrnovotel": {
+   "x": -579.7,
+   "z": 217.3
   }
  },
  "_unreachable": {
   "rkbeach": {
    "Aura Spa, THE Park": "no coordinate on the built street for this name",
-   "The Square, Novotel": "no coordinate on the built street for this name",
-   "Zaffran, Novotel": "no coordinate on the built street for this name",
    "Bamboo Bay, The Park": "no coordinate on the built street for this name",
-   "Harbour Vue Bar, Novotel": "no coordinate on the built street for this name",
    "Paradise Vizag Food Court, NTR Beach Road": "no coordinate on the built street for this name",
-   "Axis Bank Pandurangpuram": "its only known coordinate is 306 m from Beach Road, where nothing is built",
-   "HDFC Bank Beach Road": "its only known coordinate is 83 m from Beach Road, where nothing is built",
-   "HDFC Bank RK Beach": "its only known coordinate is 83 m from Beach Road, where nothing is built",
+   "Axis Bank Pandurangpuram": "the only real position for it is 307 m inland of Beach Road, on a street this district has not built",
    "Kotak Mahindra Bank Visakhapatnam - Beach Road": "no coordinate on the built street for this name",
    "State Bank of India Kirlampudi Layout Branch": "no coordinate on the built street for this name",
    "State Bank of India Kohinoor Branch": "no coordinate on the built street for this name",
    "More Supermarket - Beach Road": "no coordinate on the built street for this name",
-   "In Balance Gym, Novotel": "no coordinate on the built street for this name",
    "F45 Training, Pandurangapuram": "no coordinate on the built street for this name",
-   "Calm Spa, Novotel Varun Beach": "no coordinate on the built street for this name",
-   "Red Bowl, Novotel": "no coordinate on the built street for this name",
-   "Sugarr, Novotel": "no coordinate on the built street for this name",
    "WelcomCafe Oceanic, Welcomhotel": "no coordinate on the built street for this name",
    "The Eatery, Four Points": "no coordinate on the built street for this name",
    "Visakha Eye Hospital - Pedda Waltair": "no coordinate on the built street for this name",
-   "Matsyadarshini": "no coordinate on the built street for this name",
-   "Ramakrishna Beach": "no coordinate on the built street for this name",
-   "Amul": "no coordinate on the built street for this name",
-   "AP Tourism Information Center": "no coordinate on the built street for this name",
-   "Aqua Sports Complex": "no coordinate on the built street for this name",
-   "Araku Coffee": "no coordinate on the built street for this name",
-   "AU Convention Center": "no coordinate on the built street for this name",
-   "AU Exhibition Ground": "no coordinate on the built street for this name",
-   "AU Marine Sciences": "no coordinate on the built street for this name",
-   "Brundavan": "no coordinate on the built street for this name",
-   "Chalamaji's One": "no coordinate on the built street for this name",
-   "Creative Vihar": "no coordinate on the built street for this name",
-   "Falcon Vista Bay": "no coordinate on the built street for this name",
-   "Hotel Sri Lalitha Sea Breeze": "no coordinate on the built street for this name",
-   "Majestic Towers": "no coordinate on the built street for this name",
-   "Panchmeru": "no coordinate on the built street for this name",
-   "Pandurangapuram Park": "its only known coordinate is 231 m from Beach Road, where nothing is built",
-   "Payila Classic Avenue": "no coordinate on the built street for this name",
-   "Prashanth Nilayam": "no coordinate on the built street for this name",
-   "Royal Visakha Beach Guest House": "no coordinate on the built street for this name",
+   "AU Exhibition Ground": "the only real position for it is 213 m inland of Beach Road, on a street this district has not built",
+   "AU Marine Sciences": "the only real position for it is 382 m inland of Beach Road, on a street this district has not built",
+   "Brundavan": "the only real position for it is 298 m inland of Beach Road, on a street this district has not built",
+   "Chalamaji's One": "the only real position for it is 454 m inland of Beach Road, on a street this district has not built",
+   "Creative Vihar": "the only real position for it is 162 m inland of Beach Road, on a street this district has not built",
+   "Falcon Vista Bay": "the only real position for it is 134 m inland of Beach Road, on a street this district has not built",
+   "Hotel Sri Lalitha Sea Breeze": "the only real position for it is 445 m inland of Beach Road, on a street this district has not built",
+   "Majestic Towers": "the only real position for it is 205 m inland of Beach Road, on a street this district has not built",
+   "Panchmeru": "the only real position for it is 357 m inland of Beach Road, on a street this district has not built",
+   "Pandurangapuram Park": "the only real position for it is 200 m inland of Beach Road, on a street this district has not built",
+   "Prashanth Nilayam": "the only real position for it is 528 m inland of Beach Road, on a street this district has not built",
+   "Royal Visakha Beach Guest House": "the only real position for it is 434 m inland of Beach Road, on a street this district has not built",
    "Rukmini Sameta Pushparanga Kalyana Mandapam": "no coordinate on the built street for this name",
-   "Sagar Vihar": "no coordinate on the built street for this name",
-   "Sea Esta": "no coordinate on the built street for this name",
-   "Siri Vinayagar": "no coordinate on the built street for this name",
-   "Swagruha Coral": "no coordinate on the built street for this name",
-   "Vishwapriya Function Hall": "no coordinate on the built street for this name"
+   "Sea Esta": "the only real position for it is 183 m inland of Beach Road, on a street this district has not built"
   }
  }
 }

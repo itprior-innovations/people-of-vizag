@@ -3296,7 +3296,10 @@ html.touch .find-chips {
   }
 
   .toast {
-    top: calc(env(safe-area-inset-top, 0px) + 62px);
+    /* Its own band under the walk card, not on top of the top bar: at 390 the old position covered
+       the weather chip and pushed into the card, so the temperature read half-hidden behind a
+       refusal notice. */
+    top: calc(env(safe-area-inset-top, 0px) + 208px);
     font-size: 14px;
     padding: 8px 14px;
     max-width: calc(100vw - 24px);
