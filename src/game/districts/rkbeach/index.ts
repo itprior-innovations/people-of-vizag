@@ -110,6 +110,27 @@ registerDistrict({
   // The modelled corridor: the frontage row runs from x -582 to 589, so a place outside that with a
   // clear sightline is a field, not a shop.
   built: (x, z) => roadDistance(x, z) <= 60 && x >= -622 && x <= 629,
+  // Direction of Beach Road at a point, so anything that needs to stand back along the street rather
+  // than across it (the opening camera) can ask instead of guessing from two positions.
+  tangent: (x, z) => {
+    let best = Infinity
+    let dir: [number, number] = [1, 0]
+    for (let i = 1; i < ROAD_LINE.length; i++) {
+      const [x0, z0] = ROAD_LINE[i - 1]
+      const [x1, z1] = ROAD_LINE[i]
+      const dx = x1 - x0
+      const dz = z1 - z0
+      const L2 = dx * dx + dz * dz
+      const t = L2 ? Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)) : 0
+      const d = Math.hypot(x0 + t * dx - x, z0 + t * dz - z)
+      if (d < best) {
+        best = d
+        const L = Math.sqrt(L2) || 1
+        dir = [dx / L, dz / L]
+      }
+    }
+    return dir
+  },
   peopleOk: onPaving,
   peopleHome: pavingNear,
   surface: (x, z) => OSM_ZONE.surface(x, z),
@@ -131,7 +152,10 @@ registerDistrict({
   arrival: ARRIVAL,
   spots: {
     'rk-submarine': { label: 'SUBMARINE MUSEUM', blurb: 'By the INS Kursura', slots: [[SUB.x + 10, SUB.z - 8, 0], [SUB.x - 4, SUB.z - 8, 0.4], [SUB.x + 2, SUB.z + 8, 3]] },
-    'rk-promenade': { label: 'BEACH ROAD', blurb: 'Facing the Bay of Bengal', slots: [[SPAWN.x + 6, SPAWN.z + 6, 0], [SPAWN.x + 12, SPAWN.z + 2, 0], [SPAWN.x - 6, SPAWN.z + 10, 0]] },
+    // On the SEA-side footpath, not on the carriageway: these slots used to sit at SPAWN.z + 2..10,
+    // which is the road centreline and the inland lane, so the promenade residents were standing in
+    // traffic. The sea-side footpath is about 12 m off the centreline here.
+    'rk-promenade': { label: 'BEACH ROAD', blurb: 'Facing the Bay of Bengal', slots: [[SPAWN.x + 6, SPAWN.z + 12.5, 0], [SPAWN.x + 12, SPAWN.z + 11, 0], [SPAWN.x - 6, SPAWN.z + 13.5, 0]] },
     'rk-portal': { label: 'PORTAL PLAZA', blurb: 'Where travellers arrive', slots: [[PORTAL.x - 4, PORTAL.z + 3, Math.PI], [PORTAL.x + 4, PORTAL.z + 3, Math.PI], [PORTAL.x, PORTAL.z + 6, Math.PI]] },
     'rk-sand': { label: 'ON THE SAND', blurb: 'Barefoot by the water', slots: [[SPAWN.x - 20, SPAWN.z + 50, 0.4], [SPAWN.x + 20, SPAWN.z + 40, -0.4], [SPAWN.x, SPAWN.z + 60, 0]] },
   },

@@ -607,37 +607,77 @@ export function Player() {
         // seconds the same camera holds on the promenade where the residents actually walk, low
         // enough that they read as people rather than as dots; then it eases into the orbit that was
         // already there. Nothing else about the title screen changes.
+        // The shot is the place, not the routine: stand back ALONG the promenade from the nearest
+        // resident and look down the footpath, so the frame carries the bay, the railing and the
+        // palms with people in it. The first attempt stood across the street and photographed a
+        // shopfront and blank sky.
         const sp = active.def.spawn
-        // The same view a visitor gets when he steps in, backed off three metres and lifted a
-        // little: this is the stretch the residents walk, so the people are the subject.
-        // Stand on the sea side of the spawn and look inland along the footpath, which is where the
-        // residents are: the probe puts twelve of them within 30 m, between z 150 and 180. A slow
-        // drift of a few degrees keeps it from looking like a still.
-        // Aim at the nearest resident rather than at a fixed point: the walkers wander, so a fixed
-        // bearing is empty half the time. Camera 11 m from them at 2 m, looking at chest height.
+        // Prefer a resident on the SEA side of the road: the promise on this screen is the beach, and
+        // the residents' usual spots are on the inland footpath, so the nearest body is usually the
+        // shop row. Ask the district which side is water rather than assuming a sign.
         let tx = sp.x
-        let tz = sp.z - 12
+        let tz = sp.z
         let best = Infinity
+        let bestSea = Infinity
+        let seaX = 0
+        let seaZ = 0
         for (const [id, b] of bodies) {
           if (id === 'portal') continue
           const d = Math.hypot(b.x - sp.x, b.z - sp.z)
+          const [tanX, tanZ] = active.def.tangent ? active.def.tangent(b.x, b.z) : [1, 0]
+          const isSea = !!active.def.water?.(b.x - tanZ * 30, b.z + tanX * 30) || !!active.def.water?.(b.x + tanZ * 30, b.z - tanX * 30)
+          if (isSea && d < bestSea) {
+            bestSea = d
+            seaX = b.x
+            seaZ = b.z
+          }
           if (d < best) {
             best = d
             tx = b.x
             tz = b.z
           }
         }
-        // Stand four and a half metres off the resident and look at their chest, at head height: at
-        // this distance a person is the subject of the frame rather than a mark on the promenade.
-        const bx = tx - sp.x
-        const bz = tz - sp.z
-        const bl = Math.hypot(bx, bz) || 1
-        const drift = Math.sin(t * 0.45) * 0.9
-        // Height from the district's own ground, not from the spawn pose: Pose carries x, z and
-        // facing only, and reading sp.y off it is a type error that quietly shipped a stale build.
+        if (bestSea < 90) {
+          tx = seaX
+          tz = seaZ
+        }
+        // Along the street at the resident: the district answers with its own road direction.
+        const [tangentX, tangentZ] = active.def.tangent ? active.def.tangent(tx, tz) : [1, 0]
+        // Which way along the road leads back toward the spawn: stand there, so the resident is
+        // walking away from us down the promenade rather than across the frame.
+        const towardSpawn = (sp.x - tx) * tangentX + (sp.z - tz) * tangentZ > 0 ? 1 : -1
+        const backX = tangentX * towardSpawn
+        const backZ = tangentZ * towardSpawn
+        // Sea side is the normal that points away from the road's inland side; pick it by asking the
+        // district which side is water, so the bay sits in the frame instead of the shop row.
+        const nx = -backZ
+        const nz = backX
+        const seaSign = active.def.water && active.def.water(tx + nx * 40, tz + nz * 40) ? 1 : -1
         const gy = active.def.ground(tx, tz)
-        v.goal.set(tx - (bx / bl) * 4.5 + Math.sin(drift) * 1.6, gy + 1.55, tz - (bz / bl) * 4.5 + Math.cos(drift) * 1.6)
-        v.head.set(tx, gy + 1.15, tz)
+        const drift = Math.sin(t * 0.35) * 1.1
+        // Stand back ALONG the promenade and a little to the sea side of the resident, looking at
+        // their chest. A phone held upright sees a much narrower cone than a laptop, so the same
+        // camera cuts the resident off at the left edge and leaves a sliver of sea; in portrait we
+        // stand further back, further sea-side and aim less seaward, which puts the resident fully
+        // in frame with the bay behind him. Both numbers were read off frames at 390x844 and 1280x800.
+        const portrait = camera.aspect < 1
+        // `&tune=back,side,aim` overrides the stand-off so a frame can be tried without a rebuild.
+        const tune = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tune') : null)
+        const [tb, ts, ta] = (tune ?? '').split(',').map(Number)
+        const back = Number.isFinite(tb) ? tb : portrait ? 7.6 : 6.5
+        const side = Number.isFinite(ts) ? ts : portrait ? 2.4 : 1.6
+        const aimSide = Number.isFinite(ta) ? ta : portrait ? 0.7 : 1.1
+        // An upright phone at 50 deg vertical sees about 25 deg across, which cropped the resident off
+        // the left edge and left a sliver of bay. Widen the lens in portrait so the same shot keeps
+        // both the person and the water, and let the fov ease back as the orbit takes over.
+        camera.fov = damp(camera.fov, portrait ? 74 : 50, 3, dt)
+        camera.updateProjectionMatrix()
+        v.goal.set(
+          tx + backX * back + nx * seaSign * side + Math.sin(drift) * 0.8,
+          gy + 1.7,
+          tz + backZ * back + nz * seaSign * side + Math.cos(drift) * 0.8,
+        )
+        v.head.set(tx + nx * seaSign * aimSide + Math.sin(drift) * 0.5, gy + 1.2, tz + nz * seaSign * aimSide + Math.cos(drift) * 0.5)
       } else {
         v.goal.set(ox + Math.sin(a) * 42, 23 + Math.sin(t * 0.13) * 2, oz + 2 + Math.cos(a) * 42)
         v.head.set(ox, oy, oz)

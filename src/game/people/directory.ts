@@ -84,10 +84,18 @@ function sampleOnLand(p: Profile, i: number): Profile {
   if (!p.spot || !active.def || active.def.id !== 'rkbeach') return p
   const hit = landed.get(p.id)
   if (hit) return hit
+  // The sample cast stands on the SEA side of Beach Road, along the promenade. `a.z - 18` put every
+  // one of them on the inland footpath, which is why the opening shot could only ever photograph a
+  // shop row: the people were there and the place was not. The sea is +z on this road, and the
+  // promenade footpath sits about 12 m off the centreline, so they are placed in that band and
+  // snapped to land as before.
   const a = active.def.spawn
   const ang = i * 2.4 + 0.7
   const rad = 14 + (i % 5) * 7
-  const [x, z] = snapLand(a.x + Math.cos(ang) * rad * 1.4, a.z - 18 + Math.sin(ang) * rad)
+  // Sea-side footpath band (about 12 m off the road centreline on this road) and snapped with the
+  // district's own paving rule, so a resident stands on the promenade and not in the traffic lane.
+  const home = active.def.peopleHome ?? snapLand
+  const [x, z] = home(a.x + Math.cos(ang) * rad * 1.5, a.z + 12.5 + Math.sin(ang) * rad * 0.12)
   const out = { ...p, spot: { x, z, face: p.spot.face } }
   landed.set(p.id, out)
   return out

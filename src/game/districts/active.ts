@@ -76,6 +76,12 @@ export type DistrictDef = {
    */
   built?: (x: number, z: number) => boolean
   /**
+   * Unit tangent along the district's main street at a point, so a camera can stand back ALONG the
+   * promenade instead of across the road. The title shot was composed across the street and showed a
+   * shopfront and blank sky; the point of the shot is the place.
+   */
+  tangent?: (x: number, z: number) => [number, number]
+  /**
    * Where a person may stand: the district's own answer, from the same surface map the street is
    * painted with. Residents are placed and walk by this, so none of them stands in a carriageway;
    * the player is not affected and can still step off the kerb.
