@@ -7,6 +7,7 @@ import { loadPlots, nearestBusiness, plotFacingFrom } from '../businesses'
 import { active } from '../districts/active'
 import { isTyping } from '../player/input'
 import { withBasePath } from '../districts/city/basePath'
+import standsRaw from '../districts/osmkit/stands.json'
 
 /** Landmark info panels: walk up to a landmark board, E reads about it.
     Facts are Wikipedia summaries (CC BY-SA), always marked UNVERIFIED; positions and names are OSM (ODbL). */
@@ -81,6 +82,24 @@ function shopNear(x: number, z: number, r = 0): { id?: string; name: string; cat
   return row ? { id: row.id, name: row.name, category: row.category } : null
 }
 
+/**
+ * How far from a landmark its card is available.
+ *
+ * The prompt used a flat 10 m, and a landmark's authored stand point deliberately stands the visitor
+ * back to see the thing: Kali Temple's stand is 30 m from the registry point that describes it, so at
+ * the temple door nothing was "near", E did nothing, and the card opened by a places row closed on the
+ * next tick. The reach is measured from the same stands table the arrival uses: how far back the stand
+ * puts you, plus room to walk around it.
+ */
+const standKey = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
+function reachOf(l: Lm, district: string): number {
+  const st = (standsRaw as unknown as Record<string, Record<string, { x?: number; z?: number }>>)[district]?.[standKey(l.n)]
+  const back = st && Number.isFinite(st.x) && Number.isFinite(st.z) ? Math.hypot((st.x as number) - l.x, (st.z as number) - l.z) : 0
+  // capped: a stand that is far from its registry point should not make the card available half a
+  // street away
+  return Math.max(Math.min(l.r ?? 10, 10), 10, Math.min(back + 6, 40))
+}
+
 export function LandmarkInfo() {
   const phase = useGame((s) => s.phase)
   const [all, setAll] = useState<Lm[]>([])
@@ -92,9 +111,12 @@ export function LandmarkInfo() {
   // next tick found nothing near and the card closed itself about a second after it opened.
   const openRef = useRef(false)
   openRef.current = open
-  // The interval below is built once (its deps are [all]), so it cannot read `near` from the closure.
-  const nearRef = useRef<Lm | null>(null)
-  nearRef.current = near
+  // The card's own landmark: the one it describes, not whatever happens to be nearest this tick. The
+  // interval is built once (deps [all]), so it cannot read `near` from its closure, and reading it from
+  // a ref that updates on render made the walked-away test fire on the very tick a places row opened
+  // the card - the card appeared at 300 ms and was gone by 1 s.
+  const cardRef = useRef<Lm | null>(null)
+  const openBase = useRef<number | null>(null)
 
   useEffect(() => {
     load().then(setAll)
@@ -111,6 +133,7 @@ export function LandmarkInfo() {
         const cands0 = candidates(all)
         const hit = cands0.find((l) => key(l.n) === key(want)) ?? cands0.find((l) => key(l.n).length > 4 && key(l.n).startsWith(key(want)))
         if (hit) {
+          cardRef.current = hit
           setNear(hit)
           setOpen(true)
           useGame.getState().setLandmarkOpen(null)
@@ -127,18 +150,31 @@ export function LandmarkInfo() {
       // temple. The radius is the prompt's own, plus a margin, so an arrival that lands a few metres
       // off its landmark does not shut the card it just opened.
       if (openRef.current) {
-        const at = nearRef.current
-        const radius = at ? Math.max(4, Math.min(at.r ?? 10, 10)) + 8 : 0
-        const away = !at || !player.pos || Math.hypot(at.x - player.pos.x, at.z - player.pos.z) > radius
-        if (!away) return
-        setOpen(false)
+        const at = cardRef.current
+        // Close only on a measurement, never on missing data: no card landmark or no player position
+        // means "cannot tell yet", and closing on that is what killed the card a tick after it opened.
+        if (at && player.pos) {
+          // The baseline is the distance the arrival itself put the visitor at, so a card opened from a
+          // stand point 30 m back stays open, and walking 12 m further off closes it.
+          const here = Math.hypot(at.x - player.pos.x, at.z - player.pos.z)
+          if (openBase.current === null) openBase.current = here
+          if (here > openBase.current + 12) {
+            setOpen(false)
+            cardRef.current = null
+            openBase.current = null
+          }
+        }
+        return
       }
+      if (!near) cardRef.current = null
       const cands = candidates(all)
+      const districtNow = useGame.getState().district
       let best: Lm | null = null
-      let bd = 10
+      let bd = Infinity
       for (const l of cands) {
+        const reach = reachOf(l, districtNow)
         const d = Math.hypot(l.x - player.pos.x, l.z - player.pos.z)
-        if (d < bd && d <= Math.max(4, Math.min(l.r ?? 10, 10))) {
+        if (d < bd && d <= reach) {
           bd = d
           best = l
         }
@@ -156,7 +192,10 @@ export function LandmarkInfo() {
     const onKey = (e: KeyboardEvent) => {
       const g = useGame.getState()
       if (g.phase !== 'play' || isTyping(e) || g.paused) return
-      if (e.code === 'KeyE' && !e.repeat && near && !g.openId && !g.focusId && !g.nearPortal && !g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.portalOpen && !g.travel && !g.business) setOpen((o) => !o)
+      if (e.code === 'KeyE' && !e.repeat && near && !g.openId && !g.focusId && !g.nearPortal && !g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.portalOpen && !g.travel && !g.business) {
+        cardRef.current = near
+        setOpen((o) => !o)
+      }
       if (e.code === 'Escape') setOpen(false)
     }
     window.addEventListener('keydown', onKey)
@@ -190,7 +229,14 @@ export function LandmarkInfo() {
   return (
     <>
       {showPrompt && (
-        <button className="prompt prompt--person prompt--lm slant" onClick={() => setOpen(true)} aria-label={`Read about ${near.n}`}>
+        <button
+          className="prompt prompt--person prompt--lm slant"
+          onClick={() => {
+            cardRef.current = near
+            setOpen(true)
+          }}
+          aria-label={`Read about ${near.n}`}
+        >
           <span className="unslant prompt-body">
             <span className="prompt-action">
               <span className="keycap">E</span> ABOUT {near.n.toUpperCase().slice(0, 26)}
