@@ -794,6 +794,24 @@ function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: nu
 
 
 
+/**
+ * Parking bay paint, faded out with distance. The bays are 20 cm strips every 2.8 m, which is right
+ * under your feet and sub-pixel at 140 m, where they alias into rows of white dots across every
+ * parking area in the district. From the air the bays are invisible anyway, so they go.
+ */
+function bayPaint(m: THREE.MeshStandardMaterial) {
+  m.transparent = true
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a *= 1.0 - smoothstep(70.0, 160.0, distance(vW.xz, cameraPosition.xz));')
+  }
+  return m
+}
+
 /** Flat paint on a big flat surface: the depth range here is kilometres wide, so polygon offset has to be pushed hard or the paint stipples into dashes. */
 function deepOffset(m: THREE.MeshStandardMaterial) {
   m.polygonOffsetFactor = -4
@@ -1338,7 +1356,7 @@ function OsmGround() {
         }
         return out
       })),
-      parkingBayMat: deepOffset(flat('#DDD6C2', 9)),
+      parkingBayMat: bayPaint(deepOffset(flat('#DDD6C2', 9))),
       // the wall body behind the paint, and the dark reveal between two bays: both belong to the
       // panel run, and they live here so this patch touches nothing the material patch touches
       promPanelBackMat: texFlat('concrete_pavement_02', '#A8A296', 5, 0.9),
