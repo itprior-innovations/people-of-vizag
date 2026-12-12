@@ -398,10 +398,19 @@ export function Places() {
                   </button>
                 )
               }
+              // A row is "not on the map" when it cannot be walked to, not when it has no mark in the
+              // world. The dock counts what can be walked to, so the tag has to use the same test or
+              // the panel and the dock disagree about the same place.
+              const stRow = standFor(district, row.n)
+              const walkHere =
+                !!stRow &&
+                Number.isFinite(stRow.px) &&
+                Number.isFinite(stRow.pz) &&
+                planArrival(stRow.x, stRow.z, stRow.px as number, stRow.pz as number, 0).ok
               return (
                 <button
                   key={row.n}
-                  className="places-row places-row--unplaced"
+                  className={walkHere ? 'places-row' : 'places-row places-row--unplaced'}
                   onClick={() => {
                     // Silence read as a broken button: a row with no position did nothing at all when
                     // tapped. It now says why, in the same words the refusal uses, and still opens
@@ -409,7 +418,7 @@ export function Places() {
                     // A row with no modelled frontage can still be walked to where the place really
                     // is: the stands table carries the OSM position, so the stand and its target come
                     // from one record. Without one, say why rather than doing nothing.
-                    const st = standFor(district, row.n)
+                    const st = stRow
                     if (st && Number.isFinite(st.px) && Number.isFinite(st.pz)) {
                       const res = arrive({ row: row.n, stand: st, look: { x: st.px!, z: st.pz! } })
                       if (res.ok) {
@@ -426,7 +435,7 @@ export function Places() {
                   }}
                 >
                   {row.n}
-                  <span className="places-tag">not on the map</span>
+                  {!walkHere && <span className="places-tag">not on the map</span>}
                 </button>
               )
             })}

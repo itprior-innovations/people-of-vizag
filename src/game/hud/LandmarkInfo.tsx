@@ -92,6 +92,9 @@ export function LandmarkInfo() {
   // next tick found nothing near and the card closed itself about a second after it opened.
   const openRef = useRef(false)
   openRef.current = open
+  // The interval below is built once (its deps are [all]), so it cannot read `near` from the closure.
+  const nearRef = useRef<Lm | null>(null)
+  nearRef.current = near
 
   useEffect(() => {
     load().then(setAll)
@@ -118,8 +121,18 @@ export function LandmarkInfo() {
         setNear(null)
         return
       }
-      // An open card stays open until the player closes it.
-      if (openRef.current) return
+      // An open card stays open while the visitor is still at that place, and closes when they walk
+      // away. It used to stay open until the player closed it, so a card opened by a places row
+      // followed them down the street: the panel went on naming Kali Temple a kilometre from the
+      // temple. The radius is the prompt's own, plus a margin, so an arrival that lands a few metres
+      // off its landmark does not shut the card it just opened.
+      if (openRef.current) {
+        const at = nearRef.current
+        const radius = at ? Math.max(4, Math.min(at.r ?? 10, 10)) + 8 : 0
+        const away = !at || !player.pos || Math.hypot(at.x - player.pos.x, at.z - player.pos.z) > radius
+        if (!away) return
+        setOpen(false)
+      }
       const cands = candidates(all)
       let best: Lm | null = null
       let bd = 10
