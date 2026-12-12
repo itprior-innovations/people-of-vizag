@@ -6,7 +6,7 @@ import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { player } from '../people/bodies'
-import { getDistrict, planArrival, walkable as walkableAt, sightClear } from '../districts/active'
+import { active, getDistrict, planArrival, walkable as walkableAt, sightClear } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
 import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
@@ -250,7 +250,20 @@ export function Places() {
         const a = planArrival(cx, cz, place.x, place.z, 0)
         // The two halves of the arrival's own test, separately: "not clear ground" covers both a body
         // that cannot stand there and a sight line that is blocked, and they are different bugs.
-        return { i, x: cx, z: cz, ok: a.ok, why: a.ok ? null : a.reason, walk: walkableAt(cx, cz), sight: sightClear(cx, cz, place.x, place.z) }
+        // ...and which box is responsible, because "something is in the way" is not an answer anyone
+        // can act on: the bounds name the collider, and a box where a street should be is the bug.
+        const cols = active.def?.colliders ?? []
+        const inBox = cols.find((b) => b.min[1] < 1.6 && cx > b.min[0] - 0.6 && cx < b.max[0] + 0.6 && cz > b.min[2] - 0.6 && cz < b.max[2] + 0.6)
+        return {
+          i,
+          x: cx,
+          z: cz,
+          ok: a.ok,
+          why: a.ok ? null : a.reason,
+          walk: walkableAt(cx, cz),
+          sight: sightClear(cx, cz, place.x, place.z),
+          box: inBox ? { min: inBox.min.map((v) => +v.toFixed(1)), max: inBox.max.map((v) => +v.toFixed(1)), tag: (inBox as { tag?: string }).tag ?? null } : null,
+        }
       })
       out[r.n] = { place: [+place.x.toFixed(1), +place.z.toFixed(1)], first: tried.find((t) => t.ok) ?? null, tried }
     }
