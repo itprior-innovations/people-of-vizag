@@ -117,3 +117,26 @@ the additive/transparent path at renderer level (tone mapping or blend state) an
 fine. If red does not show, the geometry is the fault: 972 vertices that span the road but produce no
 visible triangles is what a degenerate ribbon (all points collinear, or a zero-width offset) looks
 like, and the fix belongs in how the ribbon is generated, not in the light.
+
+## The control ran, and it says the geometry is the fault (builds lb108, lb109)
+
+Experiment 1, the control: the same geometry with a plain opaque `MeshStandardMaterial` in red, no
+transparency and no blending. The red material is in the served bundle (the hex is present in the
+chunk). No red band appeared. That rules out the transparent/additive path: a lit opaque surface on
+the carriageway would have shown.
+
+Experiment 2, after the control: the ribbon moved onto the carriageway itself
+(`MEDIAN/2 + LANE*0.5` = 4.4 m from the centreline, width LANE = 7.2 m, y 0.06) instead of the kerb,
+where the old offset of 8.9 m put only 1.4 m of its 4.6 m width over asphalt and the rest under the
+footpath at y 0.15. Mean RGB across the road region before and after: 35.6/32.3/31.0 and 35.5/32.3/30.9.
+Unchanged.
+
+So the band does not draw even when it is unlit, opaque, double-sided, flat at y 0.06 and lying in the
+middle of the carriageway. Everything about the material has now been eliminated, which leaves the
+merged geometry: 972 vertices spanning the road with no visible triangles is what degenerate triangles
+look like. The next step is not another material. Build the same ribbon as its own `<mesh>` with
+`ribbon()` alone, bypassing `merged()`, and if that shows, the fault is in `merged()`'s non-indexed
+path for these inputs; if it does not, read the first six vertices and their triangle areas and the
+answer will be there.
+
+Both experiments were reverted. Live stays 163f18e7.
