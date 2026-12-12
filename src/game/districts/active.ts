@@ -18,6 +18,12 @@ export type DistrictDef = {
     z: number
     r: number
     label: string
+    /** The landmark tier: recognisable from the walk itself, sorts first in Places, labelled on the street. */
+    landmark?: boolean
+    /** Why this place is a landmark, in one line, for whoever checks the list. */
+    why?: string
+    /** How far the geometry may go, and on what evidence. Absent evidence is stated, not implied. */
+    edge?: string
     /**
      * Where the places list puts you when you pick this landmark. A landmark that owns its ground
      * declares its own frontage; without it the arrival is computed from the shopfront facing it,

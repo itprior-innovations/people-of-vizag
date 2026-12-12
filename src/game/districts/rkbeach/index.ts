@@ -134,10 +134,33 @@ registerDistrict({
   peopleOk: onPaving,
   peopleHome: pavingNear,
   surface: (x, z) => OSM_ZONE.surface(x, z),
+  // The landmark tier. A person works out where they are from the famous things, so these are the
+  // places that get a readable label at walking distance and that sort first in Places. The flag is
+  // DATA on a place (landmark: true plus why), not a list in a component, so another city can carry
+  // its own without a rewrite. `edge` records how far the geometry may go, taken from a dated frame;
+  // where there is no frame the entry says so rather than leaving it looking like an oversight.
   landmarks: [
     { x: PORTAL.x, z: PORTAL.z, r: 8, label: 'PORTAL PLAZA' },
-    { x: SUB.x, z: SUB.z, r: 18, label: 'INS KURSURA · SUBMARINE MUSEUM' },
-    { x: -494, z: 122, r: 24, label: 'KALI TEMPLE', stand: { x: -494, z: 152 } },
+    {
+      x: SUB.x, z: SUB.z, r: 18, label: 'INS KURSURA · SUBMARINE MUSEUM', landmark: true,
+      why: 'the hull is the one object on this beach nobody has to be told about',
+      edge: 'Beach Road side: glass balustrade on a paved forecourt edge with a separate low blue wall and a planted strip between, from a single 25 Jun 2017 frame (camera-placed, not corroborated). Nothing beyond them built.',
+    },
+    {
+      x: -494, z: 122, r: 24, label: 'KALI TEMPLE', stand: { x: -494, z: 152 }, landmark: true,
+      why: 'the arrival landmark of the district',
+      edge: 'No dated arrival-side frame exists. Built from the reality records only: no inferred entrance, no inferred path, nothing invented about how it meets the street.',
+    },
+    {
+      x: 677.3, z: -488.8, r: 22, label: 'TU-142 · AIRCRAFT MUSEUM', landmark: true,
+      why: 'one of the three maritime museums that make this stretch legible',
+      edge: 'Beach Road-facing edge: lawn meeting the promenade at a low green-and-white kerb with a marked cycle lane outside, no fence and no gate, from a single 27 Mar 2024 frame. Rest of the perimeter unknown and not built.',
+    },
+    {
+      x: 509.9, z: -411.1, r: 20, label: 'SEA HARRIER MUSEUM', landmark: true,
+      why: 'the third of the three museums, opened 2023',
+      edge: 'Broad steps from the paved plaza to the entrance, no gate in that view, from a single 27 Mar 2024 frame; same photographer and outing as the TU-142 frame, so not independent. Beach Road out of frame.',
+    },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },

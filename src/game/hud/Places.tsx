@@ -208,7 +208,15 @@ export function Places() {
     const at = findMark(n)
     rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : undefined })
   }
-  rows.sort((a, b) => Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm))
+  // Landmarks first, then every other resolvable row, then the names that research confirmed but
+  // the model cannot place. The landmark flag is data on the place, so this ordering generalises to
+  // any city that marks its own.
+  const isLandmark = (n: string) => !!findMark(n) && !!marks.find((m) => key(m.label) === key(n) || (key(m.label).length > 4 && (key(n).startsWith(key(m.label)) || key(m.label).startsWith(key(n)))))?.landmark
+  rows.sort(
+    (a, b) =>
+      Number(isLandmark(b.n)) - Number(isLandmark(a.n)) ||
+      Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm),
+  )
   // QA: &standprobe=1 tests every candidate in a row's stand record and reports which one a body can
   // actually stand on with the place in sight. This is how a stand point is chosen: by the same test
   // the arrival runs, not by eye.
