@@ -17,7 +17,7 @@ import { loadPlots, plotsLoaded } from '../businesses'
  * record is the first source; this table is the fallback for a row whose record reaches the handler
  * without it (the Kali Temple row did, and the arrival fell back to the shopfront bearing).
  */
-type Stand = { x: number; z: number }
+type Stand = { x: number; z: number; px?: number; pz?: number }
 type StandsFile = Record<string, Record<string, Stand>> & { _unreachable?: Record<string, Record<string, string>> }
 const STANDS = standsRaw as unknown as StandsFile
 /** Why a row has no stand point, where that has been decided. Shown instead of a bare refusal. */
@@ -278,6 +278,15 @@ export function Places() {
                     // Silence read as a broken button: a row with no position did nothing at all when
                     // tapped. It now says why, in the same words the refusal uses, and still opens
                     // the card for whatever the listing knows.
+                    // A row with no modelled frontage can still be walked to where the place really
+                    // is: the stands table carries the OSM position, so the stand and its target come
+                    // from one record. Without one, say why rather than doing nothing.
+                    const st = standFor(district, row.n)
+                    if (st && Number.isFinite(st.px) && Number.isFinite(st.pz)) {
+                      arrive({ row: row.n, stand: st, look: { x: st.px!, z: st.pz! } })
+                      setOpen(false)
+                      return
+                    }
                     const why = whyUnreachable(district, row.n) ?? 'no coordinate for this place yet'
                     refuse(row.n, why)
                     useGame.getState().showToast(`${row.n}: ${why}`, 'info')

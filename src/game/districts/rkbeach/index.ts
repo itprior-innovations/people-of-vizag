@@ -63,6 +63,25 @@ function roadDistance(x: number, z: number) {
   return best
 }
 
+/** Distance from a point to the nearest carriageway edge of any other mapped street. */
+function laneClearance(x: number, z: number) {
+  let best = Infinity
+  for (const r of ROADS) {
+    const p = r.p
+    for (let i = 1; i < p.length; i++) {
+      const [x0, z0] = p[i - 1]
+      const [x1, z1] = p[i]
+      const dx = x1 - x0
+      const dz = z1 - z0
+      const L2 = dx * dx + dz * dz
+      const t = L2 ? Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)) : 0
+      const d = Math.hypot(x0 + t * dx - x, z0 + t * dz - z) - r.w / 2
+      if (d < best) best = d
+    }
+  }
+  return best
+}
+
 const cafes = POIS.filter((p) => p.k === 'cafe' || p.k === 'restaurant').slice(0, 3)
 
 registerDistrict({
@@ -84,7 +103,10 @@ registerDistrict({
   // Beach Road is the only street this district has built. A stand point further than 26 m from its
   // line is on data, not on ground: the Novotel row put the visitor 266 m off the road, over the
   // ocean plane, with nothing in sight and nothing said.
-  street: (x, z) => roadDistance(x, z) <= 26,
+  // The built street is Beach Road and the lanes that reach off it. A building 80 m inland is
+  // reached by a real residential street or service lane in the OSM data, so its gate is a place a
+  // person can stand - better than the footpath with the back of the row in the way.
+  street: (x, z) => roadDistance(x, z) <= 26 || laneClearance(x, z) <= 6,
   peopleOk: onPaving,
   peopleHome: pavingNear,
   surface: (x, z) => OSM_ZONE.surface(x, z),

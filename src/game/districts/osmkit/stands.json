@@ -10,7 +10,9 @@
   },
   "kalitemple": {
    "x": -494,
-   "z": 152
+   "z": 152,
+   "px": -498.3,
+   "pz": 115.9
   },
   "hdfcbankbeachroad": {
    "x": 194.6,
@@ -22,51 +24,39 @@
   },
   "matsyadarshini": {
    "x": -369.4,
-   "z": 83.3
+   "z": 83.3,
+   "px": -379.4,
+   "pz": 66.4
   },
   "ramakrishnabeach": {
    "x": -276.0,
-   "z": 50.3
+   "z": 50.3,
+   "px": -229.9,
+   "pz": 128.5
   },
   "amul": {
    "x": 18.7,
-   "z": -126.7
+   "z": -126.7,
+   "px": 11.9,
+   "pz": -140.7
   },
   "aptourisminformationcenter": {
    "x": 36.0,
-   "z": -135.1
-  },
-  "aquasportscomplex": {
-   "x": 234.6,
-   "z": -233.7
+   "z": -135.1,
+   "px": 29.0,
+   "pz": -149.4
   },
   "arakucoffee": {
    "x": 26.2,
-   "z": -130.4
+   "z": -130.4,
+   "px": 19.4,
+   "pz": -144.6
   },
   "auconventioncenter": {
    "x": 569.8,
-   "z": -396.4
-  },
-  "payilaclassicavenue": {
-   "x": 106.2,
-   "z": -169.4
-  },
-  "sagarvihar": {
-   "x": -413.5,
-   "z": 109.2
-  },
-  "sirivinayagar": {
-   "x": 125.8,
-   "z": -179.2
-  },
-  "swagruhacoral": {
-   "x": -198.9,
-   "z": -16.7
-  },
-  "vishwapriyafunctionhall": {
-   "x": -257.4,
-   "z": 17.2
+   "z": -396.4,
+   "px": 525.4,
+   "pz": -487.2
   },
   "thesquarenovotel": {
    "x": -579.7,
@@ -124,7 +114,13 @@
    "Prashanth Nilayam": "the only real position for it is 528 m inland of Beach Road, on a street this district has not built",
    "Royal Visakha Beach Guest House": "the only real position for it is 434 m inland of Beach Road, on a street this district has not built",
    "Rukmini Sameta Pushparanga Kalyana Mandapam": "no coordinate on the built street for this name",
-   "Sea Esta": "the only real position for it is 183 m inland of Beach Road, on a street this district has not built"
+   "Sea Esta": "the only real position for it is 183 m inland of Beach Road, on a street this district has not built",
+   "Payila Classic Avenue": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
+   "Siri Vinayagar": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
+   "Sagar Vihar": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
+   "Vishwapriya Function Hall": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
+   "Aqua Sports Complex": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
+   "Swagruha Coral": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall"
   }
  }
 }

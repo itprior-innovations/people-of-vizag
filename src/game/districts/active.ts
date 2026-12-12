@@ -205,7 +205,12 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
       if (okAt(px, pz)) return { ok: true, x: px, z: pz, nudged: rad }
     }
   }
-  return { ok: false, reason: wet ? 'the only ground near that place is water' : `no clear ground within ${maxNudge} m of that place` }
+  const reason = wet
+    ? 'the only ground near that place is water'
+    : maxNudge > 0
+      ? `no clear ground within ${maxNudge} m of that place`
+      : 'the stand point for that place is not clear ground'
+  return { ok: false, reason }
 }
 
 /**
