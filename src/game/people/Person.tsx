@@ -75,7 +75,10 @@ export function Person({ p }: { p: Profile }) {
   const avatar = useRef<AvatarState>({ mode: 'idle', speed: 0, waveUntil: 0 })
   const camera = useThree((s) => s.camera)
   if (!p.spot && !p.path) { console.error('NO-SPOT', p.id, p.location, p.character); return null }
-  const start = p.spot ? [p.spot.x, p.spot.z] : p.path![0]
+  // An authored spot is where a person belongs, not a survey of the kerb: the district snaps it to
+  // the nearest paving, so a resident never starts life standing in a carriageway.
+  const authored: [number, number] = p.spot ? [p.spot.x, p.spot.z] : p.path![0]
+  const start = active.def?.peopleHome?.(authored[0], authored[1]) ?? authored
   const st = useRef({
     pos: new THREE.Vector3(start[0], 0, start[1]),
     facing: p.spot?.face ?? 0,

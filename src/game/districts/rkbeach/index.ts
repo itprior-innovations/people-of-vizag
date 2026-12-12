@@ -1,11 +1,51 @@
 import { registerDistrict } from '../active'
-import { coastZ, ARRIVAL, PALMS, PORTAL, SPAWN, SUB, OSM_ZONE, osmColliders, POIS } from './osm'
+import { coastZ, ARRIVAL, PALMS, PORTAL, SPAWN, SUB, OSM_ZONE, osmColliders, POIS, ROADS } from './osm'
 import { FRONTAGE_COLLIDERS } from './frontage'
 
 // RK Beach, Visakhapatnam, built from OpenStreetMap: real Beach Road, real building
 // footprints, the real shoreline. INS Kursura sits on the sand opposite Kali Temple.
 
 const near = (x: number, z: number, d: number) => ({ x: SPAWN.x + x, z: SPAWN.z + z, d })
+
+/**
+ * Residents stand on paving, never in a carriageway. The test is the district's own surface map,
+ * the same one the street is painted from, so a person can never end up standing in the road that
+ * the renderer drew - the two cannot disagree the way a hand-measured road width can.
+ */
+const onCycleway = (x: number, z: number, margin = 1.2) => {
+  for (const r of ROADS) {
+    if (r.k !== 'cycleway') continue
+    for (let i = 1; i < r.p.length; i++) {
+      const [ax, az] = r.p[i - 1]
+      const [bx, bz] = r.p[i]
+      const dx = bx - ax
+      const dz = bz - az
+      const L2 = dx * dx + dz * dz || 1
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2))
+      if (Math.hypot(x - (ax + dx * t), z - (az + dz * t)) < r.w / 2 + margin) return true
+    }
+  }
+  return false
+}
+
+// The surface map paints a cycleway as paving, because a bike lane is paved. It is still a lane of
+// traffic, and a resident standing in it reads as a bug, so people keep off it as well as the road.
+const onPaving = (x: number, z: number) => OSM_ZONE.surface(x, z) !== 'asphalt' && !onCycleway(x, z)
+
+/** The nearest paving to an authored spot, searched outward in rings: a profile's spot is where
+ *  somebody belongs, not a survey of the kerb, so it is snapped rather than hand-edited. */
+const pavingNear = (x: number, z: number): [number, number] => {
+  if (onPaving(x, z)) return [x, z]
+  for (let r = 1; r <= 30; r += 1) {
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2
+      const px = x + Math.cos(a) * r
+      const pz = z + Math.sin(a) * r
+      if (onPaving(px, pz)) return [px, pz]
+    }
+  }
+  return [x, z]
+}
 const cafes = POIS.filter((p) => p.k === 'cafe' || p.k === 'restaurant').slice(0, 3)
 
 registerDistrict({
@@ -21,6 +61,8 @@ registerDistrict({
   ],
   ground: () => 0,
   blocked: (x, z) => z > coastZ(x) + 6,
+  peopleOk: onPaving,
+  peopleHome: pavingNear,
   surface: (x, z) => OSM_ZONE.surface(x, z),
   landmarks: [
     { x: PORTAL.x, z: PORTAL.z, r: 8, label: 'PORTAL PLAZA' },

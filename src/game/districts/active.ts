@@ -55,6 +55,14 @@ export type DistrictDef = {
   guide?: { x: number; z: number; r: number; title: string; hint: string }[]
   /** Cells nobody can walk (open water…) for routing and wandering. */
   blocked?: (x: number, z: number) => boolean
+  /**
+   * Where a person may stand: the district's own answer, from the same surface map the street is
+   * painted with. Residents are placed and walk by this, so none of them stands in a carriageway;
+   * the player is not affected and can still step off the kerb.
+   */
+  peopleOk?: (x: number, z: number) => boolean
+  /** The nearest point a person may stand at, so an authored spot lands on paving, not on asphalt. */
+  peopleHome?: (x: number, z: number) => [number, number]
   /** Camera orbit centre for the intro screen. */
   orbit: [number, number, number]
 }

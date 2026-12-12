@@ -24,6 +24,9 @@ const districtArea = () => {
 type Break = Pose
 const taken = new Set<Break>()
 
+/** The loaded district's own rule for where a person may stand; absent means anywhere walkable. */
+const peopleOk = (x: number, z: number) => active.def.peopleOk?.(x, z) ?? true
+
 let budget = 0
 /** Limits path searches per frame (called once per frame by <People/>). */
 export const resetWanderBudget = () => (budget = 2)
@@ -86,6 +89,9 @@ export class Wanderer {
       // the path ends on a walkable cell; make sure it's still inside our area
       const [ex, ez] = p[p.length - 1]
       if (ex < a.minX || ex > a.maxX || ez < a.minZ || ez > a.maxZ) continue
+      // and that the walk stays where a person belongs: a resident never stands in a carriageway,
+      // so a route that crosses one is not taken at all rather than walked through the traffic
+      if (!peopleOk(tx, tz) || p.some(([px, pz]) => !peopleOk(px, pz))) continue
       this.path = p
       this.idx = 1
       return true
@@ -110,7 +116,7 @@ export class Wanderer {
     }
     const roll = Math.random()
     if (roll < 0.3) {
-      const free = active.def.breaks.filter((b) => !taken.has(b) && this.inArea(b.x, b.z))
+      const free = active.def.breaks.filter((b) => !taken.has(b) && this.inArea(b.x, b.z) && peopleOk(b.x, b.z))
       const b = free[Math.floor(Math.random() * free.length)]
       if (b && budget > 0) {
         budget--
