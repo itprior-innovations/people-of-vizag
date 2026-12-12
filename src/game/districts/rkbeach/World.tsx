@@ -770,6 +770,36 @@ function NightGlow({ mats }: { mats: [THREE.MeshStandardMaterial, number][] }) {
   return null
 }
 
+/**
+ * Red brick paving in running bond, which is what the 2025 record shows along this footpath: "red
+ * brick paving with a green-and-white painted kerb". The chequer this replaces belongs to one 2018
+ * frame at the Convention Centre driveway, and the record's instruction is to model the 2025 state.
+ *
+ * Brick size is a CHOICE, not a measurement: the record gives no dimension. 0.4 m by 0.2 m is a
+ * large-format paver, chosen so the bond reads at walking distance without aliasing at 120 m.
+ */
+function brickTex(a: string, b: string, rows = 4, cols = 2) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = '#6E5544' // the joint
+  g.fillRect(0, 0, 128, 128)
+  const bh = 128 / rows
+  const bw = 128 / cols
+  for (let r = 0; r < rows; r++) {
+    const off = r % 2 ? bw / 2 : 0
+    for (let i = -1; i <= cols; i++) {
+      g.fillStyle = (r + i) % 2 ? a : b
+      g.fillRect(i * bw + off + 1.5, r * bh + 1.5, bw - 3, bh - 3)
+    }
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.anisotropy = 16
+  return t
+}
+
 /** Beach Road's paving: red-and-cream chequer flags, or a painted black-and-white kerb band. */
 function chequerTex(a: string, b: string, n = 2) {
   const c = document.createElement('canvas')
@@ -1282,9 +1312,12 @@ function OsmGround() {
       // 0.45 m flags, not 1.2 m: at 2.4 m per tile the near paving filled the bottom third of the
       // title frame with metre-wide quads that read as missing tiles. The grid is turned to the
       // road's own bearing (atan2 of roadZ's slope) so the flags run with the kerb.
-      footMat: texWorldMat(chequerTex('#A8532F', '#C08A63', 4), '#FFFFFF', 6, 1.8, ROAD_ROT),
+      // Red brick, tonal variation only: the record says "red brick paving", and alternating a red
+      // with a pale brick turned the bond into a chequer at a glance, which is the pattern we are
+      // replacing. The grey-and-red mix belongs to the southwest stretch alone (below).
+      footMat: texWorldMat(brickTex('#8E4A32', '#7E422C'), '#FFFFFF', 6, 0.8, ROAD_ROT),
       // grey and red pavers, the southwest stretch: greyer and cooler, with red units laid through it
-      footSWMat: texWorldMat(chequerTex('#9C9A94', '#A8532F', 4), '#FFFFFF', 6, 1.8, ROAD_ROT),
+      footSWMat: texWorldMat(brickTex('#9C9A94', '#A8532F'), '#FFFFFF', 6, 0.8, ROAD_ROT),
       // plain paving at the kerb: no alternating pattern, which at this scale reads as a racing kerb
       edgeMat: texFlat('concrete_pavement_02', '#E6E2D8', 7, 2), // the white edging band
       kerbMat: texFlat('concrete_pavement_02', '#3A3A3A', 8, 2),
