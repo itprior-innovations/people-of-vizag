@@ -60,3 +60,14 @@ http://127.0.0.1:3010/?district=dwarakanagar&time=10:30&zonedebug=1
 ```
 
 `?at=x,z,face` still works for standing anywhere in the district.
+
+## osmkit/kit.ts: world-space textures are sampled at anisotropy 16 (12 Dec 2026)
+
+Two numbers in `kit.ts` changed from 4 to 16, by the build lead, and left in place with main's
+agreement. Reason: every world-space texture there is sampled across a 9 km ground plane and every
+road in an OSM district, which is a grazing angle almost everywhere. At 4 the mip chain collapses
+the floor to a single flat tone and the junction reads as bare earth from the air. The same fault
+had already been fixed twice in the RK Beach materials. Nothing structural changed in the file.
+
+If a later pass wants those numbers lower for a specific texture, lower it on that texture, not on
+the shared loader: the loader's value is what makes the ground readable at all.
