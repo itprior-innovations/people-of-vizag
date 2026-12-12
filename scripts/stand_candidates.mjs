@@ -10,9 +10,22 @@
 // Prints JSON: { name, cands: [[x, z], ...] }
 import { readFileSync } from 'node:fs'
 
+// Where these three come from, stated rather than implied, because a derivation that is really a
+// choice is the fault this whole week has been about:
+//   lanes: OSM MEASURED - the Beach Road ways carry lanes=2 and oneway=yes.
+//   lane width: ASSUMED - OSM carries no width tag on any Beach Road way (checked the extract).
+//   median: ASSUMED - a build constant, not surveyed.
+//   footpath: ASSUMED - a build constant, not surveyed.
+// So the band centre below is a SEARCH HINT from the build frame, not a survey of the street. It is
+// allowed to be the best available number; it is not allowed to call itself measured. What decides a
+// stand is the app's own paving test against real geometry, and that is why this only proposes.
 const LANE = 7.2
 const MEDIAN = 1.6
 const FOOTPATH = 3.4
+const BASIS = {
+  measured: ['lanes=2 and oneway=yes on the Beach Road ways (OSM)'],
+  assumed: ['lane width 7.2 m (no width tag in OSM)', 'median 1.6 m (build constant)', 'footpath 3.4 m (build constant)'],
+}
 // Footpath centres either side of the centreline: half median + one lane + half a footpath.
 const BAND = MEDIAN / 2 + LANE + FOOTPATH / 2
 
@@ -79,4 +92,6 @@ for (const ds of [0, -4, 4, -8, 8, -12, 12, -16, 16]) {
     cands.push([Number(cx.toFixed(1)), Number(cz.toFixed(1))])
   }
 }
-console.log(JSON.stringify({ name, place: [x, z], chainage: Number(p.s.toFixed(1)), side, cands }))
+console.log(
+  JSON.stringify({ name, place: [x, z], chainage: Number(p.s.toFixed(1)), side, band_hint_m: BAND, basis: BASIS, cands }),
+)
