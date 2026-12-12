@@ -761,6 +761,14 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
       foam,
       foamMat,
       baseMat: texFlat('concrete_pavement_02', '#B8B2A3', 0, 7),
+      // one windowed wall for every filler patch: they share a size, so one repeat serves them all
+      fillerWall: (() => {
+        const t = windowTex()
+        t.wrapS = t.wrapT = THREE.RepeatWrapping
+        t.repeat.set(3.6, 2.1)
+        t.anisotropy = 8
+        return new THREE.MeshStandardMaterial({ map: t, color: '#B9AE96', roughness: 0.9 })
+      })(),
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       pave: merged([...wide.map((r) => ribbon(r.p, r.w + 4, 0.02)), ...paths.map((r) => ribbon(r.p, r.w, 0.025))]),
@@ -813,15 +821,15 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
       ))}
       {zone?.shelter && <ZoneBusShelter s={zone.shelter} />}
       {zone?.filler?.map((f, i) => (
-        // Filler massing: plain boxes in the district's own wall tones, never a shop, never a board.
-        // Its reason lives in the zone's filler file, not in the mesh.
-        <Box
-          key={`fill${i}`}
-          s={[f.w, f.h, f.d]}
-          p={[f.x, f.h / 2, f.z]}
-          c={['#C9BFA8', '#BFA98E', '#A8A395', '#C4B39B'][i % 4]}
-          rough={0.95}
-        />
+        // Filler massing: the district's own windowed wall, plus a shutter band at ground level on
+        // the road-facing side, so it reads as a closed building rather than a blank slab. No board,
+        // no name, no goods: it still claims to be nothing. Its reason lives in the zone's filler
+        // file, not in the mesh.
+        <group key={`fill${i}`} position={[f.x, 0, f.z]}>
+          <Box s={[f.w, f.h, f.d]} p={[0, f.h / 2, 0]} material={g.fillerWall} />
+          <Box s={[f.w - 1.2, 2.6, 0.12]} p={[0, 1.3, f.d / 2 + 0.06]} c="#4A4A4C" rough={0.8} grade={false} />
+          <Box s={[f.w - 1.2, 2.6, 0.12]} p={[0, 1.3, -f.d / 2 - 0.06]} c="#4A4A4C" rough={0.8} grade={false} />
+        </group>
       ))}
       {zone?.monuments?.map((m, i) =>
         m.kind === 'clocktower' ? <ClockTower key={`mon${i}`} x={m.x} z={m.z} rot={m.rot ?? 0} /> : null,
