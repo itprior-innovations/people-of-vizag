@@ -140,3 +140,25 @@ path for these inputs; if it does not, read the first six vertices and their tri
 answer will be there.
 
 Both experiments were reverted. Live stays 163f18e7.
+
+## Bypassing merged() changed nothing either (build lb111)
+
+The ribbons were rebuilt as separate meshes, one per road side, straight from `ribbon(offsetLine(...))`
+with no `merged()` in the path, at `MEDIAN/2 + LANE*0.5` (4.4 m from the centreline), width `LANE`
+(7.2 m), y 0.06. Mean RGB across the carriageway: 35.5/32.3/30.9 against the control's 35.6/32.3/31.0.
+Unchanged.
+
+That eliminates the merge. What is left, in order of likelihood:
+
+1. **The band is not where the camera is.** Every experiment so far has been judged from one camera at
+   x -200 looking along the road. The promenade, the red brick footpath, the carriageway and the painted
+   kerb are four parallel bands in that frame and it is not obvious which is which at night. Shoot the
+   next frame from directly above the road (`&cam` with y 40, looking straight down) so the band, if it
+   exists, is unmistakable, and put a numbered marker at a known chainage to orient it.
+2. **`beach` is not the road I think it is.** `beach = roads.filter(r => r.k === 'primary')` and there
+   are 2 primary ways plus a primary_link in the file. The lampLine box spans x -576 to 1303, which is
+   far wider than the 1.8 km stretch, so the set may include a road outside the built area.
+3. **The opacity is not what the hook says.** `__lampMat.opacity` read 1 in the earlier build; in this
+   one the material is created per mesh and the hook only records the last one.
+
+Nothing shipped: reverted, live stays 163f18e7.
