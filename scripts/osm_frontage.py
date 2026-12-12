@@ -81,9 +81,54 @@ def main():
         de = min(project(q)[0] for q in pts)
         if de >= 50:
             continue
-        # frontage width and depth in the road frame
-        along = [(-(q[1] - c[1]) * tz + (q[0] - c[0]) * tx) for q in pts]
-        across = [((q[0] - c[0]) * tz + (q[1] - c[1]) * -tx) for q in pts]
+        # Frontage width and depth in the BUILDING's own frame, not the road's. Measuring the extent
+        # along the road's axes gives a bounding box, not a footprint: across the 53 buildings it
+        # overstates true area by a median 51% and up to 3.4x, so a modest building standing at an
+        # angle to Beach Road could be dropped by the row's "depth under 34 m" test for being deep
+        # when it is not. The minimum-area rectangle is the footprint's own rectangle; w is the side
+        # that faces the road (the one closer to the road tangent), dep the other.
+        def hull(ps):
+            qs = sorted(set(ps))
+            if len(qs) < 3:
+                return qs
+            def cross(o, a, b):
+                return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
+            lo = []
+            for q in qs:
+                while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0:
+                    lo.pop()
+                lo.append(q)
+            up = []
+            for q in reversed(qs):
+                while len(up) >= 2 and cross(up[-2], up[-1], q) <= 0:
+                    up.pop()
+                up.append(q)
+            return lo[:-1] + up[:-1]
+        H = hull([(round(q[0], 2), round(q[1], 2)) for q in pts]) or [(0.0, 0.0)]
+        best = None
+        for i in range(len(H)):
+            a = H[i]
+            b = H[(i + 1) % len(H)]
+            ex, ez = b[0]-a[0], b[1]-a[1]
+            L = math.hypot(ex, ez)
+            if L < 1e-6:
+                continue
+            ux, uz = ex/L, ez/L
+            us = [q[0]*ux + q[1]*uz for q in H]
+            vs = [-q[0]*uz + q[1]*ux for q in H]
+            su, sv = max(us)-min(us), max(vs)-min(vs)
+            if best is None or su*sv < best[0]:
+                best = (su*sv, su, sv, ux, uz)
+        if best is None:
+            along = [(-(q[1] - c[1]) * tz + (q[0] - c[0]) * tx) for q in pts]
+            across = [((q[0] - c[0]) * tz + (q[1] - c[1]) * -tx) for q in pts]
+        else:
+            _, su, sv, ux, uz = best
+            # which side faces the road: the one whose axis is closer to the road tangent
+            if abs(ux*tx + uz*tz) >= abs(ux*-tz + uz*tx):
+                along, across = [0.0, su], [0.0, sv]
+            else:
+                along, across = [0.0, sv], [0.0, su]
         real.append({
             's': round(s, 1), 'd': round(d, 1), 'de': round(de, 1), 'x': round(c[0], 1), 'z': round(c[1], 1),
             'w': round(max(along) - min(along), 1), 'dep': round(max(across) - min(across), 1),
