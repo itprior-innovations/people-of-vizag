@@ -23,6 +23,7 @@ function Keycap({ k, wide }: { k: string; wide?: boolean }) {
 /** In-game HUD (design.md §10.4) — minimal; the world is the hero. */
 export function HUD() {
   const phase = useGame((s) => s.phase)
+  const [keysOpen, setKeysOpen] = useState(false)
   const landmark = useGame((s) => s.landmark)
   const locked = useGame((s) => s.pointerLocked)
   const talking = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen || !!s.business)
@@ -123,25 +124,35 @@ export function HUD() {
         {showStats && <Fps />}
       </div>
 
+      {/* Three on screen, the rest behind one key. Six chips across the bottom was a keyboard cheat
+          sheet, not an interface: it competed with the dock and the mission board for the same
+          strip, and on a phone it meant nothing at all. */}
       <div ref={keysRef} className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
         <div className="hud-key">
           <Keycap k="WASD" wide /> MOVE
         </div>
         <div className="hud-key">
-          <Keycap k="SHIFT" wide /> RUN
-        </div>
-        <div className="hud-key">
-          <Keycap k="MOUSE" wide /> LOOK
-        </div>
-        <div className="hud-key">
           <Keycap k="E" /> INTERACT
         </div>
-        <div className="hud-key">
-          <Keycap k="F" /> FIND
-        </div>
-        <div className="hud-key">
-          <Keycap k="ESC" wide /> PAUSE
-        </div>
+        <button className="hud-key hud-key--more" onClick={() => setKeysOpen((v) => !v)} aria-expanded={keysOpen}>
+          <Keycap k="H" /> {keysOpen ? 'HIDE' : 'MORE KEYS'}
+        </button>
+        {keysOpen && (
+          <>
+            <div className="hud-key">
+              <Keycap k="SHIFT" wide /> RUN
+            </div>
+            <div className="hud-key">
+              <Keycap k="MOUSE" wide /> LOOK
+            </div>
+            <div className="hud-key">
+              <Keycap k="F" /> FIND
+            </div>
+            <div className="hud-key">
+              <Keycap k="ESC" wide /> PAUSE
+            </div>
+          </>
+        )}
       </div>
 
       {/* on RK Beach the mission card carries this line, so it cannot be covered by a button */}
