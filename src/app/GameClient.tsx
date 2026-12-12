@@ -1,25 +1,16 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { INTRO_TAGLINE } from '@/game/hud/introCopy'
 import { BootGuard } from '@/game/BootGuard'
+import BootIntro from './BootIntro'
 
 // WebGL world is client-only. Until it loads, the boot screen shows the intro's title in the same spot,
 // so it reads as one screen; it's also the page's text for search engines (the game itself is a canvas).
 const Game = dynamic(() => import('@/game/Game'), {
   ssr: false,
-  loading: () => (
-    <div className="boot">
-      <div className="intro-title">
-        <div className="intro-kicker">PEOPLE OF</div>
-        <h1>VIZAG</h1>
-        <p>{INTRO_TAGLINE}</p>
-      </div>
-      <div className="intro-cta">
-        <div className="loader slant" role="status"><span className="loader-label">LOADING VIZAG…</span></div>
-      </div>
-    </div>
-  ),
+  // The intro is BootIntro's job now, and it is in this chunk rather than behind the dynamic import.
+  // Anything painted here would sit on top of it (later sibling, fixed position), so this stays empty.
+  loading: () => null,
 })
 
 export default function GameClient() {
@@ -28,6 +19,8 @@ export default function GameClient() {
   return (
     <>
       <BootGuard />
+      {/* first chunk: the title screen, usable before the world has downloaded */}
+      <BootIntro />
       <Game />
     </>
   )

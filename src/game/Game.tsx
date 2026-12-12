@@ -91,6 +91,8 @@ import { FrameGraph, RenderStats } from './hud/FrameGraph'
 import { PerformanceMonitor } from '@react-three/drei'
 import { TouchControls } from './hud/TouchControls'
 import { qualityDrop } from './frameBudget'
+import { useBoot } from './boot'
+import { ENTRY_DISTRICT } from './districts'
 
 function FrameBudgetGuard() {
   const start = useRef(0)
@@ -111,6 +113,32 @@ function FrameBudgetGuard() {
     frames.current = 0
     start.current = now
   })
+  return null
+}
+
+/**
+ * The handover from the boot intro (first chunk) to the world.
+ *
+ * BootIntro shows the title screen before any of this has downloaded, and its button can be pressed
+ * at any time. This is what makes that press mean something: once the world is ready it either
+ * reveals the real intro (which owns the district name, invites and onboarding) or, if the visitor
+ * already pressed the button, walks straight in.
+ */
+function BootHandoff() {
+  const ready = useGame((s) => s.ready)
+  const enterRequested = useBoot((s) => s.enterRequested)
+  useEffect(() => {
+    if (ready) useBoot.getState().setWorldReady(true)
+  }, [ready])
+  useEffect(() => {
+    if (!ready || !enterRequested) return
+    useBoot.getState().clearEnterRequest()
+    void (async () => {
+      const g = useGame.getState()
+      const ok = await g.setDistrict(ENTRY_DISTRICT)
+      if (ok) g.enter()
+    })()
+  }, [ready, enterRequested])
   return null
 }
 
@@ -262,6 +290,7 @@ export default function Game() {
       <Toast />
       <Session />
       <Net />
+      <BootHandoff />
       <Intro />
     </div>
   )

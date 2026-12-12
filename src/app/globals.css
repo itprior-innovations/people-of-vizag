@@ -315,6 +315,13 @@ body:has(.touch-pause) .hud-status {
   transform: translateY(24px);
 }
 
+.intro-boot-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+}
+
 .intro-shade {
   position: absolute;
   inset: 0;
