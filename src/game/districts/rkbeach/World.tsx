@@ -12,6 +12,7 @@ import { C, UI } from '@/lib/palette'
 import { BASE } from '../../layout'
 import { lights, mat, texMat } from '../../materials'
 import massingRaw from './massing.json'
+import { LoveVizag } from './LoveVizag'
 import { cyl, plane, rbox, sphere } from '../../geometry'
 import { asphaltTex, paverTex, repeated, rng } from '../../textures'
 import { daylight } from '../../scene/time'
@@ -1700,6 +1701,9 @@ function OsmBuildings() {
       <mesh geometry={sides} material={wallMat.wall} castShadow receiveShadow />
       <mesh geometry={roofs} material={wallMat.roof} castShadow receiveShadow />
       <Massing />
+      {/* LOVE VIZAG: position from the street record, which lists it at (678, -463) on the inland
+          footpath, 52 m in front of the TU-142 Museum at (685, -515). Facing the road and the sea. */}
+      <LoveVizag x={678} z={-463} rot={0} />
     </>
   )
 }
@@ -1847,7 +1851,7 @@ function Temple() {
 /** Inland massing on the stretch OSM leaves empty: one block per named street-record entry.
  *  Why it exists and what is a choice are in ./massing.json, per block. */
 function Massing() {
-  const data = massingRaw as unknown as { patches: { x: number; z: number; w: number; d: number; h: number; rot: number }[] }
+  const data = massingRaw as unknown as { patches: { x: number; z: number; w: number; d: number; h: number; rot: number; tint: string }[] }
   // one material per patch, because the window repeat has to follow the block's own size: a single
   // shared material stretched one window across a 34 m museum frontage and read as a bare slab.
   const mats = useMemo(() => {
@@ -1857,11 +1861,41 @@ function Massing() {
       t.needsUpdate = true
       t.wrapS = t.wrapT = THREE.RepeatWrapping
       t.repeat.set(Math.max(1, Math.round(f.w / 3.6)), Math.max(1, Math.round(f.h / 2.1)))
-      return new THREE.MeshStandardMaterial({ map: t, roughness: 0.86, color: '#B9AE96' })
+      return new THREE.MeshStandardMaterial({ map: t, roughness: 0.86, color: f.tint })
     })
+  }, [data])
+  // Forecourt: bare earth between the road and the blocks is what made the stretch read as blocks
+  // dropped on a plain, so each block gets paving from its road face to the footpath edge, with a
+  // verge strip on the road side of that paving.
+  const paveMat = useMemo(() => mat('#C9C2B2', { rough: 0.95 }), [])
+  const vergeMat = useMemo(() => mat('#7C8557', { rough: 0.98, grade: false }), [])
+  const fore = useMemo(() => {
+    const roadZ = (x: number) => 105 - 0.524 * (x + 389)
+    return data.patches
+      .map((f) => {
+        const half = (Math.abs(Math.sin(f.rot)) * f.d + Math.abs(Math.cos(f.rot)) * f.w) / 2
+        const front = f.z + half
+        const edge = roadZ(f.x) - 13
+        const depth = edge - front
+        if (depth < 2) return null
+        return { x: f.x, z: (front + edge) / 2, w: f.w + 2, d: depth, rot: f.rot, vd: Math.min(4, depth * 0.35) }
+      })
+      .filter((v): v is { x: number; z: number; w: number; d: number; rot: number; vd: number } => !!v)
   }, [data])
   return (
     <>
+      {fore.map((f, i) => (
+        <mesh key={`p${i}`} position={[f.x, 0.035, f.z]} rotation={[-Math.PI / 2, 0, f.rot]} receiveShadow>
+          <planeGeometry args={[f.w, f.d]} />
+          <primitive object={paveMat} attach="material" />
+        </mesh>
+      ))}
+      {fore.map((f, i) => (
+        <mesh key={`v${i}`} position={[f.x, 0.04, f.z + f.d / 2 - f.vd / 2]} rotation={[-Math.PI / 2, 0, f.rot]} receiveShadow>
+          <planeGeometry args={[f.w, f.vd]} />
+          <primitive object={vergeMat} attach="material" />
+        </mesh>
+      ))}
       {data.patches.map((f, i) => (
         <Box key={i} s={[f.w, f.h, f.d]} p={[f.x, f.h / 2, f.z]} r={[0, f.rot, 0]} material={mats[i]} />
       ))}

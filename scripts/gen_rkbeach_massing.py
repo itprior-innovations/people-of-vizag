@@ -46,6 +46,15 @@ SIZE = {
 }
 DEFAULT = (14, 12, 8)
 
+# wall tint by category, so 65 blocks do not read as one age. Chosen from the category, never from
+# a randomiser: a museum is not the same age as a bank branch.
+TINT = {
+    'museum': '#CFC7B4', 'hotel': '#D8D2C4', 'college': '#C9BFA8', 'school': '#D2C6A9',
+    'hostel': '#C4BBA8', 'guest_house': '#D6CDBB', 'bank': '#C3C6C6', 'office': '#BEBDB6',
+    'restaurant': '#CDBFA6', 'clinic': '#D3CFC6', 'hospital': '#CFCBC2', 'beauty': '#CFC2B4',
+    'services': '#C6C0B4', 'coffee': '#C9BDA8', 'pitch': '#BFB9A6', 'events_venue': '#C7C3BA',
+}
+
 bcent = []
 for b in osm['buildings']:
     pts = b['p']; bcent.append((sum(p[0] for p in pts)/len(pts), sum(p[1] for p in pts)/len(pts)))
@@ -74,9 +83,10 @@ for x, z, r in cand:
     patches.append({
         'id': r['id'], 'name': r['name'], 'category': cat,
         'x': round(x, 1), 'z': round(zc, 1), 'w': w, 'd': d, 'h': h, 'rot': round(ROT, 4),
+        'tint': TINT.get(cat, '#C8C2B4'),
         'reason': (f"street record: '{r['name']}' ({cat}) at this position; OSM has no footprint "
                    f"within {SKIP_NEAR_BUILDING:.0f} m. Footprint {w}x{d} m, height {h} m and the "
-                   f"{ROAD_CLEAR:.0f} m road setback are my choice - the record is a point."),
+                   f"{ROAD_CLEAR:.0f} m road setback and the wall tint are my choice - the record is a point."),
     })
 
 out = {'district': 'rkbeach', 'stretch': [X0, X1],

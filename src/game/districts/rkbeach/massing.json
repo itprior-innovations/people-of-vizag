@@ -17,7 +17,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'AU Exhibition Ground' (pitch) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#BFB9A6",
+   "reason": "street record: 'AU Exhibition Ground' (pitch) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:d679f401bc97",
@@ -29,7 +30,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Eversun Marine Trade' (clinic) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D3CFC6",
+   "reason": "street record: 'Eversun Marine Trade' (clinic) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:ed480a60afe6",
@@ -41,7 +43,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Madhu Sweets' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CDBFA6",
+   "reason": "street record: 'Madhu Sweets' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:074e78b5da87",
@@ -53,7 +56,8 @@
    "d": 18,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'Andhra University English Medium School' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D2C6A9",
+   "reason": "street record: 'Andhra University English Medium School' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:9beae69c6854",
@@ -65,7 +69,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Riya Self Drive Cars' (services) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C6C0B4",
+   "reason": "street record: 'Riya Self Drive Cars' (services) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/13408526327",
@@ -77,7 +82,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Madras Filter Coffee' (coffee) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C9BDA8",
+   "reason": "street record: 'Madras Filter Coffee' (coffee) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1463785601",
@@ -89,7 +95,8 @@
    "d": 18,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'AU High School' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D2C6A9",
+   "reason": "street record: 'AU High School' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:246c1c7a8243",
@@ -101,7 +108,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'GS Water Plant' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#BEBDB6",
+   "reason": "street record: 'GS Water Plant' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1410452188",
@@ -113,7 +121,8 @@
    "d": 26,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'VMRDA Sea Harrier Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CFC7B4",
+   "reason": "street record: 'VMRDA Sea Harrier Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1358080608",
@@ -125,7 +134,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'AU Convention Center' (events_venue) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C7C3BA",
+   "reason": "street record: 'AU Convention Center' (events_venue) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:3acfce691459",
@@ -137,7 +147,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'Coos and Giggles Vizag' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#BEBDB6",
+   "reason": "street record: 'Coos and Giggles Vizag' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:46ea518b0bef",
@@ -149,7 +160,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Vivere salon' (beauty) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CFC2B4",
+   "reason": "street record: 'Vivere salon' (beauty) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:33cb8fa86d62",
@@ -161,7 +173,8 @@
    "d": 20,
    "h": 11,
    "rot": 0.4827,
-   "reason": "street record: 'School of Distance Education, Andhra University' (college) at this position; OSM has no footprint within 25 m. Footprint 26x20 m, height 11 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C9BFA8",
+   "reason": "street record: 'School of Distance Education, Andhra University' (college) at this position; OSM has no footprint within 25 m. Footprint 26x20 m, height 11 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/133765244",
@@ -173,7 +186,8 @@
    "d": 20,
    "h": 11,
    "rot": 0.4827,
-   "reason": "street record: 'School of Distance Education' (college) at this position; OSM has no footprint within 25 m. Footprint 26x20 m, height 11 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C9BFA8",
+   "reason": "street record: 'School of Distance Education' (college) at this position; OSM has no footprint within 25 m. Footprint 26x20 m, height 11 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1410452189",
@@ -185,7 +199,8 @@
    "d": 26,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'VMDRA Sea King Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CFC7B4",
+   "reason": "street record: 'VMDRA Sea King Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/133765119",
@@ -197,7 +212,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Cyclone Warning Centre' (government) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Cyclone Warning Centre' (government) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:490af8837ae9",
@@ -209,7 +225,8 @@
    "d": 26,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'Visakha Aircraft Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CFC7B4",
+   "reason": "street record: 'Visakha Aircraft Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:16897d182a75",
@@ -221,7 +238,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'Future Generali India Life' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#BEBDB6",
+   "reason": "street record: 'Future Generali India Life' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/635586146",
@@ -233,7 +251,8 @@
    "d": 26,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'TU 142 Aircraft Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CFC7B4",
+   "reason": "street record: 'TU 142 Aircraft Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:93d8031e53b5",
@@ -245,7 +264,8 @@
    "d": 18,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'Math Tuition Classes Cuemath' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D2C6A9",
+   "reason": "street record: 'Math Tuition Classes Cuemath' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:02df80156ca0",
@@ -257,7 +277,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Ruchi Dosa' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CDBFA6",
+   "reason": "street record: 'Ruchi Dosa' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/389829302",
@@ -269,7 +290,8 @@
    "d": 15,
    "h": 11,
    "rot": 0.4827,
-   "reason": "street record: 'International students hostel' (hostel) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 11 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C4BBA8",
+   "reason": "street record: 'International students hostel' (hostel) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 11 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:cad75ef26352",
@@ -281,7 +303,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'House of Dosas Vizag' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CDBFA6",
+   "reason": "street record: 'House of Dosas Vizag' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:03ec71136cc6",
@@ -293,7 +316,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'VK's La Chocolat' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CDBFA6",
+   "reason": "street record: 'VK's La Chocolat' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/4050143627",
@@ -305,7 +329,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'ICICI Bank' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C3C6C6",
+   "reason": "street record: 'ICICI Bank' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:f3bda9a9845a",
@@ -317,7 +342,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'South Indian Bank' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C3C6C6",
+   "reason": "street record: 'South Indian Bank' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:fb870776d100",
@@ -329,7 +355,8 @@
    "d": 20,
    "h": 11,
    "rot": 0.4827,
-   "reason": "street record: 'Unity Degree College' (college) at this position; OSM has no footprint within 25 m. Footprint 26x20 m, height 11 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C9BFA8",
+   "reason": "street record: 'Unity Degree College' (college) at this position; OSM has no footprint within 25 m. Footprint 26x20 m, height 11 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1210751274",
@@ -341,7 +368,8 @@
    "d": 13,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'APSRTC Kirlampudi Guest House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D6CDBB",
+   "reason": "street record: 'APSRTC Kirlampudi Guest House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:920b4a57cda5",
@@ -353,7 +381,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Buddha Thai Wellness Spa' (spa) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Buddha Thai Wellness Spa' (spa) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/4050155430",
@@ -365,7 +394,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'Syndicate Bank' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C3C6C6",
+   "reason": "street record: 'Syndicate Bank' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:3601feeb5060",
@@ -377,7 +407,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Vinita & Sid' (services) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C6C0B4",
+   "reason": "street record: 'Vinita & Sid' (services) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:a8b5e019a775",
@@ -389,7 +420,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Orange Business Centre' (events_venue) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C7C3BA",
+   "reason": "street record: 'Orange Business Centre' (events_venue) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:93b107c403bf",
@@ -401,7 +433,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Bean Board' (cafe) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Bean Board' (cafe) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/402585050",
@@ -413,7 +446,8 @@
    "d": 18,
    "h": 11,
    "rot": 0.4827,
-   "reason": "street record: 'Government Hospital' (hospital) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 11 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CFCBC2",
+   "reason": "street record: 'Government Hospital' (hospital) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 11 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/4050143628",
@@ -425,7 +459,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Jawed Habib' (hairdresser) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Jawed Habib' (hairdresser) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/3908897752",
@@ -437,7 +472,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Sri Rama Temple' (temple) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Sri Rama Temple' (temple) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:79b7ab9badeb",
@@ -449,7 +485,8 @@
    "d": 18,
    "h": 13,
    "rot": 0.4827,
-   "reason": "street record: 'OYO Apartments Beach Road' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D8D2C4",
+   "reason": "street record: 'OYO Apartments Beach Road' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/8319509627",
@@ -461,7 +498,8 @@
    "d": 18,
    "h": 13,
    "rot": 0.4827,
-   "reason": "street record: 'Ambica Sea Green' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D8D2C4",
+   "reason": "street record: 'Ambica Sea Green' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:f0e68a6a3d01",
@@ -473,7 +511,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Koku Studio' (beauty) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CFC2B4",
+   "reason": "street record: 'Koku Studio' (beauty) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:0da000934ee4",
@@ -485,7 +524,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'subhagruha vizag' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#BEBDB6",
+   "reason": "street record: 'subhagruha vizag' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:c9aee208c4f2",
@@ -497,7 +537,8 @@
    "d": 18,
    "h": 13,
    "rot": 0.4827,
-   "reason": "street record: 'Classic Luxury Service Apartments & Boutique Hotel' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D8D2C4",
+   "reason": "street record: 'Classic Luxury Service Apartments & Boutique Hotel' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/1472290462",
@@ -509,7 +550,8 @@
    "d": 18,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'Siva Sivani Public School' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D2C6A9",
+   "reason": "street record: 'Siva Sivani Public School' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:5127768bc60c",
@@ -521,7 +563,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Ayushmanbhava Visakhapatnam' (clinic) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D3CFC6",
+   "reason": "street record: 'Ayushmanbhava Visakhapatnam' (clinic) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1336906062",
@@ -533,7 +576,8 @@
    "d": 13,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'Director General Naval Projects House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D6CDBB",
+   "reason": "street record: 'Director General Naval Projects House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1336906061",
@@ -545,7 +589,8 @@
    "d": 13,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'SBC House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D6CDBB",
+   "reason": "street record: 'SBC House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/402580858",
@@ -557,7 +602,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'LMM church' (temple) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'LMM church' (temple) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:630649486374",
@@ -569,7 +615,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: '3mcarcarestudiovizag' (car_repair) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: '3mcarcarestudiovizag' (car_repair) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:d513abcbb04d",
@@ -581,7 +628,8 @@
    "d": 18,
    "h": 13,
    "rot": 0.4827,
-   "reason": "street record: 'New Blue Homes' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D8D2C4",
+   "reason": "street record: 'New Blue Homes' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:9c1440d64177",
@@ -593,7 +641,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Medplus' (pharmacy) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Medplus' (pharmacy) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:98fd7f5e280c",
@@ -605,7 +654,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'Ayatas Technologies' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#BEBDB6",
+   "reason": "street record: 'Ayatas Technologies' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:8088af5b4eca",
@@ -617,7 +667,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Artize' (hardware) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Artize' (hardware) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:9ef18817593d",
@@ -629,7 +680,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Mandi Croods' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CDBFA6",
+   "reason": "street record: 'Mandi Croods' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1336906063",
@@ -641,7 +693,8 @@
    "d": 13,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'Dr. Reddy's Guest House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D6CDBB",
+   "reason": "street record: 'Dr. Reddy's Guest House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/9714678392",
@@ -653,7 +706,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'Kotak Mahindra Bank' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C3C6C6",
+   "reason": "street record: 'Kotak Mahindra Bank' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:88b11f5f2d5f",
@@ -665,7 +719,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Divya Medical and General' (pharmacy) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Divya Medical and General' (pharmacy) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:f9af823af0fd",
@@ -677,7 +732,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'HDFC Bank ATM' (atm) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'HDFC Bank ATM' (atm) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:f737b04e8fff",
@@ -689,7 +745,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Happy journey travels' (services) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C6C0B4",
+   "reason": "street record: 'Happy journey travels' (services) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:f21da3f3fa31",
@@ -701,7 +758,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Bheema Tiffins and Tea Coffee' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CDBFA6",
+   "reason": "street record: 'Bheema Tiffins and Tea Coffee' (restaurant) at this position; OSM has no footprint within 25 m. Footprint 13x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:5531967f755f",
@@ -713,7 +771,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Jawed Habib Chinna Waltair Vizag' (beauty) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#CFC2B4",
+   "reason": "street record: 'Jawed Habib Chinna Waltair Vizag' (beauty) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:node/13429729203",
@@ -725,7 +784,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Msfs Dhyanashram' (Prayer Hall) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Msfs Dhyanashram' (Prayer Hall) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1336906067",
@@ -737,7 +797,8 @@
    "d": 15,
    "h": 11,
    "rot": 0.4827,
-   "reason": "street record: 'Youth Hostel' (hostel) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 11 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C4BBA8",
+   "reason": "street record: 'Youth Hostel' (hostel) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 11 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/1057271239",
@@ -749,7 +810,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Reliance Fresh' (supermarket) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Reliance Fresh' (supermarket) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "osm:way/402359966",
@@ -761,7 +823,8 @@
    "d": 18,
    "h": 9,
    "rot": 0.4827,
-   "reason": "street record: 'Kotak Salesian School' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#D2C6A9",
+   "reason": "street record: 'Kotak Salesian School' (school) at this position; OSM has no footprint within 25 m. Footprint 22x18 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:53c4eea89723",
@@ -773,7 +836,8 @@
    "d": 15,
    "h": 10,
    "rot": 0.4827,
-   "reason": "street record: 'Muthoot Finance Gold Loan' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C3C6C6",
+   "reason": "street record: 'Muthoot Finance Gold Loan' (bank) at this position; OSM has no footprint within 25 m. Footprint 17x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:d302e41b0157",
@@ -785,7 +849,8 @@
    "d": 12,
    "h": 8,
    "rot": 0.4827,
-   "reason": "street record: 'Sri Pallavi Kwality Vegetables' (convenience) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback are my choice - the record is a point."
+   "tint": "#C8C2B4",
+   "reason": "street record: 'Sri Pallavi Kwality Vegetables' (convenience) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   }
  ]
 }
