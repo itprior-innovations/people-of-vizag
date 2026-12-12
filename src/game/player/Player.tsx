@@ -147,6 +147,11 @@ export function Player() {
   const root = useRef<THREE.Group>(null!)
   const avatarHide = useRef<THREE.Group>(null)
   const avatarFade = useRef(1)
+  // Camera mode. Over the shoulder is the default and is what the city has always used; T pulls the
+  // camera into the player's own eyes and T again puts it back behind him. Not V: V is BECOME
+  // VISIBLE and must not be shared. Kept in a ref, not React
+  // state: it is read every frame in the camera block and must not re-render the scene.
+  const camMode = useRef<'third' | 'first'>('third')
   const blob = useRef<THREE.Mesh>(null)
   const ghostRing = useRef<HTMLElement | null>(null)
   const frameN = useRef(0)
@@ -190,6 +195,17 @@ export function Player() {
   })
 
   useEffect(() => installInput(), [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'KeyT' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      camMode.current = camMode.current === 'third' ? 'first' : 'third'
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     player.pos = st.current.pos
@@ -589,7 +605,8 @@ export function Player() {
       v.head.set(s.pos.x, s.pos.y + 1.5, s.pos.z)
       if (characterId !== 'invisible') v.head.addScaledVector(v.right, 0.55)
       v.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
-      const want = ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
+      const firstPerson = camMode.current === 'first'
+      const want = firstPerson ? 0.16 : ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
       const hit = rayDistance(v.head, v.dir, want + 0.4)
       // Never let the camera end up inside the player's own head: keep a stand-off and hide the
       // avatar when something forces the camera closer than that. The floor must not beat a real
@@ -616,11 +633,16 @@ export function Player() {
       // metre of pull-in, and a ghost is drawn only as the marker at his feet.
       const camGap = s.camPos.distanceTo(v.head)
       const near = THREE.MathUtils.smoothstep(camGap, 1.1, 2.4)
-      avatarFade.current = near
+      avatarFade.current = firstPerson ? 0 : near
       if (avatarHide.current) {
-        avatarHide.current.visible = !ride.mounted && characterId !== 'invisible' && near > 0.02
+        // A guest's body is glass, not absent: the roster's 'invisible' character draws as clear
+        // material with a fresnel rim, so it reads as a body without pretending to be a person.
+        // Hiding it outright was why he said his avatar was missing. In first person the body
+        // stays in the scene too, so looking down finds feet and legs under the eye.
+        avatarHide.current.visible = !ride.mounted && (firstPerson || near > 0.02)
       }
-      s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
+      if (firstPerson) s.lookAt.copy(v.head).addScaledVector(v.dir, 6)
+      else s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
       camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 60 : 56, 4, dt)
       camera.updateProjectionMatrix()
     }
