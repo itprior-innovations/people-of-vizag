@@ -1137,7 +1137,10 @@ function OsmGround() {
       paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
-      footMat: texFlat('concrete_pavement_02', '#A8532F', 6, 4), // terracotta pavers
+      // Terracotta flags, chequered the way the street is laid, not a flat tint: from a standing eye
+      // height a flat terracotta sits at the same tone as the asphalt a kerb away, and the footpath
+      // read as more road. The pattern is what tells paving from carriageway at any angle.
+      footMat: texWorldMat(chequerTex('#A8532F', '#C08A63', 2), '#FFFFFF', 6, 2.4),
       // plain paving at the kerb: no alternating pattern, which at this scale reads as a racing kerb
       edgeMat: texFlat('concrete_pavement_02', '#E6E2D8', 7, 2), // the white edging band
       kerbMat: texFlat('concrete_pavement_02', '#3A3A3A', 8, 2),
