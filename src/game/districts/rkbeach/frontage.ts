@@ -493,6 +493,13 @@ type RawSign = {
   board: { bg: string; text: string }
   /** 'building' when the dataset anchored this board to a mapped footprint, 'kerb_plane' when not. */
   board_anchor?: string
+  /** Unit vector in district metres from the board toward the nearest point on the road centreline. */
+  board_faces?: number[]
+  /** How board_faces was derived. Kept with the value so a facing is never a bare number. */
+  board_facing_basis?: string
+  board_offset_m?: number
+  board_offset_basis?: string
+  verified?: boolean
 }
 
 const GROUP_WORD: Record<string, string> = {
