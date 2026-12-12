@@ -860,6 +860,69 @@ function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: nu
 
 
 /**
+ * Parking bay strips inside a parking polygon, along the polygon's own long axis.
+ *
+ * The bug this replaces: the bays were laid out across each area's axis-aligned bounding box, and
+ * Beach Road's parking areas are long diagonal strips, so their bounding box is a rectangle that
+ * covers the carriageway, the footpath and the sand. From the air the paint came out as white
+ * stripes every 2.8 m across the whole road. A bounding box standing in for a shape, the same class
+ * as the others in docs/measured-not-assumed.md.
+ *
+ * Each strip is clipped to the polygon by sampling across it, so paint only lands where the area is.
+ */
+function bayStrips(p: V2[], inset = 1.6, pitch = 2.8, width = 0.2): THREE.BufferGeometry[] {
+  let best = { len: 0, dx: 1, dz: 0 }
+  for (let i = 0; i < p.length; i++) {
+    const [ax, az] = p[i]
+    const [bx, bz] = p[(i + 1) % p.length]
+    const len = Math.hypot(bx - ax, bz - az)
+    if (len > best.len) best = { len, dx: (bx - ax) / len, dz: (bz - az) / len }
+  }
+  const ux = best.dx, uz = best.dz
+  const vx = -uz, vz = ux
+  const us = p.map((q) => q[0] * ux + q[1] * uz)
+  const vs = p.map((q) => q[0] * vx + q[1] * vz)
+  const u0 = Math.min(...us) + inset
+  const u1 = Math.max(...us) - inset
+  const v0 = Math.min(...vs) + inset
+  const v1 = Math.max(...vs) - inset
+  if (u1 - u0 < pitch || v1 - v0 < 2) return []
+  const inside = (x: number, z: number) => {
+    let c = false
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const [xi, zi] = p[i]
+      const [xj, zj] = p[j]
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c
+    }
+    return c
+  }
+  const out: THREE.BufferGeometry[] = []
+  const step = 0.5
+  for (let u = u0; u <= u1 + 0.01; u += pitch) {
+    let a: number | null = null
+    for (let v = v0; v <= v1 + step; v += step) {
+      const x = u * ux + v * vx
+      const z = u * uz + v * vz
+      const ok = v <= v1 && inside(x, z)
+      if (ok && a === null) a = v
+      if (!ok && a !== null) {
+        const b = v - step
+        const from = a
+        a = null
+        if (b - from < 1.0) continue
+        const g = new THREE.PlaneGeometry(width, b - from)
+        g.rotateX(-Math.PI / 2)
+        g.rotateY(Math.atan2(ux, uz))
+        const vm = (from + b) / 2
+        g.translate(u * ux + vm * vx, 0.15, u * uz + vm * vz)
+        out.push(g)
+      }
+    }
+  }
+  return out
+}
+
+/**
  * Parking bay paint, faded out with distance. The bays are 20 cm strips every 2.8 m, which is right
  * under your feet and sub-pixel at 140 m, where they alias into rows of white dots across every
  * parking area in the district. From the air the bays are invisible anyway, so they go.
@@ -1478,22 +1541,7 @@ function OsmGround() {
         return rot(new THREE.ShapeGeometry(ring), 0.09)
       })),
       parkingKerbMat: texFlat('concrete_pavement_02', '#B4AC98', 4, 3),
-      parkingBays: merged(area(['parking']).flatMap((a) => {
-        const xs = a.p.map((q) => q[0])
-        const zs = a.p.map((q) => q[1])
-        const x0 = Math.min(...xs) + 1.6
-        const x1 = Math.max(...xs) - 1.6
-        const z0 = Math.min(...zs) + 1.6
-        const z1 = Math.max(...zs) - 1.6
-        const out: THREE.BufferGeometry[] = []
-        for (let x = x0; x <= x1 + 0.01; x += 2.8) {
-          const g = new THREE.PlaneGeometry(0.2, z1 - z0)
-          g.rotateX(-Math.PI / 2)
-          g.translate(x, 0.15, (z0 + z1) / 2)
-          out.push(g)
-        }
-        return out
-      })),
+      parkingBays: merged(area(['parking']).flatMap((a) => bayStrips(a.p))),
       parkingBayMat: bayPaint(deepOffset(flat('#DDD6C2', 9))),
       // the wall body behind the paint, and the dark reveal between two bays: both belong to the
       // panel run, and they live here so this patch touches nothing the material patch touches
