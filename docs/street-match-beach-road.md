@@ -1,0 +1,48 @@
+# Beach Road, street match: the Ibaco corner
+
+Visual reference: Google Street View, pano at the Beach Road / Panduranga Swamy Temple Road junction,
+image capture June 2025. Looked at once, eyes only. No imagery was downloaded, traced or baked into the
+build; the numbers below are what the frame shows, written down.
+
+## What the corner shows
+
+- **Ibaco is a corner shop on a side road, not on Beach Road.** The red `ibaco` fascia wraps the corner
+  of a block whose long side faces the side road (the pano's road text reads Pandurangapuram). This
+  settles the question `docs/walk-count.md` left open: the OSM node 50.5 m inland of Beach Road's
+  centreline is correct, because the shop's door is on the side road. The row is not mis-coordinated;
+  the stand point was simply being asked for on the wrong street.
+- **The block is at least five storeys above the shop**, white and grey plaster, with a continuous
+  balcony band and window air-conditioning units on every floor. The top of the block is out of frame,
+  so five is a floor, not a measurement.
+- **Shubham Cafe shares the block**, one level up on the same corner, with a black and yellow fascia.
+  A second board below it advertises multi-cuisine. Both are real businesses and both are absent from
+  the build's frontage row, which is expected: the row is OSM-tagged plots only.
+- **The shopfronts are shuttered** at the time of capture, roller shutters down, with the fascia lit
+  boards above. The build's shopfront model shows open glazing, which is the busier and more useful
+  reading of a working street, so this is a note, not a defect.
+- **Footpath at the corner: large-format rectangular pavers in grey and tan**, with the kerb painted in
+  red and white blocks. The red brick paving the frontage record describes belongs to the promenade
+  stretch, not to this junction. Two different footpath materials on one road is correct here, and the
+  build currently has one.
+- **Lamps: tall grey poles on the sea side**, single arm reaching over the carriageway, the nearest
+  about 40 m from the corner and the next beyond it. That spacing is the number the lamp work needs and
+  it is the one number this frame gives with any confidence.
+
+## What it changes in the build
+
+1. **The stand rule.** `docs/walk-count.md` refuses any stand point more than 26 m from Beach Road's
+   centreline. Ibaco's door is on a mapped side street 50 m inland, so the honest stand is on that side
+   street - which `street()` already accepts and the new distance rule now rejects. The rule needs a
+   second arm: a stand is on the street if it is on the main road's corridor **or** on a mapped street
+   that the district has built a surface for. That is the change that puts Ibaco back in the count
+   without putting a visitor in a gap, and it needs a decision because it widens a rule I tightened an
+   hour ago.
+2. **Footpath material per stretch**, not per district: pavers at the junction, red brick on the
+   promenade. The frontage data has one material for the row.
+3. **Lamp spacing about 40 m**, for the lamp line's pool repeat (currently set at 24 m from the pole
+   spacing assumption in `World.tsx`).
+
+## Next street
+
+Panduranga Swamy Temple Road, from this junction inland: it is the street Ibaco and the Temple front
+onto, it is short, and it is the one that decides whether the inland lane work is a lane or a street.
