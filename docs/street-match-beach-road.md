@@ -46,3 +46,10 @@ build; the numbers below are what the frame shows, written down.
 
 Panduranga Swamy Temple Road, from this junction inland: it is the street Ibaco and the Temple front
 onto, it is short, and it is the one that decides whether the inland lane work is a lane or a street.
+
+## How to look, next time
+
+Street View renders in the cloud browser on **config-h** for google.com/maps; on **config-c** the pano
+URL opens to a black canvas and never draws, twice, while the ordinary place page renders fine on both.
+Start on config-h and skip the ten minutes it took to find that out. The pano opens directly from
+`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=<lat>,<lon>&heading=<deg>&pitch=0`.
