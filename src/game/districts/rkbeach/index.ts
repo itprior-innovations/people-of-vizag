@@ -1,5 +1,6 @@
 import { registerDistrict } from '../active'
 import { coastZ, ARRIVAL, PALMS, PORTAL, SPAWN, SUB, OSM_ZONE, osmColliders, POIS, ROADS } from './osm'
+import { ROAD_LINE } from './frontage'
 import { FRONTAGE_COLLIDERS } from './frontage'
 
 // RK Beach, Visakhapatnam, built from OpenStreetMap: real Beach Road, real building
@@ -46,6 +47,22 @@ const pavingNear = (x: number, z: number): [number, number] => {
   }
   return [x, z]
 }
+/** Distance from a point to the Beach Road centreline, in metres. */
+function roadDistance(x: number, z: number) {
+  let best = Infinity
+  for (let i = 1; i < ROAD_LINE.length; i++) {
+    const [x0, z0] = ROAD_LINE[i - 1]
+    const [x1, z1] = ROAD_LINE[i]
+    const dx = x1 - x0
+    const dz = z1 - z0
+    const L2 = dx * dx + dz * dz
+    const t = L2 ? Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / L2)) : 0
+    const d = Math.hypot(x0 + t * dx - x, z0 + t * dz - z)
+    if (d < best) best = d
+  }
+  return best
+}
+
 const cafes = POIS.filter((p) => p.k === 'cafe' || p.k === 'restaurant').slice(0, 3)
 
 registerDistrict({
@@ -61,6 +78,13 @@ registerDistrict({
   ],
   ground: () => 0,
   blocked: (x, z) => z > coastZ(x) + 6,
+  // The Bay of Bengal, by the measured waterline rather than the walk bound's slack: an arrival that
+  // aims past this line is refused in words instead of being nudged back onto the sand.
+  water: (x, z) => z > coastZ(x),
+  // Beach Road is the only street this district has built. A stand point further than 26 m from its
+  // line is on data, not on ground: the Novotel row put the visitor 266 m off the road, over the
+  // ocean plane, with nothing in sight and nothing said.
+  street: (x, z) => roadDistance(x, z) <= 26,
   peopleOk: onPaving,
   peopleHome: pavingNear,
   surface: (x, z) => OSM_ZONE.surface(x, z),

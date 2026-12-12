@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run guard && next build",
+    "build": "npm run guard && node scripts/check-stands.mjs && next build",
     "start": "next start",
     "test": "vitest run",
     "rt:dev": "npm --prefix realtime run dev",

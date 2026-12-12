@@ -1,0 +1,67 @@
+{
+ "rkbeach": {
+  "ibacorkbeach": {
+   "x": -105.2,
+   "z": -65.8
+  },
+  "vistathepark": {
+   "x": -15.0,
+   "z": -110.3
+  },
+  "kalitemple": {
+   "x": -488.8,
+   "z": 137
+  }
+ },
+ "_unreachable": {
+  "rkbeach": {
+   "Aura Spa, THE Park": "no coordinate on the built street for this name",
+   "The Square, Novotel": "no coordinate on the built street for this name",
+   "Zaffran, Novotel": "no coordinate on the built street for this name",
+   "Bamboo Bay, The Park": "no coordinate on the built street for this name",
+   "Harbour Vue Bar, Novotel": "no coordinate on the built street for this name",
+   "Paradise Vizag Food Court, NTR Beach Road": "no coordinate on the built street for this name",
+   "Axis Bank Pandurangpuram": "its only known coordinate is 306 m from Beach Road, where nothing is built",
+   "HDFC Bank Beach Road": "its only known coordinate is 83 m from Beach Road, where nothing is built",
+   "HDFC Bank RK Beach": "its only known coordinate is 83 m from Beach Road, where nothing is built",
+   "Kotak Mahindra Bank Visakhapatnam - Beach Road": "no coordinate on the built street for this name",
+   "State Bank of India Kirlampudi Layout Branch": "no coordinate on the built street for this name",
+   "State Bank of India Kohinoor Branch": "no coordinate on the built street for this name",
+   "More Supermarket - Beach Road": "no coordinate on the built street for this name",
+   "In Balance Gym, Novotel": "no coordinate on the built street for this name",
+   "F45 Training, Pandurangapuram": "no coordinate on the built street for this name",
+   "Calm Spa, Novotel Varun Beach": "no coordinate on the built street for this name",
+   "Red Bowl, Novotel": "no coordinate on the built street for this name",
+   "Sugarr, Novotel": "no coordinate on the built street for this name",
+   "WelcomCafe Oceanic, Welcomhotel": "no coordinate on the built street for this name",
+   "The Eatery, Four Points": "no coordinate on the built street for this name",
+   "Visakha Eye Hospital - Pedda Waltair": "no coordinate on the built street for this name",
+   "Matsyadarshini": "no coordinate on the built street for this name",
+   "Ramakrishna Beach": "no coordinate on the built street for this name",
+   "Amul": "no coordinate on the built street for this name",
+   "AP Tourism Information Center": "no coordinate on the built street for this name",
+   "Aqua Sports Complex": "no coordinate on the built street for this name",
+   "Araku Coffee": "no coordinate on the built street for this name",
+   "AU Convention Center": "no coordinate on the built street for this name",
+   "AU Exhibition Ground": "no coordinate on the built street for this name",
+   "AU Marine Sciences": "no coordinate on the built street for this name",
+   "Brundavan": "no coordinate on the built street for this name",
+   "Chalamaji's One": "no coordinate on the built street for this name",
+   "Creative Vihar": "no coordinate on the built street for this name",
+   "Falcon Vista Bay": "no coordinate on the built street for this name",
+   "Hotel Sri Lalitha Sea Breeze": "no coordinate on the built street for this name",
+   "Majestic Towers": "no coordinate on the built street for this name",
+   "Panchmeru": "no coordinate on the built street for this name",
+   "Pandurangapuram Park": "its only known coordinate is 231 m from Beach Road, where nothing is built",
+   "Payila Classic Avenue": "no coordinate on the built street for this name",
+   "Prashanth Nilayam": "no coordinate on the built street for this name",
+   "Royal Visakha Beach Guest House": "no coordinate on the built street for this name",
+   "Rukmini Sameta Pushparanga Kalyana Mandapam": "no coordinate on the built street for this name",
+   "Sagar Vihar": "no coordinate on the built street for this name",
+   "Sea Esta": "no coordinate on the built street for this name",
+   "Siri Vinayagar": "no coordinate on the built street for this name",
+   "Swagruha Coral": "no coordinate on the built street for this name",
+   "Vishwapriya Function Hall": "no coordinate on the built street for this name"
+  }
+ }
+}

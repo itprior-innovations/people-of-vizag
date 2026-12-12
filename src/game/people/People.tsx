@@ -16,7 +16,7 @@ import { bodies, player } from './bodies'
 // a frame-count throttle never fires on a software renderer running at 0.1 fps.
 const QA_PEOPLE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('people')
 
-function qaPeopleOverlay() {
+function qaPeopleOverlay(district: string, shown: number) {
   let el = document.getElementById('qa-people')
   if (!el) {
     el = document.createElement('pre')
@@ -31,7 +31,7 @@ function qaPeopleOverlay() {
     .map(([id, b]) => ({ id, b, d: me ? Math.hypot(b.x - me.x, b.z - me.z) : 0 }))
     .sort((a, c) => a.d - c.d)
   el.textContent =
-    `me ${me ? `${me.x.toFixed(1)},${me.z.toFixed(1)}` : '—'}  bodies ${rows.length}\n` +
+    `district "${district}" shown ${shown} me ${me ? `${me.x.toFixed(1)},${me.z.toFixed(1)}` : '—'}  bodies ${rows.length}\n` +
     rows.map((r) => `${r.id.padEnd(22).slice(0, 22)} ${r.b.x.toFixed(1)},${r.b.z.toFixed(1)}  ${r.d.toFixed(1)}m`).join('\n')
 }
 
@@ -75,7 +75,7 @@ export function People() {
       const now = Date.now()
       if (now - qaAt > 500) {
         qaAt = now
-        qaPeopleOverlay()
+        qaPeopleOverlay(district, showPeople ? people.length : -1)
       }
     }
   })

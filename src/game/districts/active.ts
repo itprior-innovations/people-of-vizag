@@ -56,6 +56,20 @@ export type DistrictDef = {
   /** Cells nobody can walk (open water…) for routing and wandering. */
   blocked?: (x: number, z: number) => boolean
   /**
+   * The open water itself, where a district has any. `blocked` answers "may a body walk here" and
+   * carries a few metres of slack inland of the waterline; this answers "is this the sea", so an
+   * arrival can say so in words. A Places row landed in the Bay of Bengal and the only thing the
+   * visitor was told was nothing at all.
+   */
+  water?: (x: number, z: number) => boolean
+  /**
+   * The street that is actually built, as opposed to coordinates that exist only in the data. A row
+   * whose place sits 5 km inland has no built ground under it, and the visitor who was sent there
+   * stood over the ocean plane with no sand and no hotel in sight. An arrival must land on the
+   * street; everywhere else is refused in words.
+   */
+  street?: (x: number, z: number) => boolean
+  /**
    * Where a person may stand: the district's own answer, from the same surface map the street is
    * painted with. Residents are placed and walk by this, so none of them stands in a carriageway;
    * the player is not affected and can still step off the kerb.
@@ -109,10 +123,16 @@ export function activateDistrict(id: DistrictId) {
   return true
 }
 
+/** Whether a point is open water, where the district knows its own shoreline. */
+export function waterAt(x: number, z: number): boolean {
+  return !!active.def?.water?.(x, z)
+}
+
 /** Nearest point that is on land and outside every solid (spiral search). */
 export function snapLand(x: number, z: number, r = 1): [number, number] {
   const d = active.def
   const bad = (px: number, pz: number) =>
+    !!d.water?.(px, pz) ||
     !!d.blocked?.(px, pz) || d.colliders.some((b) => b.min[1] < 1.6 && px > b.min[0] - r && px < b.max[0] + r && pz > b.min[2] - r && pz < b.max[2] + r)
   if (!bad(x, z)) return [x, z]
   for (let rad = 1.5; rad < 80; rad += 1.5)
@@ -140,6 +160,9 @@ export function walkable(px: number, pz: number, r = 0.6): boolean {
   // Before a district mounts there is nothing to stand on and nothing to hit: answer yes so an
   // arrival planned during boot is not refused for the wrong reason.
   if (!d) return true
+  // Water first, and by its own answer: `blocked` leaves a strip inland of the waterline walkable,
+  // and a strip of sea is still sea.
+  if (d.water?.(px, pz)) return false
   if (d.blocked?.(px, pz)) return false
   return !d.colliders.some((b) => b.min[1] < 1.6 && px > b.min[0] - r && px < b.max[0] + r && pz > b.min[2] - r && pz < b.max[2] + r)
 }
@@ -162,7 +185,18 @@ export type Arrival = { ok: true; x: number; z: number; nudged: number } | { ok:
  */
 export function planArrival(x: number, z: number, tx: number, tz: number, maxNudge = ARRIVE_MAX_NUDGE): Arrival {
   if (!active.def) return { ok: true, x, z, nudged: 0 }
-  const okAt = (px: number, pz: number) => walkable(px, pz) && sightClear(px, pz, tx, tz)
+  // The place itself in the sea is not an arrival problem to be nudged around: the row is wrong.
+  // Saying so is the whole point, because a silent nudge to the nearest sand reads as a working row.
+  if (active.def.water?.(tx, tz)) return { ok: false, reason: 'that place stands in the water' }
+  if (active.def.street && !active.def.street(x, z)) return { ok: false, reason: 'that place is not on the built street' }
+  let wet = false
+  const okAt = (px: number, pz: number) => {
+    if (active.def!.water?.(px, pz)) {
+      wet = true
+      return false
+    }
+    return walkable(px, pz) && sightClear(px, pz, tx, tz)
+  }
   if (okAt(x, z)) return { ok: true, x, z, nudged: 0 }
   for (let rad = 1; rad <= maxNudge; rad += 0.75) {
     for (let a = 0; a < 24; a++) {
@@ -171,7 +205,7 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
       if (okAt(px, pz)) return { ok: true, x: px, z: pz, nudged: rad }
     }
   }
-  return { ok: false, reason: `no clear ground within ${maxNudge} m of that place` }
+  return { ok: false, reason: wet ? 'the only ground near that place is water' : `no clear ground within ${maxNudge} m of that place` }
 }
 
 /**

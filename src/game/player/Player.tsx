@@ -610,12 +610,34 @@ export function Player() {
         const sp = active.def.spawn
         // The same view a visitor gets when he steps in, backed off three metres and lifted a
         // little: this is the stretch the residents walk, so the people are the subject.
-        const face = sp.face ?? 0
-        const fx = Math.sin(face)
-        const fz = Math.cos(face)
-        const drift = Math.sin(t * 0.5) * 0.06
-        v.goal.set(sp.x - fx * 3, sp.y + 2.0, sp.z - fz * 3)
-        v.head.set(sp.x + Math.sin(face + drift) * 22, sp.y + 1.5, sp.z + Math.cos(face + drift) * 22)
+        // Stand on the sea side of the spawn and look inland along the footpath, which is where the
+        // residents are: the probe puts twelve of them within 30 m, between z 150 and 180. A slow
+        // drift of a few degrees keeps it from looking like a still.
+        // Aim at the nearest resident rather than at a fixed point: the walkers wander, so a fixed
+        // bearing is empty half the time. Camera 11 m from them at 2 m, looking at chest height.
+        let tx = sp.x
+        let tz = sp.z - 12
+        let best = Infinity
+        for (const [id, b] of bodies) {
+          if (id === 'portal') continue
+          const d = Math.hypot(b.x - sp.x, b.z - sp.z)
+          if (d < best) {
+            best = d
+            tx = b.x
+            tz = b.z
+          }
+        }
+        // Stand four and a half metres off the resident and look at their chest, at head height: at
+        // this distance a person is the subject of the frame rather than a mark on the promenade.
+        const bx = tx - sp.x
+        const bz = tz - sp.z
+        const bl = Math.hypot(bx, bz) || 1
+        const drift = Math.sin(t * 0.45) * 0.9
+        // Height from the district's own ground, not from the spawn pose: Pose carries x, z and
+        // facing only, and reading sp.y off it is a type error that quietly shipped a stale build.
+        const gy = active.def.ground(tx, tz)
+        v.goal.set(tx - (bx / bl) * 4.5 + Math.sin(drift) * 1.6, gy + 1.55, tz - (bz / bl) * 4.5 + Math.cos(drift) * 1.6)
+        v.head.set(tx, gy + 1.15, tz)
       } else {
         v.goal.set(ox + Math.sin(a) * 42, 23 + Math.sin(t * 0.13) * 2, oz + 2 + Math.cos(a) * 42)
         v.head.set(ox, oy, oz)

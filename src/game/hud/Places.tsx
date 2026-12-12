@@ -5,20 +5,94 @@ import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
-import { look } from '../player/input'
 import { player } from '../people/bodies'
-import { getDistrict, planArrival, snapLand } from '../districts/active'
+import { getDistrict, planArrival } from '../districts/active'
+import standsRaw from '../districts/osmkit/stands.json'
 import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
-import { loadPlots, plotsLoaded, plotFacingFrom } from '../businesses'
+import { loadPlots, plotsLoaded } from '../businesses'
 
 /**
  * Where to stand to see a landmark that owns its ground, by row name. The district's own landmark
  * record is the first source; this table is the fallback for a row whose record reaches the handler
  * without it (the Kali Temple row did, and the arrival fell back to the shopfront bearing).
  */
-const STANDS: Record<string, { x: number; z: number }> = {
-  kalitemple: { x: -488.8, z: 137 },
+type Stand = { x: number; z: number }
+type StandsFile = Record<string, Record<string, Stand>> & { _unreachable?: Record<string, Record<string, string>> }
+const STANDS = standsRaw as unknown as StandsFile
+/** Why a row has no stand point, where that has been decided. Shown instead of a bare refusal. */
+function whyUnreachable(district: string, name: string): string | null {
+  return STANDS._unreachable?.[district]?.[name] ?? null
+}
+const standKey = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
+/** The authored stand point for a row, or null when the row has none. */
+function standFor(district: string, name: string): Stand | null {
+  const s = STANDS[district]?.[standKey(name)]
+  return s && Number.isFinite(s.x) && Number.isFinite(s.z) ? s : null
+}
+
+/**
+ * The one way a Places row moves the visitor. Every row goes through here: a shop, a landmark, a
+ * research name with coordinates. The row lands on its own authored stand point or it does not
+ * move at all, and either way the visitor is told which.
+ *
+ * The bug this exists for: the shop branch wrote `player.pos.set(biz.x + 10, 0, biz.z + 10)` and
+ * called it an arrival. Ten metres diagonally from the plot, in absolute axes, unchecked, silent.
+ * That put The Square at Novotel in the Bay of Bengal with no refusal notice, and HDFC Bank on a
+ * plaza a hundred metres from its own door, and both looked like working rows.
+ */
+function refuse(row: string, reason: string) {
+  console.info('[arrive] refused', row, reason)
+  if (typeof window !== 'undefined') {
+    ;(window as unknown as { __placesRefused?: unknown }).__placesRefused = { row, reason, at: Date.now() }
+  }
+}
+
+function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void }) {
+  const activeDistrict = useGame.getState().district
+  const toast = (msg: string) => useGame.getState().showToast(msg, 'bad')
+  if (!player.pos) return
+  if (!o.stand) {
+    // Where somebody has already worked out why, say that instead of the bare refusal: "no stand
+    // point" is true but useless, "its only known coordinate is 83 m from Beach Road" is an answer.
+    const why = whyUnreachable(activeDistrict, o.row) ?? 'no stand point authored for this place'
+    refuse(o.row, why)
+    toast(`Cannot stand at ${o.row}: ${why}`)
+    return
+  }
+  // Zero nudge: the stand point is exact, or the row refuses. "Nearest clear point within six
+  // metres" is satisfied by any pavement near the aim, which is how a bank landed on a plaza.
+  const a = planArrival(o.stand.x, o.stand.z, o.look.x, o.look.z, 0)
+  if (!a.ok) {
+    refuse(o.row, a.reason)
+    toast(`Cannot stand at ${o.row}: ${a.reason}`)
+    return
+  }
+  const px = a.x
+  const pz = a.z
+  if (typeof window !== 'undefined') {
+    ;(window as unknown as { __placesLast?: unknown }).__placesLast = {
+      row: o.row,
+      stand: [+o.stand.x.toFixed(1), +o.stand.z.toFixed(1)],
+      landmark: [+o.look.x.toFixed(1), +o.look.z.toFixed(1)],
+      snapped: [+px.toFixed(1), +pz.toFixed(1)],
+      ok: true,
+      runs: (((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1),
+    }
+    ;(window as unknown as { __placesRuns?: number }).__placesRuns =
+      ((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1
+  }
+  // The frame loop owns the body; ask it to move rather than writing the vector the physics is
+  // about to run collision against. And do not ask until the ground under the destination is in
+  // hand: a streamed tile that arrives after the move leaves the visitor standing on nothing.
+  void ensureTile(px, pz).then(() => {
+    pendingMove.on = true
+    pendingMove.x = px
+    pendingMove.z = pz
+    pendingMove.yaw = Math.atan2(-(o.look.x - px), -(o.look.z - pz))
+    pendingMove.pitch = 0.1
+  })
+  o.onMoved?.()
 }
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
@@ -120,6 +194,15 @@ export function Places() {
     rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : undefined })
   }
   rows.sort((a, b) => Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm))
+  // QA: &stands=1 exposes every row's resolution, so the stands table is generated from what the app
+  // actually resolves instead of a second copy of the matching rules that can drift from this one.
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('stands')) {
+    ;(window as unknown as { __stands?: unknown }).__stands = rows.map((r) => ({
+      n: r.n,
+      biz: r.biz ? { x: +r.biz.x.toFixed(1), z: +r.biz.z.toFixed(1) } : null,
+      lm: r.lm ? { x: r.lm.x, z: r.lm.z, r: r.lm.r, stand: r.lm.stand ?? null } : null,
+    }))
+  }
   const onMap = rows.filter((r) => r.biz || r.lm).length
   return (
     <div className="places-dock">
@@ -147,16 +230,12 @@ export function Places() {
                     key={row.n}
                     className="places-row"
                     onClick={() => {
-                      if (player.pos) {
-                        const px = biz.x + 10
-                        const pz = biz.z + 10
-                        player.pos.set(px, 0, pz)
-                        // The camera looks along -(sin yaw, cos yaw), so facing a target is
-                        // atan2 of the negated offset. Both forms were tried today; this is the
-                        // one that matches the camera code in Player.tsx.
-                        look.yaw = Math.atan2(-(biz.x - px), -(biz.z - pz))
-                        look.pitch = 0.04
-                      }
+                      arrive({
+                        row: row.n,
+                        stand: standFor(district, row.n),
+                        look: { x: biz.x, z: biz.z },
+                        onMoved: () => useGame.getState().openBusiness({ id: biz.id }),
+                      })
                       useGame.getState().openBusiness({ id: biz.id })
                       setOpen(false)
                     }}
@@ -172,113 +251,16 @@ export function Places() {
                     key={row.n}
                     className="places-row"
                     onClick={() => {
-                      if (player.pos) {
-                        // Stand where a person stands to look at the landmark: on the road side of the
-                        // shopfront that faces it. A fixed radius from the centre lands inside the
-                        // compound of a large landmark (the Kali Temple footprint is 57 m across) and
-                        // the walkable-ground snap then throws the player tens of metres out, with the
-                        // card naming something behind him. Candidates are tried in order and the first
-                        // one the snap does not have to move wins; what was chosen is left on
-                        // __placesLast for a tester to read.
-                        const fp = plotFacingFrom(at.x, at.z, at.r)
-                        const cands: [number, number][] = []
-                        // A landmark that owns its ground says where to stand to see it. A temple
-                        // set back behind the shop row is not served by the shopfront bearing:
-                        // that put the player 5 m from a shop's back wall with the temple nowhere.
-                        const own = row.lm?.stand ?? STANDS[row.n.toLowerCase().replace(/[^a-z0-9]+/g, '')]
-                        if (own) cands.push([own.x, own.z])
-                        if (fp) {
-                          const fdx = fp.x - at.x
-                          const fdz = fp.z - at.z
-                          const fL = Math.hypot(fdx, fdz) || 1
-                          // The road runs between the landmark and its shopfronts, so the place a
-                          // person stands is on the shopfront's landmark side, not past it: 4 m the
-                          // other way is inside the shop building, which is why the snap threw the
-                          // player 26 m down the street.
-                          // Stand back far enough that a large landmark reads as a building rather
-                          // than a wall: about 1.5x its own radius from the centre, on the same
-                          // bearing as the shopfront that faces it. The snap pulls the point back to
-                          // the street when that bearing runs into the buildings behind.
-                          // Never past the shopfront that faces it: 1.5x the radius is the aim, but
-                          // the street here is only 21 m out, so the aim is clamped to the road side
-                          // of the shop or the player ends up behind the row looking back through it.
-                          const roadSide = Math.max(10, fL - (fp.d ?? 12) / 2 - 2)
-                          const back = Math.min(Math.max(14, (at.r ?? 12) * 1.5), roadSide)
-                          cands.push([at.x + (fdx / fL) * back, at.z + (fdz / fL) * back])
-                          cands.push([fp.x - (fdx / fL) * 5, fp.z - (fdz / fL) * 5])
-                          cands.push([fp.x, fp.z])
-                        }
-                        const pdx = player.pos.x - at.x
-                        const pdz = player.pos.z - at.z
-                        const pL = Math.hypot(pdx, pdz) || 1
-                        cands.push([at.x + (pdx / pL) * 14, at.z + (pdz / pL) * 14])
-                        // Every candidate is CHECKED, not snapped to the nearest thing and used: the
-                        // body has to be out of the geometry and the landmark has to be visible from
-                        // it. If no candidate passes within six metres the move is refused and says
-                        // why, instead of putting the visitor inside a wall and calling it arrival.
-                        let stand: [number, number] | null = null
-                        let standFrom: [number, number] | null = null
-                        let refusal: string | null = null
-                        let fallback: [number, number] | null = null
-                        for (const [cx, cz] of cands) {
-                          const a = planArrival(cx, cz, at.x, at.z)
-                          if (a.ok) {
-                            stand = [a.x, a.z]
-                            standFrom = [cx, cz]
-                            break
-                          }
-                          refusal = a.reason
-                          // A candidate that fails only the sightline is still ground a body can
-                          // stand on. Keep the nearest one as a last resort, so a landmark hidden
-                          // behind its own frontage does not make the row refuse to work at all.
-                          if (!fallback) {
-                            const [sx, sz] = snapLand(cx, cz, 2)
-                            if (Math.hypot(sx - cx, sz - cz) <= 6) fallback = [sx, sz]
-                          }
-                        }
-                        if (!stand && fallback) {
-                          stand = fallback
-                          standFrom = null
-                          console.info('[arrive] sightline only', row.n, JSON.stringify(fallback))
-                        }
-                        if (!stand) {
-                          console.info('[arrive] refused', row.n, refusal, JSON.stringify(cands))
-                          useGame.getState().showToast(`Cannot stand at ${row.n}: ${refusal ?? 'no clear ground'}`, 'bad')
-                          return
-                        }
-                        console.info('[arrive] ok', row.n, JSON.stringify(stand), 'from', JSON.stringify(standFrom))
-                        const [px, pz] = stand
-                        if (typeof window !== 'undefined') {
-                          ;(window as unknown as { __placesLast?: unknown }).__placesLast = {
-                            row: row.n,
-                            facing: fp ? { name: fp.name, x: +fp.x.toFixed(1), z: +fp.z.toFixed(1) } : null,
-                            from: standFrom ? [+standFrom[0].toFixed(1), +standFrom[1].toFixed(1)] : null,
-                            snapped: [+px.toFixed(1), +pz.toFixed(1)],
-                            landmark: [+at.x.toFixed(1), +at.z.toFixed(1)],
-                            stand: own ? [+own.x.toFixed(1), +own.z.toFixed(1)] : null,
-                            // the candidate list as it stood when the loop ran: the stand is first
-                            // here and the arrival still used the second, so the next read says
-                            // whether it is dropped before the loop or the handler runs twice
-                            cands: cands.map(([cx, cz]) => [+cx.toFixed(1), +cz.toFixed(1)]),
-                            runs: (((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1),
-                          }
-                        }
-                        // The frame loop owns the body; ask it to move rather than writing the
-                        // vector the physics is about to run collision against. And do not ask
-                        // until the ground under the destination is in hand: a streamed tile that
-                        // arrives after the move leaves the visitor standing on nothing.
-                        void ensureTile(px, pz).then(() => {
-                          pendingMove.on = true
-                          pendingMove.x = px
-                          pendingMove.z = pz
-                          pendingMove.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
-                          pendingMove.pitch = 0.1
-                        })
-                        ;(window as unknown as { __placesRuns?: number }).__placesRuns =
-                          ((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1
-                      }
-                      useGame.getState().setLandmark(row.n)
-                      useGame.getState().setLandmarkOpen(row.n)
+                      arrive({
+                        row: row.n,
+                        // The landmark's own record first, then the authored table.
+                        stand: at.stand ?? standFor(district, row.n),
+                        look: { x: at.x, z: at.z },
+                        onMoved: () => {
+                          useGame.getState().setLandmark(row.n)
+                          useGame.getState().setLandmarkOpen(row.n)
+                        },
+                      })
                       setOpen(false)
                     }}
                   >
