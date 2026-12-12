@@ -107,6 +107,9 @@ registerDistrict({
   // reached by a real residential street or service lane in the OSM data, so its gate is a place a
   // person can stand - better than the footpath with the back of the row in the way.
   street: (x, z) => roadDistance(x, z) <= 26 || laneClearance(x, z) <= 6,
+  // The modelled corridor: the frontage row runs from x -582 to 589, so a place outside that with a
+  // clear sightline is a field, not a shop.
+  built: (x, z) => roadDistance(x, z) <= 60 && x >= -622 && x <= 629,
   peopleOk: onPaving,
   peopleHome: pavingNear,
   surface: (x, z) => OSM_ZONE.surface(x, z),

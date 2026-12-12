@@ -70,6 +70,12 @@ export type DistrictDef = {
    */
   street?: (x: number, z: number) => boolean
   /**
+   * Whether a place is inside the stretch this district actually models. A stand can sit on the road
+   * with a clear sightline to a place 100 m inland where nothing has been built, and that passes
+   * every test while showing the visitor an empty field: HDFC Bank Beach Road did exactly that.
+   */
+  built?: (x: number, z: number) => boolean
+  /**
    * Where a person may stand: the district's own answer, from the same surface map the street is
    * painted with. Residents are placed and walk by this, so none of them stands in a carriageway;
    * the player is not affected and can still step off the kerb.
@@ -189,6 +195,7 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
   // Saying so is the whole point, because a silent nudge to the nearest sand reads as a working row.
   if (active.def.water?.(tx, tz)) return { ok: false, reason: 'that place stands in the water' }
   if (active.def.street && !active.def.street(x, z)) return { ok: false, reason: 'that place is not on the built street' }
+  if (active.def.built && !active.def.built(tx, tz)) return { ok: false, reason: 'that place is outside the stretch of street built here' }
   let wet = false
   const okAt = (px: number, pz: number) => {
     if (active.def!.water?.(px, pz)) {

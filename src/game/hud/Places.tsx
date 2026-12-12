@@ -197,6 +197,24 @@ export function Places() {
     rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : undefined })
   }
   rows.sort((a, b) => Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm))
+  // QA: &standprobe=1 tests every candidate in a row's stand record and reports which one a body can
+  // actually stand on with the place in sight. This is how a stand point is chosen: by the same test
+  // the arrival runs, not by eye.
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('standprobe')) {
+    const out: Record<string, unknown> = {}
+    for (const r of rows) {
+      const st = STANDS[district]?.[key(r.n)] as (Stand & { cands?: [number, number][] }) | undefined
+      const place = r.biz ?? r.lm ?? (st && Number.isFinite(st.px) ? { x: st.px as number, z: st.pz as number } : null)
+      if (!st || !place) continue
+      const list = st.cands ?? [[st.x, st.z]]
+      const tried = list.map(([cx, cz], i) => {
+        const a = planArrival(cx, cz, place.x, place.z, 0)
+        return { i, x: cx, z: cz, ok: a.ok, why: a.ok ? null : a.reason }
+      })
+      out[r.n] = { place: [+place.x.toFixed(1), +place.z.toFixed(1)], first: tried.find((t) => t.ok) ?? null, tried }
+    }
+    ;(window as unknown as { __standprobe?: unknown }).__standprobe = out
+  }
   // QA: &stands=1 exposes every row's resolution, so the stands table is generated from what the app
   // actually resolves instead of a second copy of the matching rules that can drift from this one.
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('stands')) {
