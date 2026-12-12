@@ -73,3 +73,24 @@ With a second arm added to the rule (a stand on a mapped carriageway counts, not
 corridor), the dock read **2** again: Vista's authored stand passes. That is the same alley landing the
 frame rejected, so the arm was reverted rather than shipped. The count is 1 and the rule stands as it is
 until the collider fix makes a proper stand on the side street possible.
+
+## Ibaco on its own street: 26 candidates, still none (measured 13 Dec 02:38, build lb119)
+
+With the sight-margin fix in and the candidate set regenerated on Pandurangaswamy Temple Road - the
+street the shop's door is actually on - 26 candidates within 30 m of the shop were tested: 19 fail
+`walkable` and 22 fail `sightClear`, which covers all 26 between them.
+
+So the side street is drawn but is not a place a body can stand, and the view from it to the shop is
+blocked as well. Two separate pieces of work, and neither is a stand-point choice:
+
+1. **The street is not walkable ground.** `walkable` tests the collider list only, and these points are
+   not inside any building polygon, massing patch or frontage plot - so something in the collider set
+   still covers them. The next read is the specific box: the standprobe now reports walkable and sight
+   separately, so add the blocking box's bounds to that report and name it.
+2. **The sight line is blocked even from the street the door is on.** That is either the shop's own
+   building (the margin is 3 m; a shop set deep in a large block can be further than that from its own
+   nearest cell) or the frontage row between the street and the shop. Both are answerable from the same
+   report.
+
+Until those two are answered, Ibaco stays out of the count. The count is 4: Kali Temple, Amul, Araku
+Coffee, AP Tourism Information Center.
