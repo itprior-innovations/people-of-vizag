@@ -5,6 +5,9 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 
 const seaTime = { value: 0 }
+// the scene's own haze colour, so the water's horizon dissolves into the same sky the rest of the
+// district fades into instead of ending in a dark band against a pale one
+const seaHaze = { value: new THREE.Color('#c9c8ce') }
 import { C, UI } from '@/lib/palette'
 import { BASE } from '../../layout'
 import { lights, mat, texMat } from '../../materials'
@@ -1039,6 +1042,8 @@ function wallPlaster(m: THREE.MeshStandardMaterial) {
 function OsmGround() {
   useFrame((s) => {
     seaTime.value = s.clock.elapsedTime
+    const f = s.scene.fog
+    if (f) seaHaze.value.copy(f.color)
   })
   const m = useMemo(() => {
     const roads = ROADS.filter((r) => r.k !== 'footway' && r.k !== 'steps' && r.k !== 'cycleway')
@@ -1049,15 +1054,45 @@ function OsmGround() {
     const sandG = AREAS.filter((a) => a.k === "beach").map((a) => new THREE.ShapeGeometry(poly(a.p)))
     const rot = (g: THREE.BufferGeometry, y: number) => (g.rotateX(-Math.PI / 2), g.translate(0, y, 0), g)
     const seaShape = poly([...COAST, [COAST[COAST.length - 1][0], 4000], [COAST[0][0], 4000]])
+    const seaGeo = rot(new THREE.ShapeGeometry(seaShape), 0.03)
+    // How far each sea vertex is from the shoreline, in metres. The deep-water gradient is a
+    // property of the water's geography, not of where the camera happens to stand: measuring it from
+    // the camera made the whole bay one flat pale wash from the air, which is the frame that matters.
+    {
+      const pos = seaGeo.getAttribute('position')
+      const shore = new Float32Array(pos.count)
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i)
+        const z = pos.getZ(i)
+        let best = Infinity
+        for (let j = 1; j < COAST.length; j++) {
+          const ax = COAST[j - 1][0]
+          const az = COAST[j - 1][1]
+          const bx = COAST[j][0]
+          const bz = COAST[j][1]
+          const dx = bx - ax
+          const dz = bz - az
+          const L2 = dx * dx + dz * dz || 1
+          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2))
+          const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t))
+          if (d < best) best = d
+        }
+        shore[i] = best
+      }
+      seaGeo.setAttribute('aShore', new THREE.BufferAttribute(shore, 1))
+    }
     const sandMat = new THREE.MeshStandardMaterial({ map: sandMap(), roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
     // fog off: the sea carries its own distance gradient (shore to horizon), and letting the scene fog
     // paint over it turned the bay into a flat pale wash from the air, with a hard line at the horizon
     const sea = new THREE.MeshStandardMaterial({ color: SEA, roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
     sea.onBeforeCompile = (sh) => {
       sh.uniforms.uT = seaTime
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+      sh.uniforms.uHaze = seaHaze
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nattribute float aShore;\nvarying float vShore;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvShore = aShore;')
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform float uT;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nvarying float vShore;\nuniform float uT;\nuniform vec3 uHaze;')
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
@@ -1079,7 +1114,12 @@ function OsmGround() {
           // a swell whose period is tens of metres, so the surface has scale instead of an even weave
           wv += sin(dot(vW.xz, vec2(0.021, 0.017)) + uT * 0.09) * 0.5;
           wv += sin(dot(vW.xz, vec2(-0.013, 0.026)) + uT * 0.05) * 0.3;
-          float far = clamp(camD / 260.0, 0.0, 1.0);
+          // distance from the SHORE, not from the camera: from 140 m up the bay has to deepen
+          // out to sea the way a bay does, instead of all of it sitting at one camera distance
+          // the ramp is kilometres, not a couple of hundred metres: the bay deepens across the whole
+          // of it, and a short ramp left every visible metre of water at the deep colour, which is
+          // the flat wash this was meant to cure
+          float far = clamp(vShore / 3000.0, 0.0, 1.0);
           diffuseColor.rgb = mix(diffuseColor.rgb * 0.82, diffuseColor.rgb * 1.22 + vec3(0.02, 0.06, 0.06), smoothstep(-0.9, 1.2, wv));
           float sp = pow(max(wv - 0.55, 0.0), 2.0) * (1.0 - far * 0.7);
           diffuseColor.rgb += vec3(0.9, 0.95, 1.0) * sp * 0.55;
@@ -1087,7 +1127,10 @@ function OsmGround() {
           // and the band just off the sand stays lighter, which is where the shallows are.
           float deep = smoothstep(0.0, 1.0, far);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.78, 0.86), (1.0 - deep) * 0.22);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.40, 0.53), deep * 0.85);`,
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.40, 0.53), deep * 0.85);
+          // and at the far edge the water takes the scene's own haze, so the horizon dissolves into
+          // the sky instead of ending in a dark line that reads as a painted backdrop
+          diffuseColor.rgb = mix(diffuseColor.rgb, uHaze, smoothstep(1200.0, 3600.0, vShore) * 0.92);`,
         )
     }
     // The promenade sits on the seaward edge of the footpath, in metres from the road centre, and rides
@@ -1149,7 +1192,7 @@ function OsmGround() {
       medianMat: flat('#6B6A54', 6, 0.95),
       medianSoilMat: flat('#8A7C63', 5),
       medianPatchMat: flat('#857458', 8, 0.95),
-      sea: rot(new THREE.ShapeGeometry(seaShape), 0.03),
+      sea: seaGeo,
       seaMat: sea,
       foam: ribbonUV(COAST_S, 3.2, 0.05, -0.2),
       wet: ribbonUV(COAST_S, 26, 0.045, -11),
