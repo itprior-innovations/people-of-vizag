@@ -533,8 +533,12 @@ export const BOARD_REPORT = (() => {
     if (g.board_anchor === 'building') {
       for (const p of ROW) {
         if (taken.has(p) || !p.osm) continue
+        // 6 m, not 1.5: the sign's chainage is where the board is, the plot's is the building's
+        // centroid, which sits half the building's depth inland. Cafe Coffee Day measured 3.3 m
+        // apart and was being refused as "no footprint". Plots are 9 to 15 m apart, so 6 m still
+        // picks the right building rather than a neighbour.
         const dd = Math.abs(p.s - g.chainage_m)
-        if (dd <= 1.5 && dd < bd) {
+        if (dd <= 6 && dd < bd) {
           bd = dd
           best = p
         }
