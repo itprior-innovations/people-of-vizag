@@ -391,6 +391,45 @@ function ribbonUV(pts: V2[], w: number, y: number, dz = 0): THREE.BufferGeometry
   return g
 }
 
+/**
+ * A pool of lamp light on the carriageway, as a texture rather than a painted stripe.
+ *
+ * The band was drawing all along: a top-down frame shows it as a solid white wash across the whole
+ * road. At eye level that reads as a lighter road, not as light, which is why it took a plan view to
+ * see it. A pool has a shape - brightest under the lamp, falling away across the lane and along the
+ * run - so it is drawn as one: soft in both axes, warm, repeating every 24 m, which is about the
+ * spacing the poles stand at on Beach Road (measured off Street View, 40 m, so one pool in three
+ * repeats falls between poles and reads as spill).
+ */
+function poolTex() {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 64
+  const g = c.getContext('2d')!
+  const img = g.createImageData(128, 64)
+  for (let y = 0; y < 64; y++) {
+    const v = y / 63
+    const across = Math.pow(1 - Math.abs(v * 2 - 1), 1.8)
+    for (let x = 0; x < 128; x++) {
+      const u = x / 127
+      const along = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.cos(u * Math.PI * 2), 1.7)
+      const a = across * along
+      const i = (y * 128 + x) * 4
+      img.data[i] = 255
+      img.data[i + 1] = 232
+      img.data[i + 2] = 196
+      img.data[i + 3] = Math.round(a * 255)
+    }
+  }
+  g.putImageData(img, 0, 0)
+  const t = new THREE.CanvasTexture(c)
+  t.wrapS = THREE.RepeatWrapping
+  t.wrapT = THREE.ClampToEdgeWrapping
+  // ribbonUV advances u by 6 m per tile, so a quarter tile puts one pool every 24 m
+  t.repeat.set(0.25, 1)
+  return t
+}
+
 /** Soft edge texture: across the strip (v) fades like foam, wet sand or shallows. */
 function edgeTex(kind: 'foam' | 'wet' | 'shallow') {
   const c = document.createElement('canvas')
@@ -738,12 +777,14 @@ function LampLine({ geometry }: { geometry: THREE.BufferGeometry }) {
   const mat = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: '#DCE9FF',
+        map: poolTex(),
+        color: '#FFE3B0',
         transparent: true,
         opacity: 0,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         fog: false,
+        side: THREE.DoubleSide,
       }),
     [],
   )
@@ -764,8 +805,9 @@ function LampLine({ geometry }: { geometry: THREE.BufferGeometry }) {
     }
     if (on === was.current) return
     was.current = on
-    mat.opacity = on * 1.0
-    mat.visible = on > 0
+    // 0.38, not 1: at full additive strength the band saturated to white and read as a painted road
+    // rather than as light lying on it
+    mat.opacity = on * 0.55
   })
   return <mesh geometry={geometry} material={mat} renderOrder={2} />
 }
@@ -1447,7 +1489,13 @@ function OsmGround() {
       // carriageway edge and the footpath beside it, so from any height the street reads as a
       // continuous ribbon of light with the junctions brighter. Additive and unlit, faded in with the
       // city clock, so it costs no lights and no shadow work.
-      lampLine: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 4.6, 0.075), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 4.6, 0.075)])),
+      // One geometry per road side, with UVs, and no merged() in the path: merged copies position and
+      // normal only, so a textured band could never have survived it. `ribbonUV` also advances u with
+      // distance, which is what lets the pool texture repeat along the road.
+      lampLine: beach.flatMap((r) => [
+        ribbonUV(offsetLine(r.p, MEDIAN / 2 + LANE * 0.5), LANE, 0.06),
+        ribbonUV(offsetLine(r.p, -(MEDIAN / 2 + LANE * 0.5)), LANE, 0.06),
+      ]),
       green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
       // the promenade edge: a low parapet where the paving meets the sand, so the sea is not pasted on the road.
       // The beach polygon is a ring: the coast leg runs out to the far end, then the inland leg comes back.
@@ -1594,7 +1642,9 @@ function OsmGround() {
       <mesh geometry={m.foot} material={m.footMat} receiveShadow />
       <mesh geometry={m.footSW} material={m.footSWMat} receiveShadow />
       <mesh geometry={m.footEdge} material={m.edgeMat} receiveShadow />
-      <LampLine geometry={m.lampLine} />
+      {m.lampLine.map((g, i) => (
+        <LampLine key={i} geometry={g} />
+      ))}
       <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
       <mesh geometry={m.kerbPaintA} material={m.kerbPaintAMat} receiveShadow />
       <mesh geometry={m.kerbPaintB} material={m.kerbPaintBMat} receiveShadow />
