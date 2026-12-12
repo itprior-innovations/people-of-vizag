@@ -5,7 +5,7 @@
   1000.0
  ],
  "method": "one block per named street-record entry inland of the carriageway, with no OSM footprint within 25 m; entries closer than 7 m merged; dimensions are choices",
- "count": 65,
+ "count": 58,
  "patches": [
   {
    "id": "osm:way/1463785602",
@@ -112,19 +112,6 @@
    "reason": "street record: 'GS Water Plant' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
-   "id": "osm:way/1410452188",
-   "name": "VMRDA Sea Harrier Museum",
-   "category": "museum",
-   "x": 510.1,
-   "z": -413.9,
-   "w": 34,
-   "d": 26,
-   "h": 9,
-   "rot": 0.4827,
-   "tint": "#CFC7B4",
-   "reason": "street record: 'VMRDA Sea Harrier Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
-  },
-  {
    "id": "osm:way/1358080608",
    "name": "AU Convention Center",
    "category": "events_venue",
@@ -190,19 +177,6 @@
    "reason": "street record: 'School of Distance Education' (college) at this position; OSM has no footprint within 25 m. Footprint 26x20 m, height 11 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
-   "id": "osm:way/1410452189",
-   "name": "VMDRA Sea King Museum",
-   "category": "museum",
-   "x": 589.0,
-   "z": -440.5,
-   "w": 34,
-   "d": 26,
-   "h": 9,
-   "rot": 0.4827,
-   "tint": "#CFC7B4",
-   "reason": "street record: 'VMDRA Sea King Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
-  },
-  {
    "id": "osm:way/133765119",
    "name": "Cyclone Warning Centre",
    "category": "government",
@@ -214,45 +188,6 @@
    "rot": 0.4827,
    "tint": "#C8C2B4",
    "reason": "street record: 'Cyclone Warning Centre' (government) at this position; OSM has no footprint within 25 m. Footprint 14x12 m, height 8 m and the 12 m road setback and the wall tint are my choice - the record is a point."
-  },
-  {
-   "id": "overture:490af8837ae9",
-   "name": "Visakha Aircraft Museum",
-   "category": "museum",
-   "x": 677.7,
-   "z": -492.1,
-   "w": 34,
-   "d": 26,
-   "h": 9,
-   "rot": 0.4827,
-   "tint": "#CFC7B4",
-   "reason": "street record: 'Visakha Aircraft Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
-  },
-  {
-   "id": "overture:16897d182a75",
-   "name": "Future Generali India Life",
-   "category": "office",
-   "x": 678.5,
-   "z": -523.2,
-   "w": 18,
-   "d": 15,
-   "h": 10,
-   "rot": 0.4827,
-   "tint": "#BEBDB6",
-   "reason": "street record: 'Future Generali India Life' (office) at this position; OSM has no footprint within 25 m. Footprint 18x15 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
-  },
-  {
-   "id": "osm:way/635586146",
-   "name": "TU 142 Aircraft Museum",
-   "category": "museum",
-   "x": 684.8,
-   "z": -514.7,
-   "w": 34,
-   "d": 26,
-   "h": 9,
-   "rot": 0.4827,
-   "tint": "#CFC7B4",
-   "reason": "street record: 'TU 142 Aircraft Museum' (museum) at this position; OSM has no footprint within 25 m. Footprint 34x26 m, height 9 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:93d8031e53b5",
@@ -357,19 +292,6 @@
    "rot": 0.4827,
    "tint": "#C9BFA8",
    "reason": "street record: 'Unity Degree College' (college) at this position; OSM has no footprint within 25 m. Footprint 26x20 m, height 11 m and the 12 m road setback and the wall tint are my choice - the record is a point."
-  },
-  {
-   "id": "osm:way/1210751274",
-   "name": "APSRTC Kirlampudi Guest House",
-   "category": "guest_house",
-   "x": 770.7,
-   "z": -548.9,
-   "w": 16,
-   "d": 13,
-   "h": 10,
-   "rot": 0.4827,
-   "tint": "#D6CDBB",
-   "reason": "street record: 'APSRTC Kirlampudi Guest House' (guest_house) at this position; OSM has no footprint within 25 m. Footprint 16x13 m, height 10 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:920b4a57cda5",
@@ -487,19 +409,6 @@
    "rot": 0.4827,
    "tint": "#D8D2C4",
    "reason": "street record: 'OYO Apartments Beach Road' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback and the wall tint are my choice - the record is a point."
-  },
-  {
-   "id": "osm:node/8319509627",
-   "name": "Ambica Sea Green",
-   "category": "hotel",
-   "x": 818.7,
-   "z": -578.4,
-   "w": 24,
-   "d": 18,
-   "h": 13,
-   "rot": 0.4827,
-   "tint": "#D8D2C4",
-   "reason": "street record: 'Ambica Sea Green' (hotel) at this position; OSM has no footprint within 25 m. Footprint 24x18 m, height 13 m and the 12 m road setback and the wall tint are my choice - the record is a point."
   },
   {
    "id": "overture:f0e68a6a3d01",

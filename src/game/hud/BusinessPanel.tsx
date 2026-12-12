@@ -108,6 +108,11 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
   // until they are in rather than tell a shop it is off the street before the street is drawn
   const onStreet = plotCount() === 0 || !!nearestPlot(b.x, b.z, 40)
   const minH = useGame((s) => s.businessMinH)
+  // a name carried by a dataset rather than by a photograph or the street record: the building is
+  // right, the bay on it is not measured
+  // Overture carries a point for the business, not a measured bay on a mapped building; OSM at least
+  // names a building that is on the map. So the note is for the dataset rows, not for every row.
+  const approx = (b.nameSource ?? '').toLowerCase() === 'overture'
   return (
     <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)', minHeight: minH || undefined }}>
       <div className="pp-inner">
@@ -119,6 +124,11 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
         </div>
         <h2 className="pp-name biz-name">{b.name}</h2>
         <div className="pp-role">{b.category}</div>
+        {/* What a visitor needs to know, in their words. The precise reason - which dataset, no
+            photograph of this frontage - stays in the data (nameSource, and the signage audit), not
+            on the card: "frontage not photographed" reads like our note, "location approximate" is
+            what a person walking there can use. */}
+        {approx && <p className="biz-src biz-approx">Location approximate</p>}
 
         <div className="biz-actions">
           {callable && <Action icon="phone" label="CALL" sub={prettyPhone(b.phone as string)} href={`tel:${telHref(b.phone as string)}`} primary />}

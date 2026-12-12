@@ -16,6 +16,9 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rows = json.load(open(f'{ROOT}/data/businesses/beach-road-corridor.json'))
 osm = json.load(open(f'{ROOT}/src/game/districts/rkbeach/osm.json'))
+# The RK Beach record (data/records) knows buildings OSM does not. A patch that lands on one of them
+# would be a second building on a real footprint, so the record's footprints count as "already built".
+rec = json.load(open(f'{ROOT}/data/records/vizag-rk-beach-01-17c631e3.json'))
 
 X0, X1 = 400.0, 1000.0          # the inland stretch that renders empty
 ROAD_CLEAR = 12.0               # nearest face to the road centreline: footpath + setback
@@ -58,6 +61,13 @@ TINT = {
 bcent = []
 for b in osm['buildings']:
     pts = b['p']; bcent.append((sum(p[0] for p in pts)/len(pts), sum(p[1] for p in pts)/len(pts)))
+def rrx(lon): return (lon - 83.3235) * 106100.0
+def rrz(lat): return -(lat - 17.7135) * 111320.0
+for b in rec.get('buildings') or []:
+    fp = b.get('footprint') or []
+    if not fp: continue
+    xs = [rrx(q[1]) for q in fp]; zs = [rrz(q[0]) for q in fp]
+    bcent.append((sum(xs)/len(xs), sum(zs)/len(zs)))
 
 cand = []
 for r in rows:

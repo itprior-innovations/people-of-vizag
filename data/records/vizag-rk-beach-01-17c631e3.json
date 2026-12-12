@@ -1,0 +1,6294 @@
+{
+ "record_type": "street_reality_record",
+ "block_id": "rk-beach-01",
+ "block_name": "RK Beach Road (Beach Road), INS Kursura Submarine Museum south to Sri Kalimatha Temple",
+ "version": "1.0",
+ "compiled": "2026-12-12",
+ "purpose": "Text-and-coordinate record of what is actually on this stretch of street, for building a 3D block from reality rather than invention. No imagery is included or to be copied into the build.",
+ "extent": {
+  "from": {
+   "label": "INS Kursura Submarine Museum",
+   "lat": 17.7176256,
+   "lon": 83.330296,
+   "chainage_m": 0
+  },
+  "to": {
+   "label": "south edge of the Sri Kalimatha Temple precinct",
+   "lat": 17.712,
+   "lon": 83.3186,
+   "chainage_m": 1400
+  },
+  "length_m": 1400,
+  "bearing_of_travel_deg": 244,
+  "sea_side": "left when travelling south-west (south-east side of the road)"
+ },
+ "coordinate_frame": {
+  "crs": "WGS84",
+  "chainage_definition": "Distance in metres along the Beach Road centreline measured from the Submarine Museum end; side is given relative to travel toward the south-west, 'inland' = right-hand side, 'sea' = left-hand side.",
+  "centreline": [
+   {
+    "chainage_m": 0,
+    "lat": 17.7176256,
+    "lon": 83.330296
+   },
+   {
+    "chainage_m": 151.3,
+    "lat": 17.7170303,
+    "lon": 83.329012
+   },
+   {
+    "chainage_m": 157.7,
+    "lat": 17.717005,
+    "lon": 83.3289576
+   },
+   {
+    "chainage_m": 293.2,
+    "lat": 17.7164707,
+    "lon": 83.3278078
+   },
+   {
+    "chainage_m": 298.7,
+    "lat": 17.7164492,
+    "lon": 83.3277608
+   },
+   {
+    "chainage_m": 448.1,
+    "lat": 17.7158674,
+    "lon": 83.3264893
+   },
+   {
+    "chainage_m": 479.7,
+    "lat": 17.7157395,
+    "lon": 83.3262231
+   },
+   {
+    "chainage_m": 521.0,
+    "lat": 17.7155798,
+    "lon": 83.3258712
+   },
+   {
+    "chainage_m": 526.5,
+    "lat": 17.715558,
+    "lon": 83.3258243
+   },
+   {
+    "chainage_m": 568.6,
+    "lat": 17.7153861,
+    "lon": 83.3254706
+   },
+   {
+    "chainage_m": 710.4,
+    "lat": 17.7148181,
+    "lon": 83.3242721
+   },
+   {
+    "chainage_m": 792.6,
+    "lat": 17.714496,
+    "lon": 83.3235735
+   },
+   {
+    "chainage_m": 866.3,
+    "lat": 17.7142026,
+    "lon": 83.3229497
+   },
+   {
+    "chainage_m": 915.9,
+    "lat": 17.7140058,
+    "lon": 83.3225291
+   },
+   {
+    "chainage_m": 924.9,
+    "lat": 17.7139714,
+    "lon": 83.3224519
+   },
+   {
+    "chainage_m": 932.7,
+    "lat": 17.7139398,
+    "lon": 83.3223861
+   },
+   {
+    "chainage_m": 979.9,
+    "lat": 17.7137405,
+    "lon": 83.3219928
+   },
+   {
+    "chainage_m": 1030.0,
+    "lat": 17.7135287,
+    "lon": 83.3215755
+   },
+   {
+    "chainage_m": 1033.6,
+    "lat": 17.7135124,
+    "lon": 83.3215465
+   },
+   {
+    "chainage_m": 1070.0,
+    "lat": 17.7133458,
+    "lon": 83.3212499
+   },
+   {
+    "chainage_m": 1244.3,
+    "lat": 17.7125497,
+    "lon": 83.3198328
+   },
+   {
+    "chainage_m": 1269.4,
+    "lat": 17.7124351,
+    "lon": 83.3196283
+   },
+   {
+    "chainage_m": 1359.2,
+    "lat": 17.7120184,
+    "lon": 83.3189019
+   },
+   {
+    "chainage_m": 1429.2,
+    "lat": 17.7117012,
+    "lon": 83.3183314
+   },
+   {
+    "chainage_m": 1433.9,
+    "lat": 17.7116792,
+    "lon": 83.3182939
+   },
+   {
+    "chainage_m": 1436.2,
+    "lat": 17.7116679,
+    "lon": 83.3182751
+   },
+   {
+    "chainage_m": 1455.8,
+    "lat": 17.7115754,
+    "lon": 83.3181179
+   },
+   {
+    "chainage_m": 1458.7,
+    "lat": 17.7115832,
+    "lon": 83.3180919
+   },
+   {
+    "chainage_m": 1461.6,
+    "lat": 17.7115829,
+    "lon": 83.3180647
+   },
+   {
+    "chainage_m": 1464.4,
+    "lat": 17.7115746,
+    "lon": 83.318039
+   },
+   {
+    "chainage_m": 1467.3,
+    "lat": 17.7115592,
+    "lon": 83.3180172
+   },
+   {
+    "chainage_m": 1470.2,
+    "lat": 17.711538,
+    "lon": 83.3180014
+   },
+   {
+    "chainage_m": 1473.1,
+    "lat": 17.7115133,
+    "lon": 83.3179933
+   },
+   {
+    "chainage_m": 1476.0,
+    "lat": 17.7114874,
+    "lon": 83.3179936
+   },
+   {
+    "chainage_m": 1484.0,
+    "lat": 17.7114427,
+    "lon": 83.3179338
+   },
+   {
+    "chainage_m": 1630.7,
+    "lat": 17.7106283,
+    "lon": 83.3168444
+   },
+   {
+    "chainage_m": 1639.3,
+    "lat": 17.7105828,
+    "lon": 83.3167791
+   },
+   {
+    "chainage_m": 1660.6,
+    "lat": 17.7104756,
+    "lon": 83.3166125
+   },
+   {
+    "chainage_m": 1824.3,
+    "lat": 17.7095882,
+    "lon": 83.315379
+   }
+  ]
+ },
+ "sources": [
+  {
+   "id": "SV-2025",
+   "type": "Google Street View",
+   "captured": "May 2025 and June 2025",
+   "use": "visual survey at roughly 100 m intervals along the centreline, plus perpendicular views",
+   "note": "Reference only. Imagery not reproduced."
+  },
+  {
+   "id": "OSM",
+   "type": "OpenStreetMap (ODbL), via OSM API 0.6 map tiles",
+   "use": "building footprints, POI names and categories, road geometry",
+   "retrieved": "2026-12-12"
+  },
+  {
+   "id": "GMAPS-PLACE",
+   "type": "Google Maps place page",
+   "use": "place identity, category, rating, hours, address"
+  },
+  {
+   "id": "WEB-KALI",
+   "type": "published articles",
+   "refs": [
+    "https://en.wikipedia.org/wiki/Kali_Temple,_Visakhapatnam",
+    "https://www.indiancolumbusheritage.com/2020/10/KaliBariTemple-Visakhapatnam.html",
+    "https://knowvizag.blogspot.com/2020/05/vizag-kali-mata-temple.html",
+    "https://vizagtourism.org.in/kali-temple-vizag",
+    "https://www.incredibleindia.gov.in/en/andhra-pradesh/visakhapatnam/kali-temple"
+   ],
+   "use": "temple form, history, interior and precinct"
+  },
+  {
+   "id": "NEWS-VENDORS",
+   "type": "news and city reporting",
+   "refs": [
+    "https://www.yovizag.com/rk-beach-visakhapatnam-popular-street-foods/",
+    "Times of India report on Beach Road hawkers"
+   ],
+   "use": "hawker numbers, goods sold, vending locations and hours"
+  }
+ ],
+ "segments": [
+  {
+   "segment_id": "seg-01",
+   "chainage_from_m": 0,
+   "chainage_to_m": 100,
+   "title": "Start of block: INS Kursura Submarine Museum.",
+   "coordinates": [
+    {
+     "lat": 17.7176256,
+     "lon": 83.330296,
+     "chainage_m": 0
+    },
+    {
+     "lat": 17.7175469,
+     "lon": 83.3301263,
+     "chainage_m": 20.0
+    },
+    {
+     "lat": 17.7174682,
+     "lon": 83.3299565,
+     "chainage_m": 40.0
+    },
+    {
+     "lat": 17.7173895,
+     "lon": 83.3297868,
+     "chainage_m": 60.0
+    },
+    {
+     "lat": 17.7173108,
+     "lon": 83.3296171,
+     "chainage_m": 80.0
+    },
+    {
+     "lat": 17.7172321,
+     "lon": 83.3294474,
+     "chainage_m": 100.0
+    }
+   ],
+   "observations": [
+    "Sea side: the decommissioned INS Kursura submarine displayed on a raised plinth, dark grey hull with white lettering, set back behind a low blue-and-white patterned boundary wall with a black iron railing on top; black-and-white striped kerb along the sea-side edge; tall lamp post.",
+    "Inland side: TU 142 Aircraft Museum - a long hall with a dark maroon curved roof and a glass curtain front, and a large orange dinosaur sculpture standing on the lawn in front of it.",
+    "Footpath: red brick paving with a green-and-white painted kerb; the carriageway is wide, two lanes each way, with a planted median."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-02",
+   "chainage_from_m": 100,
+   "chainage_to_m": 250,
+   "title": "Museum row and Sea Harrier.",
+   "coordinates": [
+    {
+     "lat": 17.7172321,
+     "lon": 83.3294474,
+     "chainage_m": 100
+    },
+    {
+     "lat": 17.7171535,
+     "lon": 83.3292776,
+     "chainage_m": 120.0
+    },
+    {
+     "lat": 17.7170748,
+     "lon": 83.3291079,
+     "chainage_m": 140.0
+    },
+    {
+     "lat": 17.7169959,
+     "lon": 83.3289381,
+     "chainage_m": 160.0
+    },
+    {
+     "lat": 17.7169171,
+     "lon": 83.3287684,
+     "chainage_m": 180.0
+    },
+    {
+     "lat": 17.7168382,
+     "lon": 83.3285987,
+     "chainage_m": 200.0
+    },
+    {
+     "lat": 17.7167593,
+     "lon": 83.3284289,
+     "chainage_m": 220.0
+    },
+    {
+     "lat": 17.7166805,
+     "lon": 83.3282592,
+     "chainage_m": 240.0
+    }
+   ],
+   "observations": [
+    "Inland side: Sea Harrier Museum building - light coloured block with hoardings reading 'WHITE TIGERS', 'SEA HARRIER' and '1943'.",
+    "Median: landscaped strip with clipped bushes; a 40 km/h speed sign on the median.",
+    "Sea side: promenade wall and railing continue; palms behind."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-03",
+   "chainage_from_m": 250,
+   "chainage_to_m": 380,
+   "title": "Statue and first hoardings.",
+   "coordinates": [
+    {
+     "lat": 17.716641,
+     "lon": 83.3281744,
+     "chainage_m": 250
+    },
+    {
+     "lat": 17.7165622,
+     "lon": 83.3280047,
+     "chainage_m": 270.0
+    },
+    {
+     "lat": 17.7164833,
+     "lon": 83.327835,
+     "chainage_m": 290.0
+    },
+    {
+     "lat": 17.7164052,
+     "lon": 83.3276646,
+     "chainage_m": 310.0
+    },
+    {
+     "lat": 17.7163273,
+     "lon": 83.3274944,
+     "chainage_m": 330.0
+    },
+    {
+     "lat": 17.7162494,
+     "lon": 83.3273242,
+     "chainage_m": 350.0
+    },
+    {
+     "lat": 17.7161715,
+     "lon": 83.327154,
+     "chainage_m": 370.0
+    }
+   ],
+   "observations": [
+    "Inland side: a statue on a pedestal, and a large 'SILKS' billboard; further along, 'KANDHARI' signage.",
+    "Sea side: a green container truck parked on the promenade edge.",
+    "Road: red brick footpath continues both sides."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-04",
+   "chainage_from_m": 380,
+   "chainage_to_m": 480,
+   "title": "Palm promenade, Arena 3.",
+   "coordinates": [
+    {
+     "lat": 17.7161326,
+     "lon": 83.3270689,
+     "chainage_m": 380
+    },
+    {
+     "lat": 17.7160547,
+     "lon": 83.3268987,
+     "chainage_m": 400.0
+    },
+    {
+     "lat": 17.7159768,
+     "lon": 83.3267285,
+     "chainage_m": 420.0
+    },
+    {
+     "lat": 17.7158989,
+     "lon": 83.3265582,
+     "chainage_m": 440.0
+    },
+    {
+     "lat": 17.7158192,
+     "lon": 83.3263891,
+     "chainage_m": 460.0
+    },
+    {
+     "lat": 17.7157383,
+     "lon": 83.3262205,
+     "chainage_m": 480.0
+    }
+   ],
+   "observations": [
+    "Sea side: a run of tall palms along the promenade; a green 'ARENA 3' board; a red hatchback parked on the promenade road.",
+    "Inland side: a blue billboard on stilts showing a child (civic campaign); a dark statue on a pedestal; blue benches set on the footpath; a low wall behind painted with murals; apartment blocks further back."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-05",
+   "chainage_from_m": 480,
+   "chainage_to_m": 580,
+   "title": "Sea wall and high-mast light.",
+   "coordinates": [
+    {
+     "lat": 17.7157383,
+     "lon": 83.3262205,
+     "chainage_m": 480
+    },
+    {
+     "lat": 17.715661,
+     "lon": 83.3260501,
+     "chainage_m": 500.0
+    },
+    {
+     "lat": 17.7155837,
+     "lon": 83.3258797,
+     "chainage_m": 520.0
+    },
+    {
+     "lat": 17.7155029,
+     "lon": 83.3257109,
+     "chainage_m": 540.0
+    },
+    {
+     "lat": 17.7154212,
+     "lon": 83.3255429,
+     "chainage_m": 560.0
+    },
+    {
+     "lat": 17.7153404,
+     "lon": 83.3253742,
+     "chainage_m": 580.0
+    }
+   ],
+   "observations": [
+    "Sea side: sea wall, a blue sedan parked against it, a high-mast light pole, an orange truck.",
+    "Inland side: an orange-fronted hoarding ('SANGAM'); red brick footpath."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-06",
+   "chainage_from_m": 580,
+   "chainage_to_m": 680,
+   "title": "Scaffolded pavilion, mural wall.",
+   "coordinates": [
+    {
+     "lat": 17.7153404,
+     "lon": 83.3253742,
+     "chainage_m": 580
+    },
+    {
+     "lat": 17.7152603,
+     "lon": 83.3252052,
+     "chainage_m": 600.0
+    },
+    {
+     "lat": 17.7151802,
+     "lon": 83.3250362,
+     "chainage_m": 620.0
+    },
+    {
+     "lat": 17.7151001,
+     "lon": 83.3248671,
+     "chainage_m": 640.0
+    },
+    {
+     "lat": 17.71502,
+     "lon": 83.3246981,
+     "chainage_m": 660.0
+    },
+    {
+     "lat": 17.7149399,
+     "lon": 83.324529,
+     "chainage_m": 680.0
+    }
+   ],
+   "observations": [
+    "Inland side: a long bamboo-scaffolded structure under construction (pavilion/tent frame); a boundary wall painted with a blue bird mural; white 5-6 storey apartment blocks with balconies behind; a row of shops with orange/red signboards at ground level; stacked blue plastic chairs out on the footpath (event seating).",
+    "Sea side: a grey SUV parked on the promenade; palms.",
+    "Road marking: 'Beach Rd' painted on the carriageway."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-07",
+   "chainage_from_m": 680,
+   "chainage_to_m": 780,
+   "title": "AP Eastern Power board, sapling mural.",
+   "coordinates": [
+    {
+     "lat": 17.7149399,
+     "lon": 83.324529,
+     "chainage_m": 680
+    },
+    {
+     "lat": 17.7148598,
+     "lon": 83.32436,
+     "chainage_m": 700.0
+    },
+    {
+     "lat": 17.7147805,
+     "lon": 83.3241905,
+     "chainage_m": 720.0
+    },
+    {
+     "lat": 17.7147021,
+     "lon": 83.3240205,
+     "chainage_m": 740.0
+    },
+    {
+     "lat": 17.7146237,
+     "lon": 83.3238506,
+     "chainage_m": 760.0
+    },
+    {
+     "lat": 17.7145454,
+     "lon": 83.3236806,
+     "chainage_m": 780.0
+    }
+   ],
+   "observations": [
+    "Inland side: a blue 'A.P. EASTERN POWER DISTRIBUTION' board with Telugu lettering; a wall mural of a boy planting a sapling; 'GO VIZAG' painted lettering on the wall; a green billboard.",
+    "Sea side: a grey Innova parked on the promenade.",
+    "Behind the wall: 4-5 storey apartment blocks."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-08",
+   "chainage_from_m": 780,
+   "chainage_to_m": 880,
+   "title": "Thela cart, statue under umbrella.",
+   "coordinates": [
+    {
+     "lat": 17.7145454,
+     "lon": 83.3236806,
+     "chainage_m": 780
+    },
+    {
+     "lat": 17.7144665,
+     "lon": 83.3235109,
+     "chainage_m": 800.0
+    },
+    {
+     "lat": 17.7143869,
+     "lon": 83.3233416,
+     "chainage_m": 820.0
+    },
+    {
+     "lat": 17.7143073,
+     "lon": 83.3231723,
+     "chainage_m": 840.0
+    },
+    {
+     "lat": 17.7142277,
+     "lon": 83.323003,
+     "chainage_m": 860.0
+    },
+    {
+     "lat": 17.7141482,
+     "lon": 83.3228335,
+     "chainage_m": 880.0
+    }
+   ],
+   "observations": [
+    "Sea side: a palm grove; a hand cart (thela) with a blue tarpaulin cover standing at the kerb - a street vendor's cart, empty at the time of capture.",
+    "Inland side: a statue under a small umbrella roof on a brown pedestal; a green dumpster/compactor; cream and white 4-5 storey apartment blocks with balconies.",
+    "Address shown by the pano: 82 Beach Rd. Kerb painted black and white."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-09",
+   "chainage_from_m": 880,
+   "chainage_to_m": 980,
+   "title": "Signal, container shops, Nandi statue.",
+   "coordinates": [
+    {
+     "lat": 17.7141482,
+     "lon": 83.3228335,
+     "chainage_m": 880
+    },
+    {
+     "lat": 17.7140689,
+     "lon": 83.3226639,
+     "chainage_m": 900.0
+    },
+    {
+     "lat": 17.7139901,
+     "lon": 83.3224939,
+     "chainage_m": 920.0
+    },
+    {
+     "lat": 17.713909,
+     "lon": 83.3223253,
+     "chainage_m": 940.0
+    },
+    {
+     "lat": 17.7138245,
+     "lon": 83.3221586,
+     "chainage_m": 960.0
+    },
+    {
+     "lat": 17.7137401,
+     "lon": 83.321992,
+     "chainage_m": 980.0
+    }
+   ],
+   "observations": [
+    "Inland side: a traffic signal pole; a yellow-and-black auto-rickshaw passing; a yellow 'KANDHARI' sign; green and red painted container-style shop units; a small yellow statue on a plinth (read as a Nandi figure - not confirmed); murals on the wall; 5-storey cream/white apartments with window AC units.",
+    "Road: zebra crossing ahead."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-10",
+   "chainage_from_m": 980,
+   "chainage_to_m": 1080,
+   "title": "Park and municipal gardeners.",
+   "coordinates": [
+    {
+     "lat": 17.7137401,
+     "lon": 83.321992,
+     "chainage_m": 980
+    },
+    {
+     "lat": 17.7136555,
+     "lon": 83.3218254,
+     "chainage_m": 1000.0
+    },
+    {
+     "lat": 17.713571,
+     "lon": 83.3216588,
+     "chainage_m": 1020.0
+    },
+    {
+     "lat": 17.7134831,
+     "lon": 83.3214944,
+     "chainage_m": 1040.0
+    },
+    {
+     "lat": 17.7133916,
+     "lon": 83.3213314,
+     "chainage_m": 1060.0
+    },
+    {
+     "lat": 17.7133001,
+     "lon": 83.3211686,
+     "chainage_m": 1080.0
+    }
+   ],
+   "observations": [
+    "Inland side: an open park with clipped hedges and lawns; municipal garden staff working with barrows and spades; a blue drum; a blue 'M' sign; a decaying white building at the park edge.",
+    "Distance: a ferris wheel visible above the trees inland (fairground ride).",
+    "Address shown by the pano: 11 Beach Rd."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-11",
+   "chainage_from_m": 1080,
+   "chainage_to_m": 1180,
+   "title": "Ferris wheel, long mural wall.",
+   "coordinates": [
+    {
+     "lat": 17.7133001,
+     "lon": 83.3211686,
+     "chainage_m": 1080
+    },
+    {
+     "lat": 17.7132088,
+     "lon": 83.321006,
+     "chainage_m": 1100.0
+    },
+    {
+     "lat": 17.7131174,
+     "lon": 83.3208434,
+     "chainage_m": 1120.0
+    },
+    {
+     "lat": 17.7130261,
+     "lon": 83.3206808,
+     "chainage_m": 1140.0
+    },
+    {
+     "lat": 17.7129347,
+     "lon": 83.3205182,
+     "chainage_m": 1160.0
+    },
+    {
+     "lat": 17.7128434,
+     "lon": 83.3203556,
+     "chainage_m": 1180.0
+    }
+   ],
+   "observations": [
+    "Inland side: the ferris wheel now clearly above the trees; a long blue-painted mural wall along the boundary; green benches; lawns and palms.",
+    "Sea side: promenade with palms."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-12",
+   "chainage_from_m": 1180,
+   "chainage_to_m": 1280,
+   "title": "Mosaic wall, Percolato.",
+   "coordinates": [
+    {
+     "lat": 17.7128434,
+     "lon": 83.3203556,
+     "chainage_m": 1180
+    },
+    {
+     "lat": 17.712752,
+     "lon": 83.320193,
+     "chainage_m": 1200.0
+    },
+    {
+     "lat": 17.7126607,
+     "lon": 83.3200304,
+     "chainage_m": 1220.0
+    },
+    {
+     "lat": 17.7125693,
+     "lon": 83.3198678,
+     "chainage_m": 1240.0
+    },
+    {
+     "lat": 17.712478,
+     "lon": 83.3197049,
+     "chainage_m": 1260.0
+    },
+    {
+     "lat": 17.7123859,
+     "lon": 83.3195426,
+     "chainage_m": 1280.0
+    }
+   ],
+   "observations": [
+    "Inland side: a red-and-white patterned boundary wall with inset blue mosaic mural panels; a 'PERCOLATO Coffee Co.' sign on the roof of the building behind the wall; a blue signboard at the gate.",
+    "Sea side: a green shed on the promenade; an 'OMPEX' hoarding; a yellow auto-rickshaw on the road.",
+    "Address shown by the pano: 17 Beach Rd."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  },
+  {
+   "segment_id": "seg-13",
+   "chainage_from_m": 1280,
+   "chainage_to_m": 1400,
+   "title": "Kali Temple frontage (Sri Kalimatha Temple).",
+   "coordinates": [
+    {
+     "lat": 17.7123859,
+     "lon": 83.3195426,
+     "chainage_m": 1280
+    },
+    {
+     "lat": 17.7122931,
+     "lon": 83.3193808,
+     "chainage_m": 1300.0
+    },
+    {
+     "lat": 17.7122003,
+     "lon": 83.319219,
+     "chainage_m": 1320.0
+    },
+    {
+     "lat": 17.7121075,
+     "lon": 83.3190572,
+     "chainage_m": 1340.0
+    },
+    {
+     "lat": 17.7120148,
+     "lon": 83.3188954,
+     "chainage_m": 1360.0
+    },
+    {
+     "lat": 17.7119241,
+     "lon": 83.3187324,
+     "chainage_m": 1380.0
+    },
+    {
+     "lat": 17.7118335,
+     "lon": 83.3185694,
+     "chainage_m": 1400.0
+    }
+   ],
+   "observations": [
+    "Inland side: the Kali Temple precinct begins here, set back from the road behind a forecourt used for parking - vehicles parked in numbers along the frontage (autos, cars, a white van), a red 'P' parking sign, people on foot, tall white apartment towers behind the temple. OSM places the temple's own footprint about 47 m back from the centreline at chainage 1343 m, with the forecourt parking area at 1312 m.",
+    "Temple structure visible at the right edge of the road view: a tiered tower rising above the boundary, red and cream in colour - consistent with the nine-spire navaratna form recorded in published descriptions.",
+    "Sea side: palms and promenade.",
+    "Address shown by the pano: 12 RK Beach Rd."
+   ],
+   "source_ids": [
+    "SV-2025"
+   ]
+  }
+ ],
+ "perpendicular_views": [
+  {
+   "chainage_m": 800,
+   "heading": 154,
+   "view": "seaward",
+   "observed": "Palms along the promenade, black iron railing on a black-and-white kerb, a white Bolero pickup carrying a large blue plastic tub, an auto-rickshaw, people sitting on the sea wall, open sea."
+  },
+  {
+   "chainage_m": 1300,
+   "heading": 150,
+   "view": "seaward",
+   "observed": "Beach sand with people, two blue-and-white kiosks on the promenade, parked two-wheelers, an auto-rickshaw, open sea."
+  },
+  {
+   "chainage_m": 1350,
+   "heading": 80,
+   "view": "inland across road",
+   "observed": "A 'HOTEL BLUE...' signboard, parked white cars, a hand-pulled cart with a person sitting on it, the beach wall, and a yellow vendor cart on the beach side."
+  },
+  {
+   "chainage_m": 1343,
+   "heading": 265,
+   "view": "inland at the Kali Temple frontage",
+   "observed": "Green-and-white painted boundary wall along the temple frontage with an open paved forecourt behind it holding parked cars (a silver and a white sedan); a cream-coloured tiered temple tower rising above the wall at the centre of the view; a row of small shops with colourful signboards at road level on the northern side of the temple; behind and to the right a grey/white five-storey apartment block with a grid of balconies and an empty billboard frame on its roof; an APSRTC blue bus and a dark blue jeep-style vehicle on the road; sea wall and beach on the other side."
+  },
+  {
+   "chainage_m": 1330,
+   "heading": 285,
+   "view": "inland shop row beside the temple",
+   "observed": "A row of single-storey shops on the inland side with a long white signboard reading 'HCD CANCER CENTRE' in English and Telugu with phone numbers; people and parked two-wheelers in front; a parked white sedan on the paved setback; a blue APSRTC bus passing; the grey five-storey balconied apartment block behind."
+  }
+ ],
+ "buildings": [
+  {
+   "building_id": "bld-001",
+   "osm_id": "1265186468",
+   "name": null,
+   "osm_use": "shelter",
+   "chainage_m": 0.0,
+   "side": "inland",
+   "offset_from_centreline_m": 141.1,
+   "footprint_area_m2": 35,
+   "footprint": [
+    [
+     17.718241,
+     83.331423
+    ],
+    [
+     17.718209,
+     83.331439
+    ],
+    [
+     17.718243,
+     83.331514
+    ],
+    [
+     17.718275,
+     83.331498
+    ],
+    [
+     17.718241,
+     83.331423
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "shelter"
+  },
+  {
+   "building_id": "bld-002",
+   "osm_id": "1265186467",
+   "name": null,
+   "osm_use": "shelter",
+   "chainage_m": 0.0,
+   "side": "inland",
+   "offset_from_centreline_m": 152.9,
+   "footprint_area_m2": 35,
+   "footprint": [
+    [
+     17.718291,
+     83.33152
+    ],
+    [
+     17.718259,
+     83.331536
+    ],
+    [
+     17.718293,
+     83.331611
+    ],
+    [
+     17.718325,
+     83.331596
+    ],
+    [
+     17.718291,
+     83.33152
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "shelter"
+  },
+  {
+   "building_id": "bld-004",
+   "osm_id": "1265186462",
+   "name": null,
+   "osm_use": "roof",
+   "chainage_m": 0.0,
+   "side": "inland",
+   "offset_from_centreline_m": 51.6,
+   "footprint_area_m2": 81,
+   "footprint": [
+    [
+     17.717985,
+     83.330577
+    ],
+    [
+     17.717969,
+     83.330584
+    ],
+    [
+     17.717958,
+     83.330589
+    ],
+    [
+     17.717947,
+     83.330594
+    ],
+    [
+     17.717923,
+     83.330606
+    ],
+    [
+     17.717962,
+     83.330698
+    ],
+    [
+     17.717999,
+     83.33068
+    ],
+    [
+     17.718024,
+     83.330668
+    ],
+    [
+     17.717985,
+     83.330577
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "roof"
+  },
+  {
+   "building_id": "bld-048",
+   "osm_id": "1210751274",
+   "name": "APSRTC Kirlampudi Guest House",
+   "osm_use": "guest_house",
+   "chainage_m": 0.0,
+   "side": "inland",
+   "offset_from_centreline_m": 102.5,
+   "footprint_area_m2": 315,
+   "footprint": [
+    [
+     17.718346,
+     83.33073
+    ],
+    [
+     17.718422,
+     83.330887
+    ],
+    [
+     17.718558,
+     83.330815
+    ],
+    [
+     17.718482,
+     83.330658
+    ],
+    [
+     17.718346,
+     83.33073
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "guest_house"
+  },
+  {
+   "building_id": "bld-054",
+   "osm_id": "1125088654",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 0.0,
+   "side": "inland",
+   "offset_from_centreline_m": 64.4,
+   "footprint_area_m2": 506,
+   "footprint": [
+    [
+     17.717964,
+     83.330213
+    ],
+    [
+     17.718001,
+     83.330334
+    ],
+    [
+     17.718063,
+     83.330334
+    ],
+    [
+     17.718462,
+     83.329933
+    ],
+    [
+     17.718283,
+     83.329724
+    ],
+    [
+     17.718277,
+     83.32973
+    ],
+    [
+     17.718271,
+     83.329735
+    ],
+    [
+     17.71841,
+     83.329944
+    ],
+    [
+     17.718162,
+     83.330176
+    ],
+    [
+     17.718052,
+     83.330196
+    ],
+    [
+     17.718001,
+     83.330196
+    ],
+    [
+     17.717964,
+     83.330213
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-063",
+   "osm_id": "1125088655",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 0.0,
+   "side": "inland",
+   "offset_from_centreline_m": 155.3,
+   "footprint_area_m2": 599,
+   "footprint": [
+    [
+     17.718849,
+     83.331055
+    ],
+    [
+     17.718527,
+     83.331219
+    ],
+    [
+     17.718586,
+     83.331347
+    ],
+    [
+     17.718908,
+     83.331183
+    ],
+    [
+     17.718849,
+     83.331055
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-015",
+   "osm_id": "1265186452",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 13.1,
+   "side": "inland",
+   "offset_from_centreline_m": 30.6,
+   "footprint_area_m2": 221,
+   "footprint": [
+    [
+     17.717714,
+     83.329775
+    ],
+    [
+     17.717686,
+     83.329789
+    ],
+    [
+     17.717758,
+     83.329951
+    ],
+    [
+     17.717773,
+     83.329986
+    ],
+    [
+     17.717898,
+     83.330267
+    ],
+    [
+     17.71792,
+     83.330315
+    ],
+    [
+     17.717932,
+     83.330343
+    ],
+    [
+     17.71796,
+     83.330329
+    ],
+    [
+     17.717892,
+     83.330176
+    ],
+    [
+     17.717789,
+     83.329944
+    ],
+    [
+     17.717714,
+     83.329775
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-017",
+   "osm_id": "1265186453",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 14.7,
+   "side": "inland",
+   "offset_from_centreline_m": 35.2,
+   "footprint_area_m2": 122,
+   "footprint": [
+    [
+     17.717827,
+     83.329927
+    ],
+    [
+     17.717789,
+     83.329944
+    ],
+    [
+     17.717892,
+     83.330176
+    ],
+    [
+     17.717928,
+     83.330156
+    ],
+    [
+     17.717827,
+     83.329927
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-080",
+   "osm_id": "1265178825",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 28.4,
+   "side": "inland",
+   "offset_from_centreline_m": 89.9,
+   "footprint_area_m2": 178,
+   "footprint": [
+    [
+     17.718277,
+     83.32973
+    ],
+    [
+     17.718283,
+     83.329724
+    ],
+    [
+     17.718291,
+     83.329715
+    ],
+    [
+     17.7183,
+     83.329694
+    ],
+    [
+     17.718302,
+     83.329672
+    ],
+    [
+     17.718297,
+     83.329648
+    ],
+    [
+     17.718285,
+     83.329628
+    ],
+    [
+     17.718267,
+     83.329612
+    ],
+    [
+     17.718245,
+     83.329605
+    ],
+    [
+     17.718222,
+     83.329605
+    ],
+    [
+     17.7182,
+     83.329613
+    ],
+    [
+     17.718183,
+     83.329629
+    ],
+    [
+     17.718171,
+     83.329649
+    ],
+    [
+     17.718166,
+     83.329673
+    ],
+    [
+     17.718169,
+     83.329696
+    ],
+    [
+     17.718178,
+     83.329717
+    ],
+    [
+     17.718194,
+     83.329733
+    ],
+    [
+     17.718213,
+     83.329744
+    ],
+    [
+     17.718235,
+     83.329747
+    ],
+    [
+     17.718256,
+     83.329743
+    ],
+    [
+     17.718271,
+     83.329735
+    ],
+    [
+     17.718277,
+     83.32973
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-022",
+   "osm_id": "1410452189",
+   "name": "VMDRA Sea King Museum",
+   "osm_use": "museum",
+   "chainage_m": 128.1,
+   "side": "inland",
+   "offset_from_centreline_m": 38.2,
+   "footprint_area_m2": 812,
+   "footprint": [
+    [
+     17.717307,
+     83.328937
+    ],
+    [
+     17.71747,
+     83.328865
+    ],
+    [
+     17.717614,
+     83.329224
+    ],
+    [
+     17.717451,
+     83.329296
+    ],
+    [
+     17.717307,
+     83.328937
+    ]
+   ],
+   "storeys_observed": 1,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "museum"
+  },
+  {
+   "building_id": "bld-040",
+   "osm_id": "1410452188",
+   "name": "VMRDA Sea Harrier Museum",
+   "osm_use": "museum",
+   "chainage_m": 209.2,
+   "side": "inland",
+   "offset_from_centreline_m": 51.5,
+   "footprint_area_m2": 1176,
+   "footprint": [
+    [
+     17.717203,
+     83.328059
+    ],
+    [
+     17.717043,
+     83.328138
+    ],
+    [
+     17.717156,
+     83.328391
+    ],
+    [
+     17.717269,
+     83.328643
+    ],
+    [
+     17.717432,
+     83.32856
+    ],
+    [
+     17.717203,
+     83.328059
+    ]
+   ],
+   "storeys_observed": 3,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "museum"
+  },
+  {
+   "building_id": "bld-037",
+   "osm_id": "635582147",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 316.8,
+   "side": "inland",
+   "offset_from_centreline_m": 48.9,
+   "footprint_area_m2": 657,
+   "footprint": [
+    [
+     17.716614,
+     83.327287
+    ],
+    [
+     17.716637,
+     83.3273
+    ],
+    [
+     17.71667,
+     83.327327
+    ],
+    [
+     17.716701,
+     83.327354
+    ],
+    [
+     17.716721,
+     83.32738
+    ],
+    [
+     17.716744,
+     83.327418
+    ],
+    [
+     17.71676,
+     83.327464
+    ],
+    [
+     17.71676,
+     83.327509
+    ],
+    [
+     17.716762,
+     83.327544
+    ],
+    [
+     17.716752,
+     83.327608
+    ],
+    [
+     17.716844,
+     83.327646
+    ],
+    [
+     17.716859,
+     83.327595
+    ],
+    [
+     17.716862,
+     83.327568
+    ],
+    [
+     17.716862,
+     83.327539
+    ],
+    [
+     17.716862,
+     83.327501
+    ],
+    [
+     17.716859,
+     83.327474
+    ],
+    [
+     17.716846,
+     83.327439
+    ],
+    [
+     17.716885,
+     83.327431
+    ],
+    [
+     17.716882,
+     83.327394
+    ],
+    [
+     17.716928,
+     83.327375
+    ],
+    [
+     17.716864,
+     83.32727
+    ],
+    [
+     17.7168,
+     83.327313
+    ],
+    [
+     17.716762,
+     83.327279
+    ],
+    [
+     17.716734,
+     83.327257
+    ],
+    [
+     17.716696,
+     83.327225
+    ],
+    [
+     17.716642,
+     83.327201
+    ],
+    [
+     17.716614,
+     83.327287
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-016",
+   "osm_id": "1265437127",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 351.0,
+   "side": "inland",
+   "offset_from_centreline_m": 34.9,
+   "footprint_area_m2": 25,
+   "footprint": [
+    [
+     17.716518,
+     83.327198
+    ],
+    [
+     17.716503,
+     83.32715
+    ],
+    [
+     17.716543,
+     83.327136
+    ],
+    [
+     17.716558,
+     83.327184
+    ],
+    [
+     17.716518,
+     83.327198
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-059",
+   "osm_id": "1265437123",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 373.6,
+   "side": "inland",
+   "offset_from_centreline_m": 65.7,
+   "footprint_area_m2": 281,
+   "footprint": [
+    [
+     17.7167,
+     83.326966
+    ],
+    [
+     17.71659,
+     83.326731
+    ],
+    [
+     17.716672,
+     83.32669
+    ],
+    [
+     17.716782,
+     83.326924
+    ],
+    [
+     17.7167,
+     83.326966
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-023",
+   "osm_id": "1265437125",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 381.1,
+   "side": "inland",
+   "offset_from_centreline_m": 39.6,
+   "footprint_area_m2": 57,
+   "footprint": [
+    [
+     17.716435,
+     83.326936
+    ],
+    [
+     17.716405,
+     83.326878
+    ],
+    [
+     17.71647,
+     83.326842
+    ],
+    [
+     17.7165,
+     83.3269
+    ],
+    [
+     17.716435,
+     83.326936
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-021",
+   "osm_id": "1265437126",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 394.1,
+   "side": "inland",
+   "offset_from_centreline_m": 38.0,
+   "footprint_area_m2": 60,
+   "footprint": [
+    [
+     17.716369,
+     83.326849
+    ],
+    [
+     17.716336,
+     83.326758
+    ],
+    [
+     17.716379,
+     83.326741
+    ],
+    [
+     17.716387,
+     83.326764
+    ],
+    [
+     17.716405,
+     83.326757
+    ],
+    [
+     17.716417,
+     83.326791
+    ],
+    [
+     17.716399,
+     83.326798
+    ],
+    [
+     17.716412,
+     83.326833
+    ],
+    [
+     17.716369,
+     83.326849
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-056",
+   "osm_id": "1265437124",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 395.3,
+   "side": "inland",
+   "offset_from_centreline_m": 64.7,
+   "footprint_area_m2": 107,
+   "footprint": [
+    [
+     17.716579,
+     83.326726
+    ],
+    [
+     17.71654,
+     83.326638
+    ],
+    [
+     17.716625,
+     83.326596
+    ],
+    [
+     17.716664,
+     83.326684
+    ],
+    [
+     17.716579,
+     83.326726
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-026",
+   "osm_id": "1265437122",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 463.5,
+   "side": "inland",
+   "offset_from_centreline_m": 41.6,
+   "footprint_area_m2": 86,
+   "footprint": [
+    [
+     17.716116,
+     83.326228
+    ],
+    [
+     17.716084,
+     83.326164
+    ],
+    [
+     17.716173,
+     83.326116
+    ],
+    [
+     17.716205,
+     83.326181
+    ],
+    [
+     17.716116,
+     83.326228
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-024",
+   "osm_id": "1265437121",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 494.7,
+   "side": "inland",
+   "offset_from_centreline_m": 40.0,
+   "footprint_area_m2": 146,
+   "footprint": [
+    [
+     17.715993,
+     83.326018
+    ],
+    [
+     17.715924,
+     83.325877
+    ],
+    [
+     17.715997,
+     83.325838
+    ],
+    [
+     17.716029,
+     83.325901
+    ],
+    [
+     17.716,
+     83.325916
+    ],
+    [
+     17.716009,
+     83.325934
+    ],
+    [
+     17.716037,
+     83.325919
+    ],
+    [
+     17.716067,
+     83.325978
+    ],
+    [
+     17.715993,
+     83.326018
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-077",
+   "osm_id": "862053808",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 579.7,
+   "side": "inland",
+   "offset_from_centreline_m": 87.5,
+   "footprint_area_m2": 116,
+   "footprint": [
+    [
+     17.716097,
+     83.32503
+    ],
+    [
+     17.716014,
+     83.325073
+    ],
+    [
+     17.715969,
+     83.324978
+    ],
+    [
+     17.716052,
+     83.324935
+    ],
+    [
+     17.716097,
+     83.32503
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-053",
+   "osm_id": "862053809",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 586.4,
+   "side": "inland",
+   "offset_from_centreline_m": 63.9,
+   "footprint_area_m2": 313,
+   "footprint": [
+    [
+     17.715911,
+     83.325091
+    ],
+    [
+     17.715777,
+     83.325156
+    ],
+    [
+     17.715705,
+     83.324993
+    ],
+    [
+     17.71584,
+     83.324928
+    ],
+    [
+     17.715911,
+     83.325091
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-076",
+   "osm_id": "862053807",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 592.0,
+   "side": "inland",
+   "offset_from_centreline_m": 87.4,
+   "footprint_area_m2": 67,
+   "footprint": [
+    [
+     17.71601,
+     83.324865
+    ],
+    [
+     17.716043,
+     83.324928
+    ],
+    [
+     17.715973,
+     83.324968
+    ],
+    [
+     17.71594,
+     83.324904
+    ],
+    [
+     17.71601,
+     83.324865
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-058",
+   "osm_id": "862053805",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 613.2,
+   "side": "inland",
+   "offset_from_centreline_m": 65.5,
+   "footprint_area_m2": 337,
+   "footprint": [
+    [
+     17.715749,
+     83.324719
+    ],
+    [
+     17.715837,
+     83.324902
+    ],
+    [
+     17.715712,
+     83.324968
+    ],
+    [
+     17.715624,
+     83.324785
+    ],
+    [
+     17.715749,
+     83.324719
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-033",
+   "osm_id": "862053804",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 619.4,
+   "side": "inland",
+   "offset_from_centreline_m": 47.3,
+   "footprint_area_m2": 45,
+   "footprint": [
+    [
+     17.715565,
+     83.324804
+    ],
+    [
+     17.715601,
+     83.324879
+    ],
+    [
+     17.715561,
+     83.3249
+    ],
+    [
+     17.715525,
+     83.324825
+    ],
+    [
+     17.715565,
+     83.324804
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-013",
+   "osm_id": "862053785",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 623.3,
+   "side": "inland",
+   "offset_from_centreline_m": 27.6,
+   "footprint_area_m2": 96,
+   "footprint": [
+    [
+     17.715415,
+     83.324845
+    ],
+    [
+     17.715445,
+     83.324918
+    ],
+    [
+     17.715351,
+     83.324962
+    ],
+    [
+     17.715321,
+     83.324889
+    ],
+    [
+     17.715415,
+     83.324845
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-045",
+   "osm_id": "862053803",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 636.5,
+   "side": "inland",
+   "offset_from_centreline_m": 58.2,
+   "footprint_area_m2": 112,
+   "footprint": [
+    [
+     17.715629,
+     83.32469
+    ],
+    [
+     17.715568,
+     83.324721
+    ],
+    [
+     17.71551,
+     83.324595
+    ],
+    [
+     17.715572,
+     83.324564
+    ],
+    [
+     17.715629,
+     83.32469
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-006",
+   "osm_id": "862053784",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 653.8,
+   "side": "inland",
+   "offset_from_centreline_m": 23.2,
+   "footprint_area_m2": 86,
+   "footprint": [
+    [
+     17.715235,
+     83.324599
+    ],
+    [
+     17.715281,
+     83.324707
+    ],
+    [
+     17.715225,
+     83.324733
+    ],
+    [
+     17.715179,
+     83.324626
+    ],
+    [
+     17.715235,
+     83.324599
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-051",
+   "osm_id": "862053802",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 664.5,
+   "side": "inland",
+   "offset_from_centreline_m": 61.4,
+   "footprint_area_m2": 152,
+   "footprint": [
+    [
+     17.715565,
+     83.324401
+    ],
+    [
+     17.715432,
+     83.324478
+    ],
+    [
+     17.715393,
+     83.324403
+    ],
+    [
+     17.715526,
+     83.324327
+    ],
+    [
+     17.715565,
+     83.324401
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-011",
+   "osm_id": "862053783",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 672.7,
+   "side": "inland",
+   "offset_from_centreline_m": 27.1,
+   "footprint_area_m2": 89,
+   "footprint": [
+    [
+     17.715237,
+     83.324485
+    ],
+    [
+     17.71514,
+     83.324531
+    ],
+    [
+     17.715112,
+     83.324466
+    ],
+    [
+     17.715209,
+     83.32442
+    ],
+    [
+     17.715237,
+     83.324485
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-049",
+   "osm_id": "862053801",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 683.4,
+   "side": "inland",
+   "offset_from_centreline_m": 59.6,
+   "footprint_area_m2": 446,
+   "footprint": [
+    [
+     17.71538,
+     83.324268
+    ],
+    [
+     17.715375,
+     83.324256
+    ],
+    [
+     17.715314,
+     83.324288
+    ],
+    [
+     17.71528,
+     83.324208
+    ],
+    [
+     17.715474,
+     83.324119
+    ],
+    [
+     17.715509,
+     83.3242
+    ],
+    [
+     17.715517,
+     83.324196
+    ],
+    [
+     17.715553,
+     83.324272
+    ],
+    [
+     17.715358,
+     83.324375
+    ],
+    [
+     17.715322,
+     83.324299
+    ],
+    [
+     17.71538,
+     83.324268
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-005",
+   "osm_id": "862053781",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 698.7,
+   "side": "inland",
+   "offset_from_centreline_m": 22.5,
+   "footprint_area_m2": 123,
+   "footprint": [
+    [
+     17.71501,
+     83.324317
+    ],
+    [
+     17.714997,
+     83.324298
+    ],
+    [
+     17.714992,
+     83.324275
+    ],
+    [
+     17.714995,
+     83.324252
+    ],
+    [
+     17.715007,
+     83.324232
+    ],
+    [
+     17.715025,
+     83.324219
+    ],
+    [
+     17.715047,
+     83.324214
+    ],
+    [
+     17.715069,
+     83.324218
+    ],
+    [
+     17.715087,
+     83.32423
+    ],
+    [
+     17.7151,
+     83.324249
+    ],
+    [
+     17.715105,
+     83.324272
+    ],
+    [
+     17.715102,
+     83.324295
+    ],
+    [
+     17.71509,
+     83.324314
+    ],
+    [
+     17.715072,
+     83.324328
+    ],
+    [
+     17.71505,
+     83.324333
+    ],
+    [
+     17.715028,
+     83.324329
+    ],
+    [
+     17.71501,
+     83.324317
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-062",
+   "osm_id": "862053800",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 700.4,
+   "side": "inland",
+   "offset_from_centreline_m": 68.5,
+   "footprint_area_m2": 322,
+   "footprint": [
+    [
+     17.715513,
+     83.324066
+    ],
+    [
+     17.715302,
+     83.324178
+    ],
+    [
+     17.715252,
+     83.324074
+    ],
+    [
+     17.715463,
+     83.323963
+    ],
+    [
+     17.715513,
+     83.324066
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-061",
+   "osm_id": "862053799",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 713.8,
+   "side": "inland",
+   "offset_from_centreline_m": 67.8,
+   "footprint_area_m2": 166,
+   "footprint": [
+    [
+     17.715436,
+     83.323956
+    ],
+    [
+     17.715256,
+     83.324044
+    ],
+    [
+     17.715228,
+     83.323979
+    ],
+    [
+     17.715408,
+     83.323892
+    ],
+    [
+     17.715436,
+     83.323956
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-003",
+   "osm_id": "862053782",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 717.9,
+   "side": "inland",
+   "offset_from_centreline_m": 17.7,
+   "footprint_area_m2": 159,
+   "footprint": [
+    [
+     17.714932,
+     83.324057
+    ],
+    [
+     17.715001,
+     83.324224
+    ],
+    [
+     17.714933,
+     83.324255
+    ],
+    [
+     17.714864,
+     83.324088
+    ],
+    [
+     17.714932,
+     83.324057
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-052",
+   "osm_id": "862053798",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 727.5,
+   "side": "inland",
+   "offset_from_centreline_m": 62.3,
+   "footprint_area_m2": 257,
+   "footprint": [
+    [
+     17.715352,
+     83.323866
+    ],
+    [
+     17.715148,
+     83.323965
+    ],
+    [
+     17.715109,
+     83.323877
+    ],
+    [
+     17.715313,
+     83.323778
+    ],
+    [
+     17.715352,
+     83.323866
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-079",
+   "osm_id": "862053790",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 751.8,
+   "side": "inland",
+   "offset_from_centreline_m": 88.3,
+   "footprint_area_m2": 249,
+   "footprint": [
+    [
+     17.715412,
+     83.32345
+    ],
+    [
+     17.715486,
+     83.323598
+    ],
+    [
+     17.715414,
+     83.323637
+    ],
+    [
+     17.715391,
+     83.32359
+    ],
+    [
+     17.715346,
+     83.323615
+    ],
+    [
+     17.715319,
+     83.323562
+    ],
+    [
+     17.715289,
+     83.323578
+    ],
+    [
+     17.715265,
+     83.323531
+    ],
+    [
+     17.715412,
+     83.32345
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-009",
+   "osm_id": "1463043512",
+   "name": "AP Tourism Information Center",
+   "osm_use": "information",
+   "chainage_m": 756.7,
+   "side": "inland",
+   "offset_from_centreline_m": 25.4,
+   "footprint_area_m2": 40,
+   "footprint": [
+    [
+     17.714847,
+     83.32374
+    ],
+    [
+     17.714879,
+     83.323798
+    ],
+    [
+     17.714834,
+     83.323825
+    ],
+    [
+     17.714803,
+     83.323766
+    ],
+    [
+     17.714847,
+     83.32374
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "information"
+  },
+  {
+   "building_id": "bld-025",
+   "osm_id": "862053786",
+   "name": null,
+   "osm_use": "apartments",
+   "chainage_m": 764.8,
+   "side": "inland",
+   "offset_from_centreline_m": 40.7,
+   "footprint_area_m2": 438,
+   "footprint": [
+    [
+     17.715063,
+     83.323723
+    ],
+    [
+     17.714948,
+     83.323783
+    ],
+    [
+     17.714891,
+     83.323664
+    ],
+    [
+     17.71491,
+     83.323654
+    ],
+    [
+     17.714897,
+     83.323625
+    ],
+    [
+     17.714877,
+     83.323635
+    ],
+    [
+     17.714822,
+     83.32352
+    ],
+    [
+     17.714937,
+     83.323459
+    ],
+    [
+     17.715063,
+     83.323723
+    ]
+   ],
+   "storeys_observed": 5,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-008",
+   "osm_id": "1463043510",
+   "name": "Araku coffee",
+   "osm_use": "cafe",
+   "chainage_m": 767.5,
+   "side": "inland",
+   "offset_from_centreline_m": 25.3,
+   "footprint_area_m2": 16,
+   "footprint": [
+    [
+     17.714799,
+     83.323659
+    ],
+    [
+     17.714823,
+     83.323703
+    ],
+    [
+     17.714799,
+     83.323718
+    ],
+    [
+     17.714775,
+     83.323673
+    ],
+    [
+     17.714799,
+     83.323659
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "cafe"
+  },
+  {
+   "building_id": "bld-055",
+   "osm_id": "862053787",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 769.7,
+   "side": "inland",
+   "offset_from_centreline_m": 64.7,
+   "footprint_area_m2": 458,
+   "footprint": [
+    [
+     17.715135,
+     83.323373
+    ],
+    [
+     17.715265,
+     83.323646
+    ],
+    [
+     17.715155,
+     83.323703
+    ],
+    [
+     17.715049,
+     83.32348
+    ],
+    [
+     17.715023,
+     83.323493
+    ],
+    [
+     17.715,
+     83.323444
+    ],
+    [
+     17.715135,
+     83.323373
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-069",
+   "osm_id": "862053788",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 775.5,
+   "side": "inland",
+   "offset_from_centreline_m": 84.2,
+   "footprint_area_m2": 212,
+   "footprint": [
+    [
+     17.715249,
+     83.32329
+    ],
+    [
+     17.715326,
+     83.323451
+    ],
+    [
+     17.715236,
+     83.323498
+    ],
+    [
+     17.71516,
+     83.323337
+    ],
+    [
+     17.715249,
+     83.32329
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-007",
+   "osm_id": "1463043511",
+   "name": "Amul",
+   "osm_use": "ice_cream",
+   "chainage_m": 776.0,
+   "side": "inland",
+   "offset_from_centreline_m": 25.1,
+   "footprint_area_m2": 18,
+   "footprint": [
+    [
+     17.714784,
+     83.323625
+    ],
+    [
+     17.714758,
+     83.323639
+    ],
+    [
+     17.714735,
+     83.323594
+    ],
+    [
+     17.714761,
+     83.323579
+    ],
+    [
+     17.714784,
+     83.323625
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "ice_cream"
+  },
+  {
+   "building_id": "bld-067",
+   "osm_id": "862053749",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 812.9,
+   "side": "inland",
+   "offset_from_centreline_m": 82.8,
+   "footprint_area_m2": 123,
+   "footprint": [
+    [
+     17.715083,
+     83.322991
+    ],
+    [
+     17.715146,
+     83.323115
+    ],
+    [
+     17.71508,
+     83.323152
+    ],
+    [
+     17.715017,
+     83.323028
+    ],
+    [
+     17.715083,
+     83.322991
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-038",
+   "osm_id": "264581163",
+   "name": null,
+   "osm_use": "apartments",
+   "chainage_m": 813.0,
+   "side": "inland",
+   "offset_from_centreline_m": 49.6,
+   "footprint_area_m2": 460,
+   "footprint": [
+    [
+     17.714643,
+     83.323198
+    ],
+    [
+     17.71471,
+     83.323347
+    ],
+    [
+     17.714935,
+     83.323234
+    ],
+    [
+     17.714911,
+     83.32318
+    ],
+    [
+     17.714867,
+     83.323202
+    ],
+    [
+     17.714848,
+     83.323161
+    ],
+    [
+     17.714895,
+     83.323138
+    ],
+    [
+     17.714871,
+     83.323084
+    ],
+    [
+     17.714643,
+     83.323198
+    ]
+   ],
+   "storeys_observed": 6,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-066",
+   "osm_id": "862053751",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 832.7,
+   "side": "inland",
+   "offset_from_centreline_m": 77.1,
+   "footprint_area_m2": 120,
+   "footprint": [
+    [
+     17.714982,
+     83.322868
+    ],
+    [
+     17.71503,
+     83.322958
+    ],
+    [
+     17.714947,
+     83.323006
+    ],
+    [
+     17.714895,
+     83.322906
+    ],
+    [
+     17.71493,
+     83.322885
+    ],
+    [
+     17.714935,
+     83.322895
+    ],
+    [
+     17.714982,
+     83.322868
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-031",
+   "osm_id": "862053759",
+   "name": null,
+   "osm_use": "apartments",
+   "chainage_m": 833.0,
+   "side": "inland",
+   "offset_from_centreline_m": 46.1,
+   "footprint_area_m2": 421,
+   "footprint": [
+    [
+     17.714838,
+     83.323062
+    ],
+    [
+     17.714756,
+     83.323106
+    ],
+    [
+     17.714749,
+     83.323093
+    ],
+    [
+     17.714692,
+     83.323123
+    ],
+    [
+     17.714698,
+     83.323137
+    ],
+    [
+     17.714637,
+     83.32317
+    ],
+    [
+     17.714613,
+     83.32312
+    ],
+    [
+     17.71464,
+     83.323105
+    ],
+    [
+     17.71461,
+     83.323043
+    ],
+    [
+     17.714582,
+     83.323057
+    ],
+    [
+     17.714565,
+     83.32302
+    ],
+    [
+     17.714618,
+     83.322992
+    ],
+    [
+     17.71462,
+     83.322997
+    ],
+    [
+     17.714693,
+     83.322958
+    ],
+    [
+     17.714688,
+     83.322946
+    ],
+    [
+     17.714762,
+     83.322906
+    ],
+    [
+     17.714787,
+     83.322958
+    ],
+    [
+     17.714801,
+     83.322951
+    ],
+    [
+     17.714828,
+     83.323006
+    ],
+    [
+     17.714814,
+     83.323013
+    ],
+    [
+     17.714838,
+     83.323062
+    ]
+   ],
+   "storeys_observed": 6,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-036",
+   "osm_id": "862053758",
+   "name": null,
+   "osm_use": "apartments",
+   "chainage_m": 855.5,
+   "side": "inland",
+   "offset_from_centreline_m": 48.2,
+   "footprint_area_m2": 372,
+   "footprint": [
+    [
+     17.714756,
+     83.322855
+    ],
+    [
+     17.714675,
+     83.322898
+    ],
+    [
+     17.714671,
+     83.32289
+    ],
+    [
+     17.714606,
+     83.322924
+    ],
+    [
+     17.714609,
+     83.322932
+    ],
+    [
+     17.714566,
+     83.322955
+    ],
+    [
+     17.714548,
+     83.322917
+    ],
+    [
+     17.714567,
+     83.322907
+    ],
+    [
+     17.714532,
+     83.322835
+    ],
+    [
+     17.714508,
+     83.322847
+    ],
+    [
+     17.714493,
+     83.322817
+    ],
+    [
+     17.714614,
+     83.322754
+    ],
+    [
+     17.714607,
+     83.322741
+    ],
+    [
+     17.714693,
+     83.322696
+    ],
+    [
+     17.714717,
+     83.322746
+    ],
+    [
+     17.714681,
+     83.322766
+    ],
+    [
+     17.714706,
+     83.322819
+    ],
+    [
+     17.714732,
+     83.322805
+    ],
+    [
+     17.714756,
+     83.322855
+    ]
+   ],
+   "storeys_observed": 6,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-068",
+   "osm_id": "862053753",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 859.9,
+   "side": "inland",
+   "offset_from_centreline_m": 84.0,
+   "footprint_area_m2": 447,
+   "footprint": [
+    [
+     17.715005,
+     83.322531
+    ],
+    [
+     17.715075,
+     83.322677
+    ],
+    [
+     17.714931,
+     83.322752
+    ],
+    [
+     17.714917,
+     83.322722
+    ],
+    [
+     17.714859,
+     83.322753
+    ],
+    [
+     17.714829,
+     83.322689
+    ],
+    [
+     17.7148,
+     83.322705
+    ],
+    [
+     17.714769,
+     83.322641
+    ],
+    [
+     17.714882,
+     83.322582
+    ],
+    [
+     17.714887,
+     83.322594
+    ],
+    [
+     17.715005,
+     83.322531
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-071",
+   "osm_id": "862053754",
+   "name": null,
+   "osm_use": "apartments",
+   "chainage_m": 882.0,
+   "side": "inland",
+   "offset_from_centreline_m": 85.6,
+   "footprint_area_m2": 298,
+   "footprint": [
+    [
+     17.71493,
+     83.322384
+    ],
+    [
+     17.714976,
+     83.322475
+    ],
+    [
+     17.714767,
+     83.32259
+    ],
+    [
+     17.714722,
+     83.3225
+    ],
+    [
+     17.714758,
+     83.32248
+    ],
+    [
+     17.714751,
+     83.322466
+    ],
+    [
+     17.714817,
+     83.322429
+    ],
+    [
+     17.714824,
+     83.322443
+    ],
+    [
+     17.71493,
+     83.322384
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-078",
+   "osm_id": "862053755",
+   "name": null,
+   "osm_use": "apartments",
+   "chainage_m": 895.2,
+   "side": "inland",
+   "offset_from_centreline_m": 88.4,
+   "footprint_area_m2": 359,
+   "footprint": [
+    [
+     17.714861,
+     83.322245
+    ],
+    [
+     17.714919,
+     83.322359
+    ],
+    [
+     17.71471,
+     83.322475
+    ],
+    [
+     17.714652,
+     83.322361
+    ],
+    [
+     17.714861,
+     83.322245
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-046",
+   "osm_id": "862053757",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 909.2,
+   "side": "inland",
+   "offset_from_centreline_m": 58.2,
+   "footprint_area_m2": 598,
+   "footprint": [
+    [
+     17.714593,
+     83.322423
+    ],
+    [
+     17.714348,
+     83.322558
+    ],
+    [
+     17.71427,
+     83.322401
+    ],
+    [
+     17.714423,
+     83.322317
+    ],
+    [
+     17.71442,
+     83.322309
+    ],
+    [
+     17.714448,
+     83.322294
+    ],
+    [
+     17.714455,
+     83.322308
+    ],
+    [
+     17.714487,
+     83.322291
+    ],
+    [
+     17.714479,
+     83.322276
+    ],
+    [
+     17.714521,
+     83.322254
+    ],
+    [
+     17.714539,
+     83.32229
+    ],
+    [
+     17.714554,
+     83.322283
+    ],
+    [
+     17.714567,
+     83.32231
+    ],
+    [
+     17.714538,
+     83.322326
+    ],
+    [
+     17.714558,
+     83.322366
+    ],
+    [
+     17.714585,
+     83.322352
+    ],
+    [
+     17.714595,
+     83.322372
+    ],
+    [
+     17.714573,
+     83.322384
+    ],
+    [
+     17.714593,
+     83.322423
+    ]
+   ],
+   "storeys_observed": 6,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-070",
+   "osm_id": "861938801",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 939.9,
+   "side": "inland",
+   "offset_from_centreline_m": 84.8,
+   "footprint_area_m2": 248,
+   "footprint": [
+    [
+     17.714656,
+     83.321829
+    ],
+    [
+     17.714704,
+     83.321936
+    ],
+    [
+     17.714674,
+     83.321951
+    ],
+    [
+     17.714667,
+     83.321936
+    ],
+    [
+     17.714653,
+     83.321943
+    ],
+    [
+     17.714659,
+     83.321958
+    ],
+    [
+     17.71463,
+     83.321973
+    ],
+    [
+     17.71462,
+     83.32195
+    ],
+    [
+     17.714593,
+     83.321964
+    ],
+    [
+     17.714601,
+     83.321982
+    ],
+    [
+     17.714573,
+     83.321996
+    ],
+    [
+     17.714565,
+     83.321978
+    ],
+    [
+     17.71455,
+     83.321985
+    ],
+    [
+     17.714558,
+     83.322003
+    ],
+    [
+     17.714529,
+     83.322018
+    ],
+    [
+     17.71451,
+     83.321974
+    ],
+    [
+     17.714493,
+     83.321983
+    ],
+    [
+     17.714481,
+     83.321955
+    ],
+    [
+     17.714497,
+     83.321947
+    ],
+    [
+     17.71449,
+     83.32193
+    ],
+    [
+     17.714512,
+     83.321919
+    ],
+    [
+     17.714505,
+     83.321904
+    ],
+    [
+     17.714656,
+     83.321829
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-043",
+   "osm_id": "264712273",
+   "name": "Sagarika Apartments",
+   "osm_use": "apartments",
+   "chainage_m": 944.6,
+   "side": "inland",
+   "offset_from_centreline_m": 55.3,
+   "footprint_area_m2": 611,
+   "footprint": [
+    [
+     17.71411,
+     83.322053
+    ],
+    [
+     17.714194,
+     83.322222
+    ],
+    [
+     17.714428,
+     83.322101
+    ],
+    [
+     17.714408,
+     83.322061
+    ],
+    [
+     17.714439,
+     83.322045
+    ],
+    [
+     17.714418,
+     83.322002
+    ],
+    [
+     17.714383,
+     83.322024
+    ],
+    [
+     17.714368,
+     83.321994
+    ],
+    [
+     17.71439,
+     83.321983
+    ],
+    [
+     17.714363,
+     83.321927
+    ],
+    [
+     17.71411,
+     83.322053
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-074",
+   "osm_id": "861938802",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 956.4,
+   "side": "inland",
+   "offset_from_centreline_m": 86.6,
+   "footprint_area_m2": 171,
+   "footprint": [
+    [
+     17.714605,
+     83.321713
+    ],
+    [
+     17.714621,
+     83.321744
+    ],
+    [
+     17.714585,
+     83.321764
+    ],
+    [
+     17.714605,
+     83.321804
+    ],
+    [
+     17.714547,
+     83.321836
+    ],
+    [
+     17.714556,
+     83.321852
+    ],
+    [
+     17.714535,
+     83.321863
+    ],
+    [
+     17.714527,
+     83.321847
+    ],
+    [
+     17.714472,
+     83.321877
+    ],
+    [
+     17.714457,
+     83.321845
+    ],
+    [
+     17.714439,
+     83.321855
+    ],
+    [
+     17.714432,
+     83.32184
+    ],
+    [
+     17.714417,
+     83.321848
+    ],
+    [
+     17.714405,
+     83.321824
+    ],
+    [
+     17.714529,
+     83.321755
+    ],
+    [
+     17.714546,
+     83.321789
+    ],
+    [
+     17.714564,
+     83.321779
+    ],
+    [
+     17.714547,
+     83.321745
+    ],
+    [
+     17.714605,
+     83.321713
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-028",
+   "osm_id": "861938800",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 966.9,
+   "side": "inland",
+   "offset_from_centreline_m": 42.8,
+   "footprint_area_m2": 293,
+   "footprint": [
+    [
+     17.714203,
+     83.321966
+    ],
+    [
+     17.714189,
+     83.321973
+    ],
+    [
+     17.714191,
+     83.321978
+    ],
+    [
+     17.714106,
+     83.322019
+    ],
+    [
+     17.714089,
+     83.321982
+    ],
+    [
+     17.714081,
+     83.321986
+    ],
+    [
+     17.714045,
+     83.321902
+    ],
+    [
+     17.714048,
+     83.3219
+    ],
+    [
+     17.714029,
+     83.321856
+    ],
+    [
+     17.714114,
+     83.321815
+    ],
+    [
+     17.714116,
+     83.32182
+    ],
+    [
+     17.714135,
+     83.32181
+    ],
+    [
+     17.714149,
+     83.321843
+    ],
+    [
+     17.714187,
+     83.321825
+    ],
+    [
+     17.714226,
+     83.321915
+    ],
+    [
+     17.714189,
+     83.321933
+    ],
+    [
+     17.714203,
+     83.321966
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-050",
+   "osm_id": "861938799",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 971.2,
+   "side": "inland",
+   "offset_from_centreline_m": 60.8,
+   "footprint_area_m2": 195,
+   "footprint": [
+    [
+     17.714276,
+     83.321696
+    ],
+    [
+     17.714361,
+     83.321864
+    ],
+    [
+     17.714278,
+     83.321909
+    ],
+    [
+     17.714256,
+     83.321865
+    ],
+    [
+     17.714265,
+     83.32186
+    ],
+    [
+     17.714217,
+     83.321764
+    ],
+    [
+     17.714208,
+     83.321769
+    ],
+    [
+     17.714194,
+     83.321741
+    ],
+    [
+     17.714276,
+     83.321696
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-081",
+   "osm_id": "861938807",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 984.8,
+   "side": "inland",
+   "offset_from_centreline_m": 90.1,
+   "footprint_area_m2": 216,
+   "footprint": [
+    [
+     17.714532,
+     83.321536
+    ],
+    [
+     17.714318,
+     83.321647
+    ],
+    [
+     17.714285,
+     83.321578
+    ],
+    [
+     17.7145,
+     83.321467
+    ],
+    [
+     17.714532,
+     83.321536
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-032",
+   "osm_id": "264712115",
+   "name": "Sunrise Apartments",
+   "osm_use": "apartments",
+   "chainage_m": 994.6,
+   "side": "inland",
+   "offset_from_centreline_m": 46.1,
+   "footprint_area_m2": 570,
+   "footprint": [
+    [
+     17.713914,
+     83.321657
+    ],
+    [
+     17.713987,
+     83.321811
+    ],
+    [
+     17.71424,
+     83.321678
+    ],
+    [
+     17.714166,
+     83.321525
+    ],
+    [
+     17.713914,
+     83.321657
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-075",
+   "osm_id": "861938806",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 998.1,
+   "side": "inland",
+   "offset_from_centreline_m": 87.0,
+   "footprint_area_m2": 219,
+   "footprint": [
+    [
+     17.714416,
+     83.321378
+    ],
+    [
+     17.714425,
+     83.321399
+    ],
+    [
+     17.714432,
+     83.321396
+    ],
+    [
+     17.714446,
+     83.321427
+    ],
+    [
+     17.714442,
+     83.321429
+    ],
+    [
+     17.714456,
+     83.321463
+    ],
+    [
+     17.714274,
+     83.321551
+    ],
+    [
+     17.714261,
+     83.321522
+    ],
+    [
+     17.714275,
+     83.321515
+    ],
+    [
+     17.714264,
+     83.32149
+    ],
+    [
+     17.714251,
+     83.321497
+    ],
+    [
+     17.714237,
+     83.321465
+    ],
+    [
+     17.714416,
+     83.321378
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-044",
+   "osm_id": "263985775",
+   "name": "Swagruha Coral",
+   "osm_use": "apartments",
+   "chainage_m": 1018.9,
+   "side": "inland",
+   "offset_from_centreline_m": 55.8,
+   "footprint_area_m2": 1049,
+   "footprint": [
+    [
+     17.713805,
+     83.321448
+    ],
+    [
+     17.71388,
+     83.321605
+    ],
+    [
+     17.714336,
+     83.321379
+    ],
+    [
+     17.714263,
+     83.32122
+    ],
+    [
+     17.713805,
+     83.321448
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-030",
+   "osm_id": "861938828",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1059.9,
+   "side": "inland",
+   "offset_from_centreline_m": 45.7,
+   "footprint_area_m2": 62,
+   "footprint": [
+    [
+     17.713804,
+     83.321135
+    ],
+    [
+     17.713736,
+     83.321172
+    ],
+    [
+     17.713707,
+     83.321115
+    ],
+    [
+     17.713715,
+     83.321111
+    ],
+    [
+     17.713705,
+     83.321092
+    ],
+    [
+     17.713729,
+     83.321078
+    ],
+    [
+     17.713742,
+     83.321104
+    ],
+    [
+     17.713778,
+     83.321084
+    ],
+    [
+     17.713804,
+     83.321135
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-073",
+   "osm_id": "263956385",
+   "name": "Vishwapriya Function Hall",
+   "osm_use": "events_venue",
+   "chainage_m": 1086.1,
+   "side": "inland",
+   "offset_from_centreline_m": 86.3,
+   "footprint_area_m2": 836,
+   "footprint": [
+    [
+     17.714126,
+     83.320835
+    ],
+    [
+     17.71405,
+     83.320479
+    ],
+    [
+     17.713914,
+     83.320511
+    ],
+    [
+     17.713932,
+     83.320596
+    ],
+    [
+     17.71386,
+     83.320613
+    ],
+    [
+     17.713872,
+     83.320672
+    ],
+    [
+     17.713822,
+     83.320683
+    ],
+    [
+     17.713836,
+     83.320748
+    ],
+    [
+     17.713876,
+     83.320739
+    ],
+    [
+     17.71389,
+     83.320805
+    ],
+    [
+     17.713954,
+     83.32079
+    ],
+    [
+     17.713971,
+     83.320871
+    ],
+    [
+     17.714126,
+     83.320835
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "events_venue"
+  },
+  {
+   "building_id": "bld-018",
+   "osm_id": "263982540",
+   "name": null,
+   "osm_use": "residential",
+   "chainage_m": 1186.9,
+   "side": "inland",
+   "offset_from_centreline_m": 35.8,
+   "footprint_area_m2": 234,
+   "footprint": [
+    [
+     17.71304,
+     83.32006
+    ],
+    [
+     17.713071,
+     83.320121
+    ],
+    [
+     17.713028,
+     83.320146
+    ],
+    [
+     17.713057,
+     83.320201
+    ],
+    [
+     17.713106,
+     83.320173
+    ],
+    [
+     17.713127,
+     83.320212
+    ],
+    [
+     17.713205,
+     83.320167
+    ],
+    [
+     17.713124,
+     83.320012
+    ],
+    [
+     17.71304,
+     83.32006
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "residential"
+  },
+  {
+   "building_id": "bld-014",
+   "osm_id": "263983586",
+   "name": "Matsyadarshini",
+   "osm_use": "aquarium",
+   "chainage_m": 1215.8,
+   "side": "inland",
+   "offset_from_centreline_m": 29.0,
+   "footprint_area_m2": 868,
+   "footprint": [
+    [
+     17.71303,
+     83.319879
+    ],
+    [
+     17.71292,
+     83.319681
+    ],
+    [
+     17.712678,
+     83.319828
+    ],
+    [
+     17.71283,
+     83.320104
+    ],
+    [
+     17.712908,
+     83.320056
+    ],
+    [
+     17.712874,
+     83.319996
+    ],
+    [
+     17.712937,
+     83.319957
+    ],
+    [
+     17.712928,
+     83.319941
+    ],
+    [
+     17.71303,
+     83.319879
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "aquarium"
+  },
+  {
+   "building_id": "bld-041",
+   "osm_id": "263983597",
+   "name": null,
+   "osm_use": "apartments",
+   "chainage_m": 1223.6,
+   "side": "inland",
+   "offset_from_centreline_m": 52.7,
+   "footprint_area_m2": 250,
+   "footprint": [
+    [
+     17.712978,
+     83.319706
+    ],
+    [
+     17.713059,
+     83.319867
+    ],
+    [
+     17.713162,
+     83.31981
+    ],
+    [
+     17.713082,
+     83.319649
+    ],
+    [
+     17.712978,
+     83.319706
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-064",
+   "osm_id": "263984757",
+   "name": null,
+   "osm_use": "house",
+   "chainage_m": 1224.7,
+   "side": "inland",
+   "offset_from_centreline_m": 76.1,
+   "footprint_area_m2": 253,
+   "footprint": [
+    [
+     17.713306,
+     83.319652
+    ],
+    [
+     17.713227,
+     83.319516
+    ],
+    [
+     17.713112,
+     83.319589
+    ],
+    [
+     17.71319,
+     83.319725
+    ],
+    [
+     17.713306,
+     83.319652
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "house"
+  },
+  {
+   "building_id": "bld-034",
+   "osm_id": "861938798",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1258.3,
+   "side": "inland",
+   "offset_from_centreline_m": 47.4,
+   "footprint_area_m2": 159,
+   "footprint": [
+    [
+     17.712923,
+     83.319486
+    ],
+    [
+     17.712796,
+     83.319574
+    ],
+    [
+     17.712749,
+     83.3195
+    ],
+    [
+     17.712876,
+     83.319412
+    ],
+    [
+     17.712923,
+     83.319486
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-057",
+   "osm_id": "263984815",
+   "name": null,
+   "osm_use": "house",
+   "chainage_m": 1259.8,
+   "side": "inland",
+   "offset_from_centreline_m": 65.0,
+   "footprint_area_m2": 156,
+   "footprint": [
+    [
+     17.71297,
+     83.319462
+    ],
+    [
+     17.713065,
+     83.319382
+    ],
+    [
+     17.713001,
+     83.319297
+    ],
+    [
+     17.712906,
+     83.319377
+    ],
+    [
+     17.71297,
+     83.319462
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "house"
+  },
+  {
+   "building_id": "bld-039",
+   "osm_id": "263956712",
+   "name": "Sagar View Apartments",
+   "osm_use": "apartments",
+   "chainage_m": 1276.9,
+   "side": "inland",
+   "offset_from_centreline_m": 50.8,
+   "footprint_area_m2": 697,
+   "footprint": [
+    [
+     17.712745,
+     83.31946
+    ],
+    [
+     17.712977,
+     83.319272
+    ],
+    [
+     17.712859,
+     83.319112
+    ],
+    [
+     17.712627,
+     83.319299
+    ],
+    [
+     17.712745,
+     83.31946
+    ]
+   ],
+   "storeys_observed": 5,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "apartments"
+  },
+  {
+   "building_id": "bld-012",
+   "osm_id": "861602386",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1302.6,
+   "side": "inland",
+   "offset_from_centreline_m": 27.4,
+   "footprint_area_m2": 19,
+   "footprint": [
+    [
+     17.712513,
+     83.319233
+    ],
+    [
+     17.712483,
+     83.319254
+    ],
+    [
+     17.71246,
+     83.319216
+    ],
+    [
+     17.71249,
+     83.319196
+    ],
+    [
+     17.712513,
+     83.319233
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-temple-635592482",
+   "osm_id": 635592482,
+   "name": "temple forecourt parking area",
+   "osm_use": "parking",
+   "use": "parking",
+   "chainage_m": 1311.7,
+   "side": "inland",
+   "offset_from_centreline_m": 16.3,
+   "footprint_area_m2": null,
+   "footprint": [
+    [
+     17.712177,
+     83.3188031
+    ],
+    [
+     17.7121195,
+     83.3188715
+    ],
+    [
+     17.7124696,
+     83.3194267
+    ],
+    [
+     17.7124887,
+     83.3194951
+    ],
+    [
+     17.7125104,
+     83.3195515
+    ],
+    [
+     17.7126088,
+     83.3194938
+    ],
+    [
+     17.712177,
+     83.3188031
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": "white and terracotta-red (published photographs and descriptions)",
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Temple precinct; see landmark section for form, interior and precinct detail."
+  },
+  {
+   "building_id": "bld-060",
+   "osm_id": "861602387",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1316.4,
+   "side": "inland",
+   "offset_from_centreline_m": 66.2,
+   "footprint_area_m2": 957,
+   "footprint": [
+    [
+     17.712884,
+     83.318937
+    ],
+    [
+     17.712708,
+     83.31913
+    ],
+    [
+     17.712489,
+     83.318909
+    ],
+    [
+     17.712665,
+     83.318716
+    ],
+    [
+     17.712884,
+     83.318937
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-010",
+   "osm_id": "861602385",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1323.7,
+   "side": "inland",
+   "offset_from_centreline_m": 26.7,
+   "footprint_area_m2": 9,
+   "footprint": [
+    [
+     17.71239,
+     83.319043
+    ],
+    [
+     17.712408,
+     83.319066
+    ],
+    [
+     17.712387,
+     83.319083
+    ],
+    [
+     17.71237,
+     83.319061
+    ],
+    [
+     17.71239,
+     83.319043
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-019",
+   "osm_id": "861602388",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1327.1,
+   "side": "inland",
+   "offset_from_centreline_m": 36.9,
+   "footprint_area_m2": 24,
+   "footprint": [
+    [
+     17.712461,
+     83.318952
+    ],
+    [
+     17.712482,
+     83.31897
+    ],
+    [
+     17.712435,
+     83.319027
+    ],
+    [
+     17.712415,
+     83.319009
+    ],
+    [
+     17.712461,
+     83.318952
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-temple-861602388",
+   "osm_id": 861602388,
+   "name": "temple precinct structure (unspecified)",
+   "osm_use": "yes",
+   "use": "temple precinct",
+   "chainage_m": 1327.1,
+   "side": "inland",
+   "offset_from_centreline_m": 36.9,
+   "footprint_area_m2": null,
+   "footprint": [
+    [
+     17.7124615,
+     83.3189519
+    ],
+    [
+     17.712482,
+     83.3189704
+    ],
+    [
+     17.7124354,
+     83.3190274
+    ],
+    [
+     17.7124149,
+     83.3190089
+    ],
+    [
+     17.7124615,
+     83.3189519
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": "white and terracotta-red (published photographs and descriptions)",
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Temple precinct; see landmark section for form, interior and precinct detail."
+  },
+  {
+   "building_id": "bld-020",
+   "osm_id": "861602389",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1332.4,
+   "side": "inland",
+   "offset_from_centreline_m": 37.3,
+   "footprint_area_m2": 34,
+   "footprint": [
+    [
+     17.71246,
+     83.318923
+    ],
+    [
+     17.712413,
+     83.318983
+    ],
+    [
+     17.712385,
+     83.318959
+    ],
+    [
+     17.712432,
+     83.318898
+    ],
+    [
+     17.71246,
+     83.318923
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-temple-861602389",
+   "osm_id": 861602389,
+   "name": "temple precinct structure (unspecified)",
+   "osm_use": "yes",
+   "use": "temple precinct",
+   "chainage_m": 1332.4,
+   "side": "inland",
+   "offset_from_centreline_m": 37.3,
+   "footprint_area_m2": null,
+   "footprint": [
+    [
+     17.7124602,
+     83.3189227
+    ],
+    [
+     17.7124126,
+     83.318983
+    ],
+    [
+     17.7123846,
+     83.3189586
+    ],
+    [
+     17.7124322,
+     83.3188983
+    ],
+    [
+     17.7124602,
+     83.3189227
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": "white and terracotta-red (published photographs and descriptions)",
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Temple precinct; see landmark section for form, interior and precinct detail."
+  },
+  {
+   "building_id": "bld-temple-861602390",
+   "osm_id": 861602390,
+   "name": "temple precinct structure (unspecified)",
+   "osm_use": "yes",
+   "use": "temple precinct",
+   "chainage_m": 1338.8,
+   "side": "inland",
+   "offset_from_centreline_m": 48.0,
+   "footprint_area_m2": null,
+   "footprint": [
+    [
+     17.7124749,
+     83.3187715
+    ],
+    [
+     17.7125124,
+     83.3188041
+    ],
+    [
+     17.7124952,
+     83.3188258
+    ],
+    [
+     17.7124997,
+     83.3188298
+    ],
+    [
+     17.7124931,
+     83.3188381
+    ],
+    [
+     17.7125019,
+     83.3188457
+    ],
+    [
+     17.7124871,
+     83.3188644
+    ],
+    [
+     17.7124892,
+     83.3188662
+    ],
+    [
+     17.7124642,
+     83.3188978
+    ],
+    [
+     17.7124114,
+     83.3188519
+    ],
+    [
+     17.7124749,
+     83.3187715
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": "white and terracotta-red (published photographs and descriptions)",
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Temple precinct; see landmark section for form, interior and precinct detail."
+  },
+  {
+   "building_id": "bld-035",
+   "osm_id": "861602390",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1338.9,
+   "side": "inland",
+   "offset_from_centreline_m": 48.0,
+   "footprint_area_m2": 75,
+   "footprint": [
+    [
+     17.712475,
+     83.318771
+    ],
+    [
+     17.712512,
+     83.318804
+    ],
+    [
+     17.712495,
+     83.318826
+    ],
+    [
+     17.7125,
+     83.31883
+    ],
+    [
+     17.712493,
+     83.318838
+    ],
+    [
+     17.712502,
+     83.318846
+    ],
+    [
+     17.712487,
+     83.318864
+    ],
+    [
+     17.712489,
+     83.318866
+    ],
+    [
+     17.712464,
+     83.318898
+    ],
+    [
+     17.712411,
+     83.318852
+    ],
+    [
+     17.712475,
+     83.318771
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-temple-263980353",
+   "osm_id": 263980353,
+   "name": "Kali Temple main shrine (navaratna, nine spires)",
+   "osm_use": "place_of_worship",
+   "use": "Hindu temple",
+   "chainage_m": 1342.9,
+   "side": "inland",
+   "offset_from_centreline_m": 47.4,
+   "footprint_area_m2": null,
+   "footprint": [
+    [
+     17.7125695,
+     83.3187165
+    ],
+    [
+     17.7124239,
+     83.3185743
+    ],
+    [
+     17.7122169,
+     83.3188077
+    ],
+    [
+     17.7123945,
+     83.3191102
+    ],
+    [
+     17.7125491,
+     83.3188828
+    ],
+    [
+     17.7124878,
+     83.3188184
+    ],
+    [
+     17.7125695,
+     83.3187165
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": "white and terracotta-red (published photographs and descriptions)",
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_geometry_with_published_description",
+   "notes": "Temple precinct; see landmark section for form, interior and precinct detail."
+  },
+  {
+   "building_id": "bld-029",
+   "osm_id": "861602391",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1346.3,
+   "side": "inland",
+   "offset_from_centreline_m": 45.5,
+   "footprint_area_m2": 14,
+   "footprint": [
+    [
+     17.712448,
+     83.318788
+    ],
+    [
+     17.712431,
+     83.31881
+    ],
+    [
+     17.712399,
+     83.318782
+    ],
+    [
+     17.712416,
+     83.31876
+    ],
+    [
+     17.712448,
+     83.318788
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-temple-861602391",
+   "osm_id": 861602391,
+   "name": "temple precinct structure (unspecified)",
+   "osm_use": "yes",
+   "use": "temple precinct",
+   "chainage_m": 1346.3,
+   "side": "inland",
+   "offset_from_centreline_m": 45.5,
+   "footprint_area_m2": null,
+   "footprint": [
+    [
+     17.7124481,
+     83.3187877
+    ],
+    [
+     17.7124309,
+     83.3188095
+    ],
+    [
+     17.7123989,
+     83.3187816
+    ],
+    [
+     17.7124161,
+     83.3187598
+    ],
+    [
+     17.7124481,
+     83.3187877
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": "white and terracotta-red (published photographs and descriptions)",
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Temple precinct; see landmark section for form, interior and precinct detail."
+  },
+  {
+   "building_id": "bld-047",
+   "osm_id": "861602392",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1351.2,
+   "side": "inland",
+   "offset_from_centreline_m": 58.8,
+   "footprint_area_m2": 84,
+   "footprint": [
+    [
+     17.712512,
+     83.318635
+    ],
+    [
+     17.712526,
+     83.318647
+    ],
+    [
+     17.712514,
+     83.318662
+    ],
+    [
+     17.712533,
+     83.318679
+    ],
+    [
+     17.712545,
+     83.318664
+    ],
+    [
+     17.71255,
+     83.318669
+    ],
+    [
+     17.712459,
+     83.318785
+    ],
+    [
+     17.71242,
+     83.318752
+    ],
+    [
+     17.712512,
+     83.318635
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-temple-861602392",
+   "osm_id": 861602392,
+   "name": "temple precinct structure (unspecified)",
+   "osm_use": "yes",
+   "use": "temple precinct",
+   "chainage_m": 1351.2,
+   "side": "inland",
+   "offset_from_centreline_m": 58.8,
+   "footprint_area_m2": null,
+   "footprint": [
+    [
+     17.7125119,
+     83.3186354
+    ],
+    [
+     17.7125257,
+     83.3186474
+    ],
+    [
+     17.7125144,
+     83.3186619
+    ],
+    [
+     17.7125334,
+     83.3186785
+    ],
+    [
+     17.7125448,
+     83.318664
+    ],
+    [
+     17.7125505,
+     83.318669
+    ],
+    [
+     17.7124589,
+     83.3187851
+    ],
+    [
+     17.7124203,
+     83.3187515
+    ],
+    [
+     17.7125119,
+     83.3186354
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": "white and terracotta-red (published photographs and descriptions)",
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Temple precinct; see landmark section for form, interior and precinct detail."
+  },
+  {
+   "building_id": "bld-065",
+   "osm_id": "861602401",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1351.8,
+   "side": "inland",
+   "offset_from_centreline_m": 76.3,
+   "footprint_area_m2": 109,
+   "footprint": [
+    [
+     17.712658,
+     83.318526
+    ],
+    [
+     17.712705,
+     83.318564
+    ],
+    [
+     17.712614,
+     83.318688
+    ],
+    [
+     17.712567,
+     83.318651
+    ],
+    [
+     17.712658,
+     83.318526
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-042",
+   "osm_id": "861602393",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1361.9,
+   "side": "inland",
+   "offset_from_centreline_m": 53.8,
+   "footprint_area_m2": 75,
+   "footprint": [
+    [
+     17.712467,
+     83.318618
+    ],
+    [
+     17.712415,
+     83.318683
+    ],
+    [
+     17.712357,
+     83.318632
+    ],
+    [
+     17.712408,
+     83.318567
+    ],
+    [
+     17.712467,
+     83.318618
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-temple-861602393",
+   "osm_id": 861602393,
+   "name": "temple precinct structure (unspecified)",
+   "osm_use": "yes",
+   "use": "temple precinct",
+   "chainage_m": 1362.0,
+   "side": "inland",
+   "offset_from_centreline_m": 53.7,
+   "footprint_area_m2": null,
+   "footprint": [
+    [
+     17.7124666,
+     83.318618
+    ],
+    [
+     17.7124154,
+     83.3186829
+    ],
+    [
+     17.7123569,
+     83.318632
+    ],
+    [
+     17.712408,
+     83.3185671
+    ],
+    [
+     17.7124666,
+     83.318618
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": "white and terracotta-red (published photographs and descriptions)",
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Temple precinct; see landmark section for form, interior and precinct detail."
+  },
+  {
+   "building_id": "bld-072",
+   "osm_id": "861602400",
+   "name": null,
+   "osm_use": "yes",
+   "chainage_m": 1366.5,
+   "side": "inland",
+   "offset_from_centreline_m": 85.9,
+   "footprint_area_m2": 245,
+   "footprint": [
+    [
+     17.712689,
+     83.318518
+    ],
+    [
+     17.712534,
+     83.318389
+    ],
+    [
+     17.712595,
+     83.318307
+    ],
+    [
+     17.712751,
+     83.318436
+    ],
+    [
+     17.712689,
+     83.318518
+    ]
+   ],
+   "storeys_observed": null,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_only",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "yes"
+  },
+  {
+   "building_id": "bld-027",
+   "osm_id": "862054008",
+   "name": "MG",
+   "osm_use": "car",
+   "chainage_m": 1391.8,
+   "side": "inland",
+   "offset_from_centreline_m": 42.6,
+   "footprint_area_m2": 226,
+   "footprint": [
+    [
+     17.712186,
+     83.318355
+    ],
+    [
+     17.712301,
+     83.318449
+    ],
+    [
+     17.712224,
+     83.318553
+    ],
+    [
+     17.712109,
+     83.318458
+    ],
+    [
+     17.712186,
+     83.318355
+    ]
+   ],
+   "storeys_observed": 2,
+   "height_m_estimate": null,
+   "colour_observed": null,
+   "frontage_observed": null,
+   "signage_observed": null,
+   "confidence": "osm_storeys",
+   "notes": "Footprint and position from OSM. Building-level appearance not verified from imagery.",
+   "use": "car"
+  }
+ ],
+ "named_places": [
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.717953,
+   "lon": 83.330628,
+   "chainage_m": 0.0,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Ambica Sea Green",
+   "category": "hotel",
+   "lat": 17.718696,
+   "lon": 83.331216,
+   "chainage_m": 0.0,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Master EK's Statue",
+   "category": "artwork",
+   "lat": 17.718187,
+   "lon": 83.331098,
+   "chainage_m": 0.0,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.717771,
+   "lon": 83.330286,
+   "chainage_m": 0.0,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.717767,
+   "lon": 83.330153,
+   "chainage_m": 6.7,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "TU 142 Aircraft Museum",
+   "category": "museum",
+   "lat": 17.718124,
+   "lon": 83.329954,
+   "chainage_m": 8.3,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "attraction",
+   "lat": 17.718072,
+   "lon": 83.329908,
+   "chainage_m": 15.2,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.717679,
+   "lon": 83.330065,
+   "chainage_m": 19.4,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "INS Kursura Museum",
+   "category": "attraction",
+   "lat": 17.717313,
+   "lon": 83.330216,
+   "chainage_m": 22.8,
+   "side": "sea",
+   "source": "osm"
+  },
+  {
+   "name": "Love Vizag",
+   "category": "artwork",
+   "lat": 17.717661,
+   "lon": 83.329888,
+   "chainage_m": 37.1,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "VMRDA INS Kursura Submarine",
+   "category": "attraction",
+   "lat": 17.71724,
+   "lon": 83.33005,
+   "chainage_m": 42.2,
+   "side": "sea",
+   "source": "osm"
+  },
+  {
+   "name": "INS Kursura Submarine Museum",
+   "category": "park",
+   "lat": 17.717084,
+   "lon": 83.329761,
+   "chainage_m": 77.3,
+   "side": "sea",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "parking",
+   "lat": 17.717796,
+   "lon": 83.328996,
+   "chainage_m": 115.5,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "parking",
+   "lat": 17.717653,
+   "lon": 83.329016,
+   "chainage_m": 120.6,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "AU Convention Center",
+   "category": "events venue",
+   "lat": 17.71788,
+   "lon": 83.32845,
+   "chainage_m": 163,
+   "side": "inland",
+   "source": "osm",
+   "note": "added from the peer-segment cross-check"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.717129,
+   "lon": 83.328547,
+   "chainage_m": 190.7,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "AU Convention Centre driveway",
+   "category": "service road",
+   "lat": 17.71776,
+   "lon": 83.32819,
+   "chainage_m": 194,
+   "side": "inland",
+   "source": "osm",
+   "note": "added from the peer-segment cross-check"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.717012,
+   "lon": 83.328323,
+   "chainage_m": 217.8,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Madras Filter Coffee",
+   "category": "coffee",
+   "lat": 17.716782,
+   "lon": 83.32766,
+   "chainage_m": 292.1,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Ramyun",
+   "category": "fast_food",
+   "lat": 17.716677,
+   "lon": 83.327529,
+   "chainage_m": 309.9,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Kandhari",
+   "category": "restaurant",
+   "lat": 17.716645,
+   "lon": 83.327456,
+   "chainage_m": 318.4,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.716319,
+   "lon": 83.327157,
+   "chainage_m": 362.6,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.7162,
+   "lon": 83.326905,
+   "chainage_m": 392.4,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.716088,
+   "lon": 83.326643,
+   "chainage_m": 422.8,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Tata power",
+   "category": "charging_station",
+   "lat": 17.716372,
+   "lon": 83.326209,
+   "chainage_m": 449.3,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Aqua Sports Complex",
+   "category": "sports_centre",
+   "lat": 17.716137,
+   "lon": 83.325424,
+   "chainage_m": 535.0,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "The Thickshake Factory",
+   "category": "fast_food",
+   "lat": 17.715692,
+   "lon": 83.325581,
+   "chainage_m": 542.7,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Barista",
+   "category": "cafe",
+   "lat": 17.715668,
+   "lon": 83.325527,
+   "chainage_m": 549.0,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "HDFC Bank",
+   "category": "bank",
+   "lat": 17.716024,
+   "lon": 83.325016,
+   "chainage_m": 580.1,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "YMCA",
+   "category": "religion",
+   "lat": 17.715748,
+   "lon": 83.324817,
+   "chainage_m": 612.7,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Beach View Holiday Home",
+   "category": "apartment",
+   "lat": 17.714743,
+   "lon": 83.323237,
+   "chainage_m": 812.4,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Stark Cafe",
+   "category": "cafe",
+   "lat": 17.714352,
+   "lon": 83.322476,
+   "chainage_m": 904.0,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Shubham Cafe",
+   "category": "cafe",
+   "lat": 17.714397,
+   "lon": 83.322389,
+   "chainage_m": 910.1,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Ravi's Clinic",
+   "category": "doctors",
+   "lat": 17.714726,
+   "lon": 83.322186,
+   "chainage_m": 913.2,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Ibaco",
+   "category": "ice_cream",
+   "lat": 17.714295,
+   "lon": 83.322406,
+   "chainage_m": 913.5,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Pandurangaswamy Temple Road",
+   "category": "tertiary road, the southwest turn out of this segment",
+   "lat": 17.71394,
+   "lon": 83.32247,
+   "chainage_m": 925,
+   "side": "inland",
+   "source": "osm",
+   "note": "added from the peer-segment cross-check"
+  },
+  {
+   "name": "Pandurangaswamy Temple",
+   "category": "Hindu temple",
+   "lat": 17.71499,
+   "lon": 83.32176,
+   "chainage_m": 936,
+   "side": "inland",
+   "source": "osm",
+   "note": "added from the peer-segment cross-check"
+  },
+  {
+   "name": "Baba Cha",
+   "category": "cafe",
+   "lat": 17.714276,
+   "lon": 83.322147,
+   "chainage_m": 937.5,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Pandurangapuram Park",
+   "category": "park",
+   "lat": 17.71545,
+   "lon": 83.32134,
+   "chainage_m": 951,
+   "side": "inland",
+   "source": "osm",
+   "note": "added from the peer-segment cross-check"
+  },
+  {
+   "name": "Dinosaur",
+   "category": "artwork",
+   "lat": 17.713565,
+   "lon": 83.321333,
+   "chainage_m": 1050.1,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "parking",
+   "lat": 17.713064,
+   "lon": 83.321264,
+   "chainage_m": 1084.6,
+   "side": "sea",
+   "source": "osm"
+  },
+  {
+   "name": "Mermaids",
+   "category": "artwork",
+   "lat": 17.713132,
+   "lon": 83.320634,
+   "chainage_m": 1138.3,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "GVMC - Eco Bazar",
+   "category": "craft",
+   "lat": 17.712978,
+   "lon": 83.320304,
+   "chainage_m": 1177.1,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "artwork",
+   "lat": 17.71292,
+   "lon": 83.320213,
+   "chainage_m": 1188.7,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "A N Beach Hospital - Multi Speciality Hospital",
+   "category": "hospital",
+   "lat": 17.712924,
+   "lon": 83.319759,
+   "chainage_m": 1229.9,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Cafe Coffee Day",
+   "category": "cafe",
+   "lat": 17.712806,
+   "lon": 83.319491,
+   "chainage_m": 1261.1,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "(unnamed)",
+   "category": "parking",
+   "lat": 17.712364,
+   "lon": 83.319206,
+   "chainage_m": 1311.8,
+   "side": "inland",
+   "source": "osm"
+  },
+  {
+   "name": "Kali Temple",
+   "category": "place_of_worship",
+   "lat": 17.712459,
+   "lon": 83.318804,
+   "chainage_m": 1342.8,
+   "side": "inland",
+   "source": "osm"
+  }
+ ],
+ "ground_between_buildings": [
+  {
+   "element": "Footpath",
+   "observed": "Red brick paving both sides for most of the block, with green-and-white painted kerbs at the museum end and black-and-white painted kerbs from about 780 m onward."
+  },
+  {
+   "element": "Sea wall",
+   "observed": "Continuous low sea wall with a black iron railing along the sea side; black-and-white striped kerb where the promenade meets the road."
+  },
+  {
+   "element": "Median",
+   "observed": "Planted central median from the museum end through about 250 m, with clipped bushes and a 40 km/h sign."
+  },
+  {
+   "element": "Boundary walls",
+   "observed": "Long boundary walls on the inland side, painted with murals (bird, sapling boy, blue mosaic panels) and carrying painted lettering ('GO VIZAG') and civic boards."
+  },
+  {
+   "element": "Hoardings",
+   "observed": "Large billboards on stilts on the inland side at several points ('SILKS', a civic campaign board, a green board near 700 m); an 'OMPEX' hoarding and a 'PERCOLATO' roof sign near 1200 m."
+  },
+  {
+   "element": "Statues and public art",
+   "observed": "At least four figures on plinths along the inland footpath between 250 m and 980 m (dark figure at ~300 m, dark figure at ~400 m, statue under an umbrella roof at ~800 m, small yellow figure at ~900 m); OSM separately records artworks named 'Dinosaur', 'Mermaids', 'NTR' and others along the stretch."
+  },
+  {
+   "element": "Street furniture",
+   "observed": "Blue benches on the inland footpath near 400 m; green benches near 1100 m; a green dumpster/compactor near 800 m; high-mast lighting; a traffic signal at ~900 m; a zebra crossing at ~900 m."
+  },
+  {
+   "element": "Trees",
+   "observed": "A run of tall palms along the sea-side promenade for most of the block, plus a palm grove near 800 m and street trees on the inland side."
+  },
+  {
+   "element": "Construction",
+   "observed": "A long bamboo-scaffolded pavilion frame under construction on the inland side near 600 m."
+  }
+ ],
+ "street_activity": [
+  {
+   "activity": "Street vendors / carts",
+   "detail": "A hand cart (thela) with a blue tarpaulin cover parked at the kerb near 800 m; a yellow vendor cart on the beach side near 1350 m; a hand-pulled cart near 1350 m with its operator sitting on it; a white Bolero pickup with a large blue plastic tub at the promenade near 800 m (vendor transport). Reporting on the stretch records roughly 600 hawkers along the 4 km Beach Road selling muri mixture, mirchi bajji, pani-puri, corncobs, ice cream, chaat and noodles, about 200 of them on the sand, with muri mixture bandis running from YMCA to RK Beach Road and masala batani sold near the Submarine Museum in the late afternoon and evening. The carts themselves are not all visible in the May/June 2025 imagery, which was captured in daylight outside peak vending hours.",
+   "basis": "news"
+  },
+  {
+   "activity": "Parking",
+   "detail": "Two-wheelers, autos and cars parked nose-in along the inland kerb at many points; a marked parking area at the Kali Temple forecourt with a red 'P' sign; cars and autos parked on the promenade side near the museum and near 500-700 m.",
+   "basis": "observed"
+  },
+  {
+   "activity": "Buses",
+   "detail": "An 'RK BEACH' bus shelter on the sea side at about 1400 m (just beyond this block's end); OSM records the RK Beach bus stop at 17.71133,83.31830.",
+   "basis": "observed"
+  },
+  {
+   "activity": "Pedestrians",
+   "detail": "People crossing the road near the temple frontage and near 900 m; people sitting on the sea wall; municipal garden staff working in the park near 1000 m.",
+   "basis": "observed"
+  }
+ ],
+ "landmark": {
+  "name": "Sri Kalimatha Temple (Kali Temple)",
+  "lat": 17.71246,
+  "lon": 83.3188,
+  "alternate_coordinates": [
+   [
+    17.7123057,
+    83.3188333
+   ],
+   [
+    17.71241,
+    83.31874
+   ]
+  ],
+  "address": "Beach Road, Pandurangapuram, Visakhapatnam 530003",
+  "google_place": {
+   "name": "Sri Kalimatha Temple",
+   "rating": 4.7,
+   "reviews": 533,
+   "category": "Hindu temple",
+   "plus_code": "P869+XF",
+   "hours_note": "Open; closes 11:30 AM, reopens 5 PM (as shown on the place page)",
+   "review_tags": {
+    "beach view": 39,
+    "Kalimata temple": 12,
+    "serene atmosphere": 23,
+    "architecture": 6
+   }
+  },
+  "form": "Bengali-style navaratna temple with nine spires (pinnacles), built 1984, modelled on the Dakshineswar Kali temple; east-facing sanctum.",
+  "interior": "Four-foot four-armed standing Kali with protruding tongue on a marble pedestal, sword in hand; a small Kali icon; idols of Ramakrishna Paramahamsa and Sharda Devi; adjacent Maheswara (Shiva) shrine with a rasalinga and a Nandi facing away from the shrine; other deities recorded include Ganesha, Kartikeya with a five-hooded serpent and two consorts, Hanuman in Abhaya mudra, and Radha-Krishna.",
+  "precinct": "Temple office, priests' quarters and a temple kitchen are recorded within the precinct. Managed by the Bhavataruni Charitable Trust; no hundi and no entry ticket are reported.",
+  "frontage": "The temple sits back from Beach Road behind a forecourt used for parking; a red 'P' parking sign stands at the frontage; tall white apartment towers rise behind the temple.",
+  "confidence": "form/interior from published sources (Wikipedia, Indian Columbus Heritage, Know Vizag, Vizag Tourism, Incredible India); forecourt and frontage partly observed in Street View; no official Street View coverage directly on the temple's inland side, where the viewer falls back to user-contributed 360 imagery."
+ },
+ "unverified": [
+  "Building-level use for most footprints: OSM has 110 buildings within 90 m of Beach Road but only a handful carry a name. Unnamed footprints are given geometry and chainage only, with use and appearance left null.",
+  "Storey counts and heights: no verified storey or height data for the great majority of buildings. Nothing is estimated here; heights must be measured or read off imagery before the build.",
+  "Official Street View coverage is absent directly on the Kali Temple's inland frontage; that area is seen from the carriageway and from user-contributed 360 imagery (September 2022), so the temple's own frontage detail is only partly verified.",
+  "Street vendor carts are under-recorded in imagery captured in daylight: the carts and hawkers described in reporting are not all visible in the May/June 2025 coverage, and their exact pitches are not fixed.",
+  "The small yellow figure on a plinth near 900 m is read as a Nandi but not confirmed.",
+  "The Kali Temple tower is only partly visible from the carriageway: the number of shops in the row in front of the temple, the entrance gate and flagstaff details, and the temple's exact boundary line are not verified from official imagery.",
+  "Ferris wheel near 1000-1100 m is identified only as a fairground ride; its operator and name are not verified.",
+  "No count or identity of the shops in the container-style units near 900 m.",
+  "Business names visible only as partial signage in the imagery are not asserted where the sign could not be read in full.",
+  "Two of the five peer photographs (the 2 July 2025 pair) could not be opened in this run: their Commons file pages, dates and licences are confirmed, but their content is recorded on the peer's and main's reading, not on my own inspection.",
+  "The 'Araku Coffee' name on the kiosk is taken from the 2 July 2025 photograph as reported; I did not read the fascia myself. Nothing establishes whether the kiosk trades daily, and no hours or contact details are recorded."
+ ],
+ "notes_for_builder": [
+  "Sea is on the left when travelling from the museum toward the temple; the promenade, sea wall, railing and palm line are continuous along that side.",
+  "The inland side is a mix of institutional buildings (museums, YMCA, hospital, bank), apartment blocks of 4-6 storeys, boundary walls with murals, and small shop rows at ground level under taller blocks.",
+  "Kerb paint changes from green-and-white at the museum end to black-and-white from about 780 m.",
+  "Statues and public art on the inland footpath are part of the street's character and should be modelled as objects on the footpath, not on buildings.",
+  "Kali Temple: nine-spire navaratna form, east-facing sanctum, forecourt parking in front, tall white apartment towers behind.",
+  "Footpath and kerb are NOT uniform along the block: red brick with green-and-white then black-and-white kerb in the 2025 imagery, but a checkerboard footpath with a yellow-and-black kerb at the Convention Centre driveway in 2018 and grey and red pavers near the southwest end in July 2025. Use the 2025 state and vary it by stretch."
+ ],
+ "peer_observations": {
+  "status": "peer-supplied, dated observations folded into this record on 2026-12-12",
+  "provenance": {
+   "supplied_by": "peer block research passed through main; sourced from Wikimedia Commons photographs and OpenStreetMap by the team's Instinct",
+   "links": "Supplied and checked on 2026-12-12 against the Commons file pages (metadata: date, author, licence) and, for three of the five, against the image itself and its EXIF GPS.",
+   "verification_status": "Three photographs verified in full: file page metadata read, EXIF capture date and GPS read, image opened and compared with the description. Two could not be opened: Wikimedia returned an error page on three attempts in this run, so their content rests on the peer's and main's reading of the file, not on mine.",
+   "licences": "CC BY-SA 4.0 (IM3847, two files; Tarunsamanta, one file) and CC BY 4.0 (Sbb1413, two files). Attribution recorded here for provenance. No image is copied into this record or into the build."
+  },
+  "segment_as_given": {
+   "description": "Beach Road southwest from the AU Convention Centre driveway to the turn onto Pandurangaswamy Temple Road",
+   "working_endpoint": {
+    "lat": 17.71397,
+    "lon": 83.32245,
+    "note": "given as a working endpoint, not a formal boundary"
+   },
+   "chainage_in_this_record": {
+    "from_m": 194,
+    "to_m": 925,
+    "basis": "the AU Convention Centre driveway is OSM way 258226667 (service road, centroid chainage 194 m) with the AU Convention Center venue way 1358080608 at chainage 163 m; the endpoint 17.71397, 83.32245 falls on Pandurangaswamy Temple Road, OSM way 635582154, at chainage 925 m"
+   }
+  },
+  "observations": [
+   {
+    "date": "2017-06-25",
+    "viewpoint": {
+     "lat": 17.71589,
+     "lon": 83.32603
+    },
+    "chainage_m": 491,
+    "offset_m": 24,
+    "view": "inland from the sand",
+    "observed": "Footprints and tyre tracks in open sand; small kiosks and blue barriers or drums at the upper beach; separate building masses behind.",
+    "establishes": "That in June 2017 the upper beach here was open sand with kiosks and barriers, and that the buildings inland read as separate masses from that angle.",
+    "does_not_establish": "How the inland frontage meets the footpath.",
+    "source_file": "Residential buildings beside Beach road from RK Beach.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Residential_buildings_beside_Beach_road_from_RK_Beach.jpg",
+    "author": "IM3847",
+    "licence": "CC BY-SA 4.0",
+    "exif_datetime": "2017-06-25 13:31:05",
+    "exif_gps": [
+     17.715886,
+     83.326033
+    ],
+    "verification": "image opened and compared",
+    "coordinate_check": "EXIF GPS 17.715886, 83.326033 agrees with the coordinates given by the peer within a few metres.",
+    "what_i_saw": "Open beach sand in the foreground with footprints, tyre tracks and dark sand patches; a line of blue plastic barrier fencing along the upper beach; small kiosks and a few coloured awnings behind the barrier; a long row of four to six storey apartment blocks behind them, cream and grey with balconies, one with a red roof; a high-mast light. Matches the peer's description."
+   },
+   {
+    "date": "2018-05-21",
+    "viewpoint": "at the AU Convention Centre driveway, looking back toward Kursura",
+    "chainage_m": 194,
+    "view": "along the road",
+    "observed": "Low boundary wall, checkerboard footpath, planted median, yellow and black kerb.",
+    "establishes": "The footpath and kerb treatment at the driveway end in May 2018, and the presence of a planted median there.",
+    "does_not_establish": "The rest of the segment.",
+    "source_file": "Visakhapatnam Beach Road near AU Convection Centre.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Visakhapatnam_Beach_Road_near_AU_Convection_Centre.jpg",
+    "author": "IM3847",
+    "licence": "CC BY-SA 4.0",
+    "exif_datetime": "2018-05-21 17:44:47",
+    "exif_gps": [
+     17.716389,
+     83.327614
+    ],
+    "verification": "image opened and compared",
+    "coordinate_check": "EXIF GPS 17.716389, 83.327614 agrees with the coordinates given by the peer within a few metres.",
+    "what_i_saw": "The road from carriageway level: on the left the AU Convention Centre, a large building with a curved green roof and a blue glass facade, with checkerboard paving in front of it; black-and-yellow painted kerbs on both sides; a planted grass median on the right; an LIC board on a black lamp post; cars, a white SUV and motorcycles on the road; beach and sea to the right in the distance. Matches the peer's description of footpath, kerb and median.",
+    "viewpoint_note": "EXIF GPS puts the camera at 17.716389, 83.327614, about 180 m southwest of the OSM centroid of the AU Convention Centre driveway (17.71776, 83.32819). So it is not taken at the driveway itself: it is on Beach Road just south of the centre, looking northeast along the road with the centre on the left. The description 'at the driveway' is loose."
+   },
+   {
+    "date": "2019-06-04",
+    "viewpoint": "near the southwest end, looking seaward",
+    "chainage_m": "about 900 (not given precisely)",
+    "view": "seaward",
+    "observed": "Coconut palms in open sand, water beyond, no road or parking in frame.",
+    "establishes": "Palms standing in open sand on the beach side in June 2019.",
+    "does_not_establish": "Anything about the road, the footpath or parking.",
+    "source_file": "Vizag Sea Beach Coconut trees.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Vizag_Sea_Beach_Coconut_trees.jpg",
+    "author": "Tarunsamanta",
+    "licence": "CC BY-SA 4.0",
+    "exif_datetime": "2019-06-04 10:10:18",
+    "exif_gps": [
+     17.713896,
+     83.322792
+    ],
+    "verification": "image opened and compared",
+    "coordinate_check": "EXIF GPS 17.713896, 83.322792 agrees with the coordinates given by the peer within a few metres.",
+    "what_i_saw": "Coconut palms in the foreground standing in reddish-brown sand, open sand to the water, surf and a few people; no road, footpath or parking in frame. Matches the peer's description."
+   },
+   {
+    "date": "2025-07-02",
+    "viewpoint": "inland frontage toward the southwest end, at dusk",
+    "chainage_m": "about 900 (not given precisely)",
+    "view": "inland frontage",
+    "observed": "Grey and red pavers; a coffee kiosk opening onto the footpath with people at the lit counter and seated by the hedge; motorcycles parked nose-in on the paving. Closer to the junction, a railing and hedge with a tea stall behind and parked two-wheelers.",
+    "establishes": "That on 2 July 2025 this stretch had grey and red paving, a coffee kiosk trading into the evening with seating by the hedge, and nose-in motorcycle parking on the paving.",
+    "does_not_establish": "That the kiosk or the stalls are regular; the peer notes these were sightings minutes apart.",
+    "source_file": "Beach Road (2 July 2025).jpg and Beach Road (2 July 2025) 5.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Beach_Road_(2_July_2025).jpg",
+    "author": "Sbb1413",
+    "licence": "CC BY 4.0",
+    "exif_datetime": "2025-07-02 18:27:17 and 18:31:17",
+    "exif_gps": null,
+    "verification": "file pages and metadata read; image bytes could not be opened in this run",
+    "what_i_saw": "Not opened by me. Content rests on the peer's and main's reading of the two files.",
+    "kiosk_name": {
+     "name": "Araku Coffee",
+     "basis": "the fascia is legible in the 2 July 2025 Commons file; reported by the peer and confirmed to main by the peer side, not read by me because the image could not be opened in this run",
+     "do_not_infer": "opening hours, phone number, or that it trades daily: no source establishes any of those"
+    },
+    "osm_cross_reference": {
+     "osm_name": "Araku coffee",
+     "osm_chainage_m": 767.5,
+     "osm_footprint_area_m2": 16,
+     "note": "OSM maps a small building named 'Araku coffee' at chainage 767.5 m, inside this segment. It may be the same kiosk the July 2025 photograph shows, but the photograph's position is not established, so the identification is not asserted."
+    }
+   }
+  ],
+  "cross_check_against_this_record": [
+   {
+    "topic": "Coverage",
+    "finding": "The peer segment (chainage 194-925 m) sits inside this block and is the stretch where my own survey is thinnest on the inland frontage: my observations there are the 2025 daylight views at 300, 400, 500, 600, 700, 800 and 900 m.",
+    "effect": "The dated observations add a time dimension this record did not have."
+   },
+   {
+    "topic": "Footpath and kerb",
+    "finding": "CONFLICT OVER TIME, not between records. This record says red-brick footpath both sides with green-and-white kerb at the museum end turning black-and-white from about 780 m (May/June 2025 imagery). The peer's May 2018 view at the driveway shows a checkerboard footpath with a yellow-and-black kerb, and the July 2025 dusk view near the southwest end shows grey and red pavers.",
+    "handling": "Treated as a change over the years and recorded with dates. The blanket 'red brick both sides' in this record is too simple: the paving and kerb colours vary along the block and have changed between 2018 and 2025. Build from the 2025 state, and do not treat the 2018 checkerboard or yellow-and-black kerb as current."
+   },
+   {
+    "topic": "Coffee kiosk and seating",
+    "finding": "The July 2025 dusk view adds detail my record lacks: a coffee kiosk opening onto the footpath with people at a lit counter and seated by the hedge. My nearest equivalent is the 'PERCOLATO Coffee Co.' roof sign, but that is at chainage 1180-1280 m, well south of this segment, so it is a different business.",
+    "handling": "Recorded as a separate, unnamed coffee kiosk near chainage 900 m, identified only by the peer's description. Not named, because no name was given."
+   },
+   {
+    "topic": "Container-style shop units",
+    "finding": "My 900 m observation records green and red painted container-style shop units. The peer's July 2025 dusk view records grey and red pavers with a coffee kiosk and, near the junction, a railing and hedge with a tea stall behind.",
+    "handling": "Consistent enough to sit together: the kiosk and tea stall are plausibly the same units I read as containers. Not asserted as the same; both descriptions are kept with their dates."
+   },
+   {
+    "topic": "Parking",
+    "finding": "The peer says no parking area is mapped inside the segment, and that does not establish there is none. Checked: OSM maps parking areas at chainage 115 and 121 m (both just north of the Convention Centre driveway, outside the segment) and at chainage 1085 m (just south of the endpoint, also outside).",
+    "handling": "The peer's statement is correct for the segment as defined. No mapped parking inside it. Parking is nonetheless visible in the 2025 imagery as informal kerbside and promenade parking, which OSM does not map."
+   },
+   {
+    "topic": "Gap this fills",
+    "finding": "This record did not identify the AU Convention Centre at all, though its venue building and driveway sit at chainage 163-194 m, inside the block.",
+    "handling": "Added to named places below from OSM."
+   }
+  ],
+  "places_added_from_this_check": [
+   {
+    "name": "AU Convention Center",
+    "osm_id": "1358080608",
+    "use": "events venue",
+    "lat": 17.71788,
+    "lon": 83.32845,
+    "chainage_m": 163,
+    "source": "OSM"
+   },
+   {
+    "name": "AU Convention Centre driveway",
+    "osm_id": "258226667",
+    "use": "service road",
+    "lat": 17.71776,
+    "lon": 83.32819,
+    "chainage_m": 194,
+    "source": "OSM"
+   },
+   {
+    "name": "Pandurangaswamy Temple Road",
+    "osm_id": "635582154",
+    "use": "tertiary road, the southwest turn out of this segment",
+    "lat": 17.71394,
+    "lon": 83.32247,
+    "chainage_m": 925,
+    "source": "OSM"
+   },
+   {
+    "name": "Pandurangaswamy Temple",
+    "osm_id": "2634936246",
+    "use": "Hindu temple",
+    "lat": 17.71499,
+    "lon": 83.32176,
+    "chainage_m": 936,
+    "source": "OSM"
+   },
+   {
+    "name": "Pandurangapuram Park",
+    "osm_id": "1393457842",
+    "use": "park",
+    "lat": 17.71545,
+    "lon": 83.32134,
+    "chainage_m": 951,
+    "source": "OSM"
+   }
+  ],
+  "mapped_parking_check": [
+   {
+    "osm_id": "1264634795",
+    "chainage_m": 121,
+    "offset_m": 62,
+    "relation_to_segment": "outside, north of the driveway"
+   },
+   {
+    "osm_id": "1264634803",
+    "chainage_m": 115,
+    "offset_m": 77,
+    "relation_to_segment": "outside, north of the driveway"
+   },
+   {
+    "osm_id": "1264634827",
+    "chainage_m": 1085,
+    "offset_m": 28,
+    "relation_to_segment": "outside, south of the endpoint"
+   }
+  ],
+  "unknown_labelled_unknown": [
+   "Today's paving, kerb paint, parking and vending in this segment are unknown. The newest dated observation is 2 July 2025 and it covers only the southwest end at dusk.",
+   "Whether the Araku Coffee kiosk, the tea stall and the motorcycle parking are regular or were one evening's trade is unknown. No source establishes daily trade.",
+   "Where exactly the AU Convention Centre driveway meets the footpath and kerb, and what stands between the driveway and the museum, is not established by either record.",
+   "The 2 July 2025 photographs could not be opened in this run, so their framing, angle and exact position are unknown to me."
+  ]
+ }
+}
