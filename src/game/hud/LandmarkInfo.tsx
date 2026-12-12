@@ -122,6 +122,10 @@ export function LandmarkInfo() {
   // the card - the card appeared at 300 ms and was gone by 1 s.
   const cardRef = useRef<Lm | null>(null)
   const openBase = useRef<number | null>(null)
+  // An explicit close stays closed until the visitor leaves the landmark and comes back. Without this
+  // the arrival's own onMoved re-set the store's landmarkOpen after the tick had consumed it, and the
+  // card reopened about a second after Escape or the close button.
+  const closedByUser = useRef(false)
 
   useEffect(() => {
     load().then(setAll)
@@ -134,7 +138,7 @@ export function LandmarkInfo() {
       // `near`, so it cannot race the landmark list arriving: the request stays pending until the
       // list is loaded, and it is the same state the card renders from.
       const want = useGame.getState().landmarkOpen
-      if (want && all.length) {
+      if (want && all.length && !closedByUser.current) {
         const cands0 = candidates(all)
         const hit = cands0.find((l) => key(l.n) === key(want)) ?? cands0.find((l) => key(l.n).length > 4 && key(l.n).startsWith(key(want)))
         if (hit) {
@@ -184,6 +188,9 @@ export function LandmarkInfo() {
           best = l
         }
       }
+      // leaving the landmark, or arriving at a different one, is what re-arms an explicit close
+      const bestName: string | null = best ? best.n : null
+      if (bestName !== (cardRef.current ? cardRef.current.n : null)) closedByUser.current = false
       setNear((prev) => (prev?.n === best?.n ? prev : best))
     }, 400)
     return () => clearInterval(t)
@@ -199,9 +206,14 @@ export function LandmarkInfo() {
       if (g.phase !== 'play' || isTyping(e) || g.paused) return
       if (e.code === 'KeyE' && !e.repeat && near && !g.openId && !g.focusId && !g.nearPortal && !g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.portalOpen && !g.travel && !g.business) {
         cardRef.current = near
+        closedByUser.current = false
         setOpen((o) => !o)
       }
-      if (e.code === 'Escape') setOpen(false)
+      if (e.code === 'Escape') {
+        closedByUser.current = true
+        g.setLandmarkOpen(null)
+        setOpen(false)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -254,7 +266,15 @@ export function LandmarkInfo() {
           <div className="pp-inner">
             <div className="pp-top">
               <span className="pp-tag">LANDMARK</span>
-              <button className="pp-close" onClick={() => setOpen(false)} aria-label="Close">
+              <button
+                className="pp-close"
+                onClick={() => {
+                  closedByUser.current = true
+                  useGame.getState().setLandmarkOpen(null)
+                  setOpen(false)
+                }}
+                aria-label="Close"
+              >
                 <span className="keycap">ESC</span>
               </button>
             </div>
