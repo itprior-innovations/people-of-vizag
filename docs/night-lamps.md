@@ -49,3 +49,28 @@ from a live frame, then move the ribbon up 4 cm and shoot the same camera twice.
 A night frame has to show lamp pools on the road that a visitor can see as pools. A ribbon at road
 level with no falloff is not a pool; it is a painted stripe. When this is done, the frame to compare
 against is `/downloads/night-lift.png` (21:14, after the hemisphere lift).
+
+## Measured on the built scene, 12 Dec 23:10-23:26 (builds lb99-lb101)
+
+Three findings, all from the built bundle rather than from reading code.
+
+1. **`merged()` cannot carry a texture.** It requires a `normal` attribute on every input and it
+   writes only position and normal. Passing it a `ribbonUV` geometry (position and uv, no normal)
+   throws `TypeError: Cannot read properties of undefined (reading 'array')` inside the merge, which
+   takes the whole world down: `window.__vizagBoot.worldReady` stayed false for 22 s and the page
+   never reached the city. A lighting tweak that blanks the page is the worst failure this file can
+   produce, so any textured pool needs its own merge that copies position and uv.
+2. **A pool ribbon needs `side: THREE.DoubleSide`.** `ribbonUV` winds its triangles the way the road
+   ribbons do, and road materials are drawn double-sided, so a single-sided additive material renders
+   the back face and shows nothing.
+3. **With both fixed, the pool geometry is in the scene and still invisible.** Triangle count rose by
+   178 (381202 to 381380), the world built in 20.9 s, and two frames at 21:14 taken before and after
+   the change are pixel-identical across the carriageway (mean RGB 33.9/30.2/29.1 in both). So the
+   geometry draws and contributes nothing to the picture. The next thing to read is the value the
+   material's opacity is actually set to at 21:14: `LampLine` drives it from `lights.value`, which
+   comes from `lightsOn(nightnessAt(...))`, and nothing in the frame proves that is above zero -
+   the lit shop windows come from `litShare`, a different signal, so a frame full of lit windows does
+   not prove `lights.value` is on. Expose it as `window.__lights` and read it before touching the
+   geometry again.
+
+The work was reverted, so nothing unverified shipped. The build at 9ff29f5f is what is live.
