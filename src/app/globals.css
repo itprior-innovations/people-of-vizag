@@ -315,6 +315,14 @@ body:has(.touch-pause) .hud-status {
   transform: translateY(24px);
 }
 
+.intro-cta-district {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
 .intro-boot-note {
   margin: 10px 0 0;
   font-size: 12px;

@@ -57,8 +57,10 @@ export default function BootIntro() {
           </>
         ) : (
           <>
+            {/* One label for one door. The shell cannot know a returning member's district, so it
+                says nothing about which one and leaves that line to the world's intro. */}
             <button className="btn-primary slant" onClick={requestEnter} autoFocus>
-              <span className="unslant">ENTER THE CITY ▸</span>
+              <span className="unslant">ENTER ▸</span>
             </button>
             <p className="intro-boot-note" role="status">
               {secs < 15 ? `Loading the city · ${secs}s` : `Still loading the city · ${secs}s. Slower than usual, but nothing is stuck.`}

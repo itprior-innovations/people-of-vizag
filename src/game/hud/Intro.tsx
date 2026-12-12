@@ -130,9 +130,13 @@ export function Intro() {
               </button>
             </>
           ) : (
-            <button className="btn-primary slant" onClick={start} autoFocus>
-              <span className="unslant">ENTER {title} ▸</span>
-            </button>
+            <>
+              {/* the district on the line above, the door on the button: one label, one door */}
+              <div className="intro-cta-district">{title}</div>
+              <button className="btn-primary slant" onClick={start} autoFocus>
+                <span className="unslant">ENTER ▸</span>
+              </button>
+            </>
           )
         ) : (
           <div className="loader slant" role="progressbar" aria-label="Loading the city" aria-valuenow={active && total > 0 ? pct : undefined}>
