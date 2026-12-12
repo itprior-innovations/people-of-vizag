@@ -72,13 +72,20 @@ def main():
         if abs(c[0]) > 640 or abs(c[1]) > 460:
             continue
         d, s, (tx, tz) = project(c)
-        if d >= 50:
+        # The cutoff is "does this building front the road", and a building's front edge is what
+        # fronts the road, not its middle. Testing the centroid dropped every deep block: Apollo
+        # Pharmacy's block is 38.6 m deep, its front edge 28.0 m from the centreline and its centroid
+        # 54.1 m, so a 50 m centroid rule threw away a pharmacy standing on Beach Road. Ten buildings
+        # in this box are like that. `d` stays the centroid distance (the row's own front/back test
+        # uses it); `de` is the nearest point of the footprint, and the cutoff uses that.
+        de = min(project(q)[0] for q in pts)
+        if de >= 50:
             continue
         # frontage width and depth in the road frame
         along = [(-(q[1] - c[1]) * tz + (q[0] - c[0]) * tx) for q in pts]
         across = [((q[0] - c[0]) * tz + (q[1] - c[1]) * -tx) for q in pts]
         real.append({
-            's': round(s, 1), 'd': round(d, 1), 'x': round(c[0], 1), 'z': round(c[1], 1),
+            's': round(s, 1), 'd': round(d, 1), 'de': round(de, 1), 'x': round(c[0], 1), 'z': round(c[1], 1),
             'w': round(max(along) - min(along), 1), 'dep': round(max(across) - min(across), 1),
             'lv': int(tags['building:levels']) if tags.get('building:levels', '').isdigit() else None,
             'n': tags.get('name'), 'b': tags.get('building'),
