@@ -24,3 +24,17 @@ Two rules that came out of the same class of failure, worth keeping beside it:
 - **Say which number is a measurement.** Where a value is a choice (a board's width, a filler
   block's height, a plinth's depth), the data file says so in its own reason string. A reader must
   be able to tell the two apart without asking.
+
+## Two more that cost a build each
+
+- **A silent 404 that looks like a geometry bug.** The LOVE VIZAG fonts are fetched at runtime, and
+  without `NEXT_PUBLIC_BASE_PATH` in their URLs they 404 under the static export. The failure mode is
+  not an error: the component simply renders a plinth with no letters on it, which reads exactly like
+  broken geometry. Same class as the second data file. Any asset fetched at runtime needs the base
+  path, and any component that fetches before it can draw needs to say so when the fetch fails.
+- **A value stamped per frame from a render-time list.** `window.__people` was written every frame
+  from the list the component had computed at render. The list was derived from module state
+  (`active.def`) that React cannot see, and the district id does not change on the first activation,
+  so the component never re-rendered and the stamp stayed 0 for the whole visit. It is now a getter
+  over the bodies and plates actually drawn, and the store bumps `districtEpoch` on activation.
+  If a number can be read from something, read it from that thing.

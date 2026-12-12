@@ -1,7 +1,7 @@
 'use client'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { usePeople } from './directory'
 import { homeDistrict } from '../districts/registry'
 import { useGame } from '../store'
@@ -42,8 +42,17 @@ export function People() {
   const online = useNet((s) => s.online)
   // the people who live in the loaded district (unless they're live somewhere else right now),
   // plus members from elsewhere who are live here
-  const people = usePeople().filter((p) =>
-    homeDistrict(p.location) === district ? live.has(p.id) || !online[p.id] || online[p.id] === district : live.has(p.id),
+  // districtEpoch is read so this component re-renders when a district is activated: the list is
+  // derived from module state (active.def) that React cannot see, and the district id does not change
+  // on the first activation, so subscribing to the id alone left the list empty for the whole visit.
+  const epoch = useGame((s) => s.districtEpoch)
+  const all = usePeople()
+  const people = useMemo(
+    () =>
+      all.filter((p) =>
+        homeDistrict(p.location) === district ? live.has(p.id) || !online[p.id] || online[p.id] === district : live.has(p.id),
+      ),
+    [all, epoch, district, live, online],
   )
   // The residents' character models are 1.85 MB of the boot, and none of it is needed to draw the
   // street: they are fetched after the first frames, while the entry screen is still up, and a person
@@ -66,23 +75,34 @@ export function People() {
     }
   }, [])
 
+  // The rig reads window.__people; the regression side can read labels out of the canvas but cannot
+  // count meshes, so a name with no figure under it was neither provable nor dismissible. It is a
+  // GETTER over the bodies and plates actually drawn, not a value stamped per frame from a
+  // render-time list: the stamped version read 0 for as long as the list it was stamped from was
+  // stale, and it kept the old district's count after a trip. count is the bodies drawn (the portal
+  // is not a person), labelled is how many nameplates the declutter pass left visible.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    Object.defineProperty(window, '__people', {
+      configurable: true,
+      get() {
+        let count = 0
+        for (const id of bodies.keys()) if (id !== 'portal') count++
+        let labelled = 0
+        for (const p of plates.values()) if (p.shown !== 'off') labelled++
+        return { count, labelled }
+      },
+    })
+    return () => {
+      delete (window as unknown as { __people?: unknown }).__people
+    }
+  }, [])
+
   // Runs after every <Person/> has posted its plate request this frame.
   let qaAt = 0
   useFrame(() => {
     declutter(size.width, size.height)
     resetWanderBudget()
-    // What is actually on screen, for the test rig: the regression side can read labels out of the
-    // canvas but cannot count meshes, so a name with no figure under it was neither provable nor
-    // dismissible. count is the bodies we asked to draw, labelled is how many nameplates the
-    // declutter pass left visible this frame. If count is 0 and labelled is not, something is wrong.
-    if (typeof window !== 'undefined') {
-      let labelled = 0
-      for (const p of people) if ((plates.get(p.id)?.shown ?? 'off') !== 'off') labelled++
-      ;(window as unknown as { __people?: { count: number; labelled: number } }).__people = {
-        count: showPeople ? people.length : 0,
-        labelled,
-      }
-    }
     if (QA_PEOPLE) {
       const now = Date.now()
       if (now - qaAt > 500) {

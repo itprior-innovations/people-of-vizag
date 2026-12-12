@@ -99,7 +99,7 @@ export function LoveVizag({ x, z, rot = 0 }: { x: number; z: number; rot?: numbe
         color: '#FBFAF5',
         roughness: 0.62,
         emissive: new THREE.Color('#FFFDF6'),
-        emissiveIntensity: 0.12,
+        emissiveIntensity: 0.3,
       }),
     }),
     [],

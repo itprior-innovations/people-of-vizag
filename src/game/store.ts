@@ -43,6 +43,10 @@ type GameState = {
   toast: Toast
   /** The district currently loaded. */
   district: DistrictId
+  /** Bumped every time a district is activated, including when the id does not change. The people
+   *  list is derived from module state (`active.def`) that React cannot see, so the id alone is not
+   *  enough to re-render on the first activation: it is already the starting district. */
+  districtEpoch: number
   /** Standing in the portal: the "WHERE TO?" picker is open. */
   portalOpen: boolean
   /** Close enough to the portal to be offered the travel menu (it never opens by itself). */
@@ -111,6 +115,7 @@ export const useGame = create<GameState>((set, get) => ({
   trackT0: 0,
   toast: null,
   district: START_DISTRICT,
+  districtEpoch: 0,
   portalOpen: false,
   nearPortal: false,
   travel: null,
@@ -125,7 +130,7 @@ export const useGame = create<GameState>((set, get) => ({
       if (!activateDistrict(district)) return false
       // Before anything asks for a nearest row: the corridor rows only speak for their own district.
       setBusinessDistrict(district)
-      set({ district, landmark: '', focusId: null, openId: null, nearPortal: false, trackId: null, trackStage: null })
+      set((s) => ({ district, districtEpoch: s.districtEpoch + 1, landmark: '', focusId: null, openId: null, nearPortal: false, trackId: null, trackStage: null }))
       return true
     } catch { return false }
   },
