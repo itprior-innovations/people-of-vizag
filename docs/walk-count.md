@@ -41,3 +41,35 @@ bug `planArrival` exists to prevent.
 Read the refusal reason for **which argument it tests**. "Not on the built street" is about the stand
 point; "not clear ground" is about the sight line. A stand grid that straddles the corridor generates
 both, and only the second kind says anything about the place.
+
+## The inland streets are drawn but not walkable (measured 13 Dec 01:37)
+
+For Ibaco and Vista both, the stand candidates were regenerated on the mapped street in front of each
+shop: 26 candidates along Pandurangaswamy Temple Road (9 m tertiary) for Ibaco, 12 along the residential
+street for Vista, every one tested with the same `planArrival` the arrival uses. **All 38 refused, every
+one with "the stand point for that place is not clear ground".**
+
+What is ruled out:
+
+- The points are not inside any OSM building polygon (checked all 89 footprints).
+- They are not inside a massing patch or a frontage plot (checked all 58 patches and 56 plots).
+- Both shops are inside their own building footprint, so the sight test's "the target's own mass is not
+  an obstruction" rule applies.
+- The street is a real street: Ibaco's door is on Pandurangaswamy Temple Road, which Street View
+  confirms, and the district builds a surface for every non-primary way.
+
+What is left is `walkable`, which tests the district's collider list - axis-aligned boxes built from
+rotated building footprints. An AABB around a rotated building overshoots its corners, and a narrow
+street between two of them is inside both boxes. That would make every inland street unwalkable while
+looking perfectly built, which is exactly the symptom.
+
+The fix is not another stand grid: it is colliders that follow the footprint (an oriented box or the
+polygon itself) so the street between two buildings is walkable. That is a change to movement, so it
+needs its own pass and a walk test, not a hurried edit at two in the morning.
+
+## Why Vista's count came back and was taken away again
+
+With a second arm added to the rule (a stand on a mapped carriageway counts, not just the main road's
+corridor), the dock read **2** again: Vista's authored stand passes. That is the same alley landing the
+frame rejected, so the arm was reverted rather than shipped. The count is 1 and the rule stands as it is
+until the collider fix makes a proper stand on the side street possible.
