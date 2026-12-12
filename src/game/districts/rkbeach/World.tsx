@@ -750,6 +750,10 @@ function LampLine({ geometry }: { geometry: THREE.BufferGeometry }) {
   const was = useRef(-1)
   useFrame(() => {
     const on = lights.value
+    // QA: the value the lamp line is actually driven by, so "the pools do not show" can be answered
+    // with a number instead of another guess. Nothing in a night frame proves this is above zero:
+    // the lit shop windows come from litShare, which is a different signal.
+    if (typeof window !== 'undefined') (window as unknown as { __lights?: number }).__lights = on
     if (on === was.current) return
     was.current = on
     mat.opacity = on * 1.0

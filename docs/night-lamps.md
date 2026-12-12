@@ -74,3 +74,17 @@ Three findings, all from the built bundle rather than from reading code.
    geometry again.
 
 The work was reverted, so nothing unverified shipped. The build at 9ff29f5f is what is live.
+
+## The gate is not the problem (measured, build lb102)
+
+`window.__lights` now reports the value the lamp line is driven by. At 21:14 it reads **1**. So
+`lightsOn(nightnessAt(21:14))` is fully on, the material's opacity is 1, the material is additive with
+a near-white colour, and the ribbon is 4.6 m wide along the whole of Beach Road. Nothing shows.
+
+That leaves the geometry itself. A 4.6 m additive strip at full opacity on a dark road cannot be
+invisible if it is where it is supposed to be, so either `offsetLine`/`ribbon` is producing a
+degenerate run for the primary roads, or the strip is somewhere other than the kerb (a wrong
+`MEDIAN`/`LANE` pair would put it under the median planting, which is at y 0.225 and would hide it
+completely). Read the built geometry's bounding box next: `lampLine` should span the length of Beach
+Road in x and sit at y 0.075. If the box is empty, the fault is in `beach`; if the box is in the right
+place, the fault is that something above it is opaque.
