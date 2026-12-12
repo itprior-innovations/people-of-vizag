@@ -315,6 +315,54 @@ body:has(.touch-pause) .hud-status {
   transform: translateY(24px);
 }
 
+.loader-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  min-width: 180px;
+}
+
+/* one hairline, filling once: no percentage, no counter */
+.loader-line-rule {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.loader-line-rule::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform-origin: left center;
+  animation: loader-line-fill 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes loader-line-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.loader-line-label {
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  opacity: 0.82;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-line-rule::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
 .intro-cta-district {
   margin: 0 0 8px;
   font-size: 13px;

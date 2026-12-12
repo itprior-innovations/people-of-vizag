@@ -12,6 +12,7 @@ import { homeDistrict } from '../districts/registry'
 import { useAccess } from '../access'
 import { useOnboarding } from '../onboarding'
 import { clearEnterRequest, useBootFlag } from '../boot'
+import { LoaderLine } from './LoaderLine'
 
 /** Title screen over a slow cinematic orbit of the block. */
 export function Intro() {
@@ -21,13 +22,7 @@ export function Intro() {
   const me = useDirectory((s) => s.me)
   const { active, loaded, total, progress } = useProgress()
   const [entering, setEntering] = useState(false)
-  // A live count on the title screen itself. With one request blocked the world reported ready late
-  // and the intro sat there saying nothing for 28 seconds, which is where people close the tab.
-  const [secs, setSecs] = useState(0)
-  useEffect(() => {
-    const t = setInterval(() => setSecs((v) => v + 1), 1000)
-    return () => clearInterval(t)
-  }, [])
+
   const [entryError, setEntryError] = useState(false)
   const target = me && !QA_DISTRICT ? homeDistrict(me.location) : ENTRY_DISTRICT
   const title = entryTitle(target)
@@ -141,14 +136,12 @@ export function Intro() {
         ) : (
           <div className="loader slant" role="progressbar" aria-label="Loading the city" aria-valuenow={active && total > 0 ? pct : undefined}>
             {active && total > 0 && <div className="loader-fill" style={{ width: `${pct}%` }} />}
-            <span className="loader-label">{active && total > 0 ? `LOADING CITY ASSETS · ${loaded}/${total}` : `PREPARING ${title}…`}</span>
+            <span className="loader-label">loading the city</span>
           </div>
         )}
         {/* one live line in every state: never a title screen that says nothing while something is
             still on its way */}
-        <p className="intro-boot-note" role="status">
-          {secs < 15 ? `Loading the city · ${secs}s` : `Still loading the city · ${secs}s. Slower than usual, but nothing is stuck.`}
-        </p>
+        <LoaderLine label="loading the city" />
       </div>
     </div>
   )
