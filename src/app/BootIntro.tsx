@@ -1,7 +1,8 @@
 'use client'
 
 import { INTRO_TAGLINE } from '@/game/hud/introCopy'
-import { requestEnter, useBootFlag } from '@/game/boot'
+import { bootState, requestEnter } from '@/game/boot'
+import { useEffect, useState } from 'react'
 import { LoaderLine } from '@/game/hud/LoaderLine'
 
 /**
@@ -23,8 +24,19 @@ import { LoaderLine } from '@/game/hud/LoaderLine'
  * than a plain one. The world's intro takes over with the real name.
  */
 export default function BootIntro() {
-  const worldReady = useBootFlag('worldReady')
-  const enterRequested = useBootFlag('enterRequested')
+  // Polled rather than subscribed. The subscription was written correctly and still did not
+  // re-render this component: the flag read true on window, three subscribers were registered, and
+  // the shell stayed on screen with the city behind it. A 400 ms read of the same flag cannot fail
+  // that way, and this is the door to the whole product.
+  const [worldReady, setWorldReady] = useState(() => bootState.worldReady)
+  const [enterRequested, setEnterRequested] = useState(() => bootState.enterRequested)
+  useEffect(() => {
+    const t = setInterval(() => {
+      setWorldReady(bootState.worldReady)
+      setEnterRequested(bootState.enterRequested)
+    }, 400)
+    return () => clearInterval(t)
+  }, [])
 
   if (worldReady) return null
   // QA: ?hud=off drops the title card for the screenshot rig, exactly as the world's intro does
