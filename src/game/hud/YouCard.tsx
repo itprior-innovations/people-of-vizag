@@ -145,7 +145,7 @@ export function Toast() {
   const toast = useGame((s) => s.toast)
   useEffect(() => {
     if (!toast) return
-    const id = setTimeout(() => useGame.setState({ toast: null }), 4200)
+    const id = setTimeout(() => useGame.setState({ toast: null }), 3000)
     return () => clearTimeout(id)
   }, [toast])
   if (!toast) return null
