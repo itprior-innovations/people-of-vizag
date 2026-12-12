@@ -6,7 +6,7 @@ import { usePeople } from './directory'
 import { homeDistrict } from '../districts/registry'
 import { useGame } from '../store'
 import { Person } from './Person'
-import { declutter } from './plates'
+import { declutter, plates } from './plates'
 import { resetWanderBudget } from './wander'
 import { useNet } from '../net/useNet'
 import { bodies, player } from './bodies'
@@ -71,6 +71,18 @@ export function People() {
   useFrame(() => {
     declutter(size.width, size.height)
     resetWanderBudget()
+    // What is actually on screen, for the test rig: the regression side can read labels out of the
+    // canvas but cannot count meshes, so a name with no figure under it was neither provable nor
+    // dismissible. count is the bodies we asked to draw, labelled is how many nameplates the
+    // declutter pass left visible this frame. If count is 0 and labelled is not, something is wrong.
+    if (typeof window !== 'undefined') {
+      let labelled = 0
+      for (const p of people) if ((plates.get(p.id)?.shown ?? 'off') !== 'off') labelled++
+      ;(window as unknown as { __people?: { count: number; labelled: number } }).__people = {
+        count: showPeople ? people.length : 0,
+        labelled,
+      }
+    }
     if (QA_PEOPLE) {
       const now = Date.now()
       if (now - qaAt > 500) {

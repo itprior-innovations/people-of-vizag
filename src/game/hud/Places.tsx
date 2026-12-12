@@ -10,7 +10,7 @@ import { getDistrict, planArrival } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
 import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
-import { loadPlots, plotsLoaded } from '../businesses'
+import { loadBusinesses, loadPlots, plotsLoaded } from '../businesses'
 
 /**
  * Where to stand to see a landmark that owns its ground, by row name. The district's own landmark
@@ -150,6 +150,11 @@ export function Places() {
       setLoaded(plotsLoaded())
       bump((v) => v + 1)
     })
+    // The rows resolve their stand through businesses(), which is a separate load from the plots and
+    // lands later on a cold profile. Without this the panel built its rows while the business list was
+    // still empty, every shop match failed, and only the landmark-matched row kept a stand: the same
+    // build read "50 named, 1 on the map" or "15" depending on which fetch won.
+    loadBusinesses().then(() => bump((v) => v + 1))
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyP' || e.repeat) return
       const g = useGame.getState()
