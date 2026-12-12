@@ -275,6 +275,12 @@ export function Places() {
                   key={row.n}
                   className="places-row places-row--unplaced"
                   onClick={() => {
+                    // Silence read as a broken button: a row with no position did nothing at all when
+                    // tapped. It now says why, in the same words the refusal uses, and still opens
+                    // the card for whatever the listing knows.
+                    const why = whyUnreachable(district, row.n) ?? 'no coordinate for this place yet'
+                    refuse(row.n, why)
+                    useGame.getState().showToast(`${row.n}: ${why}`, 'info')
                     useGame.getState().openBusiness({ sign: row.n, category: row.c ?? 'Place', unplaced: true })
                     setOpen(false)
                   }}
