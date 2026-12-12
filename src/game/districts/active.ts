@@ -76,6 +76,14 @@ export type DistrictDef = {
    */
   street?: (x: number, z: number) => boolean
   /**
+   * Distance from the main street's centreline, for the one rule that `street` cannot express.
+   * `street` accepts a point that is within a few metres of a service lane, and a service lane runs
+   * between two buildings: a stand there passes every test and lands the visitor in a gap facing a
+   * wall. Vista, The Park did exactly that at 35.8 m from the centreline while every other stand in
+   * the district sits within 20 m. A row stands the visitor on the public street or it refuses.
+   */
+  roadDist?: (x: number, z: number) => number
+  /**
    * Whether a place is inside the stretch this district actually models. A stand can sit on the road
    * with a clear sightline to a place 100 m inland where nothing has been built, and that passes
    * every test while showing the visitor an empty field: HDFC Bank Beach Road did exactly that.
@@ -185,6 +193,13 @@ export function walkable(px: number, pz: number, r = 0.6): boolean {
   return !d.colliders.some((b) => b.min[1] < 1.6 && px > b.min[0] - r && px < b.max[0] + r && pz > b.min[2] - r && pz < b.max[2] + r)
 }
 
+/**
+ * How far a stand point may sit from the main street's centreline before it stops being a place to
+ * stand. 26 m is the band `street()` in rkbeach/index.ts already calls the street; every stand in
+ * the district except Vista's sits within 20 m of it.
+ */
+export const STAND_ON_ROAD_MAX = 26
+
 /** How far an arrival is allowed to nudge before it gives up and refuses the move. */
 export const ARRIVE_MAX_NUDGE = 6
 
@@ -207,6 +222,14 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
   // Saying so is the whole point, because a silent nudge to the nearest sand reads as a working row.
   if (active.def.water?.(tx, tz)) return { ok: false, reason: 'that place stands in the water' }
   if (active.def.street && !active.def.street(x, z)) return { ok: false, reason: 'that place is not on the built street' }
+  // A stand point has to be on the public street, not merely near a lane. `street` above already
+  // accepts a service lane, and a lane between two buildings passes every geometric test while
+  // reading as a gap facing a wall - which is what Vista, The Park's landing was. The band is the
+  // district's own street width, the same 26 m `street` uses for its road arm, so this is not a new
+  // number: it is the same street, asked about the right thing.
+  if (active.def.roadDist && active.def.roadDist(x, z) > STAND_ON_ROAD_MAX) {
+    return { ok: false, reason: 'the only way in is a lane between buildings, not the street' }
+  }
   if (active.def.built && !active.def.built(tx, tz)) return { ok: false, reason: 'that place is outside the stretch of street built here' }
   let wet = false
   const okAt = (px: number, pz: number) => {
