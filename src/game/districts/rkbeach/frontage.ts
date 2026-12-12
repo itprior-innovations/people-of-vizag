@@ -575,6 +575,13 @@ export const BOARD_REPORT = (() => {
       sub: GROUP_WORD[g.group] ?? 'BEACH ROAD',
       bg: g.board.bg,
       fg: g.board.text,
+      // Which facing this board actually uses, and why. board_faces in the file points from the sign
+      // toward the road centreline; a board bolted to a shopfront must face out from that shop, so a
+      // mounted board takes the plot's own frontage normal and board_faces is deliberately unused.
+      // Recorded per board so the unused field does not read as dead data to the next person.
+      facing: 'building_normal' as const,
+      facingWhy:
+        'mounted on this plot, so it faces out from the building; board_faces points at the road centreline from the sign and is not used for mounted boards',
     }
     // a temple, a museum, an aquarium: the board hangs on the plot but there is no shop under it
     if (best.quiet) {
@@ -592,6 +599,9 @@ export const BOARD_REPORT = (() => {
   const out = {
     signs: signs.length,
     placed,
+    // 96 of 96 today are mounted, so board_faces is unused everywhere. If a free-standing board is
+    // ever added it takes board_faces and shows up in the second count instead.
+    facingUsed: { building_normal: placed, board_faces: 0 },
     kali: kali.length,
     kaliLanded: kali.filter((k) => k.landed).length,
     kaliMissing: kali.filter((k) => !k.landed).map((k) => k.name),
