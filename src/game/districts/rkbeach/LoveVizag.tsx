@@ -92,7 +92,15 @@ export function LoveVizag({ x, z, rot = 0 }: { x: number; z: number; rot?: numbe
     () => ({
       plinth: new THREE.MeshStandardMaterial({ color: '#3A3A3C', roughness: 0.85 }),
       love: new THREE.MeshStandardMaterial({ color: '#D0202B', roughness: 0.55 }),
-      vizag: new THREE.MeshStandardMaterial({ color: '#F7F5EF', roughness: 0.6 }),
+      // painted capitals stay white in shade because the paint has a high albedo, so the base is
+      // near-white with a small emissive of the same hue: enough that the shaded faces read as white
+      // rather than grey stone, not enough to glow at dusk.
+      vizag: new THREE.MeshStandardMaterial({
+        color: '#FBFAF5',
+        roughness: 0.62,
+        emissive: new THREE.Color('#FFFDF6'),
+        emissiveIntensity: 0.12,
+      }),
     }),
     [],
   )
