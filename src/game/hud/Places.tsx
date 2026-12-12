@@ -7,7 +7,8 @@ import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses } from '../businesses'
 import { look } from '../player/input'
 import { player } from '../people/bodies'
-import { getDistrict, snapLand } from '../districts/active'
+import { getDistrict, planArrival, snapLand } from '../districts/active'
+import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
 import { loadPlots, plotsLoaded, plotFacingFrom } from '../businesses'
 
@@ -24,6 +25,29 @@ const STANDS: Record<string, { x: number; z: number }> = {
 export function Places() {
   const district = useGame((s) => s.district)
   const [open, setOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('places') === 'open')
+  // QA: &arrive=Kali clicks that row once the list is up, so an arrival can be photographed on a
+  // renderer that cannot drive a pointer. Same handler as a person clicking, not a second path.
+  useEffect(() => {
+    const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('arrive') : null
+    if (!q) return
+    // Wait for the scene to be ready before clicking: a move requested during boot is overwritten
+    // when the spawn is applied, which is the same race the arrival check is meant to stop.
+    let stop = false
+    const tryClick = () => {
+      if (stop) return
+      const ready = (window as unknown as { __sceneReady?: boolean }).__sceneReady
+      if (!ready) {
+        window.setTimeout(tryClick, 400)
+        return
+      }
+      const rows = Array.from(document.querySelectorAll<HTMLElement>('.places-row'))
+      rows.find((e) => (e.textContent || '').toLowerCase().includes(q.toLowerCase()))?.click()
+    }
+    window.setTimeout(tryClick, 800)
+    return () => {
+      stop = true
+    }
+  }, [])
   const list = (places as Record<string, { n: string; w: boolean; c?: string }[]>)[district]
   const lm = (landmarks as Record<string, string[]>)[district] ?? []
   // Under pointer lock a click never reaches the HUD, so the panel needs a key of its own.
@@ -188,21 +212,42 @@ export function Places() {
                         const pdz = player.pos.z - at.z
                         const pL = Math.hypot(pdx, pdz) || 1
                         cands.push([at.x + (pdx / pL) * 14, at.z + (pdz / pL) * 14])
+                        // Every candidate is CHECKED, not snapped to the nearest thing and used: the
+                        // body has to be out of the geometry and the landmark has to be visible from
+                        // it. If no candidate passes within six metres the move is refused and says
+                        // why, instead of putting the visitor inside a wall and calling it arrival.
                         let stand: [number, number] | null = null
                         let standFrom: [number, number] | null = null
+                        let refusal: string | null = null
+                        let fallback: [number, number] | null = null
                         for (const [cx, cz] of cands) {
-                          const [sx, sz] = snapLand(cx, cz, 2)
-                          if (!stand) {
-                            stand = [sx, sz]
-                            standFrom = [cx, cz]
-                          }
-                          if (Math.hypot(sx - cx, sz - cz) <= 6) {
-                            stand = [sx, sz]
+                          const a = planArrival(cx, cz, at.x, at.z)
+                          if (a.ok) {
+                            stand = [a.x, a.z]
                             standFrom = [cx, cz]
                             break
                           }
+                          refusal = a.reason
+                          // A candidate that fails only the sightline is still ground a body can
+                          // stand on. Keep the nearest one as a last resort, so a landmark hidden
+                          // behind its own frontage does not make the row refuse to work at all.
+                          if (!fallback) {
+                            const [sx, sz] = snapLand(cx, cz, 2)
+                            if (Math.hypot(sx - cx, sz - cz) <= 6) fallback = [sx, sz]
+                          }
                         }
-                        const [px, pz] = stand ?? cands[cands.length - 1]
+                        if (!stand && fallback) {
+                          stand = fallback
+                          standFrom = null
+                          console.info('[arrive] sightline only', row.n, JSON.stringify(fallback))
+                        }
+                        if (!stand) {
+                          console.info('[arrive] refused', row.n, refusal, JSON.stringify(cands))
+                          useGame.getState().showToast(`Cannot stand at ${row.n}: ${refusal ?? 'no clear ground'}`, 'bad')
+                          return
+                        }
+                        console.info('[arrive] ok', row.n, JSON.stringify(stand), 'from', JSON.stringify(standFrom))
+                        const [px, pz] = stand
                         if (typeof window !== 'undefined') {
                           ;(window as unknown as { __placesLast?: unknown }).__placesLast = {
                             row: row.n,
@@ -219,12 +264,16 @@ export function Places() {
                           }
                         }
                         // The frame loop owns the body; ask it to move rather than writing the
-                        // vector the physics is about to run collision against.
-                        pendingMove.on = true
-                        pendingMove.x = px
-                        pendingMove.z = pz
-                        pendingMove.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
-                        pendingMove.pitch = 0.1
+                        // vector the physics is about to run collision against. And do not ask
+                        // until the ground under the destination is in hand: a streamed tile that
+                        // arrives after the move leaves the visitor standing on nothing.
+                        void ensureTile(px, pz).then(() => {
+                          pendingMove.on = true
+                          pendingMove.x = px
+                          pendingMove.z = pz
+                          pendingMove.yaw = Math.atan2(-(at.x - px), -(at.z - pz))
+                          pendingMove.pitch = 0.1
+                        })
                         ;(window as unknown as { __placesRuns?: number }).__placesRuns =
                           ((window as unknown as { __placesRuns?: number }).__placesRuns ?? 0) + 1
                       }

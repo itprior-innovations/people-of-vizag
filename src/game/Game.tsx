@@ -67,7 +67,6 @@ function SceneReady() {
   return null
 }
 import { HUD } from './hud/HUD'
-import { BootTiming } from './hud/BootTiming'
 import { Intro } from './hud/Intro'
 import { Create } from './hud/Create'
 import { Pause } from './hud/Pause'
@@ -215,7 +214,6 @@ export default function Game() {
         </Suspense>
       </Canvas>
       <HUD />
-      <BootTiming />
       {showQualityDebug && <QualityDebug />}
       <TouchControls />
       <Interaction />

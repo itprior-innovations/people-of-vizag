@@ -19,6 +19,7 @@ import { lights } from '../../materials'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { active } from '../active'
 import type { AABB } from '../../layout'
+import { registerTileSource } from '../tiles'
 
 /** merged() drops vertex colours; buildings need them kept. */
 function mergedColored(geoms: THREE.BufferGeometry[]) {
@@ -1794,16 +1795,29 @@ function Vehicles() {
 }
 
 const tileCache = new Map<string, Promise<TileJson | null>>()
+/** Tiles whose data is actually in hand, so an arrival can ask before it moves anyone. */
+const tileLoaded = new Set<string>()
 function loadTile(key: string): Promise<TileJson | null> {
   let p = tileCache.get(key)
   if (!p) {
     p = fetch(withBasePath(`/tiles/${key}.json`))
       .then((r) => (r.ok ? (r.json() as Promise<TileJson>) : null))
       .catch(() => null)
+      .then((d) => {
+        if (d) tileLoaded.add(key)
+        return d
+      })
     tileCache.set(key, p)
   }
   return p
 }
+registerTileSource({
+  keyAt: (x, z) => `${Math.floor(x / TILE)}_${Math.floor(z / TILE)}`,
+  resident: (x, z) => tileLoaded.has(`${Math.floor(x / TILE)}_${Math.floor(z / TILE)}`),
+  ensure: (x, z) => loadTile(`${Math.floor(x / TILE)}_${Math.floor(z / TILE)}`).then((d) => !!d),
+  // Only the streamed city has tiles: another district asking must not fetch a file that is not there.
+  applies: () => (active.def as { id?: string } | null)?.id === 'cityvizag',
+})
 
 const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 }))
 // NIGHT WINDOWS: the same shared lights value as the lamps (lighting sets it from the clock).

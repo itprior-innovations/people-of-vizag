@@ -131,6 +131,50 @@ export function snapLand(x: number, z: number, r = 1): [number, number] {
  * readable from the page rather than inferred from where the body ended up.
  */
 /**
+ * Whether a body can stand at a point at all: the district's own blocked() answer and every collider
+ * that would push it out. snapLand answers "where is the nearest walkable point"; this answers "is
+ * this one walkable", which is what an arrival needs before it decides to move anybody.
+ */
+export function walkable(px: number, pz: number, r = 0.6): boolean {
+  const d = active.def
+  // Before a district mounts there is nothing to stand on and nothing to hit: answer yes so an
+  // arrival planned during boot is not refused for the wrong reason.
+  if (!d) return true
+  if (d.blocked?.(px, pz)) return false
+  return !d.colliders.some((b) => b.min[1] < 1.6 && px > b.min[0] - r && px < b.max[0] + r && pz > b.min[2] - r && pz < b.max[2] + r)
+}
+
+/** How far an arrival is allowed to nudge before it gives up and refuses the move. */
+export const ARRIVE_MAX_NUDGE = 6
+
+export type Arrival = { ok: true; x: number; z: number; nudged: number } | { ok: false; reason: string }
+
+/**
+ * Plan an arrival at a landmark instead of asking for one. A candidate is only a place to stand if
+ * the body is not inside anything AND the landmark can be seen from it; if it fails, the nearest
+ * point that passes both within ARRIVE_MAX_NUDGE wins, and if nothing does the move is refused with
+ * a reason rather than performed into a wall.
+ *
+ * This is the class fix for the bug that kept coming back: the Kali Temple arrival landed inside a
+ * building, the arrival accepted the nearest plot centre, and 49 of 50 Places rows once came back
+ * "not on the map" while the landmark stood in front of the visitor. Every one of those was a move
+ * that was requested rather than checked.
+ */
+export function planArrival(x: number, z: number, tx: number, tz: number, maxNudge = ARRIVE_MAX_NUDGE): Arrival {
+  if (!active.def) return { ok: true, x, z, nudged: 0 }
+  const okAt = (px: number, pz: number) => walkable(px, pz) && sightClear(px, pz, tx, tz)
+  if (okAt(x, z)) return { ok: true, x, z, nudged: 0 }
+  for (let rad = 1; rad <= maxNudge; rad += 0.75) {
+    for (let a = 0; a < 24; a++) {
+      const px = x + Math.cos((a / 24) * Math.PI * 2) * rad
+      const pz = z + Math.sin((a / 24) * Math.PI * 2) * rad
+      if (okAt(px, pz)) return { ok: true, x: px, z: pz, nudged: rad }
+    }
+  }
+  return { ok: false, reason: `no clear ground within ${maxNudge} m of that place` }
+}
+
+/**
  * Whether anything solid stands between a viewpoint and a landmark, ignoring the landmark's own
  * mass. The Kali Temple's declared stand point was inside a building and the arrival accepted the
  * next candidate because the snap only had to move it six metres, so the player was sent to face a
