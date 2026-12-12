@@ -62,7 +62,16 @@ export type Zone = {
    * the node alone: the node gives the position, the record gives the form.
    */
   monuments?: ZoneMonument[]
+  /**
+   * Authored filler massing where OSM has no footprint at all, so the ground reads as a city block
+   * rather than open land. Every patch carries its reason and is listed in one file, so the whole
+   * set can be reviewed or removed in one pass.
+   */
+  filler?: ZoneFiller[]
 }
+
+/** A filler block: a footprint, a height and the reason it exists. */
+export type ZoneFiller = { x: number; z: number; w: number; d: number; h: number; reason: string; storeys?: number }
 
 /** A structure with a position from OSM and a form from a named record. */
 export type ZoneMonument = {

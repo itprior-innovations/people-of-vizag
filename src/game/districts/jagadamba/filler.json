@@ -1,0 +1,708 @@
+{
+ "generated": "2026-12-12",
+ "method": "16 m grid cells inside the junction OSM box, >10 m from any highway, >12 m from any building polygon, >75 m from the clock tower, clusters of 3+ cells only",
+ "patches": [
+  {
+   "x": 368,
+   "z": 20,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": 20,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 48,
+   "z": 4,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 208,
+   "z": 4,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 224,
+   "z": 4,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 368,
+   "z": 4,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": 4,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 48,
+   "z": -12,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 208,
+   "z": -12,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 368,
+   "z": -12,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -12,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 48,
+   "z": -28,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 64,
+   "z": -28,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 80,
+   "z": -28,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 96,
+   "z": -28,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -28,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 48,
+   "z": -44,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 64,
+   "z": -44,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 80,
+   "z": -44,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -44,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -44,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 336,
+   "z": -44,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 80,
+   "z": -60,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -60,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -60,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 80,
+   "z": -76,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 288,
+   "z": -76,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 352,
+   "z": -76,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 368,
+   "z": -76,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -76,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 336,
+   "z": -92,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 352,
+   "z": -92,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 368,
+   "z": -92,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -92,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -108,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -124,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -124,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -140,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -140,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -156,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -156,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 352,
+   "z": -156,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -172,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -172,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 352,
+   "z": -172,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -172,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -188,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 368,
+   "z": -188,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -188,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 272,
+   "z": -204,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 288,
+   "z": -204,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 368,
+   "z": -204,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -204,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 256,
+   "z": -220,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 272,
+   "z": -220,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 288,
+   "z": -220,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 368,
+   "z": -220,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 384,
+   "z": -220,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 256,
+   "z": -236,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 272,
+   "z": -236,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 288,
+   "z": -236,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -236,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 256,
+   "z": -252,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 272,
+   "z": -252,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 288,
+   "z": -252,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -252,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -252,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 272,
+   "z": -268,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 288,
+   "z": -268,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -268,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 320,
+   "z": -268,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 336,
+   "z": -268,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 272,
+   "z": -284,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 288,
+   "z": -284,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 304,
+   "z": -284,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 48,
+   "z": -316,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 48,
+   "z": -332,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  },
+  {
+   "x": 64,
+   "z": -332,
+   "w": 12.8,
+   "d": 12.8,
+   "h": 7.5,
+   "storeys": 2,
+   "reason": "filler: open land between mapped OSM blocks at Jagadamba, no footprint in OSM here. Two storeys to stay under the low-rise around it and clear of the clock tower sightline. Footprint 12.8 m and height 7.5 m are a choice, not a measurement; the typology it matches is the OSM footprints in this box (median 214 m2) at the low end of their heights."
+  }
+ ]
+}

@@ -1,4 +1,5 @@
-import type { Zone, ZoneBoard, ZoneShelter } from '../dwarakanagar/zone'
+import type { Zone, ZoneBoard, ZoneShelter, ZoneFiller } from '../dwarakanagar/zone'
+import fillerRaw from './filler.json'
 
 // The Jagadamba Junction zone: the cinema's own fascia and the bus bay in front of it.
 //
@@ -53,6 +54,12 @@ const BAY_PANEL: ZoneBoard = {
   frame: '#2A2F35',
 }
 
+// Filler massing on the open land between the mapped blocks. OSM has 61 building ways in a
+// 318 x 334 m box here, so the junction is genuinely open in the data; it reads as a crossroads in a
+// field rather than the centre of a city. Every patch is listed in ./filler.json with its reason and
+// the method that produced it, so the set can be reviewed or removed in one pass.
+const FILLER = fillerRaw as unknown as { patches: ZoneFiller[] }
+
 export const JAGADAMBA_ZONE: Zone = {
   name: 'JAGADAMBA JUNCTION',
   bounds: [60, 160, -190, -100],
@@ -68,6 +75,7 @@ export const JAGADAMBA_ZONE: Zone = {
   // builds footprints, so it was dropped; the record gives its form. Position from the node, form
   // from street_reality_record jagadamba-01 landmarks[0].
   monuments: [{ kind: 'clocktower', x: 213.3, z: -157.0, rot: 0, half: 3.6 }],
+  filler: FILLER.patches,
   extraLandmarks: [
     { x: 213.3, z: -157.0, r: 15, label: 'JAGADAMBA CLOCK TOWER' },
     { x: SHELTER.x, z: SHELTER.z, r: 9, label: 'JAGADAMBA BUS BAY' },

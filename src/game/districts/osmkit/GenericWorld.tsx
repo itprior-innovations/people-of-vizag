@@ -812,6 +812,17 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
         <Sign key={`zb${i}`} p={[b.x, b.y, b.z]} r={[0, b.rot, 0]} w={b.w} h={b.h} spec={b.spec} frame={b.frame} />
       ))}
       {zone?.shelter && <ZoneBusShelter s={zone.shelter} />}
+      {zone?.filler?.map((f, i) => (
+        // Filler massing: plain boxes in the district's own wall tones, never a shop, never a board.
+        // Its reason lives in the zone's filler file, not in the mesh.
+        <Box
+          key={`fill${i}`}
+          s={[f.w, f.h, f.d]}
+          p={[f.x, f.h / 2, f.z]}
+          c={['#C9BFA8', '#BFA98E', '#A8A395', '#C4B39B'][i % 4]}
+          rough={0.95}
+        />
+      ))}
       {zone?.monuments?.map((m, i) =>
         m.kind === 'clocktower' ? <ClockTower key={`mon${i}`} x={m.x} z={m.z} rot={m.rot ?? 0} /> : null,
       )}
