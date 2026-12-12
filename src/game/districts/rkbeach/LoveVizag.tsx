@@ -1,7 +1,9 @@
 'use client'
 
 import * as THREE from 'three'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { FontLoader, type Font } from 'three/examples/jsm/loaders/FontLoader.js'
+import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
 
 // LOVE VIZAG, the letter installation on the inland footpath of Beach Road.
 //
@@ -11,76 +13,103 @@ import { useMemo } from 'react'
 //   - it stands on the INLAND side of Beach Road, the TU-142 Museum side, facing the road and the sea;
 //   - the reverse view shows the bay behind the mirrored letters, which is what fixes the orientation;
 //   - the white capitals rise well above people seated on the plinth, so the plinth is a seat height
-//     and the letters are roughly three times that above the ground.
+//     and the letters are roughly three times that above the ground;
+//   - there is nothing behind the letters: they are freestanding, and you can see the bay between them.
 //
 // What the frames prove: the words, their colours and order, the side of the road, the direction it
-// faces, and that the plinth is sat on. What is MY CHOICE, because no frame gives it: the overall
-// width and height, the plinth's depth, and the letter depth. The OSM node for "Love Vizag" plots
-// between the carriageways and was NOT used to choose the side.
+// faces, that the plinth is sat on, and that the letters stand free.
+// What is MY CHOICE, because no frame gives it: the overall width and height, the plinth's depth,
+// and the letter depth.
 //
-// The letterforms are drawn on a canvas rather than cut as solid letters: this build has no font and
-// the frames do not give letter depth, so a drawn face is the honest limit of what the evidence
-// supports.
+// The letterforms are EXTRUDED from a real typeface, not drawn on a panel. An earlier version drew
+// them on a transparent plane and then on a dark board; both were wrong for the same reason, that
+// the photographs show free-standing letters with air behind them. Extruded letters have their own
+// faces and edges, so they catch light and read from the road with nothing behind them.
 //
-// The BACK BOARD is a directed choice, not evidence: the first version left the letters on a
-// transparent plane, and from the road they read as paint floating in the air. A board behind them
-// is what makes them read as an object. It is plain and dark, carries nothing, and claims nothing.
-// From behind, the words are drawn mirrored, which is what the reverse frame shows.
+// Two honest limits:
+//   - There is no script typeface available here, so the cursive "love" is a serif face sheared to
+//     an italic slant. The word, its colour and its place above the capitals are evidence; the exact
+//     letterform is an approximation and is the closest this build can get without a script font.
+//   - The typefaces are MgOpen (helvetiker bold, gentilis regular) from the three.js examples, under
+//     the Magenta licence, copied to public/fonts with its licence text beside them.
 
 const W = 5.4 // my choice: overall width of the word block
 const H = 2.6 // my choice: overall height of the two words
 const PLINTH_H = 0.5 // a seat height, from the frames showing people sitting on it
 const PLINTH_D = 1.7 // my choice
+const DEPTH = 0.22 // my choice: letter depth
 
-function loveTex() {
-  const S = 1024
-  const c = document.createElement('canvas')
-  c.width = S
-  c.height = Math.round((S * H) / W)
-  const ctx = c.getContext('2d')!
-  ctx.clearRect(0, 0, c.width, c.height)
-  // "love" in a red script. The canvas has no script face guaranteed across platforms, so the
-  // cursive is approximated with an italic serif at a heavy weight and a slight slant.
-  ctx.fillStyle = '#D0202B'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = `italic 900 ${Math.round(c.height * 0.44)}px Georgia, "Times New Roman", serif`
-  ctx.fillText('love', c.width / 2, c.height * 0.34)
-  // "VIZAG" in white block capitals beneath it.
-  ctx.fillStyle = '#F7F5EF'
-  ctx.font = `900 ${Math.round(c.height * 0.4)}px "Arial Black", Arial, sans-serif`
-  ctx.fillText('VIZAG', c.width / 2, c.height * 0.76)
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
-  return t
+type Words = { love: THREE.BufferGeometry; vizag: THREE.BufferGeometry }
+
+/** Scale a TextGeometry to a target width, centre it on x, and set its baseline at y = 0. */
+function fit(g: THREE.BufferGeometry, targetW: number, targetH: number) {
+  g.computeBoundingBox()
+  const bb = g.boundingBox!
+  const w = bb.max.x - bb.min.x
+  const h = bb.max.y - bb.min.y
+  const s = Math.min(targetW / w, targetH / h)
+  g.scale(s, s, s)
+  g.computeBoundingBox()
+  const b2 = g.boundingBox!
+  g.translate(-(b2.max.x + b2.min.x) / 2, -b2.min.y, -(b2.max.z + b2.min.z) / 2)
+  return g
 }
 
 export function LoveVizag({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
-  const tex = useMemo(() => (typeof document === 'undefined' ? null : loveTex()), [])
+  const [words, setWords] = useState<Words | null>(null)
+
+  useEffect(() => {
+    let live = true
+    const loader = new FontLoader()
+    const load = (url: string) =>
+      new Promise<Font>((res, rej) => loader.load(url, res, undefined, rej))
+    // the static export is served under a base path, so the font URLs carry it
+    const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
+    Promise.all([load(`${base}/fonts/gentilis_regular.typeface.json`), load(`${base}/fonts/helvetiker_bold.typeface.json`)])
+      .then(([serif, bold]) => {
+        if (!live) return
+        const love = fit(
+          new TextGeometry('love', { font: serif, size: 1, depth: DEPTH, curveSegments: 6, bevelEnabled: false }),
+          W * 0.46,
+          H * 0.44,
+        )
+        // shear for the italic slant: the script face is not available, so the slant is geometry
+        love.applyMatrix4(new THREE.Matrix4().set(1, 0.34, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1))
+        const vizag = fit(
+          new TextGeometry('VIZAG', { font: bold, size: 1, depth: DEPTH, curveSegments: 4, bevelEnabled: false }),
+          W,
+          H * 0.42,
+        )
+        setWords({ love, vizag })
+      })
+      .catch(() => setWords(null))
+    return () => {
+      live = false
+    }
+  }, [])
+
+  const mats = useMemo(
+    () => ({
+      plinth: new THREE.MeshStandardMaterial({ color: '#3A3A3C', roughness: 0.85 }),
+      love: new THREE.MeshStandardMaterial({ color: '#D0202B', roughness: 0.55 }),
+      vizag: new THREE.MeshStandardMaterial({ color: '#F7F5EF', roughness: 0.6 }),
+    }),
+    [],
+  )
+
+  const loveY = PLINTH_H + H * 0.56
+  const vizagY = PLINTH_H + 0.02
+
   return (
     <group position={[x, 0, z]} rotation={[0, rot, 0]}>
       {/* the plinth people sit on */}
-      <mesh position={[0, PLINTH_H / 2, 0]} castShadow receiveShadow>
+      <mesh position={[0, PLINTH_H / 2, 0]} material={mats.plinth} castShadow receiveShadow>
         <boxGeometry args={[W + 0.6, PLINTH_H, PLINTH_D]} />
-        <meshStandardMaterial color="#3A3A3C" roughness={0.85} />
       </mesh>
-      {/* the back board: plain, dark, carrying nothing */}
-      <mesh position={[0, PLINTH_H + H / 2 + 0.05, 0]} castShadow receiveShadow>
-        <boxGeometry args={[W + 0.24, H + 0.18, 0.16]} />
-        <meshStandardMaterial color="#2B2B2E" roughness={0.9} />
-      </mesh>
-      {/* the words, on the road face and mirrored on the sea face */}
-      {tex && (
+      {words && (
         <>
-          <mesh position={[0, PLINTH_H + H / 2 + 0.05, 0.085]}>
-            <planeGeometry args={[W, H]} />
-            <meshStandardMaterial map={tex} transparent alphaTest={0.35} roughness={0.7} />
-          </mesh>
-          <mesh position={[0, PLINTH_H + H / 2 + 0.05, -0.085]} rotation={[0, Math.PI, 0]}>
-            <planeGeometry args={[W, H]} />
-            <meshStandardMaterial map={tex} transparent alphaTest={0.35} roughness={0.7} />
-          </mesh>
+          <mesh geometry={words.vizag} material={mats.vizag} position={[0, vizagY, 0]} castShadow receiveShadow />
+          <mesh geometry={words.love} material={mats.love} position={[0, loveY, 0]} castShadow />
         </>
       )}
     </group>
