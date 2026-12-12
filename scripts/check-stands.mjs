@@ -21,6 +21,14 @@ const key = (v) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
 // fails if the reachable count falls below the recorded floor. Raise the floor when the count goes
 // up; never lower it to make a build pass.
 const FLOOR = { rkbeach: 18, recorded: '2026-12-12', runtimeOnMap: 15 }
+
+// HOW TO TAKE THE RUNTIME COUNT (settled-read rule, recorded 12 Dec 2026):
+// The Places panel is blank for the first three or four reads after load, then holds its number.
+// On 12 Dec a single read at 8 s showed "1 ON THE MAP" on a build that settles at 15, and a correct
+// measurement fix was reverted on that false signal. So a count is only a measurement once it has
+// been IDENTICAL ACROSS FOUR CONSECUTIVE READS at about 1.5 s apart. A blank read is not a zero.
+// Any count reported to anyone - to the user, to the regression sweep, in a commit message - has to
+// say which method produced it.
 const unreachable = stands._unreachable ?? {}
 const districts = Object.keys(stands).filter((d) => !d.startsWith('_'))
 let rows = 0
