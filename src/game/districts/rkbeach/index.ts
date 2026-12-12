@@ -91,7 +91,7 @@ registerDistrict({
   landmarks: [
     { x: PORTAL.x, z: PORTAL.z, r: 8, label: 'PORTAL PLAZA' },
     { x: SUB.x, z: SUB.z, r: 18, label: 'INS KURSURA · SUBMARINE MUSEUM' },
-    { x: -494, z: 122, r: 24, label: 'KALI TEMPLE', stand: { x: -488.8, z: 137 } },
+    { x: -494, z: 122, r: 24, label: 'KALI TEMPLE', stand: { x: -494, z: 152 } },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },

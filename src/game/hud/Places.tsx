@@ -89,7 +89,10 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
     pendingMove.on = true
     pendingMove.x = px
     pendingMove.z = pz
-    pendingMove.yaw = Math.atan2(-(o.look.x - px), -(o.look.z - pz))
+    // Facing a target: measured against the frame, not derived. `?pose` adds half a turn to the
+    // look yaw before the camera uses it, so the arrival needs the same half turn; the negated
+    // form here aimed the visitor at the sea with the temple behind him.
+    pendingMove.yaw = Math.atan2(o.look.x - px, o.look.z - pz)
     pendingMove.pitch = 0.1
   })
   o.onMoved?.()
