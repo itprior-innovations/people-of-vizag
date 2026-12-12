@@ -128,7 +128,11 @@ export function worldTex(name: string) {
     t = new THREE.TextureLoader().load(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/tex/${name}.jpg`)
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.colorSpace = THREE.SRGBColorSpace
-    t.anisotropy = 4
+    // 16, not 4. These are sampled in world space across a 9 km ground plane and every road in the
+    // district, which is a grazing angle almost everywhere: at 4 the mip chain collapses the whole
+    // floor to one flat brown tone and the junction reads as bare earth. Same fix as the RK Beach
+    // paving and road materials. Two numbers, nothing else in this file.
+    t.anisotropy = 16
     texCache.set(name, t)
   }
   return t

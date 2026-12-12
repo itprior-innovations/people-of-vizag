@@ -4,6 +4,7 @@ import { getOsm, isOsmSlug, loadOsm } from './districts/osmkit/all'
 import { START_DISTRICT } from './districts'
 import type { DistrictId } from './districts/registry'
 import { resolveDistrict } from './districts/entry'
+import { setBusinessDistrict } from './businesses'
 
 type Phase = 'intro' | 'create' | 'play'
 
@@ -122,6 +123,8 @@ export const useGame = create<GameState>((set, get) => ({
     try {
       if (isOsmSlug(district) && !getOsm(district)) await loadOsm(district)
       if (!activateDistrict(district)) return false
+      // Before anything asks for a nearest row: the corridor rows only speak for their own district.
+      setBusinessDistrict(district)
       set({ district, landmark: '', focusId: null, openId: null, nearPortal: false, trackId: null, trackStage: null })
       return true
     } catch { return false }

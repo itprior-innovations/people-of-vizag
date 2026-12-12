@@ -293,11 +293,32 @@ export function loadBusinesses(): Promise<Business[]> {
   return loading
 }
 
+/**
+ * Which district these rows belong to.
+ *
+ * The rows are the Beach Road corridor, projected into the RK Beach frame. Any other district that
+ * happens to have a coordinate in the same place will match one of them: at the Jagadamba QA spawn,
+ * x -213 z 0, the nearest row is the RK Beach "Dinosaur" artwork 17.6 m away, so the panel offered
+ * "OPEN SHOP" on a junction corner with no shop. The rows are not wrong; asking them about another
+ * district's coordinates is.
+ */
+const CORRIDOR_DISTRICTS = new Set(['rkbeach', 'cityvizag'])
+let activeDistrict: string | null = null
+
+/** Called on every district change, before anything asks for a nearest row. */
+export function setBusinessDistrict(id: string) {
+  activeDistrict = id
+}
+
+/** True when the active district is one these rows can speak for. Unknown district: allow. */
+const inCorridor = () => activeDistrict === null || CORRIDOR_DISTRICTS.has(activeDistrict)
+
 export const businesses = () => rows
 export const businessById = (id: string) => rows.find((b) => b.id === id) ?? null
 
 /** Nearest row to a point on the ground, in metres. */
 export function nearestBusiness(x: number, z: number, maxD: number): Business | null {
+  if (!inCorridor()) return null
   let best: Business | null = null
   let bd = maxD
   for (const b of rows) {
@@ -362,6 +383,9 @@ export const plotCount = () => plots.length
 export const plotsLoaded = () => plots.length > 0
 
 export function nearestPlot(x: number, z: number, maxD: number): Plot | null {
+  // Same rule as the rows: the frontage plots are RK Beach's, and another district standing on the
+  // same coordinates must not inherit them. The Jagadamba QA spawn is 26 m from a beach plot.
+  if (!inCorridor()) return null
   let best: Plot | null = null
   let bd = maxD
   for (const p of plots) {
