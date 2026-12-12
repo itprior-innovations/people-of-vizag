@@ -491,6 +491,8 @@ type RawSign = {
   in_render: boolean
   segment: string
   board: { bg: string; text: string }
+  /** 'building' when the dataset anchored this board to a mapped footprint, 'kerb_plane' when not. */
+  board_anchor?: string
 }
 
 const GROUP_WORD: Record<string, string> = {
@@ -506,23 +508,47 @@ const GROUP_WORD: Record<string, string> = {
   transport: 'TRANSPORT',
 }
 
+const DEBUG_ANCHOR: { name: string | null; s: number; hit: number | null }[] | null =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('boarddebug') ? [] : null
+
 export const BOARD_REPORT = (() => {
   const signs = (signsRaw as { signs: RawSign[] }).signs.filter((g) => g.name)
-  // a place with a footprint first, then the rest in road order
-  signs.sort((a, b) => Number(b.in_render) - Number(a.in_render) || a.chainage_m - b.chainage_m)
+  // A board the dataset anchored to a building is allocated before any free-standing one, so a shop
+  // cannot lose its own frontage to a kerb-plane sign that happened to sort earlier; then a place
+  // with a footprint, then the rest in road order.
+  const rank = (g: RawSign) => (g.board_anchor === 'building' ? 2 : 0) + (g.in_render ? 1 : 0)
+  signs.sort((a, b) => rank(b) - rank(a) || a.chainage_m - b.chainage_m)
   const taken = new Set<FrontagePlot>()
+  const placedNames = new Set<string>()
   let placed = 0
   const kali: { name: string; s: number; landed: boolean }[] = []
   for (const g of signs) {
     const isKali = g.segment === 'kali-kursura'
     let best: FrontagePlot | null = null
     let bd = 1e9
-    for (const p of ROW) {
-      if (taken.has(p)) continue
-      const dd = Math.abs(p.s - g.chainage_m)
-      if (dd < bd) {
-        bd = dd
-        best = p
+    // A board the dataset anchored to a building hangs on THAT building's plot, not on whichever
+    // plot happens to be nearest and free. The plots built from real footprints stand at their own
+    // footprint's chainage, so an anchored sign matches its plot to within a metre; without this a
+    // shop's board could land two doors down because a neighbour's sign got there first.
+    if (g.board_anchor === 'building') {
+      for (const p of ROW) {
+        if (taken.has(p) || !p.osm) continue
+        const dd = Math.abs(p.s - g.chainage_m)
+        if (dd <= 1.5 && dd < bd) {
+          bd = dd
+          best = p
+        }
+      }
+      if (DEBUG_ANCHOR) DEBUG_ANCHOR.push({ name: g.name, s: g.chainage_m, hit: best ? +bd.toFixed(2) : null })
+    }
+    if (!best) {
+      for (const p of ROW) {
+        if (taken.has(p)) continue
+        const dd = Math.abs(p.s - g.chainage_m)
+        if (dd < bd) {
+          bd = dd
+          best = p
+        }
       }
     }
     const reach = g.offset_m < 34 ? 16 : 26
@@ -530,6 +556,7 @@ export const BOARD_REPORT = (() => {
     if (isKali) kali.push({ name: g.name!, s: g.chainage_m, landed: ok })
     if (!ok || !best) continue
     taken.add(best)
+    placedNames.add(g.name!)
     placed++
     const spec = {
       title: g.name!.toUpperCase().slice(0, 26),
@@ -557,6 +584,18 @@ export const BOARD_REPORT = (() => {
     kali: kali.length,
     kaliLanded: kali.filter((k) => k.landed).length,
     kaliMissing: kali.filter((k) => !k.landed).map((k) => k.name),
+    // every sign that found no plot, with how far its chainage sat from the nearest free plot, so the
+    // reason is measured: a plot row too thin, or too few plots for the names competing for them.
+    unplaced: signs
+      .filter((g) => !placedNames.has(g.name!))
+      .map((g) => {
+        let near = Infinity
+        for (const p of ROW) if (!taken.has(p)) near = Math.min(near, Math.abs(p.s - g.chainage_m))
+        return { name: g.name!, seg: g.segment, s: +g.chainage_m.toFixed(1), free_plot_m: Number.isFinite(near) ? +near.toFixed(1) : null }
+      }),
+    plots: ROW.map((p) => +p.s.toFixed(1)).sort((a, b) => a - b),
+    plotsOsm: ROW.filter((p) => p.osm).map((p) => +p.s.toFixed(1)).sort((a, b) => a - b),
+    anchorDebug: DEBUG_ANCHOR,
   }
   if (typeof window !== 'undefined') (window as unknown as { __boards?: unknown }).__boards = out
   return out
