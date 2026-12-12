@@ -1433,7 +1433,10 @@ function OsmGround() {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
       baseMat: texFlat('concrete_pavement_02', '#B8B2A3', 0, 7),
-      paveMat: texFlat('concrete_pavement_02', '#C9C2B2', 3, 4),
+      // The ground the visitor walks on, given the same night treatment as the kerb paint: at 21:14 the
+      // promenade paving and the brick footpath were the darkest large surfaces in the frame, which is
+      // what 'night is dark on the ground' looks like when the buildings and windows are already lit.
+      paveMat: Object.assign(texFlat('concrete_pavement_02', '#C9C2B2', 3, 4), { emissive: new THREE.Color('#C9C2B2'), emissiveIntensity: 0 }),
       roadMat: texFlat('asphalt_02', '#8A8C90', 4, 5),
       primaryMat: texFlat('asphalt_02', '#7A7C80', 5, 5),
       // Terracotta flags, chequered the way the street is laid, not a flat tint: from a standing eye
@@ -1445,7 +1448,7 @@ function OsmGround() {
       // Red brick, tonal variation only: the record says "red brick paving", and alternating a red
       // with a pale brick turned the bond into a chequer at a glance, which is the pattern we are
       // replacing. The grey-and-red mix belongs to the southwest stretch alone (below).
-      footMat: texWorldMat(brickTex('#8E4A32', '#7E422C'), '#FFFFFF', 6, 0.8, ROAD_ROT),
+      footMat: Object.assign(texWorldMat(brickTex('#8E4A32', '#7E422C'), '#FFFFFF', 6, 0.8, ROAD_ROT), { emissive: new THREE.Color('#8E4A32'), emissiveIntensity: 0 }),
       // grey and red pavers, the southwest stretch: greyer and cooler, with red units laid through it
       footSWMat: texWorldMat(brickTex('#9C9A94', '#A8532F'), '#FFFFFF', 6, 0.8, ROAD_ROT),
       // plain paving at the kerb: no alternating pattern, which at this scale reads as a racing kerb
@@ -1649,7 +1652,7 @@ function OsmGround() {
       <mesh geometry={m.kerbPaintA} material={m.kerbPaintAMat} receiveShadow />
       <mesh geometry={m.kerbPaintB} material={m.kerbPaintBMat} receiveShadow />
       <mesh geometry={m.kerbPaintG} material={m.kerbPaintGMat} receiveShadow />
-      <NightGlow mats={[[m.kerbPaintAMat, 0.6], [m.promWaveMat, 0.5]]} />
+      <NightGlow mats={[[m.kerbPaintAMat, 0.6], [m.promWaveMat, 0.5], [m.paveMat, 0.16], [m.footMat, 0.2]]} />
       <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
       <mesh geometry={m.medianSoil} material={m.medianSoilMat} receiveShadow />
       <mesh geometry={m.median} material={m.medianMat} receiveShadow />
