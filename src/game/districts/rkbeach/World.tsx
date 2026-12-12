@@ -797,19 +797,27 @@ function chequerTex(a: string, b: string, n = 2) {
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.anisotropy = 4
+  t.anisotropy = 16 // paving is almost always seen at a grazing angle; 4 mips it into flat patches
   return t
 }
 
 /** A world-space tiled material from any texture, for the merged road ribbons (they carry no UVs). */
-function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: number) {
+/** Beach Road's bearing: roadZ(x) = 105 - 0.524(x + 389), so the street runs atan2(-0.524, 1). */
+const ROAD_ROT = Math.atan2(-0.524, 1)
+
+function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: number, rot = 0) {
+  // `rot` turns the world-space UV grid to follow the street instead of world XZ. Beach Road runs at
+  // about 28 deg to the axes, so an unrotated grid cuts across the kerb diagonally and the paving
+  // edge reads as a staircase of half-tiles rather than a laid edge.
+  const rc = Math.cos(rot)
+  const rs = Math.sin(rot)
   const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.94, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTex = { value: tex }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
-      .replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb *= texture2D(uTex, vW.xz / ${metres.toFixed(1)}).rgb * 1.25;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n vec2 pUv = vec2(vW.x * ${rc.toFixed(4)} + vW.z * ${rs.toFixed(4)}, -vW.x * ${rs.toFixed(4)} + vW.z * ${rc.toFixed(4)}) / ${metres.toFixed(2)};\n diffuseColor.rgb *= texture2D(uTex, pUv).rgb * 1.25;`)
   }
   return m
 }
@@ -1271,9 +1279,12 @@ function OsmGround() {
       // Terracotta flags, chequered the way the street is laid, not a flat tint: from a standing eye
       // height a flat terracotta sits at the same tone as the asphalt a kerb away, and the footpath
       // read as more road. The pattern is what tells paving from carriageway at any angle.
-      footMat: texWorldMat(chequerTex('#A8532F', '#C08A63', 2), '#FFFFFF', 6, 2.4),
+      // 0.45 m flags, not 1.2 m: at 2.4 m per tile the near paving filled the bottom third of the
+      // title frame with metre-wide quads that read as missing tiles. The grid is turned to the
+      // road's own bearing (atan2 of roadZ's slope) so the flags run with the kerb.
+      footMat: texWorldMat(chequerTex('#A8532F', '#C08A63', 4), '#FFFFFF', 6, 1.8, ROAD_ROT),
       // grey and red pavers, the southwest stretch: greyer and cooler, with red units laid through it
-      footSWMat: texWorldMat(chequerTex('#9C9A94', '#A8532F', 2), '#FFFFFF', 6, 2.4),
+      footSWMat: texWorldMat(chequerTex('#9C9A94', '#A8532F', 4), '#FFFFFF', 6, 1.8, ROAD_ROT),
       // plain paving at the kerb: no alternating pattern, which at this scale reads as a racing kerb
       edgeMat: texFlat('concrete_pavement_02', '#E6E2D8', 7, 2), // the white edging band
       kerbMat: texFlat('concrete_pavement_02', '#3A3A3A', 8, 2),
