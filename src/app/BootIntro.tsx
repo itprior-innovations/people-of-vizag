@@ -1,7 +1,7 @@
 'use client'
 
 import { INTRO_TAGLINE } from '@/game/hud/introCopy'
-import { useBoot } from '@/game/boot'
+import { requestEnter, useBootFlag } from '@/game/boot'
 
 /**
  * The intro, in the first chunk.
@@ -22,9 +22,8 @@ import { useBoot } from '@/game/boot'
  * than a plain one. The world's intro takes over with the real name.
  */
 export default function BootIntro() {
-  const worldReady = useBoot((s) => s.worldReady)
-  const enterRequested = useBoot((s) => s.enterRequested)
-  const requestEnter = useBoot((s) => s.requestEnter)
+  const worldReady = useBootFlag('worldReady')
+  const enterRequested = useBootFlag('enterRequested')
   if (worldReady) return null
   // QA: ?hud=off drops the title card for the screenshot rig, exactly as the world's intro does
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hud') === 'off') return null

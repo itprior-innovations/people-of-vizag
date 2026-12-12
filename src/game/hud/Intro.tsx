@@ -11,6 +11,7 @@ import { useDirectory } from '../people/directory'
 import { homeDistrict } from '../districts/registry'
 import { useAccess } from '../access'
 import { useOnboarding } from '../onboarding'
+import { clearEnterRequest, useBootFlag } from '../boot'
 
 /** Title screen over a slow cinematic orbit of the block. */
 export function Intro() {
@@ -37,11 +38,17 @@ export function Intro() {
     void a.checkCode()
   }, [])
 
-  // QA: ?enter walks straight into the city, so a screenshot rig never has to click.
-  const autoEnter = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('enter')
+  // QA: ?enter walks straight into the city, so a screenshot rig never has to click. A press on the
+  // boot intro's button before the world was up counts the same way: it is a real press, kept, and
+  // honoured here through the same start() a click uses rather than a second entry path.
+  const earlyEnter = useBootFlag('enterRequested')
+  const autoEnter = earlyEnter || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('enter'))
   useEffect(() => {
     if (!autoEnter || !ready) return
-    const t = setTimeout(() => void start(), 400)
+    const t = setTimeout(() => {
+      clearEnterRequest()
+      void start()
+    }, 400)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoEnter, ready])

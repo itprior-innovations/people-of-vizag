@@ -91,7 +91,7 @@ import { FrameGraph, RenderStats } from './hud/FrameGraph'
 import { PerformanceMonitor } from '@react-three/drei'
 import { TouchControls } from './hud/TouchControls'
 import { qualityDrop } from './frameBudget'
-import { useBoot } from './boot'
+import { setWorldReady, useBootFlag } from './boot'
 import { ENTRY_DISTRICT } from './districts'
 
 function FrameBudgetGuard() {
@@ -126,19 +126,11 @@ function FrameBudgetGuard() {
  */
 function BootHandoff() {
   const ready = useGame((s) => s.ready)
-  const enterRequested = useBoot((s) => s.enterRequested)
   useEffect(() => {
-    if (ready) useBoot.getState().setWorldReady(true)
+    if (ready) setWorldReady(true)
   }, [ready])
-  useEffect(() => {
-    if (!ready || !enterRequested) return
-    useBoot.getState().clearEnterRequest()
-    void (async () => {
-      const g = useGame.getState()
-      const ok = await g.setDistrict(ENTRY_DISTRICT)
-      if (ok) g.enter()
-    })()
-  }, [ready, enterRequested])
+  // The early press is honoured by the world's own intro, through the same start() a click uses:
+  // a second copy of the entry path here was a second way to get it wrong.
   return null
 }
 

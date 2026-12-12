@@ -134,7 +134,8 @@ export function Places() {
       stop = true
     }
   }, [])
-  const list = (places as Record<string, { n: string; w: boolean; c?: string }[]>)[district]
+  const listRaw = (places as Record<string, { n: string; w: boolean; c?: string }[]>)[district]
+  const list = listRaw ?? []
   const lm = (landmarks as Record<string, string[]>)[district] ?? []
   // Under pointer lock a click never reaches the HUD, so the panel needs a key of its own.
   // The shop rows resolve through businesses(), which is empty until loadPlots() has imported the
@@ -180,7 +181,9 @@ export function Places() {
       window.removeEventListener('keydown', onKey, true)
     }
   }, [])
-  if (!list?.length) return null
+  // The dock must always speak. It used to return null when the district had no rows, so on a slow
+  // box the panel simply was not there: no count, no failure, nothing, which reads as a broken build
+  // rather than as a known state. Now it renders with words in every case.
   // One list, resolvable rows first. The dock's count is this list's length, so the number on the
   // button and the number of rows can never disagree.
   const marks = getDistrict(district).landmarks
@@ -253,14 +256,29 @@ export function Places() {
   }
   // QA: &stands=1 exposes every row's resolution, so the stands table is generated from what the app
   // actually resolves instead of a second copy of the matching rules that can drift from this one.
-  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('stands')) {
+  const onMap = rows.filter((r) => r.biz || r.lm).length
+  // One word for the state of the places data, for the rig and for the reader: the dock shows it and
+  // window.__placesState carries the same word, so "no text" can never be confused with "no places".
+  const state = !list.length ? 'no-rows' : bizFailed ? 'failed' : loaded ? 'ok' : 'waiting'
+  if (typeof window !== 'undefined') {
+    ;(window as unknown as { __placesState?: string }).__placesState = state
     ;(window as unknown as { __stands?: unknown }).__stands = rows.map((r) => ({
       n: r.n,
       biz: r.biz ? { x: +r.biz.x.toFixed(1), z: +r.biz.z.toFixed(1) } : null,
       lm: r.lm ? { x: r.lm.x, z: r.lm.z, r: r.lm.r, stand: r.lm.stand ?? null } : null,
     }))
   }
-  const onMap = rows.filter((r) => r.biz || r.lm).length
+  if (!list.length) {
+    return (
+      <div className="places-dock">
+        <button className="slant hud-find" onClick={() => setOpen(!open)}>
+          <span className="unslant">
+            <span className="keycap">P</span> PLACES HERE (NO ROWS FOR THIS DISTRICT)
+          </span>
+        </button>
+      </div>
+    )
+  }
   return (
     <div className="places-dock">
       <button className="slant hud-find" onClick={() => setOpen(!open)}>
@@ -269,7 +287,13 @@ export function Places() {
             as "fifty places you can visit". */}
         <span className="unslant">
           <span className="keycap">P</span> PLACES HERE ({rows.length} NAMED
-          {loaded ? ` · ${onMap} ON THE MAP` : bizFailed ? ' · PLACES DATA FAILED' : ''})
+          {state === 'ok'
+            ? ` · ${onMap} ON THE MAP`
+            : state === 'failed'
+              ? ' · PLACES DATA FAILED'
+              : state === 'waiting'
+                ? ' · LOADING PLACES…'
+                : ''})
         </span>
       </button>
       {open && (
