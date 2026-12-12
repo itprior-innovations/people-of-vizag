@@ -13,6 +13,14 @@ const landmarks = read('../src/game/districts/osmkit/landmarks.json')
 const stands = read('../src/game/districts/osmkit/stands.json')
 
 const key = (v) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
+
+// A floor on how many places are actually reachable, not just decided. Every row having a stand or a
+// reason is not the same as the places being on the map: on 12 Dec a footprint measurement change
+// re-flowed the row and the Places panel went from 15 ON THE MAP to 1 while the geometry looked
+// identical from every camera I tried. A number that can collapse unseen needs an assertion, so this
+// fails if the reachable count falls below the recorded floor. Raise the floor when the count goes
+// up; never lower it to make a build pass.
+const FLOOR = { rkbeach: 18, recorded: '2026-12-12', runtimeOnMap: 15 }
 const unreachable = stands._unreachable ?? {}
 const districts = Object.keys(stands).filter((d) => !d.startsWith('_'))
 let rows = 0
@@ -28,10 +36,29 @@ for (const district of districts) {
     missing.push(`${district}  ${name}`)
   }
 }
+let reachable = 0
+const short = []
+for (const district of districts) {
+  let n = 0
+  for (const name of [...(places[district] ?? []).map((p) => p.n), ...(landmarks[district] ?? [])]) {
+    const s = stands[district]?.[key(name)]
+    if (s && Number.isFinite(s.x) && Number.isFinite(s.z)) n++
+  }
+  reachable += n
+  const floor = FLOOR[district]
+  if (typeof floor === 'number' && n < floor) short.push(`${district}: ${n} reachable, floor ${floor}`)
+}
+
 if (missing.length) {
   console.error(`check-stands: ${missing.length} of ${rows} Places rows have no stand point and no reason:`)
   for (const m of missing) console.error('  ' + m)
   console.error('Add a stand point to src/game/districts/osmkit/stands.json, or an entry in its _unreachable map saying why.')
   process.exit(1)
 }
-console.log(`check-stands: ${rows} rows in ${districts.length} district(s), every one decided`)
+if (short.length) {
+  console.error(`check-stands: reachable places dropped below the recorded floor (${FLOOR.recorded}):`)
+  for (const m of short) console.error('  ' + m)
+  console.error('Something changed where a place stands, or how many places there are. Find out which before shipping.')
+  process.exit(1)
+}
+console.log(`check-stands: ${rows} rows in ${districts.length} district(s), every one decided; ${reachable} reachable (floor ${Object.values(FLOOR).filter((v) => typeof v === 'number').join(', ')})`)
