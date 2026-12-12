@@ -93,7 +93,12 @@ function shopNear(x: number, z: number, r = 0): { id?: string; name: string; cat
  */
 const standKey = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
 function reachOf(l: Lm, district: string): number {
-  const st = (standsRaw as unknown as Record<string, Record<string, { x?: number; z?: number }>>)[district]?.[standKey(l.n)]
+  // Loose match, the same rule the write-ups use: the registry says KALI TEMPLE, the stand table is
+  // keyed kalitemple, and the card's name is "Kali Temple, RK Beach". An exact key match found no stand
+  // at all, so the reach fell back to 10 m and nothing was near at the temple's own stand.
+  const table = (standsRaw as unknown as Record<string, Record<string, { x?: number; z?: number }>>)[district] ?? {}
+  const k = standKey(l.n)
+  const st = table[k] ?? Object.entries(table).find(([sk]) => sk.length >= 6 && (k.startsWith(sk) || sk.startsWith(k)))?.[1]
   const back = st && Number.isFinite(st.x) && Number.isFinite(st.z) ? Math.hypot((st.x as number) - l.x, (st.z as number) - l.z) : 0
   // capped: a stand that is far from its registry point should not make the card available half a
   // street away
