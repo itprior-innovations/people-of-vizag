@@ -88,3 +88,32 @@ degenerate run for the primary roads, or the strip is somewhere other than the k
 completely). Read the built geometry's bounding box next: `lampLine` should span the length of Beach
 Road in x and sit at y 0.075. If the box is empty, the fault is in `beach`; if the box is in the right
 place, the fault is that something above it is opaque.
+
+## The mesh draws with everything right and contributes nothing (build lb106)
+
+Read from the live scene at 21:14 with the QA hooks:
+
+| what | value |
+| --- | --- |
+| `lights.value` driving the material | 1 |
+| material opacity | 1 |
+| material visible | true |
+| material side | 2 (DoubleSide) |
+| transparent | true |
+| geometry position count | 972 |
+| geometry bounding box | x -576.6 to 1303.6, y 0.2, z -910.8 to 232 |
+
+So the band is in the scene, it spans the length of Beach Road, it is double-sided, it is fully
+opaque-in-blend-terms and additive, and it is raised above the footpath at y 0.18. Two frames at
+21:14, one before and one after raising it and making it double-sided, are unchanged.
+
+Two experiments were run and neither showed the band: raising it from 0.075 to 0.18 (so the footpath
+can no longer occlude it) and switching the material to DoubleSide (so winding cannot cull it). Both
+were reverted, because a change that does nothing on screen should not ship.
+
+**The next experiment is a control, not another theory.** Draw the same geometry with a plain opaque
+`MeshStandardMaterial` in bright red, no blending and no transparency. If red shows, the fault is in
+the additive/transparent path at renderer level (tone mapping or blend state) and the geometry is
+fine. If red does not show, the geometry is the fault: 972 vertices that span the road but produce no
+visible triangles is what a degenerate ribbon (all points collinear, or a zero-width offset) looks
+like, and the fix belongs in how the ribbon is generated, not in the light.
