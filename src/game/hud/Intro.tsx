@@ -59,8 +59,14 @@ export function Intro() {
     setEntering(true)
     const landing = useGame.getState().setDistrict(target)
     requestLook() // still inside the click, so the browser grants the mouse
-    const ok = await landing
-    if (!ok) { setEntering(false); setEntryError(true); return }
+    // Bounded: if the district load stalls - a request blocked, a tile that never arrives - the
+    // visitor must not be left on a button that appears to do nothing. Twelve seconds, then words.
+    const ok = await Promise.race([landing, new Promise<boolean>((r) => setTimeout(() => r(false), 12000))])
+    if (!ok) {
+      setEntering(false)
+      setEntryError(true)
+      return
+    }
     enter()
   }
 
@@ -96,7 +102,14 @@ export function Intro() {
         </div>
       )}
       <div className="intro-cta">
-        {entryError && <p role="alert">Could not load this district. Try again.</p>}
+        {entryError && (
+          <p role="alert">
+            The city did not finish loading.{' '}
+            <button className="intro-later" onClick={start}>
+              TRY AGAIN
+            </button>
+          </p>
+        )}
         {entering ? (
           <div className="loader slant" role="status"><span className="loader-label">ENTERING {title}…</span></div>
         ) : ready ? (
