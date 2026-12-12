@@ -9,7 +9,7 @@ import { look } from '../player/input'
 import { player } from '../people/bodies'
 import { getDistrict, snapLand } from '../districts/active'
 import { pendingMove } from '../player/input'
-import { loadPlots, plotFacingFrom } from '../businesses'
+import { loadPlots, plotsLoaded, plotFacingFrom } from '../businesses'
 
 /**
  * Where to stand to see a landmark that owns its ground, by row name. The district's own landmark
@@ -31,9 +31,12 @@ export function Places() {
   // frontage. Without a re-render after that lands, the dock counted whatever was loaded at the first
   // paint, so the same build showed "1 on the map" and "15 on the map" depending on timing.
   const [, bump] = useState(0)
+  const [loaded, setLoaded] = useState(() => plotsLoaded())
   useEffect(() => {
-    loadPlots()
-    const id = setTimeout(() => bump((v) => v + 1), 800)
+    loadPlots().then(() => {
+      setLoaded(plotsLoaded())
+      bump((v) => v + 1)
+    })
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyP' || e.repeat) return
       const g = useGame.getState()
@@ -45,7 +48,6 @@ export function Places() {
     }
     window.addEventListener('keydown', onKey, true)
     return () => {
-      clearTimeout(id)
       window.removeEventListener('keydown', onKey, true)
     }
   }, [])
@@ -102,7 +104,8 @@ export function Places() {
             modelled street can only walk you to the rows with coordinates, and a single count read
             as "fifty places you can visit". */}
         <span className="unslant">
-          <span className="keycap">P</span> PLACES HERE ({rows.length} NAMED · {onMap} ON THE MAP)
+          <span className="keycap">P</span> PLACES HERE ({rows.length} NAMED
+          {loaded ? ` · ${onMap} ON THE MAP` : ''})
         </span>
       </button>
       {open && (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../store'
 import { isTouch } from '../device'
 import { camRef, isTyping, look } from '../player/input'
@@ -242,6 +242,11 @@ export function BusinessPanel() {
   const district = useGame((s) => s.district)
   const [near, setNear] = useState<{ name: string; category: string; id?: string; sign?: string } | null>(null)
   const [, setLoaded] = useState(0)
+  // A shop card is an approach prompt, not an entry banner. It waits until the visitor has
+  // actually moved: on the first frame it sat over the movement control and the BECOME VISIBLE
+  // pill, so the first thing anyone saw was a card in the way of the controls.
+  const entryRef = useRef<{ x: number; z: number } | null>(null)
+  const movedRef = useRef(false)
 
   // load after the scene is up, never in front of it
   useEffect(() => {
@@ -272,6 +277,24 @@ export function BusinessPanel() {
       if (!at) return
       const x = at.x
       const z = at.z
+      if (!entryRef.current) entryRef.current = { x, z }
+      if (!movedRef.current) {
+        const e = entryRef.current
+        if (Math.hypot(x - e.x, z - e.z) > 1.2) movedRef.current = true
+      }
+      // QA: the approach gate and where it thinks the body is, readable even while the gate is
+      // still closed, so "the card is missing" is one line instead of a guess from a screenshot.
+      if (typeof window !== 'undefined') {
+        ;(window as unknown as { __nearState?: unknown }).__nearState = {
+          moved: movedRef.current,
+          at: [Math.round(x * 10) / 10, Math.round(z * 10) / 10],
+          entry: entryRef.current,
+        }
+      }
+      if (!movedRef.current) {
+        setNear(null)
+        return
+      }
       // The building first, then its row. The other way round, the prompt read whichever row sat
       // nearest the player and named a shop across the road while the card and the tap both
       // resolved the building in front of them: two answers to "which shop is this".

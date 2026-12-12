@@ -12,6 +12,10 @@
      can never drift into each other at any width */
   --vz-bottom: 64px;
   --vz-h: 41px;
+  /* the idle joystick's top edge, measured up from the bottom of the screen: TouchControls places
+     it at 100% - 200px and .joy carries a -56px margin, so 256px is the same number in one place
+     for both the control and anything that has to stay clear of it */
+  --joy-top: 256px;
   /* game cursors — see below */
   --cur-default:
     url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20transform%3D%22translate%282%202%29%22%3E%3Cpath%20d%3D%22M9.8%2010.4%20L9.8%2030.4%20L15.3%2025.6%20L19.1%2034.4%20L23.2%2032.6%20L19.4%2024.0%20L26.8%2023.6%20Z%22%20fill%3D%22rgba%2812%2C14%2C22%2C0.5%29%22%2F%3E%3Cpath%20d%3D%22M8.0%208.0%20L8.0%2028.0%20L13.5%2023.2%20L17.3%2032.0%20L21.4%2030.2%20L17.6%2021.6%20L25.0%2021.2%20Z%22%20fill%3D%22%23FFF6E5%22%20stroke%3D%22%231C1F2B%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")
@@ -7672,6 +7676,14 @@ html.touch .pause-row--primary:focus-visible {
     /* derived from the pill's own row, not a number that happened to be close: the prompt's bottom
        edge is the pill's top edge plus a gap, so the 4 px overlap at 390 cannot come back */
     bottom: calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px);
+  }
+
+  /* the thumb owns the bottom-left: on a touch screen a prompt sits above the joystick's own top
+     edge, so a shop card never covers the control it is asking you to walk with. This applies to
+     the landmark prompt too - the two are the same card with different words. */
+  .touch .prompt,
+  .touch .prompt--lm {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--joy-top) + 12px);
   }
 
   /* 1. the key strip and its hint go first on a touch screen, where the thumbs drive; a narrow

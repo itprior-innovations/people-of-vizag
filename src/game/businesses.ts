@@ -325,12 +325,14 @@ export type Plot = {
   category: string
 }
 let plots: Plot[] = []
-let plotsLoading = false
+// The frontage is a dynamic chunk, so "no plots yet" and "no shop on that street" look identical
+// until the import lands. Callers that print a count need to know which one they are looking at,
+// so the load hands back its own promise instead of a timer being used to guess when it is done.
+let plotsReady: Promise<void> | null = null
 
-export function loadPlots() {
-  if (plotsLoading) return
-  plotsLoading = true
-  import('./districts/rkbeach/frontage')
+export function loadPlots(): Promise<void> {
+  if (plotsReady) return plotsReady
+  plotsReady = import('./districts/rkbeach/frontage')
     .then((m) => {
       const list: Plot[] = []
       for (const p of m.FRONTAGE) {
@@ -352,9 +354,12 @@ export function loadPlots() {
     .catch(() => {
       plots = []
     })
+  return plotsReady
 }
 
 export const plotCount = () => plots.length
+/** True once the frontage chunk has landed, so a caller can tell an empty street from a loading one. */
+export const plotsLoaded = () => plots.length > 0
 
 export function nearestPlot(x: number, z: number, maxD: number): Plot | null {
   let best: Plot | null = null
