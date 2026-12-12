@@ -7761,6 +7761,16 @@ html.touch .pause-row--primary:focus-visible {
     font-size: 13px;
     padding: 6px 10px;
   }
+
+@media (max-width: 380px) {
+  /* 360-wide phones: the places label is deliberately long, and at 13px it wrapped onto a second
+     line and grew the dock into the walk card. One step down keeps the whole label on one line,
+     which is the point - a wrapped count reads as unfinished on the screen a client sees first. */
+  .places-dock .hud-find {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}
   .vz-bar {
     /* the pill is taller than a band row on a phone, so give its row the difference: at 80px the
        BECOME VISIBLE pill overlapped the PLACES HERE pill by 2px */
