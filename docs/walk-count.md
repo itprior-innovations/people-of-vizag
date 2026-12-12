@@ -5,39 +5,39 @@ rows with coordinates: it runs the same test the arrival itself runs, so the lab
 walk it will not deliver. This file records, per refusing row, the reason the arrival gives and what
 the row would need.
 
-## Measured, not assumed
+## Ibaco, RK Beach (measured 12 Dec 22:04, live build 698cc21b)
 
-Ibaco, RK Beach, 12 Dec 22:04. Probed with `&standprobe=1` (the app tests every candidate in the
-row's stand record with `planArrival`, the same function the arrival uses) against the live build
-`698cc21b`. Result: 120 candidates tested, 0 clear, and the reasons split in a way that settles it.
+Probed with `&standprobe=1`, which tests every candidate in the row's stand record with `planArrival`,
+the same function the arrival itself uses. 120 candidates, 0 clear:
 
-- 35 candidates: "the stand point for that place is not clear ground".
-- 85 candidates: "that place is not on the built street".
+- **85**: "that place is not on the built street". The reason is about the **stand point**, not the
+  place. `street(x, z)` in `rkbeach/index.ts` is `roadDistance <= 26 || laneClearance <= 6`, and those
+  85 candidates are 30 m or more inland of the centreline, so they were never viable. The stand grid
+  spanned z -128.5 to -48.5 while the road runs at z about -17 to -38 across that x range.
+- **35**: "the stand point for that place is not clear ground". These are the on-street candidates.
+  They are walkable, and they fail `sightClear`: the place is behind the frontage, so the frontage row
+  blocks the line from the road to it.
 
-The second reason is the one that matters. It is a statement about the **place**, not about the stand
-point, so no choice of stand point can ever pass. The stand grid was the wrong thing to vary.
-
-The place is at (-116.1, -88.5) in scene metres, projected from the OSM node 17.714295, 83.322406.
-Beach Road's centreline at that x is z = -38.0, so the node sits **50.5 m inland** of the centreline.
-The district record agrees: `side: inland`, `chainage_m: 913.5`. Ibaco is behind the frontage, on a
-service lane this district has not built. It is not a bad coordinate and it is not a bad stand point;
-the row is asking to walk to a building the model does not have a street to.
+So the row is refused because **Ibaco cannot be seen from Beach Road**. The place itself passes the
+district's own `built` test (`roadDistance <= 60 && -622 <= x <= 629`): the OSM node 17.714295,
+83.322406 projects to (-116.1, -88.5), 50.5 m inland of the centreline at that x, and the district
+record agrees (`side: inland`, `chainage_m: 913.5`). It is a real shop behind the frontage, not a bad
+coordinate.
 
 ## The two honest ways out
 
-1. **Mark it unreachable, with this reason.** Cheap, truthful, and the number stays honest. Cost: the
-   row reads as unbuilt when the building is in fact modelled behind the frontage.
-2. **Test reachability instead of on-streetness.** The arrival should ask "can I stand on the built
-   street and see this place", measured against the depth of the built block, rather than "is this
-   place on the centreline corridor". That is the class fix: it would settle every set-back business
-   in the district at once, and there are several (the inland-side rows are all set back to some
-   degree). It needs a real threshold measured from the block depth in `frontage.json`, not a
-   constant picked to make one row pass.
+1. **Mark it unreachable, with this reason**: 50 m inland behind the frontage, no clear sight line
+   from Beach Road. Cheap and truthful; the row leaves the walk count and says why.
+2. **Build the service lane behind the frontage** and stand in it. `street` already accepts a point
+   within 6 m of a lane, and the sight line from the lane to the shop is short. That is the class fix:
+   several inland-side rows are set back behind the frontage the same way, so one lane serves them all.
 
-Option 2 is the one worth doing. Until it is done, Ibaco stays out of the walk count rather than in it
-on a stand point that only looks clear.
+Option 2 is the one worth doing, but it is geometry work, not a threshold change. Picking a bigger
+`ARRIVE_MAX_NUDGE` or a bigger `street` radius would walk the body through the frontage, which is the
+bug `planArrival` exists to prevent.
 
 ## Rule for future rows
 
-Before generating stand candidates for a refusing row, check the **place** against the built street
-first. If the place itself fails the street test, the stand grid cannot help and the work is wasted.
+Read the refusal reason for **which argument it tests**. "Not on the built street" is about the stand
+point; "not clear ground" is about the sight line. A stand grid that straddles the corridor generates
+both, and only the second kind says anything about the place.
