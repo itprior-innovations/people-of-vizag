@@ -122,19 +122,24 @@ const NIGHT: Look = {
   // Night had no floor at street level: road, footpath and wall all read as the same black. The
   // hemisphere is the cheapest honest lift - it is the sky and the bounce off the ground, which a
   // lit city at 9pm genuinely has - and the ground colour is warmer so paving and asphalt separate.
-  sunI: 0.45,
-  sky: '#3E4756',
-  ground: '#4A423C',
-  hemiI: 0.95,
-  rim: '#A7AEBC',
-  rimI: 0.75,
+  // Third pass at the same complaint: "the buildings are near black, the pavement and the road are
+  // the same value, the only light is a few window slots". The floor was still too low to separate a
+  // wall from the ground. A lit city at 9pm is not dark - sodium from the road, mercury from the
+  // fronts and a moonlit sky all land on a facade - so the moon gets a real intensity and the bounce
+  // comes up with it. The sky stays dark: it is the surfaces that were wrong, not the hour.
+  sunI: 0.9,
+  sky: '#4B566B',
+  ground: '#5B4E43',
+  hemiI: 1.5,
+  rim: '#B4BDCC',
+  rimI: 0.9,
   skyTop: '#131924',
   horizon: '#544840',
   glow: '#E2E6EC',
   envTop: '#474C58',
-  fog: '#242220',
+  fog: '#2B2A27',
   clouds: '#423B3A',
-  envI: 0.3,
+  envI: 0.42,
   night: 1,
 }
 

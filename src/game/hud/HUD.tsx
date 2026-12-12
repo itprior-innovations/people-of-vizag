@@ -90,6 +90,42 @@ export function HUD() {
             <span className="unslant">{landmark}</span>
           </div>
         )}
+        {/* Three on screen, the rest behind one key. Six chips across the bottom was a keyboard
+            cheat sheet, not an interface: it competed with the dock and the mission board for the
+            same strip, and on a phone it meant nothing at all.
+
+            It also had no bottom strip left to live in. The minimap and the places dock own the
+            bottom-left, the BECOME VISIBLE pill and the credit own the bottom-right, and the strip
+            ended up underneath the dock at 1280 - visible in the DOM, invisible on the screen. So
+            it takes a row in the column that already exists for this corner, under the district
+            plate, where it flows instead of being positioned. */}
+        <div ref={keysRef} className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
+          <div className="hud-key">
+            <Keycap k="WASD" wide /> MOVE
+          </div>
+          <div className="hud-key">
+            <Keycap k="E" /> INTERACT
+          </div>
+          <button className="hud-key hud-key--more" onClick={() => setKeysOpen((v) => !v)} aria-expanded={keysOpen}>
+            <Keycap k="H" /> {keysOpen ? 'HIDE KEYS' : 'MORE KEYS'}
+          </button>
+          {keysOpen && (
+            <>
+              <div className="hud-key">
+                <Keycap k="SHIFT" wide /> RUN
+              </div>
+              <div className="hud-key">
+                <Keycap k="MOUSE" wide /> LOOK
+              </div>
+              <div className="hud-key">
+                <Keycap k="F" /> FIND
+              </div>
+              <div className="hud-key">
+                <Keycap k="ESC" wide /> PAUSE
+              </div>
+            </>
+          )}
+        </div>
         <Missions />
       </div>
 
@@ -122,37 +158,6 @@ export function HUD() {
         </div>
         {/* the frame counter is a diagnostic, not part of the street: it only appears with &stats */}
         {showStats && <Fps />}
-      </div>
-
-      {/* Three on screen, the rest behind one key. Six chips across the bottom was a keyboard cheat
-          sheet, not an interface: it competed with the dock and the mission board for the same
-          strip, and on a phone it meant nothing at all. */}
-      <div ref={keysRef} className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
-        <div className="hud-key">
-          <Keycap k="WASD" wide /> MOVE
-        </div>
-        <div className="hud-key">
-          <Keycap k="E" /> INTERACT
-        </div>
-        <button className="hud-key hud-key--more" onClick={() => setKeysOpen((v) => !v)} aria-expanded={keysOpen}>
-          <Keycap k="H" /> {keysOpen ? 'HIDE' : 'MORE KEYS'}
-        </button>
-        {keysOpen && (
-          <>
-            <div className="hud-key">
-              <Keycap k="SHIFT" wide /> RUN
-            </div>
-            <div className="hud-key">
-              <Keycap k="MOUSE" wide /> LOOK
-            </div>
-            <div className="hud-key">
-              <Keycap k="F" /> FIND
-            </div>
-            <div className="hud-key">
-              <Keycap k="ESC" wide /> PAUSE
-            </div>
-          </>
-        )}
       </div>
 
       {/* on RK Beach the mission card carries this line, so it cannot be covered by a button */}

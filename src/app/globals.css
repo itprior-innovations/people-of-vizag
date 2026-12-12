@@ -245,6 +245,11 @@ body:has(.touch-pause) .hud-status {
   display: flex;
   align-items: center;
   gap: 8px;
+  /* Real padding, not zero. With none, the label's last glyph sat flush against the chip's border
+     and letter-spacing (1.28px across nine characters) ate the rest: "MORE KEYS" measured as fitting
+     with 2px to spare and still read as a cut letter on screen. A geometry check cannot see this, so
+     every chip gets the room rather than the one label that complained. */
+  padding: 6px 12px;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1278,6 +1283,33 @@ a.pp-btn:active {
 
 .hud-keys {
   transition: opacity 0.25s ease;
+}
+
+/* The legend lives in the top-left column, under the district plate, and flows there instead of
+   being positioned. It had no bottom strip left to live in: the minimap and the places dock own the
+   bottom-left, the BECOME VISIBLE pill and the credit own the bottom-right, and at 1280 the strip
+   was underneath the dock - present in the DOM, invisible on the screen. A row in the column that
+   already exists for this corner cannot collide with either. */
+.hud-location .hud-keys {
+  position: static;
+  right: auto;
+  bottom: auto;
+  max-height: none;
+  margin-top: 2px;
+  gap: 8px 14px;
+  max-width: min(560px, 46vw);
+}
+
+/* the more-keys chip is a button, and the HUD root turns pointer events off: without this it is a
+   chip you can see and cannot press, and the only way to the rest of the legend is the H key. */
+.hud-key--more {
+  pointer-events: auto;
+  border: 0;
+  background: none;
+  cursor: var(--cur-link);
+  color: var(--cream);
+  font: inherit;
+  letter-spacing: inherit;
 }
 
 .hud-keys--hidden {
