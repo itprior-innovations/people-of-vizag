@@ -268,28 +268,79 @@ export function displayTextWith(corpus: Iterable<string>): (s: string) => string
 
 let rows: Business[] = []
 let loading: Promise<Business[]> | null = null
+/** True once a fetch has produced rows. A failed load leaves this false, so the panel can say so. */
+let ready = false
+/** Why the last load produced nothing, or null. */
+let failure: 'network' | null = null
+const listeners = new Set<() => void>()
 
-/** Load once, in the background. The scene never waits for this. */
+/** Called when a load settles, whichever call started it: the panel renders from these rows, so it
+ *  must not depend on being the component that happened to kick the fetch off. */
+export function onBusinessesSettled(fn: () => void): () => void {
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
+  }
+}
+export const businessesReady = () => ready
+export const businessesFailure = () => failure
+const notify = () => {
+  for (const fn of listeners) fn()
+}
+
+/** One attempt, with a timeout: a hanging fetch left the panel reading "1 on the map" for as long
+ *  as the request lived, because nothing bounded it. */
+const ATTEMPT_TIMEOUT_MS = 8000
+const ATTEMPTS = 3
+function fetchRows(): Promise<unknown> {
+  const ctl = new AbortController()
+  const t = setTimeout(() => ctl.abort(), ATTEMPT_TIMEOUT_MS)
+  return fetch(withBasePath('/businesses.json'), { signal: ctl.signal })
+    .then((r) => (r.ok ? r.json() : null))
+    .finally(() => clearTimeout(t))
+}
+
+/**
+ * Load once, in the background. The scene never waits for this.
+ *
+ * The failure this exists for: the old version cached the promise and swallowed every error into
+ * `rows = []`, so one bad fetch emptied the panel for the whole visit and there was no second
+ * attempt. The panel had already re-rendered off that promise, so it settled at "1 on the map" -
+ * the single landmark row - and stayed there. A failed load now retries with a bounded attempt,
+ * clears the cache so a later call tries again, and tells its listeners either way.
+ */
 export function loadBusinesses(): Promise<Business[]> {
   if (loading) return loading
-  loading = fetch(withBasePath('/businesses.json'))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data: unknown) => {
-      const list = Array.isArray(data) ? data : (data as { rows?: unknown })?.rows
-      const built = Array.isArray(list) ? (list as Raw[]).map(normalize).filter((b): b is Business => !!b) : []
-      // One pass over the whole set, then one formatter: the rule needs the corpus to tell an
-      // abbreviation from a word, and no single row knows that.
-      const fmt = displayTextWith(built.flatMap((b) => [b.addressSource ?? '', b.name]))
-      // An address is a place someone has to find, so it carries the city: the rows are all in
-      // Visakhapatnam and the dataset's strings stop at the colony ("thotagaruvu junction,arilova").
-      const withCity = (a: string) => (/visakhapatnam|vizag/i.test(a) ? a : `${a}, Visakhapatnam`)
-      rows = built.map((b) => ({ ...b, address: b.addressSource ? withCity(fmt(b.addressSource)) : null }))
-      return rows
-    })
-    .catch(() => {
-      rows = []
-      return rows
-    })
+  loading = (async () => {
+    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+      try {
+        const data = await fetchRows()
+        const list = Array.isArray(data) ? data : (data as { rows?: unknown })?.rows
+        const built = Array.isArray(list) ? (list as Raw[]).map(normalize).filter((b): b is Business => !!b) : []
+        if (built.length) {
+          // One pass over the whole set, then one formatter: the rule needs the corpus to tell an
+          // abbreviation from a word, and no single row knows that.
+          const fmt = displayTextWith(built.flatMap((b) => [b.addressSource ?? '', b.name]))
+          // An address is a place someone has to find, so it carries the city: the rows are all in
+          // Visakhapatnam and the dataset's strings stop at the colony ("thotagaruvu junction,arilova").
+          const withCity = (a: string) => (/visakhapatnam|vizag/i.test(a) ? a : `${a}, Visakhapatnam`)
+          rows = built.map((b) => ({ ...b, address: b.addressSource ? withCity(fmt(b.addressSource)) : null }))
+          ready = true
+          failure = null
+          notify()
+          return rows
+        }
+      } catch {
+        /* try again below */
+      }
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)))
+    }
+    ready = false
+    failure = 'network'
+    loading = null // a later call may try again rather than inheriting this result forever
+    notify()
+    return rows
+  })()
   return loading
 }
 

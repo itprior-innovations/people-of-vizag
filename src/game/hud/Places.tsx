@@ -10,7 +10,7 @@ import { getDistrict, planArrival } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
 import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
-import { loadBusinesses, loadPlots, plotsLoaded } from '../businesses'
+import { businessesFailure, businessesReady, loadBusinesses, loadPlots, onBusinessesSettled, plotsLoaded } from '../businesses'
 
 /**
  * Where to stand to see a landmark that owns its ground, by row name. The district's own landmark
@@ -141,13 +141,15 @@ export function Places() {
   // frontage. Without a re-render after that lands, the dock counted whatever was loaded at the first
   // paint, so the same build showed "1 on the map" and "15 on the map" depending on timing.
   const [, bump] = useState(0)
-  const [loaded, setLoaded] = useState(() => plotsLoaded())
+  const [loaded, setLoaded] = useState(() => plotsLoaded() && businessesReady())
+  const [bizFailed, setBizFailed] = useState(() => businessesFailure() === 'network')
   // A refusal has to stay on screen where the row is. The toast is three seconds and the visitor is
   // looking at the panel; a refusal nobody reads is worse than the wrong arrival it replaced.
   const [refusal, setRefusal] = useState<{ row: string; why: string } | null>(null)
   useEffect(() => {
     loadPlots().then(() => {
-      setLoaded(plotsLoaded())
+      // the rows are only final once the business list has settled too: plots alone gave "1 on the map"
+      setLoaded(plotsLoaded() && businessesReady())
       bump((v) => v + 1)
     })
     // The rows resolve their stand through businesses(), which is a separate load from the plots and
@@ -155,6 +157,14 @@ export function Places() {
     // still empty, every shop match failed, and only the landmark-matched row kept a stand: the same
     // build read "50 named, 1 on the map" or "15" depending on which fetch won.
     loadBusinesses().then(() => bump((v) => v + 1))
+    // ...and listen as well, because the rows can land from a load this panel did not start, and a
+    // failed load never used to announce itself at all: the dock sat at "1 on the map" for the whole
+    // visit with no way to tell that from a street that only has one place on it.
+    const off = onBusinessesSettled(() => {
+      setLoaded(plotsLoaded() && businessesReady())
+      setBizFailed(businessesFailure() === 'network')
+      bump((v) => v + 1)
+    })
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyP' || e.repeat) return
       const g = useGame.getState()
@@ -166,6 +176,7 @@ export function Places() {
     }
     window.addEventListener('keydown', onKey, true)
     return () => {
+      off()
       window.removeEventListener('keydown', onKey, true)
     }
   }, [])
@@ -258,7 +269,7 @@ export function Places() {
             as "fifty places you can visit". */}
         <span className="unslant">
           <span className="keycap">P</span> PLACES HERE ({rows.length} NAMED
-          {loaded ? ` · ${onMap} ON THE MAP` : ''})
+          {loaded ? ` · ${onMap} ON THE MAP` : bizFailed ? ' · PLACES DATA FAILED' : ''})
         </span>
       </button>
       {open && (
