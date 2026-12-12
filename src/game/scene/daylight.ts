@@ -119,10 +119,13 @@ const NIGHT: Look = {
   // From 70 m up the hemisphere light is most of what lights a roof, and at 1.3 the city read as
   // flat grey dusk rather than night. Held lower so the sky is dark and the lit windows and boards
   // carry the frame. Street level may want its own floor: see the night line's handover.
-  sunI: 0.35,
-  sky: '#39414F',
-  ground: '#2A2522',
-  hemiI: 0.45,
+  // Night had no floor at street level: road, footpath and wall all read as the same black. The
+  // hemisphere is the cheapest honest lift - it is the sky and the bounce off the ground, which a
+  // lit city at 9pm genuinely has - and the ground colour is warmer so paving and asphalt separate.
+  sunI: 0.45,
+  sky: '#3E4756',
+  ground: '#4A423C',
+  hemiI: 0.95,
   rim: '#A7AEBC',
   rimI: 0.75,
   skyTop: '#131924',
