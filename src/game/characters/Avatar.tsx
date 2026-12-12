@@ -317,8 +317,12 @@ export function Avatar({ id, state, onStep }: { id: string; state: MutableRefObj
     const walk = actions[clips.walk]
     const run = actions[clips.run]
     const stride = STRIDE[def.rig]
-    if (walk) walk.timeScale = THREE.MathUtils.clamp(st.speed / stride.walk, 0.8, 2.2)
-    if (run) run.timeScale = THREE.MathUtils.clamp(st.speed / stride.run, 0.8, 1.6)
+    // The clip plays at the rate that matches the ground the body actually covers: a walk clip that
+    // is authored at 1.7 m/s and plays at 0.8x while the body moves at 0.6 m/s slides its feet.
+    // The floor used to be 0.8, which made every slow walk skate; it now goes down to a quarter
+    // speed, and the ceiling is only there to stop a bad speed reading running the clip away.
+    if (walk) walk.timeScale = THREE.MathUtils.clamp(st.speed / stride.walk, 0.25, 2.2)
+    if (run) run.timeScale = THREE.MathUtils.clamp(st.speed / stride.run, 0.3, 1.6)
 
     // --- footfalls ---------------------------------------------------------
     if (!onStep || st.mode === 'idle' || !group.current) {
