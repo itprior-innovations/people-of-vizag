@@ -55,7 +55,15 @@ export function makeOsmDistrict(id: DistrictId, raw: unknown, label: string, zon
   registerDistrict({
     id,
     bbox,
-    colliders: [...data.colliders, ...portalColliders(portal.x, portal.z, portal.face)],
+    colliders: [
+      ...data.colliders,
+      ...portalColliders(portal.x, portal.z, portal.face),
+      // A monument is solid: without this a player walks through the clock tower's plinth.
+      ...(zone?.monuments ?? []).map((m) => {
+        const h = m.half ?? 3
+        return { min: [m.x - h, 0, m.z - h] as [number, number, number], max: [m.x + h, 20, m.z + h] as [number, number, number] }
+      }),
+    ],
     ground: () => 0,
     blocked: (x, z) => data.isSea(x, z),
     surface: (x, z) => data.surface(x, z),

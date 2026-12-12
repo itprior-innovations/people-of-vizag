@@ -56,6 +56,22 @@ export type Zone = {
   shelter?: ZoneShelter | null
   /** Extra landmarks the prompt can name, beyond the ones the generic world infers. */
   extraLandmarks?: { x: number; z: number; r: number; label: string }[]
+  /**
+   * Authored structures the OSM extract cannot carry, because OSM maps them as a node rather than a
+   * footprint and the pipeline only builds footprints. Each one is built from a record, never from
+   * the node alone: the node gives the position, the record gives the form.
+   */
+  monuments?: ZoneMonument[]
+}
+
+/** A structure with a position from OSM and a form from a named record. */
+export type ZoneMonument = {
+  kind: 'clocktower'
+  x: number
+  z: number
+  rot?: number
+  /** Half-width of the solid, for the collider that stops a player walking through it. */
+  half?: number
 }
 
 const base = raw as unknown as Omit<Zone, 'spawn' | 'gate' | 'terminal'>

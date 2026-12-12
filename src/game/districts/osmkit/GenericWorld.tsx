@@ -17,6 +17,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { StreetKit } from './CoastExtras'
 import { Box, Sign } from '../../world/kit'
 import type { ZoneBoard, ZoneShelter } from '../dwarakanagar/zone'
+import { ClockTower } from '../jagadamba/ClockTower'
 
 /** The zone block plan (signboards, facades, Diamond Park, the bus station) loads only for the district that has one. */
 const ZoneDetail = lazy(() => import('../dwarakanagar/ZoneDetail').then((m) => ({ default: m.ZoneDetail })))
@@ -811,6 +812,9 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
         <Sign key={`zb${i}`} p={[b.x, b.y, b.z]} r={[0, b.rot, 0]} w={b.w} h={b.h} spec={b.spec} frame={b.frame} />
       ))}
       {zone?.shelter && <ZoneBusShelter s={zone.shelter} />}
+      {zone?.monuments?.map((m, i) =>
+        m.kind === 'clocktower' ? <ClockTower key={`mon${i}`} x={m.x} z={m.z} rot={m.rot ?? 0} /> : null,
+      )}
       {g.sea && <mesh geometry={g.sea} material={g.seaMat} />}
       {g.foam && <mesh geometry={g.foam} material={g.foamMat} renderOrder={2} />}
       <mesh geometry={g.sides} material={g.wall} castShadow receiveShadow />

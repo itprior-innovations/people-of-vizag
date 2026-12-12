@@ -64,7 +64,12 @@ export const JAGADAMBA_ZONE: Zone = {
   terminal: [0, 0, 0, 0],
   boards: [FASCIA, BAY_PANEL],
   shelter: SHELTER,
+  // The clock tower. OSM has it as a node (tourism=artwork, 17.71241/83.30301) and the pipeline only
+  // builds footprints, so it was dropped; the record gives its form. Position from the node, form
+  // from street_reality_record jagadamba-01 landmarks[0].
+  monuments: [{ kind: 'clocktower', x: 213.3, z: -157.0, rot: 0, half: 3.6 }],
   extraLandmarks: [
+    { x: 213.3, z: -157.0, r: 15, label: 'JAGADAMBA CLOCK TOWER' },
     { x: SHELTER.x, z: SHELTER.z, r: 9, label: 'JAGADAMBA BUS BAY' },
     { x: MID.x, z: MID.z, r: 26, label: 'JAGADAMBA CINEMAS' },
   ],
