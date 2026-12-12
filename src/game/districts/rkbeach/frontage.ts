@@ -207,6 +207,13 @@ const inPoly = (x: number, z: number, p: [number, number][]) => {
  * temple from anywhere a person can stand. A plot that touches the compound at all is the temple's
  * frontage, and a temple's frontage is a gate, not a shop.
  */
+/**
+ * Measured precincts from the reality records, in this district's frame. The worship polygon alone
+ * left the temple's own frontage buildable: a plot could stand between the compound and the road and
+ * block the temple from the pavement. Same bounds as rkbeach/osm.ts.
+ */
+const PRECINCTS: [number, number, number, number][] = [[-523.4, 99.2, -418.9, 166.0]]
+
 const onWorshipGround = (x: number, z: number, w = 0, dep = 0, rot = 0) => {
   const c = Math.cos(rot)
   const sn = Math.sin(rot)
@@ -215,6 +222,7 @@ const onWorshipGround = (x: number, z: number, w = 0, dep = 0, rot = 0) => {
   const pts: [number, number][] = [[x, z]]
   for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [1, 0], [0, 1], [-1, 0]] as [number, number][])
     pts.push([x + sx * hw * c - sz * hd * sn, z + sx * hw * sn + sz * hd * c])
+  if (PRECINCTS.some(([ax, az, bx, bz]) => pts.some(([px, pz]) => px > ax && px < bx && pz > az && pz < bz))) return true
   return WORSHIP.some((p) => pts.some(([px, pz]) => inPoly(px, pz, p)))
 }
 

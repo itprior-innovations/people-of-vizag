@@ -46,12 +46,33 @@ const inFootprint = (x: number, z: number, poly: V2[]) => {
  */
 const HEIGHT_BY_I = new Map((heights.buildings as { i: number; h: number; conf: HeightConf; err: number | null }[]).map((x) => [x.i, x]))
 const WORSHIP_GROUND = data.areas.filter((a) => a.k === 'place_of_worship' && (a.p?.length ?? 0) > 2).map((a) => a.p as V2[])
+/**
+ * Measured precincts, in this district's frame, from the dedicated reality records. A footprint that
+ * OVERLAPS one is dropped, not only one whose centre falls inside: the centre test let a 1,918 m2
+ * block stand across the Kali Temple's forecourt because its middle sat two metres outside the
+ * compound polygon. The precinct here is the record's own bounds - 104.4 m east-west by 54.5 m
+ * north-south - so the forecourt, the wall and the parking are the temple's ground and nothing else
+ * is built on them. A rule on the bounds survives the next osm.json regeneration; hand-deleting
+ * buildings does not.
+ */
+const PRECINCTS: [number, number, number, number][] = [
+  // The record's own bounds are the temple ways plus the forecourt parking. The frontage strip
+  // between those ways and the road edge is the temple's too - the record puts no shop row on its
+  // frontage - so the south edge runs to the road rather than stopping at the parking polygon.
+  [-523.4, 99.2, -418.9, 166.0], // Kali Temple, RK Beach (vizag-kali-temple-detail)
+]
+const overlapsPrecinct = (x0: number, z0: number, x1: number, z1: number) =>
+  PRECINCTS.some(([ax, az, bx, bz]) => x0 < bx && x1 > ax && z0 < bz && z1 > az)
+
 const FOOTPRINTS = data.buildings.map((b, i) => ({ b, i })).filter(({ b }) => {
   const xs = b.p.map((q) => q[0])
   const zs = b.p.map((q) => q[1])
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2
-  const cz = (Math.min(...zs) + Math.max(...zs)) / 2
-  return !WORSHIP_GROUND.some((poly) => inFootprint(cx, cz, poly))
+  const minX = Math.min(...xs)
+  const maxX = Math.max(...xs)
+  const minZ = Math.min(...zs)
+  const maxZ = Math.max(...zs)
+  if (overlapsPrecinct(minX, minZ, maxX, maxZ)) return false
+  return !WORSHIP_GROUND.some((poly) => inFootprint((minX + maxX) / 2, (minZ + maxZ) / 2, poly))
 })
 
 export const BUILDINGS: OsmBuilding[] = FOOTPRINTS.map(({ b, i }) => {

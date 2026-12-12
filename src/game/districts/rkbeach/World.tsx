@@ -1632,59 +1632,59 @@ function Temple() {
   const red = '#8E3B2E'
   const gold = '#C9A227'
   const wallGreen = '#2F6B4F'
-  const ROOF = 10.2
+  const ROOF = 11.4
   // [x, z, height, top radius, bottom radius] - centre tallest, then the axes, then the corners.
   const spires: [number, number, number, number, number][] = [
-    [0, 0, 5.5, 0.6, 1.8],
-    [-4.0, 0, 4.0, 0.52, 1.45],
-    [4.0, 0, 4.0, 0.52, 1.45],
-    [0, -3.6, 4.0, 0.52, 1.45],
-    [0, 3.6, 4.0, 0.52, 1.45],
-    [-4.0, -3.6, 3.3, 0.46, 1.3],
-    [4.0, -3.6, 3.3, 0.46, 1.3],
-    [-4.0, 3.6, 3.3, 0.46, 1.3],
-    [4.0, 3.6, 3.3, 0.46, 1.3],
+    [0, 0, 4.6, 0.66, 2.1],
+    [-5.2, 0, 3.4, 0.58, 1.7],
+    [5.2, 0, 3.4, 0.58, 1.7],
+    [0, -4.6, 3.4, 0.58, 1.7],
+    [0, 4.6, 3.4, 0.58, 1.7],
+    [-5.2, -4.6, 2.8, 0.5, 1.5],
+    [5.2, -4.6, 2.8, 0.5, 1.5],
+    [-5.2, 4.6, 2.8, 0.5, 1.5],
+    [5.2, 4.6, 2.8, 0.5, 1.5],
   ]
   return (
-    <group position={[-471.2, 0, 126.4]}>
+    <group position={[-498.2, 0, 115.9]}>
       {/* forecourt: paved, with the parking bays the record sees in use */}
-      <Box s={[30, 0.12, 40]} p={[-25, 0.06, 0]} c={C.CONCRETE_AGED} shadow={false} />
-      {[-6, -2, 2, 6].map((z) => (
-        <Box key={z} s={[0.12, 0.02, 4.4]} p={[-34, 0.14, z]} c="#EDEAE2" shadow={false} />
+      <Box s={[40, 0.12, 30]} p={[0, 0.06, 27]} c={C.CONCRETE_AGED} shadow={false} />
+      {[-12, -6, 6, 12].map((x) => (
+        <Box key={x} s={[0.12, 0.02, 5.0]} p={[x, 0.14, 34]} c="#EDEAE2" shadow={false} />
       ))}
       {/* green-and-white boundary wall along the frontage, parking access left open */}
-      {[[11.0], [-11.0]].map(([z], i) => (
+      {[[15.0], [-15.0]].map(([x], i) => (
         <group key={i}>
-          <Box s={[0.5, 1.9, 12.5]} p={[-33.0, 0.95, z]} c="#E9E7DE" />
-          <Box s={[0.6, 0.45, 12.5]} p={[-33.0, 0.25, z]} c={wallGreen} shadow={false} />
+          <Box s={[12.5, 1.9, 0.5]} p={[x, 0.95, 42]} c="#E9E7DE" />
+          <Box s={[12.5, 0.45, 0.6]} p={[x, 0.25, 42]} c={wallGreen} shadow={false} />
         </group>
       ))}
       {/* red P at the frontage */}
-      <Cyl rt={0.06} rb={0.06} h={2.4} p={[-32.6, 1.2, 9.0]} c={C.STEEL} metal={0.4} />
-      <Box s={[0.12, 1.1, 0.9]} p={[-32.5, 2.6, 9.0]} c="#B3261E" shadow={false} />
-      <Box s={[0.14, 0.62, 0.34]} p={[-32.42, 2.66, 9.0]} c="#FFFFFF" shadow={false} />
+      <Cyl rt={0.06} rb={0.06} h={2.4} p={[13.4, 1.2, 41.0]} c={C.STEEL} metal={0.4} />
+      <Box s={[0.9, 1.1, 0.12]} p={[13.4, 2.6, 41.0]} c="#B3261E" shadow={false} />
+      <Box s={[0.34, 0.62, 0.14]} p={[13.4, 2.66, 40.95]} c="#FFFFFF" shadow={false} />
 
       {/* plinth, and the shrine standing on it */}
-      <Box s={[30, 1.0, 24]} p={[0, 0.5, 0]} c={C.CONCRETE_AGED} />
-      <Box s={[22, 1.2, 18]} p={[0, 1.6, 0]} c={red} shadow={false} />
-      <Box s={[21.6, 3.6, 17.6]} p={[0, 4.0, 0]} c={cream} />
-      <Box s={[22.4, 0.4, 18.4]} p={[0, 6.0, 0]} c={creamDeep} shadow={false} />
+      <Box s={[48, 1.0, 34]} p={[0, 0.5, 0]} c={C.CONCRETE_AGED} />
+      <Box s={[36, 1.4, 26]} p={[0, 1.7, 0]} c={red} shadow={false} />
+      <Box s={[35.6, 4.4, 25.6]} p={[0, 4.6, 0]} c={cream} />
+      <Box s={[36.6, 0.45, 26.6]} p={[0, 7.0, 0]} c={creamDeep} shadow={false} />
       {/* pilasters along the front, between the openings */}
-      {[-9.2, -5.6, -1.9, 1.9, 5.6, 9.2].map((x) => (
-        <Box key={x} s={[0.55, 3.6, 0.55]} p={[x, 4.0, 8.8]} c={creamDeep} />
+      {[-15.2, -9.2, -3.2, 3.2, 9.2, 15.2].map((x) => (
+        <Box key={x} s={[0.7, 4.4, 0.7]} p={[x, 4.6, 12.9]} c={creamDeep} />
       ))}
       {/* the sanctum storey */}
-      <Box s={[13, 3.6, 11]} p={[0, 7.8, 0]} c={cream} />
-      <Box s={[13.8, 0.35, 11.8]} p={[0, ROOF - 0.15, 0]} c={creamDeep} shadow={false} />
+      <Box s={[20, 4.2, 15]} p={[0, 9.3, 0]} c={cream} />
+      <Box s={[21, 0.4, 16]} p={[0, ROOF - 0.15, 0]} c={creamDeep} shadow={false} />
       {/* arched entrance: recess, then the sanctum lit behind it */}
-      <Box s={[3.6, 4.2, 0.4]} p={[0, 3.4, 8.95]} c="#2A211C" shadow={false} />
-      <Box s={[2.6, 3.6, 0.12]} p={[0, 3.2, 9.2]} c="#E8B267" shadow={false} />
-      <Box s={[4.2, 0.35, 0.5]} p={[0, 5.7, 8.95]} c={creamDeep} shadow={false} />
+      <Box s={[4.6, 5.2, 0.4]} p={[0, 3.9, 12.85]} c="#2A211C" shadow={false} />
+      <Box s={[3.2, 4.4, 0.12]} p={[0, 3.6, 13.1]} c="#E8B267" shadow={false} />
+      <Box s={[5.2, 0.4, 0.5]} p={[0, 6.7, 12.85]} c={creamDeep} shadow={false} />
       {/* the board over the door */}
       <Sign
-        p={[0, 6.9, 9.0]}
-        w={6.4}
-        h={1.2}
+        p={[0, 7.9, 12.9]}
+        w={8.0}
+        h={1.5}
         spec={{ title: 'KALI TEMPLE', kn: 'కాళీ దేవాలయం', sub: 'SRI KALIMATHA · RK BEACH', bg: '#7A2B2B', fg: '#FFF6E5' }}
         frame={C.STEEL}
       />
