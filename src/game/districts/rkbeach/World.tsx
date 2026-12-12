@@ -1218,6 +1218,7 @@ function OsmGround() {
     // Convention Centre driveway, so this road repaints its kerbs and the two stretches do not match.
     // Modelled as the 2025 state, split at the chainage the record gives rather than faded across.
     const KERB_GREEN_TO = 780 // metres of arc from INS Kursura, chainage 0 of the record
+    const FOOT_PAVER_FROM = 900 // grey and red pavers from here to the southwest end
     const KURSURA: V2 = [(83.330296 - 83.3235) * 106100, -(17.7176256 - 17.7135) * 111320]
     const kbGreen: THREE.BufferGeometry[] = []
     const kbDark: THREE.BufferGeometry[] = []
@@ -1239,6 +1240,27 @@ function OsmGround() {
         }
       })
     })
+    const footParts = (() => {
+      const near: THREE.BufferGeometry[] = []
+      const southWest: THREE.BufferGeometry[] = []
+      beach.forEach((r) => {
+        const L = polyLen(r.p)
+        const s0 = arcNearest(r.p, KURSURA)
+        const cut = Math.max(0, Math.min(L, s0 + FOOT_PAVER_FROM))
+        const parts: [V2[], boolean][] = [
+          [cut > 1 ? arcSlice(r.p, 0, cut) : [], false],
+          [cut < L - 1 ? arcSlice(r.p, cut, L) : [], true],
+        ]
+        for (const [seg, sw] of parts) {
+          if (seg.length < 2) continue
+          for (const side of [MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)]) {
+            ;(sw ? southWest : near).push(ribbon(offsetLine(seg, side), FOOTPATH, 0.15))
+          }
+        }
+      })
+      return { near, southWest }
+    })()
+
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
@@ -1250,6 +1272,8 @@ function OsmGround() {
       // height a flat terracotta sits at the same tone as the asphalt a kerb away, and the footpath
       // read as more road. The pattern is what tells paving from carriageway at any angle.
       footMat: texWorldMat(chequerTex('#A8532F', '#C08A63', 2), '#FFFFFF', 6, 2.4),
+      // grey and red pavers, the southwest stretch: greyer and cooler, with red units laid through it
+      footSWMat: texWorldMat(chequerTex('#9C9A94', '#A8532F', 2), '#FFFFFF', 6, 2.4),
       // plain paving at the kerb: no alternating pattern, which at this scale reads as a racing kerb
       edgeMat: texFlat('concrete_pavement_02', '#E6E2D8', 7, 2), // the white edging band
       kerbMat: texFlat('concrete_pavement_02', '#3A3A3A', 8, 2),
@@ -1275,7 +1299,11 @@ function OsmGround() {
       medianSoil: merged(beach.map((r) => ribbon(r.p, MEDIAN - 0.1, 0.225))),
       median: merged(medianRuns.green),
       medianPatch: merged(medianRuns.patch),
-      foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.15), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.15)])),
+      // The footpath is not one paving either. The 2025 imagery has red brick through most of the
+      // block and grey and red pavers near the southwest end, so the ribbon is split at the chainage
+      // the record gives and laid in two materials rather than one chequer for 2.2 km.
+      foot: merged(footParts.near),
+      footSW: merged(footParts.southWest),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
       // painted black and white in 0.6 m blocks on both kerbs, sitting 8 mm proud of the concrete
       kerbPaintA: merged(kbWhite),
@@ -1440,6 +1468,7 @@ function OsmGround() {
       <mesh geometry={m.pool} material={flat('#4FB0D0', 2, 0.3)} />
       <mesh geometry={m.pave} material={m.paveMat} receiveShadow />
       <mesh geometry={m.foot} material={m.footMat} receiveShadow />
+      <mesh geometry={m.footSW} material={m.footSWMat} receiveShadow />
       <mesh geometry={m.footEdge} material={m.edgeMat} receiveShadow />
       <LampLine geometry={m.lampLine} />
       <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
