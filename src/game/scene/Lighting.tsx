@@ -110,8 +110,8 @@ export function Lighting() {
     const cloud = wx ? Math.min(1, Math.max(0, wx.cloud / 100)) : 0
     const rain = isRaining(wx)
     const lk = lastLook.current
-    s.intensity = lk.sunI * Math.max(0.08, 1 - 0.78 * cloud - (rain ? 0.15 : 0))
-    hemi.current.intensity = lk.hemiI * (1 + 0.6 * cloud - (rain ? 0.1 : 0))
+    s.intensity = lk.sunI * Math.max(0.08, 1 - 0.78 * cloud - (rain ? 0.55 : 0))
+    hemi.current.intensity = lk.hemiI * (1 + 0.6 * cloud - (rain ? 0.35 : 0))
     rim.current.intensity = lk.rimI * Math.max(0.15, 1 - 0.5 * cloud)
     // the dome closes over: neutral-cool fill, grey bounce, grey fog, and only while there is
     // daylight left to lose, or a grey night would come out lighter than a clear one
@@ -188,7 +188,7 @@ export function Lighting() {
 
 /** Rain streaks around the player when Open-Meteo reports rain over Vizag.
  *  Instanced thin planes falling in a 34m cylinder, recycled to the top. */
-const RAIN_N = 600
+const RAIN_N = 2600
 function WeatherRain() {
   const mesh = useRef<THREE.InstancedMesh>(null!)
   const seeds = useMemo(() => Array.from({ length: RAIN_N }, (_, i) => ({
@@ -198,7 +198,7 @@ function WeatherRain() {
     sp: 9 + ((i * 31) % 10) * 0.6,
   })), [])
   const o = useMemo(() => new THREE.Object3D(), [])
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#AEC6DA', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }), [])
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#AEC6DA', transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide }), [])
   useFrame((_, dt) => {
     const m = mesh.current
     if (!m) return
@@ -219,7 +219,7 @@ function WeatherRain() {
   })
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, RAIN_N]} frustumCulled={false}>
-      <planeGeometry args={[0.05, 0.85]} />
+      <planeGeometry args={[0.06, 1.15]} />
       <primitive object={mat} attach="material" />
     </instancedMesh>
   )
