@@ -196,6 +196,49 @@ export function sunDirAt(hour: number, date = new Date(), latDeg = CITY_LAT): [n
   return [cosEl * Math.sin(az) * -1, y, cosEl * Math.cos(az) * -1]
 }
 
+/**
+ * The sun's true elevation in degrees, negative below the horizon. sunDirAt clamps its y so the sky
+ * always has a direction to light from; the thresholds below need the real sign, because they are
+ * about the sun being gone, not about which way it points.
+ */
+export function sunElevationAt(hour: number, date = new Date(), latDeg = CITY_LAT): number {
+  const doy = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 86400000)
+  const decl = (-23.44 * Math.cos((2 * Math.PI / 365) * (doy + 10)) * Math.PI) / 180
+  const lat = (latDeg * Math.PI) / 180
+  const H = (((hour % 24) - 12) * 15 * Math.PI) / 180
+  const sinEl = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(H)
+  return (Math.asin(Math.max(-1, Math.min(1, sinEl))) * 180) / Math.PI
+}
+
+/**
+ * How night it is, taken from the sun and not from the clock: 0 while the sun is 2 degrees up, 1
+ * once it is 8 degrees down, which is past civil twilight. The lamps, the lit windows and the boards
+ * ride this, so they come on at the real dusk: about 17:36 in Vizag in December, about 18:35 in June.
+ * The hour keys cannot do that, because dusk moves by an hour and a half across the year.
+ *
+ * `penaltyDeg` is the weather: heavy cloud and rain take daylight away the way a much lower sun
+ * would, so a monsoon afternoon can put the lamps on at four o'clock.
+ */
+export function nightnessAt(hour: number, date = new Date(), penaltyDeg = 0): number {
+  const t = Math.min(1, Math.max(0, (2 - (sunElevationAt(hour, date) - penaltyDeg)) / 10))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Share of upper-floor windows with someone home, by the hour. People are up early in the evening and
+ * go to bed; a street at 22:06 is a dark frontage with a scatter of warm rooms, not a lit-up block.
+ * This is the curve the 2017 night view of Beach Road shows.
+ */
+export function litShareAt(hour: number): number {
+  const h = ((hour % 24) + 24) % 24
+  if (h < 6.5) return 0.02
+  if (h < 18) return 0
+  if (h < 20) return 0.35
+  if (h < 21.5) return 0.3
+  if (h < 23) return 0.18
+  return 0.1
+}
+
 export type Phase = 'night' | 'morning' | 'day' | 'evening'
 
 /** What to call the hour (the HUD clock's icon). */

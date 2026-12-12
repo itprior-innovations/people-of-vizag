@@ -101,6 +101,10 @@ export function glassMat() {
 // and lamp reads it.
 export const lights = { value: 0 }
 
+/** Share of upper-floor windows lit right now (litShareAt in daylight.ts): most are on early in the
+ *  evening, almost none after midnight. The window shader reads it, so the city goes to bed. */
+export const litShare = { value: 0.3 }
+
 /** Lit rooms behind the glass: warm bulbs, or the white tube lights half of Bengaluru still uses. */
 export type Room = 'warm' | 'tube'
 const ROOM: Record<Room, THREE.Color> = {
@@ -108,16 +112,41 @@ const ROOM: Record<Room, THREE.Color> = {
   tube: new THREE.Color('#E4EEF0').multiplyScalar(0.95),
 }
 
-/** A window with a lit room behind it: dark glass by day, glowing after dusk. Survives StaticMerge. */
+/**
+ * A window with a room behind it: dark glass by day, glowing after dusk. Survives StaticMerge.
+ *
+ * Each window carries its own threshold in the `aLit` attribute, baked at build time from the window's
+ * own hash. The shader lights a window only while the hour's share (`litShare`) is above that
+ * threshold, so the frontage empties out through the evening instead of all at once, and every window
+ * still shares ONE material. That is what keeps this free: no extra material, no extra draw call.
+ */
 export function applyRoomLight(m: THREE.Material, room: Room) {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uLights = lights
+    shader.uniforms.uLitShare = litShare
     shader.uniforms.uRoom = { value: ROOM[room] }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aLit;\nvarying float vLit;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = aLit;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uLights;\nuniform vec3 uRoom;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uRoom * uLights;')
+      .replace('#include <common>', '#include <common>\nuniform float uLights;\nuniform float uLitShare;\nuniform vec3 uRoom;\nvarying float vLit;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uRoom * uLights * step(vLit, uLitShare);',
+      )
   }
   m.customProgramCacheKey = () => `room-${room}`
+}
+
+/**
+ * Geometry for one lit window: the shared shape plus this window's threshold in `aLit`. Called once per
+ * window as the city is built; StaticMerge bakes it into the merged mesh and this copy is thrown away.
+ */
+export function withLit(geo: THREE.BufferGeometry, lit: number) {
+  const g = new THREE.BufferGeometry().copy(geo)
+  const n = g.getAttribute('position').count
+  g.setAttribute('aLit', new THREE.BufferAttribute(new Float32Array(n).fill(lit), 1))
+  return g
 }
 
 const rooms = new Map<Room, THREE.MeshStandardMaterial>()

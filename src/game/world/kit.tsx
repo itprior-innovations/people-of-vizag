@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { useMemo } from 'react'
 import { C } from '@/lib/palette'
-import { glassMat, leafMat, lights, mat, roomGlassMat, texMat } from '../materials'
+import { leafMat, lights, mat, roomGlassMat, texMat, withLit } from '../materials'
 import { canopyGeo, chamferBox, cyl, plane, rbox } from '../geometry'
 import { isTouch } from '../device'
 import { rng, shutterTex, signTexture, stripeTex, useFontsReady, repeated, type SignSpec } from '../textures'
@@ -24,13 +24,24 @@ type BoxProps = {
   radius?: number
   shadow?: boolean
   material?: THREE.Material
+  /** A lit window's own threshold (0..1): the hour lights it only while the night's share is above
+   *  this. Omit it for anything that is not a window. */
+  lit?: number
 }
 
-export function Box({ s, p, r, c = C.WALL_WHITE, rough, metal, grade, radius, shadow = true, material }: BoxProps) {
+export function Box({ s, p, r, c = C.WALL_WHITE, rough, metal, grade, radius, shadow = true, material, lit }: BoxProps) {
+  const geo = useMemo(
+    () => {
+      // touch devices: untextured pieces use the lighter chamfered build of the same bevel
+      const g = isTouch && !material ? chamferBox(s[0], s[1], s[2], radius) : rbox(s[0], s[1], s[2], radius)
+      return lit === undefined ? g : withLit(g, lit)
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [s[0], s[1], s[2], radius, lit, !!material],
+  )
   return (
     <mesh
-      // touch devices: untextured pieces use the lighter chamfered build of the same bevel
-      geometry={isTouch && !material ? chamferBox(s[0], s[1], s[2], radius) : rbox(s[0], s[1], s[2], radius)}
+      geometry={geo}
       material={material ?? mat(c, { rough, metal, grade })}
       position={p}
       rotation={r}
@@ -70,13 +81,15 @@ type WinProps = {
   door?: boolean
 }
 
-// At night about half the windows have someone home: mostly warm bulbs, some white tube lights.
-// Decided once per window as the city is built (it's merged after), so the pattern stays put.
+// Every window has a room behind it and its own threshold; how many are lit is the hour's business
+// (litShareAt), so the same window is always the same and the row empties out through the night.
+// Decided once per window as the city is built, because the row is merged afterwards.
 let winCount = 0
 function windowGlass() {
   const n = winCount++
   const r = Math.abs(Math.sin(n * 127.1 + 311.7) * 43758.5453) % 1
-  return r < 0.48 ? glassMat() : roomGlassMat(r < 0.82 ? 'warm' : 'tube')
+  const t = Math.abs(Math.sin(n * 269.5 + 183.3) * 43758.5453) % 1
+  return { mat: roomGlassMat(r < 0.82 ? 'warm' : 'tube'), lit: t }
 }
 
 /** Window placed on a wall surface (local +Z = outward). Frame protrudes so the glass reads as recessed. */
@@ -85,6 +98,7 @@ export function Win({ p, r, w = 1.3, h = 1.5, frame = C.WALL_WHITE, grille = fal
   const dp = 0.16
   const bars = grille ? Math.max(2, Math.round(w / 0.3)) : 0
   const glass = useMemo(windowGlass, [])
+  const glassGeo = useMemo(() => withLit(plane(w, h), glass.lit), [w, h, glass.lit])
   return (
     <group position={p} rotation={r}>
       <Box s={[w + t * 2, t, dp]} p={[0, h / 2 + t / 2, dp / 2]} c={frame} />
@@ -92,7 +106,7 @@ export function Win({ p, r, w = 1.3, h = 1.5, frame = C.WALL_WHITE, grille = fal
       <Box s={[t, h, dp]} p={[-w / 2 - t / 2, 0, dp / 2]} c={frame} />
       <Box s={[t, h, dp]} p={[w / 2 + t / 2, 0, dp / 2]} c={frame} />
       <Box s={[0.07, h, 0.06]} p={[0, 0, 0.04]} c={frame} shadow={false} />
-      <mesh geometry={plane(w, h)} material={glass} position={[0, 0, 0.012]} receiveShadow />
+      <mesh geometry={glassGeo} material={glass.mat} position={[0, 0, 0.012]} receiveShadow />
       {curtain && (
         <mesh geometry={plane(w * 0.42, h * 0.94)} material={mat(curtain, { grade: false })} position={[-w * 0.27, 0, 0.018]} />
       )}

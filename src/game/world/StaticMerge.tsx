@@ -109,7 +109,16 @@ export function StaticMerge({ children }: { children: ReactNode }) {
     const out: THREE.Mesh[] = []
     for (const g of groups.values()) {
       const hasColor = g.geos.every((x) => x.getAttribute('color'))
-      const keep = new Set(['position', 'normal', 'uv', ...(hasColor ? ['color'] : [])])
+      // a window's own lit threshold travels with the merged geometry; a piece that has none gets 1.0
+      // (dark), so a room material can never light a window that never asked to be lit
+      const hasLit = g.geos.some((x) => x.getAttribute('aLit'))
+      if (hasLit)
+        for (const x of g.geos)
+          if (!x.getAttribute('aLit')) {
+            const n = x.getAttribute('position').count
+            x.setAttribute('aLit', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1))
+          }
+      const keep = new Set(['position', 'normal', 'uv', ...(hasColor ? ['color'] : []), ...(hasLit ? ['aLit'] : [])])
       let geos = g.geos.map((x) => {
         for (const name of Object.keys(x.attributes)) if (!keep.has(name)) x.deleteAttribute(name)
         if (!x.getAttribute('uv')) x.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(x.getAttribute('position').count * 2), 2))

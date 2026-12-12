@@ -9,8 +9,8 @@ import { Environment, Lightformer } from '@react-three/drei'
 import { flag, quality, showQualityDebug, useDebugToggles, useQuality, liteMode } from '../device'
 import { daylight, tickDaylight, useClock } from './time'
 import { sunDirAt } from './daylight'
-import { lights } from '../materials'
-import { lightsOn } from './daylight'
+import { lights, litShare } from '../materials'
+import { lightsOn, nightnessAt } from './daylight'
 import { getWeather, isRaining } from './weather'
 import { useMemo } from 'react'
 
@@ -49,6 +49,12 @@ export function Lighting() {
   const lastLook = useRef(look)
   const grey = useMemo(() => new THREE.Color('#9AA1A8'), [])
   const fogBase = useMemo(() => new THREE.Color(), [])
+  // overcast light: the sky fill goes neutral-cool and the bounce goes grey. Kept as base colours so
+  // every frame lerps from the hour's own values rather than from last frame's.
+  const OVERCAST_SKY = useMemo(() => new THREE.Color('#A8B4C2'), [])
+  const OVERCAST_GROUND = useMemo(() => new THREE.Color('#7E8288'), [])
+  const hemiBase = useMemo(() => new THREE.Color(), [])
+  const groundBase = useMemo(() => new THREE.Color(), [])
 
   useLayoutEffect(() => {
     const s = sun.current
@@ -85,27 +91,45 @@ export function Lighting() {
       s.intensity = l.sunI
       hemi.current.color.set(l.sky)
       hemi.current.groundColor.set(l.ground)
+      hemiBase.set(l.sky)
+      groundBase.set(l.ground)
       hemi.current.intensity = l.hemiI
       rim.current.color.set(l.rim)
       rim.current.intensity = l.rimI
       lights.value = lightsOn(l.night)
+      litShare.value = d.litShare
       fogBase.set(l.fog)
       if (scene.fog) scene.fog.color.set(l.fog)
       if (scene.background instanceof THREE.Color) scene.background.set(l.fog)
     }
-    // LIVE WEATHER SYNC (Open-Meteo): cloud cover dims the sun and greys the sky/fog;
-    // rain dims harder. Reads the module snapshot every frame, no re-render needed.
+    // LIVE WEATHER (Open-Meteo). Overcast is a change of light, not a dimmer: the direct sun
+    // collapses, the ambient RISES and goes neutral-cool, the rim fades and the shadows go out,
+    // because under cloud there is no single direction left to cast them. Day or night is decided by
+    // our own sun, never by the feed's is_day flag.
     const wx = getWeather()
-    if (wx) {
-      const rain = isRaining(wx)
-      const cf = wx.isDay ? 1 - 0.55 * (wx.cloud / 100) - (rain ? 0.25 : 0) : 1
-      s.intensity = lastLook.current.sunI * Math.max(0.2, cf)
-      hemi.current.intensity = lastLook.current.hemiI * (wx.isDay ? 1 - 0.3 * (wx.cloud / 100) : 1)
-      rim.current.intensity = lastLook.current.rimI * Math.max(0.3, cf)
-      fogBase.copy(fogBase).lerpColors(fogBase.set(lastLook.current.fog), grey, wx.isDay ? (wx.cloud / 100) * 0.55 : 0)
-      if (scene.fog) scene.fog.color.copy(fogBase)
-      if (scene.background instanceof THREE.Color) scene.background.copy(fogBase)
-    }
+    const cloud = wx ? Math.min(1, Math.max(0, wx.cloud / 100)) : 0
+    const rain = isRaining(wx)
+    const lk = lastLook.current
+    s.intensity = lk.sunI * Math.max(0.08, 1 - 0.78 * cloud - (rain ? 0.15 : 0))
+    hemi.current.intensity = lk.hemiI * (1 + 0.6 * cloud - (rain ? 0.1 : 0))
+    rim.current.intensity = lk.rimI * Math.max(0.15, 1 - 0.5 * cloud)
+    // the dome closes over: neutral-cool fill, grey bounce, grey fog, and only while there is
+    // daylight left to lose, or a grey night would come out lighter than a clear one
+    const day = Math.max(0, 1 - lk.night)
+    hemi.current.color.copy(hemiBase).lerp(OVERCAST_SKY, cloud * 0.85 * day)
+    hemi.current.groundColor.copy(groundBase).lerp(OVERCAST_GROUND, cloud * 0.5 * day)
+    fogBase.copy(fogBase).lerpColors(fogBase.set(lk.fog), grey, cloud * 0.55 * day)
+    if (scene.fog) scene.fog.color.copy(fogBase)
+    if (scene.background instanceof THREE.Color) scene.background.copy(fogBase)
+    // no shadows from a sun that is not there
+    const wantShadow = SHADOWS !== 'off' && !liteMode && (!showQualityDebug || dbgShadows) && cloud < 0.7
+    if (s.castShadow !== wantShadow) s.castShadow = wantShadow
+    // THE CITY'S OWN LIGHTS SWITCH ON CLOUD AND RAIN, not only on the hour. A heavy monsoon sky does
+    // not just dim the sun, it takes the daylight away: illuminance drops two or three stops, which
+    // is the same as the sun sitting 10 to 20 degrees lower. Full cloud stands in for 12 degrees of
+    // lost sun, rain for 8 more. A grey December afternoon at 16:00 (sun 15 degrees up) keeps its
+    // lamps off; the same afternoon in rain runs them at 78%.
+    lights.value = lightsOn(nightnessAt(d.hour, undefined, 12 * cloud + (rain ? 8 : 0)))
     const playing = SHADOWS !== 'static' && useGame.getState().phase !== 'intro' && player.pos
     const want = playing ? 34 : 62
     if (want !== extent.current) {

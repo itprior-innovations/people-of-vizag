@@ -15,7 +15,7 @@ import { keys, stick } from '../../player/input'
 import { nearestRide, ride } from '../../ride'
 import { tickBikeEngine } from '../../audio/bikeEngine'
 import { ParkGreens } from './ParkGreens'
-import { lights } from '../../materials'
+import { lights, litShare } from '../../materials'
 import { Avatar, type AvatarState } from '../../characters/Avatar'
 import { active } from '../active'
 import type { AABB } from '../../layout'
@@ -1828,8 +1828,9 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
   sideMat.onBeforeCompile = (sh, r) => {
     prev(sh as never, r)
     sh.uniforms.uLights = lights
+    sh.uniforms.uLitShare = litShare
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uLights;')
+      .replace('#include <common>', '#include <common>\nuniform float uLights;\nuniform float uLitShare;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {
   // vMapUv is already in texture space (windowTex repeat 1/3.2 is applied in the vertex
@@ -1838,7 +1839,8 @@ const sideMat = wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), v
   vec2 f = fract(vMapUv);
   float inWin = step(0.27, f.x) * step(f.x, 0.73) * step(0.31, f.y) * step(f.y, 0.80);
   float hsh = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-  float lit = step(0.62, hsh);
+  // how many rooms are lit is the hour's business, not a constant: 35% early evening, 2% after midnight
+  float lit = step(1.0 - uLitShare, hsh);
   vec3 room = mix(vec3(1.0, 0.72, 0.42) * 1.05, vec3(0.82, 0.88, 0.90) * 0.8, step(0.82, hsh));
   totalEmissiveRadiance += room * (inWin * lit) * uLights;
 }`)

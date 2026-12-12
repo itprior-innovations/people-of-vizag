@@ -413,7 +413,8 @@ body:has(.touch-pause) .hud-status {
 .intro-title {
   position: absolute;
   left: 44px;
-  bottom: 150px;
+  bottom: 190px; /* clear of the call to action: the tagline ran under the button */
+  max-width: min(62ch, calc(100vw - 88px));
 }
 
 .intro-kicker {
@@ -452,6 +453,7 @@ body:has(.touch-pause) .hud-status {
   position: absolute;
   left: 50px;
   bottom: 58px;
+  max-width: calc(100vw - 100px);
   /* Bounded on both sides, so a long district name wraps inside the button instead of pushing
      the label off the right edge of a phone. */
   right: 50px;

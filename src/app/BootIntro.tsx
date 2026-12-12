@@ -52,7 +52,6 @@ export default function BootIntro() {
             <button className="btn-primary slant" onClick={requestEnter} autoFocus>
               <span className="unslant">ENTER ▸</span>
             </button>
-            <LoaderLine label="loading the city" />
           </>
         )}
       </div>

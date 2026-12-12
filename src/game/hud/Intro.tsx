@@ -139,9 +139,9 @@ export function Intro() {
             <span className="loader-label">loading the city</span>
           </div>
         )}
-        {/* one live line in every state: never a title screen that says nothing while something is
-            still on its way */}
-        <LoaderLine label="loading the city" />
+        {/* the loader is a state of its own: it must never sit in the same frame as a live call to
+            action, which reads as "not ready" and "come in" at once */}
+        {!ready && <LoaderLine label="loading the city" />}
       </div>
     </div>
   )

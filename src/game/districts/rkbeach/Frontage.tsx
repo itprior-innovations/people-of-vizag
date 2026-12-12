@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { C } from '@/lib/palette'
 import { BASE, FH } from '../../layout'
 import * as THREE from 'three'
-import { glassMat, mat, roomGlassMat } from '../../materials'
+import { mat, roomGlassMat } from '../../materials'
 import { Awning, Box, Cyl, Shutter, Sign } from '../../world/kit'
 import { FRONTAGE, atS, ROAD_LEN, LANE, MEDIAN, FOOTPATH, type FrontagePlot } from './frontage'
 import { AREAS } from './osm'
@@ -243,9 +243,11 @@ function FloorFace({ p, yb, bays, pitch, winW, winH, sillH, R, doorBay }: {
       // same and the lit ones never fall into a pattern. A dark window stays dark, no grey fill.
       // One in eight, not half: a photo of this road at 22:06 shows the frontage almost entirely
       // dark, with two or three lit boards up the road carrying the eye. The lamps light the street.
+      // every window has a room behind it and its own threshold; the hour decides how many are on,
+      // so the row empties out through the night instead of holding one fixed half-lit pattern
       const lit = litHash(p.s * 13.7 + yb * 7.3 + bx * 3.1)
-      const winMat = lit < 0.875 ? glassMat() : roomGlassMat(lit > 0.975 ? 'tube' : 'warm')
-      out.push(<Box key={`g${i}`} s={[winW, winH, 0.05]} p={[bx, sillY + winH / 2, z]} material={winMat} shadow={false} />)
+      const winMat = roomGlassMat(litHash(p.s * 3.1 + yb * 11.7 + bx * 5.3) > 0.9 ? 'tube' : 'warm')
+      out.push(<Box key={`g${i}`} s={[winW, winH, 0.05]} p={[bx, sillY + winH / 2, z]} material={winMat} lit={lit} shadow={false} />)
       // frame: a sill that drips and a lintel that shades, both proud of the reveal
       out.push(<Box key={`s${i}`} s={[winW + 0.3, 0.09, 0.26]} p={[bx, sillY - 0.02, zf - R / 2 + 0.1]} c={p.trim} grade={false} shadow={false} />)
       if (p.trim !== p.wall) out.push(<Box key={`l${i}`} s={[winW + 0.24, 0.1, 0.2]} p={[bx, headY + 0.02, zf - R / 2 + 0.07]} c={p.trim} grade={false} shadow={false} />)

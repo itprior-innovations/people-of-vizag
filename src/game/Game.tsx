@@ -126,9 +126,14 @@ function FrameBudgetGuard() {
  */
 function BootHandoff() {
   const ready = useGame((s) => s.ready)
+  const phase = useGame((s) => s.phase)
   useEffect(() => {
-    if (ready) setWorldReady(true)
-  }, [ready])
+    // The shell clears on ready OR on leaving the intro. Clearing on ready alone was the bug: the
+    // ?enter path (and any path that flips phase first) put the visitor in the city while `ready`
+    // was still false, so the guard never fired and the title screen sat over a street in progress,
+    // which also meant no clean street-level frame could be taken.
+    if (ready || phase !== 'intro') setWorldReady(true)
+  }, [ready, phase])
   // The early press is honoured by the world's own intro, through the same start() a click uses:
   // a second copy of the entry path here was a second way to get it wrong.
   return null

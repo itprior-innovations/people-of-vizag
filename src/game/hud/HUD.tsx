@@ -68,7 +68,9 @@ export function HUD() {
     <div className="hud">
       <Guide />
       <Visible />
-      <Places />
+      {/* the dock belongs to the walk, not the title screen: on the intro it was clipped by the
+          viewport edge and told a visitor about a street they had not entered */}
+      {phase === 'play' && <Places />}
       <Minimap />
       <div className="hud-location">
         <div className="slant panel">
