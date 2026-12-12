@@ -257,6 +257,16 @@ export function Places() {
   // QA: &stands=1 exposes every row's resolution, so the stands table is generated from what the app
   // actually resolves instead of a second copy of the matching rules that can drift from this one.
   const onMap = rows.filter((r) => r.biz || r.lm).length
+  // Walkable, by the same test the arrival itself runs: a stand point that exists, and a clear
+  // landing at it with the place in sight. The old label counted rows that merely had coordinates,
+  // and the regression run found that 14 of those 15 refuse when clicked - a label that promises a
+  // walk and delivers a refusal is worse than a small number.
+  const walkable = rows.filter((r) => {
+    const st = standFor(district, r.n)
+    const place = r.biz ?? r.lm ?? (st && Number.isFinite(st.px) ? { x: st.px as number, z: st.pz as number } : null)
+    if (!st || !place) return false
+    return planArrival(st.x, st.z, place.x, place.z, 0).ok
+  }).length
   // One word for the state of the places data, for the rig and for the reader: the dock shows it and
   // window.__placesState carries the same word, so "no text" can never be confused with "no places".
   const state = !list.length ? 'no-rows' : bizFailed ? 'failed' : loaded ? 'ok' : 'waiting'
@@ -288,7 +298,7 @@ export function Places() {
         <span className="unslant">
           <span className="keycap">P</span> PLACES HERE ({rows.length} NAMED
           {state === 'ok'
-            ? ` · ${onMap} ON THE MAP`
+            ? ` · ${walkable} YOU CAN WALK TO`
             : state === 'failed'
               ? ' · PLACES DATA FAILED'
               : state === 'waiting'
