@@ -162,3 +162,17 @@ That eliminates the merge. What is left, in order of likelihood:
    one the material is created per mesh and the hook only records the last one.
 
 Nothing shipped: reverted, live stays 163f18e7.
+
+## Strength and width did not make the pools read at this vantage (build lb131, 13 Dec 04:56)
+
+Raised the additive strength from 0.55 to 0.85 and widened the pool ribbon from LANE to 1.35 x LANE, then
+shot the same eye-level camera at 21:14. The carriageway in that frame is still dark and no pool is
+visible; the frame is in fact darker overall than the previous one, which is the live weather feed doing
+its work between runs - cloud cover changes the whole lighting, so brightness across two runs is not a
+comparison. Judged by eye: no improvement.
+
+Reverted. What this says is that the vantage, not the strength, is the thing to fix: the camera at
+x -200 on the promenade may not be looking at the carriageway the pools lie on at all - the frame has a
+wide paved band, a red brick band, a dark band and a painted kerb band running parallel, and which of
+those is the road is not obvious after dark. The next frame should stand ON the carriageway (y 1.7, on
+the road centreline) and look along it, where a pool can only be the thing under the camera.
