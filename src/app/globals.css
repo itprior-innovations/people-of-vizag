@@ -7597,6 +7597,23 @@ html.touch .pause-row--primary:focus-visible {
   body:not(:has(.intro--gone)) .intro-cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 36px); }
   body:not(:has(.intro--gone)) .intro-title { bottom: calc(env(safe-area-inset-bottom, 0px) + 108px); }
 }
+
+@media (max-width: 820px) {
+  /* On a phone the entry screen owns the bottom: the tagline sits there and the enter button under
+     it. The credit moves to the top corner while the intro is up, so the two cannot land on each
+     other at any viewport height - which is how the tagline ended up half covered on a short screen. */
+  body:not(:has(.intro--gone)) .osm-credit {
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    bottom: auto;
+  }
+  /* opened from the top corner, the panel has to hang downward, or it opens off the screen */
+  body:not(:has(.intro--gone)) .osm-credit-panel {
+    top: 100%;
+    bottom: auto;
+    border-bottom: 0;
+    border-top: 2px solid var(--saffron);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .hud, .intro, .intro .btn-primary { animation: none; transition: none; }
 }
