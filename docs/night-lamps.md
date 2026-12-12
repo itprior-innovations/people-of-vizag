@@ -176,3 +176,16 @@ x -200 on the promenade may not be looking at the carriageway the pools lie on a
 wide paved band, a red brick band, a dark band and a painted kerb band running parallel, and which of
 those is the road is not obvious after dark. The next frame should stand ON the carriageway (y 1.7, on
 the road centreline) and look along it, where a pool can only be the thing under the camera.
+
+## Standing on the road, the pools are there (13 Dec 04:57, live 2d3e5faf)
+
+Camera on the carriageway centreline at x -200, y 1.7, looking along the road: the asphalt reads grey
+rather than black, the lamp poles stand at the kerb, the red brick footpath and the blue painted kerb
+separate cleanly from the road, and pale pools show along the carriageway under the poles. Frame:
+/downloads/pools-onroad.png. The weather feed reported fog at that moment, which flattens the contrast,
+so this is the floor rather than the best case.
+
+So the earlier "no pools at eye level" frames were the vantage: from the promenade the carriageway is a
+narrow band at the edge of frame, and a ground effect cannot be judged from there. The pools work; what
+is left is whether they are strong enough on a clear night, which needs a frame at a clear hour rather
+than another change.
