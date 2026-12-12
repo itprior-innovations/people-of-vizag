@@ -63,6 +63,17 @@ const qaTrace = typeof window !== 'undefined' && new URLSearchParams(window.loca
 const qaAutoWalkRaw = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('autowalk') : null
 // QA-only: &ringlog=1 records every frame's ghost-ring projection, so a marker that stops updating
 // can be told apart from one that is projected to the wrong place.
+// QA: &title=people frames the opening shot on the promenade where the residents walk, so the
+// proposal can be photographed beside the current framing before anything ships.
+const TITLE_PEOPLE =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('title') === 'people'
+/** Seconds the opening shot holds on the promenade before it eases into the orbit. &hold=N lengthens
+ *  it for photography, because the capture rig only reaches the scene 17-20 s after load. */
+const TITLE_HOLD =
+  typeof window !== 'undefined'
+    ? Number(new URLSearchParams(window.location.search).get('hold') || 3) || 3
+    : 3
+
 const qaRingLog = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('ringlog') : false
 const qaAutoWalk = qaAutoWalkRaw !== null
 // &autowalk=x,z steers toward a world point instead of walking into whatever is straight ahead.
@@ -591,13 +602,30 @@ export function Player() {
     } else if (game.phase === 'intro') {
       const a = t * 0.05 + 0.5
       const [ox, oy, oz] = active.def.orbit
-      v.goal.set(ox + Math.sin(a) * 42, 23 + Math.sin(t * 0.13) * 2, oz + 2 + Math.cos(a) * 42)
+      if (TITLE_PEOPLE && t < TITLE_HOLD) {
+        // The city's promise is people, and the opening shot was of empty sand. For the first three
+        // seconds the same camera holds on the promenade where the residents actually walk, low
+        // enough that they read as people rather than as dots; then it eases into the orbit that was
+        // already there. Nothing else about the title screen changes.
+        const sp = active.def.spawn
+        // The same view a visitor gets when he steps in, backed off three metres and lifted a
+        // little: this is the stretch the residents walk, so the people are the subject.
+        const face = sp.face ?? 0
+        const fx = Math.sin(face)
+        const fz = Math.cos(face)
+        const drift = Math.sin(t * 0.5) * 0.06
+        v.goal.set(sp.x - fx * 3, sp.y + 2.0, sp.z - fz * 3)
+        v.head.set(sp.x + Math.sin(face + drift) * 22, sp.y + 1.5, sp.z + Math.cos(face + drift) * 22)
+      } else {
+        v.goal.set(ox + Math.sin(a) * 42, 23 + Math.sin(t * 0.13) * 2, oz + 2 + Math.cos(a) * 42)
+        v.head.set(ox, oy, oz)
+      }
       if (!s.initialised) {
         s.camPos.copy(v.goal)
         s.initialised = true
       }
       s.camPos.lerp(v.goal, 1 - Math.exp(-2 * dt))
-      s.lookAt.lerp(v.head.set(...active.def.orbit), 1 - Math.exp(-3 * dt))
+      s.lookAt.lerp(v.head, 1 - Math.exp(-3 * dt))
     } else {
       // blend from the cinematic orbit (or a locate shot) into the follow cam
       const sinceStage = stage === 'walk' || stage === 'found' ? stageT : Infinity

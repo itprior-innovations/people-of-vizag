@@ -67,6 +67,11 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
  * A person in the district: character + nameplate + routine. Offline (and samples) they wander their
  * neighbourhood; a member who is online is wherever they really are (CLAUDE.md Phase 8A).
  */
+// QA: &title=people shows the walkers on the title screen too, so the proposal can be photographed
+// before it ships.
+const TITLE_PEOPLE =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('title') === 'people'
+
 export function Person({ p }: { p: Profile }) {
   const phase = useGame((s) => s.phase)
   const emergency = useQuality((s) => s.emergency)
@@ -232,7 +237,11 @@ export function Person({ p }: { p: Profile }) {
 
   return (
     <group ref={root}>
-      {phase === 'play' && !liteMode ? <Suspense fallback={null}>
+      {/* A body is drawn from the title screen on when &title=people is set: the city's promise is
+          people and the opening shot had none, because the walkers only mounted once play began.
+          They stand still during the intro - only 'play' updates a walker - so this costs nothing
+          but the draw calls. */}
+      {(phase === 'play' || (TITLE_PEOPLE && phase === 'intro')) && !liteMode ? <Suspense fallback={null}>
         <Avatar
           id={p.character}
           state={avatar}
