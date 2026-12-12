@@ -498,6 +498,28 @@ function kerbBlocks(pts: V2[], w: number, y: number, seed = 1) {
   return { a, b }
 }
 
+/** Arc length along a polyline of the point closest to a target, so a chainage can be placed on it. */
+function arcNearest(pts: V2[], target: V2) {
+  let best = Infinity
+  let bestS = 0
+  let run = 0
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]
+    const [bx, bz] = pts[i]
+    const dx = bx - ax
+    const dz = bz - az
+    const L2 = dx * dx + dz * dz
+    const t = L2 ? Math.max(0, Math.min(1, ((target[0] - ax) * dx + (target[1] - az) * dz) / L2)) : 0
+    const d = Math.hypot(ax + t * dx - target[0], az + t * dz - target[1])
+    if (d < best) {
+      best = d
+      bestS = run + t * Math.sqrt(L2)
+    }
+    run += Math.sqrt(L2)
+  }
+  return bestS
+}
+
 /** A painted band on a wall face between two heights, with u running along the wall in metres. */
 function bandQuads(pts: V2[], y0: number, y1: number, period: number) {
   const pos: number[] = []
@@ -1191,11 +1213,32 @@ function OsmGround() {
       })
       return { green, patch }
     })()
-    // the painted kerbs: 0.6 m of black, 0.6 m of white, both sides, in two merged meshes
-    const kb = beach.flatMap((r, i) => [
-      kerbBlocks(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.44, 0.138, 101 + i * 17),
-      kerbBlocks(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.44, 0.138, 211 + i * 23),
-    ])
+    // The painted kerbs. Two colours, not one: the 2025 imagery shows green and white at the museum
+    // end and black and white beyond about 780 m, and the 2018 frames show black and yellow at the
+    // Convention Centre driveway, so this road repaints its kerbs and the two stretches do not match.
+    // Modelled as the 2025 state, split at the chainage the record gives rather than faded across.
+    const KERB_GREEN_TO = 780 // metres of arc from INS Kursura, chainage 0 of the record
+    const KURSURA: V2 = [(83.330296 - 83.3235) * 106100, -(17.7176256 - 17.7135) * 111320]
+    const kbGreen: THREE.BufferGeometry[] = []
+    const kbDark: THREE.BufferGeometry[] = []
+    const kbWhite: THREE.BufferGeometry[] = []
+    beach.forEach((r, i) => {
+      const L = polyLen(r.p)
+      const s0 = arcNearest(r.p, KURSURA)
+      const cut = Math.max(0, Math.min(L, s0 + KERB_GREEN_TO))
+      const parts: [V2[], boolean][] = [
+        [cut > 1 ? arcSlice(r.p, 0, cut) : [], true],
+        [cut < L - 1 ? arcSlice(r.p, cut, L) : [], false],
+      ]
+      parts.forEach(([seg, green], j) => {
+        if (seg.length < 2) return
+        for (const [k, side] of [MEDIAN / 2 + LANE + 0.12, -(MEDIAN / 2 + LANE + 0.12)].entries()) {
+          const kb = kerbBlocks(offsetLine(seg, side), 0.44, 0.138, 101 + i * 17 + j * 7 + k * 3)
+          ;(green ? kbGreen : kbDark).push(...kb.a)
+          kbWhite.push(...kb.b)
+        }
+      })
+    })
     return {
       sand: [...sandG, new THREE.ShapeGeometry(poly([...COAST.filter((q) => q[0] > -700 && q[0] < 700), ...[700, 400, 0, -400, -700].map((x) => [x, roadZ(x) + 9] as V2)]))].map((g) => rot(g, 0.011)),
       sandMat,
@@ -1235,8 +1278,9 @@ function OsmGround() {
       foot: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25), FOOTPATH, 0.15), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)), FOOTPATH, 0.15)])),
       kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
       // painted black and white in 0.6 m blocks on both kerbs, sitting 8 mm proud of the concrete
-      kerbPaintA: merged(kb.flatMap((k) => k.a)),
-      kerbPaintB: merged(kb.flatMap((k) => k.b)),
+      kerbPaintA: merged(kbWhite),
+      kerbPaintB: merged(kbDark),
+      kerbPaintG: merged(kbGreen),
       footEdge: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.9), 1.1, 0.035), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.9)), 1.1, 0.035)])),
       // The lamp light as a line, not as discs: one ribbon along each kerb, wide enough to cover the
       // carriageway edge and the footpath beside it, so from any height the street reads as a
@@ -1319,6 +1363,8 @@ function OsmGround() {
       // and on the footpath edge. The road was repainted; there is no yellow section today.
       kerbPaintAMat: Object.assign(flat('#F2F0EA', 9), { emissive: new THREE.Color('#F2F0EA'), emissiveIntensity: 0 }),
       kerbPaintBMat: flat('#1C1C1C', 9),
+      // the green the kerbs are actually painted: a municipal green, not a grass green
+      kerbPaintGMat: flat('#2F6B4A', 9),
       promConcTopMat: texFlat('concrete_pavement_02', '#CAC3B2', 6, 3),
       promApronMat: slabPaving('#C4BDAD', 12),
       promRockMat: flat('#4B4741', 4),
@@ -1399,6 +1445,7 @@ function OsmGround() {
       <mesh geometry={m.kerb} material={m.kerbMat} receiveShadow />
       <mesh geometry={m.kerbPaintA} material={m.kerbPaintAMat} receiveShadow />
       <mesh geometry={m.kerbPaintB} material={m.kerbPaintBMat} receiveShadow />
+      <mesh geometry={m.kerbPaintG} material={m.kerbPaintGMat} receiveShadow />
       <NightGlow mats={[[m.kerbPaintAMat, 0.6], [m.promWaveMat, 0.5]]} />
       <mesh geometry={m.medianCurb} material={m.medianCurbMat} receiveShadow />
       <mesh geometry={m.medianSoil} material={m.medianSoilMat} receiveShadow />
