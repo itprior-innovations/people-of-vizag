@@ -11,6 +11,7 @@ const seaHaze = { value: new THREE.Color('#c9c8ce') }
 import { C, UI } from '@/lib/palette'
 import { BASE } from '../../layout'
 import { lights, mat, texMat } from '../../materials'
+import massingRaw from './massing.json'
 import { cyl, plane, rbox, sphere } from '../../geometry'
 import { asphaltTex, paverTex, repeated, rng } from '../../textures'
 import { daylight } from '../../scene/time'
@@ -1698,6 +1699,7 @@ function OsmBuildings() {
     <>
       <mesh geometry={sides} material={wallMat.wall} castShadow receiveShadow />
       <mesh geometry={roofs} material={wallMat.roof} castShadow receiveShadow />
+      <Massing />
     </>
   )
 }
@@ -1841,6 +1843,31 @@ function Temple() {
 }
 
 
+
+/** Inland massing on the stretch OSM leaves empty: one block per named street-record entry.
+ *  Why it exists and what is a choice are in ./massing.json, per block. */
+function Massing() {
+  const data = massingRaw as unknown as { patches: { x: number; z: number; w: number; d: number; h: number; rot: number }[] }
+  // one material per patch, because the window repeat has to follow the block's own size: a single
+  // shared material stretched one window across a 34 m museum frontage and read as a bare slab.
+  const mats = useMemo(() => {
+    const base = windowTex()
+    return data.patches.map((f) => {
+      const t = base.clone()
+      t.needsUpdate = true
+      t.wrapS = t.wrapT = THREE.RepeatWrapping
+      t.repeat.set(Math.max(1, Math.round(f.w / 3.6)), Math.max(1, Math.round(f.h / 2.1)))
+      return new THREE.MeshStandardMaterial({ map: t, roughness: 0.86, color: '#B9AE96' })
+    })
+  }, [data])
+  return (
+    <>
+      {data.patches.map((f, i) => (
+        <Box key={i} s={[f.w, f.h, f.d]} p={[f.x, f.h / 2, f.z]} r={[0, f.rot, 0]} material={mats[i]} />
+      ))}
+    </>
+  )
+}
 
 export function RKBeachWorld() {
   // first render of the district: the gap between this mark and scene:ready is geometry, materials
