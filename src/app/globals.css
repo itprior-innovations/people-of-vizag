@@ -7601,13 +7601,16 @@ html.touch .pause-row--primary:focus-visible {
 @media (max-width: 820px) {
   /* On a phone the entry screen owns the bottom: the tagline sits there and the enter button under
      it. The credit moves to the top corner while the intro is up, so the two cannot land on each
-     other at any viewport height - which is how the tagline ended up half covered on a short screen. */
-  body:not(:has(.intro--gone)) .osm-credit {
+     other at any viewport height - which is how the tagline ended up half covered on a short screen.
+     The test is the intro element itself: .intro--gone does not exist in this build, so a
+     :not(:has(.intro--gone)) test is true everywhere and would have moved the credit during the
+     walk too. */
+  body:has(.intro) .osm-credit {
     top: calc(env(safe-area-inset-top, 0px) + 10px);
     bottom: auto;
   }
   /* opened from the top corner, the panel has to hang downward, or it opens off the screen */
-  body:not(:has(.intro--gone)) .osm-credit-panel {
+  body:has(.intro) .osm-credit-panel {
     top: 100%;
     bottom: auto;
     border-bottom: 0;
