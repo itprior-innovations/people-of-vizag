@@ -11,7 +11,7 @@ When you change one of these, change the thing that measures it, not the number.
 | Shop boards | 9 m offset from the plot | the plot's own frontage depth, per plot |
 | Kerbs | one yellow tone for every kerb | the kerb's own face material and paint |
 | Plot assignment | centroid test | a point-in-polygon test on the actual footprint |
-| Road frame | a bounding box | the road's own polyline, per segment |
+| Road frame, and parking bay paint | a bounding box (twice: the road frame, then the bays laid out across each parking polygon's axis-aligned box, which on a diagonal strip covers the carriageway) | the road's own polyline, and each parking polygon's own long axis |
 | Stands | a fixed offset from the shop point | the frontage line, measured |
 | promEarth | y 0.10 | the sand surface at that point |
 | Ground fill | flat '#5C4C38' | the surface sampled from the reference frames |

@@ -26,7 +26,7 @@ import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
 import { Portal } from '../../world/Portal'
 import { AREAS, BUILDINGS, COAST, PALMS, POIS, PORTAL, ROADS, SUB, roadZ, type V2 } from './osm'
-import { FRONTAGE_OSM, LANE, MEDIAN, FOOTPATH } from './frontage'
+import { FRONTAGE_OSM, LANE, MEDIAN, FOOTPATH, ROAD_LINE } from './frontage'
 import { FrontageRow } from './Frontage'
 
 const EXT = 120
@@ -1818,6 +1818,18 @@ function SeaTint({ mat }: { mat: THREE.MeshStandardMaterial }) {
  * empty until he photographs it. The opening in the wall below is the forecourt's parking access,
  * not a claimed gate.
  */
+/** Beach Road's centreline z at a given x, interpolated from the frontage road line. */
+function roadZAtX(x: number): number {
+  for (let i = 1; i < ROAD_LINE.length; i++) {
+    const [ax, az] = ROAD_LINE[i - 1]
+    const [bx, bz] = ROAD_LINE[i]
+    if (Math.abs(bx - ax) > 1e-6 && x >= Math.min(ax, bx) && x <= Math.max(ax, bx)) {
+      return az + ((bz - az) * (x - ax)) / (bx - ax)
+    }
+  }
+  return NaN
+}
+
 function Temple() {
   const cream = '#EFE7D6'
   const creamDeep = '#E2D7C2'
@@ -1825,6 +1837,28 @@ function Temple() {
   const gold = '#C9A227'
   const wallGreen = '#2F6B4F'
   const ROOF = 11.4
+  // footpathZ: the inland edge of the footpath at a given world x, from the road line and the
+  // district's own lane/median/footpath widths. Measured, not chosen.
+  const footpathZ = (x: number) => roadZAtX(x) - (MEDIAN / 2 + LANE + FOOTPATH + 0.25)
+  const TEMPLE_X = -498.2
+  const forecourtShape = useMemo(() => {
+    const shape = new THREE.Shape()
+    const x0 = TEMPLE_X - 20
+    const x1 = TEMPLE_X + 20
+    const innerZ = 115.9 + 17 // the plinth's road-side face
+    shape.moveTo(x0 - TEMPLE_X, -(innerZ - 115.9))
+    shape.lineTo(x1 - TEMPLE_X, -(innerZ - 115.9))
+    const n = 8
+    for (let i = 0; i <= n; i++) {
+      const x = x1 + ((x0 - x1) * i) / n
+      shape.lineTo(x - TEMPLE_X, -(footpathZ(x) - 115.9))
+    }
+    shape.lineTo(x0 - TEMPLE_X, -(innerZ - 115.9))
+    const g = new THREE.ShapeGeometry(shape)
+    g.rotateX(-Math.PI / 2)
+    return g
+  }, [])
+  const forecourtMat = useMemo(() => new THREE.MeshStandardMaterial({ color: C.CONCRETE_AGED, roughness: 0.95 }), [])
   // [x, z, height, top radius, bottom radius] - centre tallest, then the axes, then the corners.
   const spires: [number, number, number, number, number][] = [
     [0, 0, 4.6, 0.66, 2.1],
@@ -1839,18 +1873,42 @@ function Temple() {
   ]
   return (
     <group position={[-498.2, 0, 115.9]}>
-      {/* forecourt: paved, with the parking bays the record sees in use */}
-      <Box s={[40, 0.12, 30]} p={[0, 0.06, 27]} c={C.CONCRETE_AGED} shadow={false} />
+      {/* The forecourt meets the street.
+          It used to be a 40 x 30 m rectangle at a fixed z, and Beach Road runs diagonally here, so the
+          paving fell 12 m short of the footpath at the west end (the bare wedge) and overshot into the
+          street at the east end. The outer edge now follows the road's own footpath line, interpolated
+          from the frontage road line, so the precinct meets the pavement along its whole frontage. */}
+      <mesh geometry={forecourtShape} material={forecourtMat} position={[0, 0.06, 0]} receiveShadow />
+      {/* the line from the pavement to the door: a pale stone band, so the way in is obvious */}
+      <Box
+        s={[3.4, 0.02, footpathZ(-498.2) - (115.9 + 17)]}
+        p={[0, 0.15, (footpathZ(-498.2) + (115.9 + 17)) / 2 - 115.9]}
+        c="#DED6C6"
+        shadow={false}
+      />
       {[-12, -6, 6, 12].map((x) => (
         <Box key={x} s={[0.12, 0.02, 5.0]} p={[x, 0.14, 34]} c="#EDEAE2" shadow={false} />
       ))}
-      {/* green-and-white boundary wall along the frontage, parking access left open */}
-      {[[15.0], [-15.0]].map(([x], i) => (
-        <group key={i}>
-          <Box s={[12.5, 1.9, 0.5]} p={[x, 0.95, 42]} c="#E9E7DE" />
-          <Box s={[12.5, 0.45, 0.6]} p={[x, 0.25, 42]} c={wallGreen} shadow={false} />
-        </group>
-      ))}
+      {/* green-and-white boundary wall along the frontage, on the footpath line, parking access open.
+          Painted masonry, not a hedge: a white painted face, a green plinth band and a coping that
+          overhangs, which is what stops a plain green box reading as planting. */}
+      {[[-518.2, -508.0], [-488.0, -478.2]].map(([xa, xb], i) => {
+        // 2 m back from the footpath edge and 1.35 m high: at 1.9 m on the edge it hid the temple
+        // from the pavement, and a boundary wall is not a screen
+        const za = footpathZ(xa) - 2.0
+        const zb = footpathZ(xb) - 2.0
+        const L = Math.hypot(xb - xa, zb - za)
+        const yaw = -Math.atan2(zb - za, xb - xa)
+        const cx = (xa + xb) / 2 - -498.2
+        const cz = (za + zb) / 2 - 115.9
+        return (
+          <group key={i} position={[cx, 0, cz]} rotation={[0, yaw, 0]}>
+            <Box s={[L, 1.35, 0.42]} p={[0, 0.675, 0]} c="#EFEDE6" />
+            <Box s={[L, 0.42, 0.5]} p={[0, 0.21, 0]} c={wallGreen} shadow={false} />
+            <Box s={[L + 0.24, 0.13, 0.6]} p={[0, 1.41, 0]} c="#D8D2C4" shadow={false} />
+          </group>
+        )
+      })}
       {/* red P at the frontage */}
       <Cyl rt={0.06} rb={0.06} h={2.4} p={[13.4, 1.2, 41.0]} c={C.STEEL} metal={0.4} />
       <Box s={[0.9, 1.1, 0.12]} p={[13.4, 2.6, 41.0]} c="#B3261E" shadow={false} />
