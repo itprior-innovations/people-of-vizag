@@ -153,6 +153,32 @@ function GeoAuditHook() {
   return null
 }
 
+/** QA pick: what is actually under a pixel. A flat patch on screen can be the material, the mip
+ *  chain, a second mesh on top, or a hole; the frame alone cannot say which. */
+function PickHook() {
+  const { scene, camera } = useThree()
+  useEffect(() => {
+    ;(window as unknown as { __pick?: (x: number, y: number) => unknown }).__pick = (x: number, y: number) => {
+      const rc = new THREE.Raycaster()
+      rc.setFromCamera(new THREE.Vector2(x, y), camera)
+      const hits = rc.intersectObjects(scene.children, true).slice(0, 4)
+      return hits.map((h) => {
+        const m = h.object as THREE.Mesh
+        const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial | undefined
+        const c = mat?.color
+        return {
+          d: +h.distance.toFixed(2),
+          y: +h.point.y.toFixed(3),
+          col: c ? '#' + c.getHexString() : null,
+          geo: m.geometry?.type ?? null,
+          nm: m.name || null,
+        }
+      })
+    }
+  }, [scene, camera])
+  return null
+}
+
 function CameraRef() {
   const cam = useThree()
   useFrame(() => {
@@ -205,6 +231,7 @@ export default function Game() {
           <PortalController />
           <CameraRef />
           <GeoAuditHook />
+        <PickHook />
           <Player />
           <People />
           <Trail />

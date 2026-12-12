@@ -1416,7 +1416,10 @@ function OsmGround() {
       promPave: merged([ribbon(promRun(600, 2200, -(EDGE + 0.775)), 1.35, 0.12)]),
       promSlab: merged([ribbon(promRun(600, 2200, -(EDGE + 2.375)), 1.85, 0.13)]),
       promKerb: merged(wall(promRun(600, 2200, -(EDGE + 3.42)), 0.2, 0.3)),
-      promEarth: merged([ribbon(promRun(600, 2200, -(EDGE + 4.85)), 2.5, 0.1)]),
+      // 0.02, not 0.10. At 0.10 this band floated 5 cm above the road surface and 9 cm above the sand,
+      // and where the pave ribbon did not cover it a flat brown strip showed over the carriageway from
+      // eye height. A bare-earth verge is ground, not a slab: it sits just above the sand.
+      promEarth: merged([ribbon(promRun(600, 2200, -(EDGE + 4.85)), 2.5, 0.02)]),
       // measured off the 2019 photo (vizag_02): cream renders (106,92,71) hue 36 sat 33 against the
       // reference's hue 35 sat 32, green renders (70,107,41) hue 93 sat 62 against (72,107,41) hue 92
       // sat 62. Flat fills, because a texture repeat on a 0.3 m thick wall showed a stretched slice.
@@ -1455,7 +1458,10 @@ function OsmGround() {
       promPaveMat: slabPaving('#9A6A4E', 15),
       promSlabMat: slabPaving('#C6BFB0', 14),
       promKerbMat: texFlat('concrete_pavement_02', '#B3AC9C', 5, 2),
-      promEarthMat: flat('#5C4C38', 13),
+      // Textured, not a flat fill. A 2.5 m band of one colour running 1.6 km reads as a hole in the
+      // ground at walking distance however correct its position is; the hedge's own earth band was
+      // already treated this way.
+      promEarthMat: texFlat('concrete_pavement_02', '#6B5A44', 13, 1.1),
       // a clipped hedge, not a painted panel: darker and cooler than the panel green, with leaf-scale
       // noise in the shader so the two never read as the same surface
       promHedgeMat: leafSkin(flat('#486747', 4) as THREE.MeshStandardMaterial),
