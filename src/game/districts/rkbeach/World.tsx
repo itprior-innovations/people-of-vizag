@@ -472,7 +472,7 @@ function polyLen(pts: V2[]) {
  * height it is the alternation that reads rather than either colour: a dashed line of warm paint
  * down both sides of the road. Two lists, so each colour is one merged mesh and one draw call.
  */
-function kerbBlocks(pts: V2[], w: number, y: number, seed = 1) {
+function kerbBlocks(pts: V2[], y0: number, h: number, seed = 1) {
   const a: THREE.BufferGeometry[] = []
   const b: THREE.BufferGeometry[] = []
   const len = polyLen(pts)
@@ -491,7 +491,10 @@ function kerbBlocks(pts: V2[], w: number, y: number, seed = 1) {
       continue
     }
     const seg = arcSlice(pts, s, s + on)
-    if (seg.length >= 2) (k % 2 ? b : a).push(ribbon(seg, w, y))
+    // Paint on the vertical face of the kerb, not a ribbon lying on its top. A flat quad on a 13 cm
+    // band reads as a loose tile from eye height while looking correct from above, which is exactly
+    // how it was reported: right in plan, wrong at the kerb.
+    if (seg.length >= 2) (k % 2 ? b : a).push(...wall(seg, h, 0.012, y0))
     s += on + off
     k++
   }
@@ -1021,7 +1024,10 @@ function worldTex(name: string) {
     t = new THREE.TextureLoader().load(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/tex/${name}.jpg`)
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.colorSpace = THREE.SRGBColorSpace
-    t.anisotropy = 4
+    // 16, not 4: these textures are sampled in world space on ground planes and kerb faces, which are
+    // almost always seen at a grazing angle. At 4 the mip chain collapses the road to one flat tone
+    // about 30 m out and the carriageway reads as a hole in the ground. Same fault as the paving.
+    t.anisotropy = 16
     texCache.set(name, t)
   }
   return t
@@ -1256,6 +1262,7 @@ function OsmGround() {
     // Convention Centre driveway, so this road repaints its kerbs and the two stretches do not match.
     // Modelled as the 2025 state, split at the chainage the record gives rather than faded across.
     const KERB_GREEN_TO = 780 // metres of arc from INS Kursura, chainage 0 of the record
+    const KERB_HALF = 0.2 // the kerb band is 0.4 m wide; its face is this far off its centreline
     const FOOT_PAVER_FROM = 900 // grey and red pavers from here to the southwest end
     const KURSURA: V2 = [(83.330296 - 83.3235) * 106100, -(17.7176256 - 17.7135) * 111320]
     const kbGreen: THREE.BufferGeometry[] = []
@@ -1272,7 +1279,9 @@ function OsmGround() {
       parts.forEach(([seg, green], j) => {
         if (seg.length < 2) return
         for (const [k, side] of [MEDIAN / 2 + LANE + 0.12, -(MEDIAN / 2 + LANE + 0.12)].entries()) {
-          const kb = kerbBlocks(offsetLine(seg, side), 0.44, 0.138, 101 + i * 17 + j * 7 + k * 3)
+          // The face line: the kerb's own road-side face, 6 mm proud so the paint never z-fights it.
+          const face = side - Math.sign(side) * (KERB_HALF + 0.006)
+          const kb = kerbBlocks(offsetLine(seg, face), 0.02, 0.10, 101 + i * 17 + j * 7 + k * 3)
           ;(green ? kbGreen : kbDark).push(...kb.a)
           kbWhite.push(...kb.b)
         }
@@ -1291,7 +1300,9 @@ function OsmGround() {
         ]
         for (const [seg, sw] of parts) {
           if (seg.length < 2) continue
-          for (const side of [MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + 0.25)]) {
+          // Inner edge exactly at the kerb's outer edge. The old 0.25 rode 5 cm over the kerb band and,
+          // being 2 cm higher, buried the outer half of every painted block under the brick.
+          for (const side of [MEDIAN / 2 + LANE + FOOTPATH / 2 + KERB_HALF, -(MEDIAN / 2 + LANE + FOOTPATH / 2 + KERB_HALF)]) {
             ;(sw ? southWest : near).push(ribbon(offsetLine(seg, side), FOOTPATH, 0.15))
           }
         }
@@ -1348,7 +1359,8 @@ function OsmGround() {
       // the record gives and laid in two materials rather than one chequer for 2.2 km.
       foot: merged(footParts.near),
       footSW: merged(footParts.southWest),
-      kerb: merged(beach.flatMap((r) => [ribbon(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.4, 0.13), ribbon(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.4, 0.13)])),
+      // A kerb with a face, not a stripe: 0.13 m of solid so the road meets the pavement at an edge.
+      kerb: merged(beach.flatMap((r) => [...wall(offsetLine(r.p, MEDIAN / 2 + LANE + 0.12), 0.13, 0.4), ...wall(offsetLine(r.p, -(MEDIAN / 2 + LANE + 0.12)), 0.13, 0.4)])),
       // painted black and white in 0.6 m blocks on both kerbs, sitting 8 mm proud of the concrete
       kerbPaintA: merged(kbWhite),
       kerbPaintB: merged(kbDark),
