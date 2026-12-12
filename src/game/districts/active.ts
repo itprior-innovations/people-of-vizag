@@ -200,13 +200,6 @@ export function walkable(px: number, pz: number, r = 0.6): boolean {
  */
 export const STAND_ON_ROAD_MAX = 26
 
-/**
- * How far outside its own collider box a place node may sit and still count as the building itself.
- * 3 m is one grid cell plus a margin: the collider scan is on a 2.5 m grid, so a node on a facade can
- * fall just outside the last cell of its own footprint.
- */
-const TARGET_OWN_MASS = 3
-
 /** How far an arrival is allowed to nudge before it gives up and refuses the move. */
 export const ARRIVE_MAX_NUDGE = 6
 
@@ -272,12 +265,20 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
 export function sightClear(x: number, z: number, tx: number, tz: number, r = 0.6): boolean {
   const d = active.def
   const hits = (b: { min: number[]; max: number[] }) => {
-    // A box the target stands inside is the landmark's own mass, not something in the way. The margin
-    // matters: an OSM place node sits on the building, and the collider boxes follow the footprint in
-    // 2.5 m cells, so a shop's own node can land a hand's width outside its own box. Measured on
-    // Ibaco: its node is 0.1 m outside the box for its building, and that box blocked the sight line
-    // from all 120 stand candidates - the shop's own facade was being treated as an obstruction.
-    if (tx > b.min[0] - TARGET_OWN_MASS && tx < b.max[0] + TARGET_OWN_MASS && tz > b.min[2] - TARGET_OWN_MASS && tz < b.max[2] + TARGET_OWN_MASS) return false
+    // A box the target stands inside is the landmark's own mass, not something in the way.
+    //
+    // A 3 m margin on this test was tried and pulled: it did fix a real fault (an OSM place node sits
+    // on its building, and the collider boxes follow footprints in 2.5 m cells, so a shop's own node
+    // can land a hand's width outside its own box - Ibaco's is 0.1 m outside, and its own facade was
+    // being read as an obstruction), but it also let three landings through that put the camera
+    // nose-to-facade at the wrong shop: Amul's frame showed a card for Araku Coffee, Araku's showed a
+    // board for Temptey's Food, AP Tourism's showed a board for Araku Coffee. A margin that widens the
+    // sight test cannot also decide whether the visitor is looking at the right shop.
+    //
+    // It goes back in only with two more rules behind it: a stand has to be clear of every wall by
+    // enough to see a shopfront, and it has to face its own frontage so its own sign is the one in
+    // frame. Until then the count stays honest at 1.
+    if (tx > b.min[0] && tx < b.max[0] && tz > b.min[2] && tz < b.max[2]) return false
     let t0 = 0
     let t1 = 1
     const dx = tx - x
