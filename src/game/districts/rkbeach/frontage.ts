@@ -551,13 +551,15 @@ export const BOARD_REPORT = (() => {
       real: true,
     }
   }
-  return {
+  const out = {
     signs: signs.length,
     placed,
     kali: kali.length,
     kaliLanded: kali.filter((k) => k.landed).length,
     kaliMissing: kali.filter((k) => !k.landed).map((k) => k.name),
   }
+  if (typeof window !== 'undefined') (window as unknown as { __boards?: unknown }).__boards = out
+  return out
 })()
 
 /**
