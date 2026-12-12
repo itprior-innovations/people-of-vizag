@@ -8009,3 +8009,14 @@ html.touch .pause-row--primary:focus-visible {
   letter-spacing: 0.08em;
   pointer-events: none;
 }
+
+/* A phone is 390 wide and the dock, the become-visible pill and the key strip all want the same
+   bottom strip. On narrow screens the dock moves up above them and loses its max width, so nothing
+   sits on top of anything else. */
+@media (max-width: 520px) {
+  .places-dock {
+    bottom: 150px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
