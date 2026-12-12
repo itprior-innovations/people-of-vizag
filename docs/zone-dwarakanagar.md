@@ -50,6 +50,22 @@ of the area it is named after, so entering the district never put you in Dwaraka
 - Sign text is the OSM `name` tag. It is as accurate as the mapping, not independently verified.
 - Heights are real only where OSM tags levels; the rest stay inferred.
 
+### Dated reference frames (photo library, added 12 Dec 2026)
+
+Two IM3847 photographs, CC BY-SA 4.0, OSM anchors ODbL. They are dated observations of form, not
+current conditions: use what the frame shows on its own date, and credit the photographer wherever
+the geometry built from them is shown.
+
+- City Central Park north entrance, 6 Feb 2019: yellow entrance block, paved forecourt, kerbed beds
+  of clipped shrubs. OSM way 402890424.
+  https://commons.wikimedia.org/wiki/File:Entrance_of_VMRDA_city_Central_Park_(February_2019).jpg
+- Telugu Talli Flyover, 18 Dec 2016: yellow-and-black kerb blocks and orange planters along the deck.
+  OSM way 402901432.
+  https://commons.wikimedia.org/wiki/File:Telugutalli_flyover.jpg
+
+Nothing else in the library qualified for this zone, so the reference pass for Dwaraka Nagar is
+closed as of 12 Dec 2026.
+
 ## Verifying it
 
 ```
