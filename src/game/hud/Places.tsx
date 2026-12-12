@@ -263,6 +263,16 @@ export function Places() {
           walk: walkableAt(cx, cz),
           sight: sightClear(cx, cz, place.x, place.z),
           box: inBox ? { min: inBox.min.map((v) => +v.toFixed(1)), max: inBox.max.map((v) => +v.toFixed(1)), tag: (inBox as { tag?: string }).tag ?? null } : null,
+          // How much room the stand has: distance from the point to the nearest collider box. A stand
+          // against a shopfront passes every other test and puts the camera nose-to-facade, which is a
+          // wall landing. This is the number the clearance rule is set from.
+          clear: +Math.min(
+            ...cols.map((b) => {
+              const dx = Math.max(b.min[0] - cx, 0, cx - b.max[0])
+              const dz = Math.max(b.min[2] - cz, 0, cz - b.max[2])
+              return Math.hypot(dx, dz)
+            }),
+          ).toFixed(2),
         }
       })
       out[r.n] = { place: [+place.x.toFixed(1), +place.z.toFixed(1)], first: tried.find((t) => t.ok) ?? null, tried }

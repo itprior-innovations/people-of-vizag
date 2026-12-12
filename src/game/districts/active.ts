@@ -200,6 +200,17 @@ export function walkable(px: number, pz: number, r = 0.6): boolean {
  */
 export const STAND_ON_ROAD_MAX = 26
 
+/** How far outside its own collider box a place node may sit and still count as the building itself. */
+const TARGET_OWN_MASS = 3
+
+/**
+ * How much clear room a stand point needs. Measured on the built scene: the one landing that reads as
+ * a place (Kali Temple) has 23 m to the nearest wall; the three the regression run found to be walls
+ * have 4.39, 3.15 and 2.03 m, and Vista's alley has 0.93 m. The gap between 4.4 and 23 is wide, so the
+ * floor sits at the low end of it: 6 m keeps a modest set-back while refusing a nose-to-facade.
+ */
+export const STAND_CLEAR_MIN = 6
+
 /** How far an arrival is allowed to nudge before it gives up and refuses the move. */
 export const ARRIVE_MAX_NUDGE = 6
 
@@ -229,6 +240,19 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
   // number: it is the same street, asked about the right thing.
   if (active.def.roadDist && active.def.roadDist(x, z) > STAND_ON_ROAD_MAX) {
     return { ok: false, reason: 'the only way in is a lane between buildings, not the street' }
+  }
+  // Room to stand. A point against a shopfront passes every other test and puts the camera nose to a
+  // wall, which is what the regression run saw at Amul, Araku Coffee and AP Tourism: the arrival was
+  // accepted and the frame was a facade.
+  if (active.def.colliders.length) {
+    let clear = Infinity
+    for (const b of active.def.colliders) {
+      const dx = Math.max(b.min[0] - x, 0, x - b.max[0])
+      const dz = Math.max(b.min[2] - z, 0, z - b.max[2])
+      const d = Math.hypot(dx, dz)
+      if (d < clear) clear = d
+    }
+    if (clear < STAND_CLEAR_MIN) return { ok: false, reason: 'there is no room to stand clear of a wall at that place' }
   }
   if (active.def.built && !active.def.built(tx, tz)) return { ok: false, reason: 'that place is outside the stretch of street built here' }
   let wet = false
@@ -278,7 +302,11 @@ export function sightClear(x: number, z: number, tx: number, tz: number, r = 0.6
     // It goes back in only with two more rules behind it: a stand has to be clear of every wall by
     // enough to see a shopfront, and it has to face its own frontage so its own sign is the one in
     // frame. Until then the count stays honest at 1.
-    if (tx > b.min[0] && tx < b.max[0] && tz > b.min[2] && tz < b.max[2]) return false
+    // The margin is 3 m because a place node sits on its building and the collider boxes follow
+    // footprints in 2.5 m cells, so a shop's own node can land a hand's width outside its own box:
+    // Ibaco's is 0.1 m outside, and its own facade was being read as an obstruction. With the
+    // clearance rule above in front of it, a margin can no longer manufacture a wall landing.
+    if (tx > b.min[0] - TARGET_OWN_MASS && tx < b.max[0] + TARGET_OWN_MASS && tz > b.min[2] - TARGET_OWN_MASS && tz < b.max[2] + TARGET_OWN_MASS) return false
     let t0 = 0
     let t1 = 1
     const dx = tx - x
