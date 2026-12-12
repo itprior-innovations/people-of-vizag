@@ -151,7 +151,11 @@ export function Player() {
   // camera into the player's own eyes and T again puts it back behind him. Not V: V is BECOME
   // VISIBLE and must not be shared. Kept in a ref, not React
   // state: it is read every frame in the camera block and must not re-render the scene.
-  const camMode = useRef<'third' | 'first'>('third')
+  // QA can open straight into third person with &view=third, the same way &pose fixes a frame:
+  // a software rasteriser cannot press T and hold a camera angle in the same run.
+  const camMode = useRef<'third' | 'first'>(
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'third' ? 'third' : 'first',
+  )
   const blob = useRef<THREE.Mesh>(null)
   const ghostRing = useRef<HTMLElement | null>(null)
   const frameN = useRef(0)
@@ -603,7 +607,9 @@ export function Player() {
       // Over the shoulder normally, dead centre for a ghost: the ring on the ground is the only
       // thing telling him where he stands, so it has to be under the camera, not off to one side.
       v.head.set(s.pos.x, s.pos.y + 1.5, s.pos.z)
-      if (characterId !== 'invisible') v.head.addScaledVector(v.right, 0.55)
+      // Over the shoulder in third person too, ghost or not: dead centre puts the body on the
+      // reticle and covers the spot you click on.
+      if (characterId !== 'invisible' || camMode.current === 'third') v.head.addScaledVector(v.right, 0.55)
       v.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
       const firstPerson = camMode.current === 'first'
       const want = firstPerson ? 0.16 : ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
@@ -637,9 +643,14 @@ export function Player() {
       if (avatarHide.current) {
         // A guest's body is glass, not absent: the roster's 'invisible' character draws as clear
         // material with a fresnel rim, so it reads as a body without pretending to be a person.
-        // Hiding it outright was why he said his avatar was missing. In first person the body
-        // stays in the scene too, so looking down finds feet and legs under the eye.
-        avatarHide.current.visible = !ride.mounted && (firstPerson || near > 0.02)
+        // But a body in first person is feet and legs when you look DOWN, and nothing when you look
+        // ahead: standing a whole figure in front of the camera reads as a stranger in your way and
+        // covers the spot you click on. So in first person it shows only below about 20 degrees of
+        // pitch; in third person, where the camera is behind and above it, it shows always.
+        // First person shows no body: standing inside the chest shows a smeared pane of glass, not
+        // feet, until the avatar is split into head and torso against legs and feet. T is where you
+        // see yourself.
+        avatarHide.current.visible = !ride.mounted && !firstPerson && near > 0.02
       }
       if (firstPerson) s.lookAt.copy(v.head).addScaledVector(v.dir, 6)
       else s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
