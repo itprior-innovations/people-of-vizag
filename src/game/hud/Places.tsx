@@ -239,7 +239,6 @@ export function Places() {
                         look: { x: biz.x, z: biz.z },
                         onMoved: () => useGame.getState().openBusiness({ id: biz.id }),
                       })
-                      useGame.getState().openBusiness({ id: biz.id })
                       setOpen(false)
                     }}
                   >
