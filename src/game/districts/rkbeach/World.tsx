@@ -1314,7 +1314,18 @@ function OsmGround() {
       sh.uniforms.uT = seaTime
       sh.uniforms.uHaze = seaHaze
       sh.vertexShader = withVarying(sh.vertexShader, 'varying vec3 vW;', '\nattribute float aShore;\nvarying float vShore;').replace('#include <project_vertex>', '#include <project_vertex>\n' + (sh.vertexShader.includes('vW = (modelMatrix') ? '' : 'vW = (modelMatrix * vec4(transformed, 1.0)).xyz;\n') + (sh.vertexShader.includes('vShore = aShore;') ? '' : 'vShore = aShore;'))
-      sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;', '\nvarying float vShore;\nuniform float uT;\nuniform vec3 uHaze;')
+      sh.uniforms.uWaveAmp = { value: 0.45 }
+      sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;', '\nvarying float vShore;\nuniform float uT;\nuniform vec3 uHaze;\nuniform float uWaveAmp;\n' +
+        // The slope of the same wave field the colour uses, as an analytic gradient: water reads as
+        // water because the sun's glint moves across it, and a still normal can only ever show a
+        // painted sea. Three of the five near waves carry the glint; the swell is too long to bend it.
+        'vec2 waveGrad(vec2 p, float t, float fade) {\n' +
+        '  vec2 g = vec2(0.0);\n' +
+        '  g += vec2(0.93, 0.37) * cos(dot(p, vec2(0.93, 0.37)) * 0.31 + t * 0.8) * 0.31 * 0.55 * fade;\n' +
+        '  g += vec2(-0.41, 0.91) * cos(dot(p, vec2(-0.41, 0.91)) * 0.53 + t * 1.1) * 0.53 * 0.40 * fade;\n' +
+        '  g += vec2(0.71, -0.71) * cos(dot(p, vec2(0.71, -0.71)) * 1.1 + t * 1.7) * 1.10 * 0.28 * fade;\n' +
+        '  return g;\n' +
+        '}')
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
@@ -1358,6 +1369,17 @@ function OsmGround() {
           // and at the far edge the water takes the scene's own haze, so the horizon dissolves into
           // the sky instead of ending in a dark line that reads as a painted backdrop
           diffuseColor.rgb = mix(diffuseColor.rgb, uHaze, smoothstep(1200.0, 3600.0, vShore) * 0.92);`,
+        )
+        .replace(
+          '#include <normal_fragment_begin>',
+          `#include <normal_fragment_begin>
+          // The surface tilts with the waves, so the sun breaks on it and the glint travels. The
+          // tilt fades with distance for the same reason the fine waves do: past a couple of
+          // hundred metres their slope is under a pixel and would only alias.
+          float nFade = 1.0 - smoothstep(18.0, 260.0, distance(vW.xz, cameraPosition.xz));
+          vec2 wG = waveGrad(vW.xz, uT, nFade) * uWaveAmp;
+          vec3 nW = normalize(vec3(-wG.x, 1.0, -wG.y));
+          normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);`,
         )
     }
     // The promenade sits on the seaward edge of the footpath, in metres from the road centre, and rides

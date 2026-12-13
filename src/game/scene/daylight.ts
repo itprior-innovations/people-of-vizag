@@ -78,7 +78,12 @@ const GOLDEN: Look = {
   sunI: 4.0,
   sky: '#EBD3B4',
   ground: '#C98F64',
-  hemiI: 0.4,
+  // The fill, not the key. At 0.4 the shadow side of a 17:00 street was black: a low sun throws long
+  // shadows across the promenade, and with this little sky the ground inside them had no colour at
+  // all - the bottom of the first screen read as a page that failed to load. The sky and ground
+  // colours are unchanged, so the hue is the same; this is only how much of it reaches a surface the
+  // sun is not hitting.
+  hemiI: 0.95,
   rim: '#9FB8E0',
   rimI: 0.6,
   skyTop: '#6A9ED4',
