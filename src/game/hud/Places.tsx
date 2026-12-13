@@ -520,8 +520,11 @@ export function Places() {
                 : ''})
         </span>
       </button>
+      {/* The panel's size belongs to the layout, not to a number in the component: the phone sheet
+          and the desktop popover need different bounds, and an inline max-height cannot be beaten by
+          a media query, which is how the list came to run under the dock label. */}
       {open && (
-        <div className="panel" style={{ marginBottom: 6, maxHeight: 'min(260px, calc(100vh - 300px))', overflowY: 'auto' }}>
+        <div className="panel places-panel">
           {refusal && (
             <div className="places-refusal" role="status">
               <strong>{refusal.row}</strong>

@@ -7803,6 +7803,25 @@ html.touch .pause-row--primary:focus-visible {
   align-items: flex-start;
 }
 
+/* The list's own box. Desktop keeps the small popover above the label; the phone gets a sheet that
+   is anchored above the dock label with a gap, so its last row can never sit under the label, and a
+   height that leaves the street visible behind it. */
+.places-panel {
+  margin-bottom: 6px;
+  max-height: min(260px, calc(100vh - 300px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 760px) {
+  .places-panel {
+    margin-bottom: 8px;
+    max-height: min(46vh, 380px);
+    width: calc(100vw - 2 * var(--band-gap));
+    max-width: none;
+    border-radius: 12px;
+  }
+}
+
 @media (max-width: 760px) {
   /* 0. a narrow window on a machine with a keyboard keeps its key strip, so the strip gets
      the full width of its own row at the bottom and the band moves up by --band-base */
