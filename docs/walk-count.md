@@ -152,3 +152,17 @@ somebody else's shop, so the arrival now checks the shop in front of the stand a
 name and refuses with the name it found (`sameShop` in `hud/Places.tsx`; business rows only, so a
 landmark is not judged by the nearest shop). And Ibaco's real shopfront is the corner at
 (-116.6,-85.1), not the node 3.4 m inside its polygon: the fix is to move the place, not the stand.
+
+### Where the place coordinate actually lives
+
+Not in `osmkit/places.json` (names only) and not in `osmkit/stands.json` (`px,pz` is a copy for the
+probe). The arrival's place comes from `businesses` rows, fetched at runtime from
+`public/businesses.json`: Ibaco is `osm:node/10300976233`, x 12981.2 z -1591.3 in corridor metres,
+which is the -116.1,-88.5 seen locally, 3.4 m inside the building polygon.
+
+So the fix is an explicit shopfront override, not a dataset edit and not a new stand: a small table
+in `src/game/districts/rkbeach/index.ts` keyed by the dataset id, carrying the shopfront point and the
+reference it came from (Ibaco: the corner polygon vertex (-116.6,-85.1) plus the June 2025 Street
+View frame; Vista: its street edge, 17.5 m off the node). Stand matching and the arrival sight target
+read the override, the dataset row stays the record of what OSM says, and `businesses.json` is not
+hand-edited.
