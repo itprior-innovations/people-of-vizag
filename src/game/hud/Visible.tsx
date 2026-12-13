@@ -79,7 +79,13 @@ export function Visible() {
       {/* An invisible player has no body, and in first person his feet are below the frame, so
           the ground ring the world draws cannot be seen. This is where he is standing, on
           screen, always: the only thing telling a ghost his own position. */}
-      <div className="ghost-marker" aria-hidden="true"><span className="ghost-marker-ring" /></div>
+      {/* The ring is the only thing telling a ghost where he is standing, and on its own it read as a
+          stray amber ellipse floating over the pavement with nothing attached. Ring and label are one
+          unit: the ring says where, the word says what. */}
+      <div className="ghost-marker" aria-hidden="true">
+        <span className="ghost-marker-label">YOU</span>
+        <span className="ghost-marker-ring" />
+      </div>
       <div className="vz-bar">
         {/* The camera lives here because on a phone this corner is the thumb, and the only other way
             to switch it is the T key. First person hides the body, so without this a phone visitor

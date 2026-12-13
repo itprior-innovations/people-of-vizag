@@ -7911,7 +7911,10 @@ body:has(.intro) .intro-bottom {
   .places-panel {
     margin-bottom: 8px;
     /* stops below the mission card and above the dock: the last rows used to run under the HUD */
-    max-height: min(52vh, calc(100vh - 300px));
+    /* ends above the bottom bar: at 390 the list ran under the PLACES pill and the two camera pills,
+       so the last rows of the 105 were covered. Measured: the dock pill's top edge is at 658 of 844,
+       and the panel has to stop short of it rather than under it. */
+    max-height: min(46vh, calc(100vh - 360px));
     width: calc(100vw - 2 * var(--band-gap));
     max-width: none;
     border-radius: 12px;
@@ -8113,6 +8116,21 @@ body:has(.intro) .intro-bottom {
   will-change: transform;
   z-index: 19;
   pointer-events: none;
+}
+.ghost-marker-label {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -4px);
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(12, 14, 22, 0.72);
+  color: #ffc23a;
+  font-family: var(--font-display), sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
 }
 .ghost-marker-ring {
   display: block;
