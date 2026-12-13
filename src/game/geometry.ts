@@ -20,8 +20,13 @@ function cached<T extends THREE.BufferGeometry>(key: string, make: () => T): T {
 
 export function rbox(w: number, h: number, d: number, radius?: number) {
   const m = Math.min(w, h, d)
+  // A piece smaller than a doorstep reads as a rounded edge, not as a curved surface: below this size
+  // the chamfer (44 triangles) is indistinguishable from the rounded box (108) at any distance the
+  // visitor sees it from, and these small pieces are most of the scene's triangle budget. Measured:
+  // the two RoundedBox families were 1.36 M of the graph's 3.45 M triangles across 10,801 meshes.
+  if (m < 1.2) return chamferBox(w, h, d, radius)
   const r = Math.max(0.004, Math.min(radius ?? Math.min(m * 0.12, 0.12), m / 2 - 0.002))
-  const seg = m < 0.4 ? 1 : 2
+  const seg = 2
   return cached(`rb|${f(w)}|${f(h)}|${f(d)}|${f(r)}|${seg}`, () => new RoundedBoxGeometry(w, h, d, seg, r))
 }
 
