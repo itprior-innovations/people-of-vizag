@@ -111,3 +111,31 @@ lamp at the corner.
 Does not need, and must not get: any shopfront beyond the shutter that the frame shows, any brand on the
 side elevation, or an invented door. The shutter is the doorway the stand faces, and it is enough for the
 arrival to have something real to look at.
+
+## Where block 1 actually lives in the model (measured 13 Dec 07:00)
+
+Both shops are inland OSM buildings, not frontage-row plots, which changes what has to be built:
+
+| row | OSM building | nearest frontage plot | distance |
+| --- | --- | --- | --- |
+| Ibaco | index 160 in `osm.json` | s 547.3, at (-122.6, -111.6), 19.7 x 33.8, 6 levels | 24.0 m |
+| Vista, The Park | index 12 in `osm.json` | s 643.5, at (-32.5, -146.2), 17.4 x 28.1, 6 levels | 17.5 m |
+
+So the frontage row does not cover either block: `Frontage.tsx` builds one street face per plot, local +Z
+facing Beach Road, and these two buildings are drawn as plain OSM massing behind it. That is why a stand
+on the side street has nothing to look at, and it is also why the sight test fails - the building's own
+wall is all there is.
+
+Block 1 therefore needs a **street face on an OSM building**, driven by data rather than by hand:
+
+1. A small record per building: which OSM building, which polygon edge is the side-street face, the
+   storey count, the shutter colour, and the datum for the shutter head. Ibaco: building 160, the edge
+   facing Pandurangaswamy Temple Road, 6 levels, red shutter, head at 2.6 m.
+2. One component that renders that face: the shutter, the plaster band above it, and the floor bands of
+   the floors above, using the same `FloorFace` the frontage row uses so the two cannot drift.
+3. The compound wall and gate from the corner, which is what closes the corner in the frame.
+4. Only then the stand, chosen by the same tests as everything else: clearance, right shop, and a frame
+   at the landing.
+
+Nothing here is invented: the shutter, the plaster band, the wall, the gate, the brick footpath and the
+black-and-white kerb blocks are all in the June 2025 frame, and the building's own extent comes from OSM.
