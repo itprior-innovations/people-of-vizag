@@ -238,6 +238,18 @@ export function Places() {
   const [, bump] = useState(0)
   const [loaded, setLoaded] = useState(() => plotsLoaded() && businessesReady())
   const [bizFailed, setBizFailed] = useState(() => businessesFailure() === 'network')
+  // A failed load used to be a dead end: the dock said PLACES DATA FAILED and the only way forward was
+  // to reload the whole page blind. This retries the same fetch, with the label saying it is trying.
+  const [retrying, setRetrying] = useState(false)
+  const retryPlaces = () => {
+    if (retrying) return
+    setRetrying(true)
+    void loadBusinesses().then(() => {
+      setRetrying(false)
+      setBizFailed(businessesFailure() === 'network')
+      bump((v) => v + 1)
+    })
+  }
   // A refusal has to stay on screen where the row is. The toast is three seconds and the visitor is
   // looking at the panel; a refusal nobody reads is worse than the wrong arrival it replaced.
   const [refusal, setRefusal] = useState<{ row: string; why: string } | null>(null)
@@ -535,6 +547,11 @@ export function Places() {
                 : ''})
         </span>
       </button>
+      {state === 'failed' && (
+        <button className="slant hud-find places-retry" onClick={retryPlaces} disabled={retrying} aria-live="polite">
+          <span className="unslant">{retrying ? 'RETRYING…' : 'RETRY'}</span>
+        </button>
+      )}
       {/* The panel's size belongs to the layout, not to a number in the component: the phone sheet
           and the desktop popover need different bounds, and an inline max-height cannot be beaten by
           a media query, which is how the list came to run under the dock label. */}
