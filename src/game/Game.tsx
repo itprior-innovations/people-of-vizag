@@ -281,6 +281,82 @@ function SceneCounts() {
   return null
 }
 
+/**
+ * QA: what the textures actually cost, and where they come from.
+ *
+ * "105 textures" is a count, not a bill. Most of what this scene draws is a canvas painted at
+ * runtime, so the question a resize has to answer first is which of them are large, and whether the
+ * bytes are in the source images or in the mipmap chain the GPU builds from them. Walks the graph
+ * once, after the scene is up, and reports every distinct texture with its source size, its bytes
+ * including mipmaps, and the map slot it arrived on. Opt-in, because a walk over 14k meshes is the
+ * visitor's frame time.
+ */
+function TexProbe() {
+  const { scene, gl } = useThree()
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (!new URLSearchParams(window.location.search).has('texprobe')) return
+    const W = window as unknown as { __texProbe?: unknown; __texProbeStage?: string; __texProbeError?: string }
+    W.__texProbeStage = 'armed'
+    const t = window.setTimeout(() => {
+      W.__texProbeStage = 'walking'
+      try {
+        type Row = {
+          w: number; h: number; kb: number; slot: string; name: string; src: string
+          mips: boolean; aniso: number; repeat: boolean; owner: string
+        }
+        const slots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap', 'bumpMap', 'lightMap'] as const
+        const seen = new Map<unknown, Row>()
+        scene.traverse((o) => {
+          const m = o as unknown as { isMesh?: boolean; material?: unknown; geometry?: { type?: string } }
+          if (!m.isMesh || !m.material) return
+          const mats = Array.isArray(m.material) ? m.material : [m.material]
+          for (const mat of mats as Record<string, unknown>[]) {
+            for (const slot of slots) {
+              const tex = mat[slot] as THREE.Texture | undefined
+              if (!tex || !tex.image || seen.has(tex)) continue
+              const img = tex.image as { width?: number; height?: number; src?: string; constructor?: { name?: string } }
+              const w = img.width ?? 0
+              const h = img.height ?? 0
+              if (!w || !h) continue
+              const mips = tex.generateMipmaps && tex.minFilter !== THREE.NearestFilter && tex.minFilter !== THREE.LinearFilter
+              const bytes = w * h * 4 * (mips ? 4 / 3 : 1)
+              const src = img.src ? (img.src.startsWith('data:') ? 'data' : img.src.split('/').pop() ?? '') : (img.constructor?.name ?? 'canvas')
+              seen.set(tex, {
+                w, h,
+                kb: Math.round(bytes / 1024),
+                slot,
+                name: tex.name || '',
+                src,
+                mips,
+                aniso: tex.anisotropy,
+                repeat: tex.wrapS !== THREE.ClampToEdgeWrapping || tex.wrapT !== THREE.ClampToEdgeWrapping,
+                owner: [o.name, o.parent?.name, (mat as { name?: string }).name, m.geometry?.type].filter(Boolean).join('/') || o.type,
+              })
+            }
+          }
+        })
+        const rows = [...seen.values()].sort((a, b) => b.kb - a.kb)
+        W.__texProbeStage = 'walked'
+        ;(window as unknown as { __texProbe?: unknown }).__texProbe = {
+          distinct: rows.length,
+          uploads: gl.info.memory.textures,
+          totalKb: rows.reduce((n, r) => n + r.kb, 0),
+          over256: rows.filter((r) => r.w > 256 || r.h > 256).length,
+          over512: rows.filter((r) => r.w > 512 || r.h > 512).length,
+          top: rows.slice(0, 24),
+          all: rows,
+        }
+        W.__texProbeStage = 'set'
+      } catch (e) {
+        W.__texProbeError = e instanceof Error ? e.message : String(e)
+      }
+    }, 4000)
+    return () => window.clearTimeout(t)
+  }, [scene, gl])
+  return null
+}
+
 function SightHook() {
   const { scene } = useThree()
   useEffect(() => {
@@ -365,6 +441,7 @@ export default function Game() {
         <PickHook />
       <SightHook />
       <SceneCounts />
+      <TexProbe />
           <Player />
           <People />
           <Trail />
