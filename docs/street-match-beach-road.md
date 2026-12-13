@@ -82,3 +82,32 @@ What the frame shows, in the order it matters to the build:
 1. A median railing, modelled as one repeated element, because it is the strongest line in the view.
 2. Kerb paint that varies by stretch: black-and-white on the median, red-and-white at junctions.
 3. A heritage lamp post at the promenade edge, which is a landmark in its own right.
+
+## The Ibaco block, side-street frontage (Street View, Jun 2025, heading 185 from the junction)
+
+The reference for the first block to build, read from the side street looking seaward. Eyes only, nothing
+downloaded or traced.
+
+- **The block's side elevation faces the side street directly.** Ground floor is a **red roller shutter**,
+  shut, under a plain plaster band; above it the balconies and windows of the upper floors, at least four
+  storeys, the top out of frame. This is the face a stand on the side street would be looking at, and it
+  is the face the build does not have: the district models the Beach Road frontage and stops.
+- **A compound wall with a green metal gate** runs from the corner toward the sea between the block and
+  the junction, about 2 m high, rendered and painted, with a decorative iron gate. That wall, not the
+  building, is what closes the corner.
+- **The footpath on the side street is red brick paving with a grey concrete kerb**, and at the junction
+  itself the kerb is painted in black-and-white blocks. Same brick as the Beach Road footpath, different
+  kerb treatment, which matches what the 31 Beach Road viewpoint showed.
+- **The side street is asphalt with white edge lines**, and its name is painted on the surface in white
+  capitals. Two lanes, no median.
+- **A tall street lamp stands at the corner**, twin-headed, on the footpath beside the compound wall.
+
+### What block 1 needs, and what it does not
+
+Needs: the block's side elevation with its shutter and the plaster band above it; the compound wall and
+gate to the corner; the red brick footpath and the black-and-white kerb blocks at the junction; the twin
+lamp at the corner.
+
+Does not need, and must not get: any shopfront beyond the shutter that the frame shows, any brand on the
+side elevation, or an invented door. The shutter is the doorway the stand faces, and it is enough for the
+arrival to have something real to look at.
