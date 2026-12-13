@@ -393,6 +393,62 @@ function TexProbe() {
 }
 
 /**
+ * QA: how many shader programs the scene compiles, and what makes them different.
+ *
+ * Main's target for the surface pass is a single-digit program count: 57-74 programs is a number that
+ * is true on every device, while ready-to-walkable on this rig is software-rendered and rig-specific.
+ * This walks the materials and groups them by the flags that force a separate program, so the collapse
+ * can be planned against evidence instead of guessed. `&matprobe=1`.
+ */
+function MatProbe() {
+  const { scene, gl } = useThree()
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (!new URLSearchParams(window.location.search).has('matprobe')) return
+    const t = window.setTimeout(() => {
+      type Row = { sig: string; meshes: number; tris: number; sample: string }
+      const seen = new Map<string, Row>()
+      scene.traverse((o) => {
+        const m = o as unknown as { isMesh?: boolean; material?: unknown; geometry?: THREE.BufferGeometry }
+        if (!m.isMesh || !m.material) return
+        const mats = Array.isArray(m.material) ? m.material : [m.material]
+        for (const mat of mats as Record<string, unknown>[]) {
+          const mm = mat as THREE.Material & Record<string, unknown>
+          const sig = [
+            mm.type,
+            mm.map ? 'map' : '-',
+            mm.normalMap ? 'nrm' : '-',
+            mm.emissiveMap ? 'emi' : '-',
+            mm.alphaMap ? 'alp' : '-',
+            mm.vertexColors ? 'vc' : '-',
+            mm.transparent ? 'tr' : '-',
+            mm.side,
+            mm.flatShading ? 'flat' : '-',
+            mm.alphaTest ? 'at' : '-',
+            mm.onBeforeCompile && mm.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? 'obc' : '-',
+            Object.keys((mm.defines as Record<string, unknown>) ?? {}).join(','),
+          ].join('|')
+          const tris = m.geometry?.index ? m.geometry.index.count / 3 : (m.geometry?.attributes?.position?.count ?? 0) / 3
+          const row = seen.get(sig) ?? { sig, meshes: 0, tris: 0, sample: `${o.name || o.type}/${mm.name || ''}` }
+          row.meshes += 1
+          row.tris += tris
+          seen.set(sig, row)
+        }
+      })
+      const rows = [...seen.values()].sort((a, b) => b.meshes - a.meshes)
+      ;(window as unknown as { __matProbe?: unknown }).__matProbe = {
+        programs: gl.info.programs?.length ?? -1,
+        programNames: (gl.info.programs ?? []).map((pr) => pr.name),
+        signatures: rows.length,
+        rows,
+      }
+    }, 6000)
+    return () => window.clearTimeout(t)
+  }, [scene, gl])
+  return null
+}
+
+/**
  * QA: what is actually at the camera.
  *
  * Two candidates for the grey ball at a first-person ghost's feet were eliminated by toggling, and
@@ -539,6 +595,7 @@ export default function Game() {
       <SightHook />
       <SceneCounts />
       <TexProbe />
+      <MatProbe />
       <GraphDump />
           <Player />
           <People />
