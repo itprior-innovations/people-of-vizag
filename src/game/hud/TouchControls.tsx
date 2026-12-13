@@ -129,8 +129,13 @@ export function TouchControls() {
     <>
       <div ref={layer} className="touch-layer" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       {!joy && active && (
-        <div className="joy joy--idle" style={{ left: 96, top: 'calc(100% - (var(--joy-top, 256px) - 56px))' }} aria-hidden>
+        // The resting stick sits clear of the bottom band, not on top of it: the places label owns
+        // the bottom strip at both widths, and a thumb at the bottom of the stick used to open the
+        // list instead of walking. 252px off the bottom puts the base's lower edge above the label
+        // at 390 (measured from the frame: base 588-700, label top 672).
+        <div className="joy joy--idle" style={{ left: 96, top: 'calc(100% - 252px)' }}>
           <div className="joy-knob" />
+          <span className="joy-hint">DRAG TO WALK</span>
         </div>
       )}
       {joy && (
