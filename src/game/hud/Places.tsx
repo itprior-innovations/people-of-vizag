@@ -530,7 +530,7 @@ export function Places() {
       <div className="places-dock">
         <button className="slant hud-find" onClick={() => setOpen(!open)}>
           <span className="unslant">
-            {!isTouch && <span className="keycap">P</span>} PLACES HERE (NO ROWS FOR THIS DISTRICT)
+            {!isTouch && <span className="keycap">P</span>} PLACES (NO ROWS FOR THIS DISTRICT)
           </span>
         </button>
       </div>
@@ -547,7 +547,7 @@ export function Places() {
             modelled street can only walk you to the rows with coordinates, and a single count read
             as "fifty places you can visit". */}
         <span className="unslant">
-          {!isTouch && <span className="keycap">P</span>} PLACES HERE ({rows.length} NAMED
+          {!isTouch && <span className="keycap">P</span>} PLACES ({rows.length} NAMED
           {state === 'ok'
             ? ` · ${walkable} YOU CAN WALK TO`
             : state === 'failed'
@@ -577,7 +577,7 @@ export function Places() {
             </div>
           )}
           <div className="places-head">
-            <strong>PLACES ON THIS STREET</strong>
+            <strong>PLACES IN VIZAG</strong>
             <input
               className="places-search"
               value={q}

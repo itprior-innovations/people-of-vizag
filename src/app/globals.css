@@ -2607,6 +2607,11 @@ textarea {
   flex-direction: column;
   width: min(500px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
+  /* The rows are the part that scrolls, never the card. With overflow visible on the card a menu
+     with more rows than the screen (a signed-in visitor has SIGN IN, INVITES, MISSIONS, STATUS and
+     SIGN OUT on top of the eight rows measured at 390) simply ran off the bottom: measured rows ran
+     to SOUND at 596 with CONTROLS below 585 and nothing scrollable. */
+  overflow: hidden;
   background: var(--ink);
   color: var(--cream);
   clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
@@ -2649,6 +2654,7 @@ textarea {
   flex-direction: column;
   gap: 8px;
   min-height: 0;
+  flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -7174,7 +7180,12 @@ html.touch .ch-list {
     grid-template-columns: auto auto;
     justify-content: end;
     justify-items: end;
-    gap: 6px;
+    /* 10px between the two rows, not 6: the find button's hard shadow reaches below its own box and
+       was painting over the top of the clock-and-weather chip underneath it, which read as a chip
+       with its left half covered. The 64px right padding keeps the whole block clear of the pause
+       button, which was sitting 9px off the screen edge with the chip's row running under it. */
+    gap: 10px 8px;
+    padding-right: 64px;
   }
 
   .hud-find-row > .hud-find:not(.hud-bell) {
