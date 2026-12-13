@@ -49,7 +49,11 @@ export function SkyDome() {
           void main() {
             vec3 d = normalize(vDir);
             float h = max(d.y, 0.0);
-            vec3 col = mix(horizon, top, pow(smoothstep(0.0, 0.42, h), 0.55));
+            // The gradient used to reach 42 degrees before it had climbed, so everything a person can
+            // see from the landing (the first 10 to 15 degrees) sat at the horizon colour: a clear sky
+            // rendered as a flat slab while the HUD said 25 CLEAR. It now climbs across the first 30
+            // degrees, so the band above the horizon has real variation in it.
+            vec3 col = mix(horizon, top, pow(smoothstep(0.0, 0.30, h), 0.35));
             float s = max(dot(d, normalize(sunDir)), 0.0);
             // by day a big soft sun; at night a small crisp moon with a faint halo
             float glow = mix(pow(s, 32.0) * 0.22 + pow(s, 4.0) * 0.08, pow(s, 120.0) * 0.12, night);
@@ -67,7 +71,11 @@ export function SkyDome() {
             // two values met: at rest on the landing that read as a flat brown band with a ruler line
             // under it. The step is now spread over about 1.7 degrees of elevation, so there is still
             // a darker ground haze below the horizon and no edge to find.
-            col = mix(horizon * 0.96, col, smoothstep(-0.030, 0.004, d.y));
+            // Below the horizon the dome is what shows through where the ground's far edge ends, so it
+            // has to be the fog colour the ground fades to, not a slightly darker sky. The picker puts
+            // the ground's last surface at ~195-225 m and the dome behind it at that same row, so the
+            // two met in a straight line across the whole screen.
+            col = mix(fogCol, col, smoothstep(-0.030, 0.004, d.y));
             // The horizon has to be the fog colour, or the two surfaces meet in a ruler line: the
             // distant land and sea fade to the fog colour and the dome behind them was a different
             // value, so the boundary between them was a straight edge across the whole screen. This
