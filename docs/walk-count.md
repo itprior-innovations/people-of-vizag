@@ -239,3 +239,18 @@ Two changes, both in `frontage.ts`:
 Frame after both, 12 m from the same face: continuous glazing with mullions at eye level, the board
 reading PERCOLATOR COFFEE HOUSE on the fascia, the floors above. Before it, the same camera was a
 wall of windows with an awning strip and no shopfront.
+
+## Boards as arrivals, second attempt, and the count
+
+With the extrusion gone the wiring works. Every board in the row is a Places row whose target is the
+board's own centre on its plot's street face, with the stand searched straight out along the plot's
+road-facing normal at 6 m or more, and the camera pitch computed from the board's height so the board
+is in frame rather than above it. The dock reads 105 named, 48 you can walk to.
+
+Two landing frames: PERCOLATOR COFFEE HOUSE and MADRAS FILTER COFFEE, both with the board legible and
+the shopfront under it.
+
+What is not done: the mesh collector (`BoardAt`, reading the board group's world position) only wraps
+the non-shop board path, and after the quiet-to-shop change nothing renders through that path, so
+`__boardPos` reports nothing and the mesh comparison has not been made. The arrival targets still come
+from the plot transform, which two frames now support but do not prove for every row.

@@ -51,6 +51,26 @@ const sameShop = (a: string, b: string) => {
   return !!x && !!y && (x === y || (x.length >= 4 && y.length >= 4 && (x.startsWith(y) || y.startsWith(x))))
 }
 
+/**
+ * The nearest point out from a shopfront at which a body may stand and still see the board. The
+ * search starts at the fascia and walks out along the plot's road-facing normal, because the board is
+ * inside the plot collider and asking planArrival from there refuses before it nudges. Six metres or
+ * more: the closest accepted point is against the glass and gives a frame of windows with the board
+ * above the top edge, and a shopfront is read from across the footpath.
+ */
+function boardStand(bd: { x: number; z: number; nx: number; nz: number }): { x: number; z: number } | null {
+  let fallback: { x: number; z: number } | null = null
+  for (let back = 2; back <= 30; back += 1) {
+    const sx = bd.x + bd.nx * back
+    const sz = bd.z + bd.nz * back
+    const a = planArrival(sx, sz, bd.x, bd.z, 0)
+    if (!a.ok) continue
+    if (back >= 6) return { x: sx, z: sz }
+    fallback ??= { x: sx, z: sz }
+  }
+  return fallback
+}
+
 function refuse(row: string, reason: string) {
   console.info('[arrive] refused', row, reason)
   if (typeof window !== 'undefined') {
@@ -60,7 +80,7 @@ function refuse(row: string, reason: string) {
 
 type ArriveResult = { ok: true } | { ok: false; reason: string }
 
-function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void; own?: string }): ArriveResult {
+function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void; own?: string; lookY?: number }): ArriveResult {
   const activeDistrict = useGame.getState().district
   const toast = (msg: string) => useGame.getState().showToast(msg, 'bad')
   if (!player.pos) return { ok: false, reason: 'the visitor is not on the ground yet' }
@@ -117,7 +137,11 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
     // look yaw before the camera uses it, so the arrival needs the same half turn; the negated
     // form here aimed the visitor at the sea with the temple behind him.
     pendingMove.yaw = Math.atan2(o.look.x - px, o.look.z - pz)
-    pendingMove.pitch = 0.1
+    // A board is 4.22 m up: a flat 0.1 rad pitch puts it above the top of the frame, so look at the
+    // thing being arrived at, from eye height 1.65 m over the ground distance.
+    const ground = Math.hypot(o.look.x - px, o.look.z - pz)
+    pendingMove.pitch =
+      o.lookY !== undefined && ground > 0.5 ? Math.max(-0.4, Math.min(0.5, Math.atan2(o.lookY - 1.65, ground))) : 0.1
   })
   o.onMoved?.()
   return { ok: true }
@@ -228,6 +252,8 @@ export function Places() {
     c?: string
     biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]
     lm?: { x: number; z: number; r: number; stand?: { x: number; z: number } }
+    /** A board on a shopfront: the point on the shop's own face that an arrival aims at. */
+    bd?: { x: number; z: number; nx: number; nz: number }
   }
   // Same matcher as the landmarks below, for the same reason: an exact name comparison missed
   // nearly every shop, because the research name carries a branch tail ("More Supermarket - Beach
@@ -248,6 +274,19 @@ export function Places() {
   for (const n of lm) {
     const at = findMark(n)
     rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : undefined })
+  }
+  // Boards are places too. A shop whose name a visitor can read is a shop they expect to walk to, and
+  // until now no board was an arrival target: the row was decoration. A board already represented by a
+  // named row is skipped, so a shop cannot appear twice under two spellings.
+  for (const b of getDistrict(district).boards ?? []) {
+    const k = key(b.label)
+    if (!k) continue
+    const dup = rows.some((r) => {
+      const rk = key(r.n)
+      return rk === k || (rk.length > 4 && k.length > 4 && (rk.startsWith(k) || k.startsWith(rk)))
+    })
+    if (dup) continue
+    rows.push({ n: b.label, bd: { x: b.x, z: b.z, nx: b.nx, nz: b.nz } })
   }
   // Landmarks first, then every other resolvable row, then the names that research confirmed but
   // the model cannot place. The landmark flag is data on the place, so this ordering generalises to
@@ -345,6 +384,7 @@ export function Places() {
   // and the regression run found that 14 of those 15 refuse when clicked - a label that promises a
   // walk and delivers a refusal is worse than a small number.
   const walkable = rows.filter((r) => {
+    if (r.bd) return !!boardStand(r.bd)
     const st = standFor(district, r.n)
     const place = r.biz ?? r.lm ?? (st && Number.isFinite(st.px) ? { x: st.px as number, z: st.pz as number } : null)
     if (!st || !place) return false
@@ -411,6 +451,31 @@ export function Places() {
               // landmark the district already places walks you to it; a researched name with no
               // coordinates opens a card that says so. Rows you can reach come first, and the dock's
               // count is this list, so the number on the button always matches the rows on screen.
+              if (row.bd) {
+                const bd = row.bd
+                // No right-shop test here: the target is this shop's own fascia, so there is no other
+                // shop to mistake it for.
+                return (
+                  <button
+                    key={row.n}
+                    className="places-row"
+                    onClick={() => {
+                      const res = arrive({
+                        row: row.n,
+                        stand: boardStand(bd),
+                        look: bd,
+                        lookY: 4.22,
+                      })
+                      if (res.ok) {
+                        setRefusal(null)
+                        setOpen(false)
+                      } else setRefusal({ row: row.n, why: res.reason })
+                    }}
+                  >
+                    {row.n}
+                  </button>
+                )
+              }
               if (row.biz) {
                 const biz = row.biz
                 return (

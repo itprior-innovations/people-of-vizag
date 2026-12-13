@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, type ReactElement } from 'react'
+import { useEffect, useRef, type ReactElement } from 'react'
 import { C } from '@/lib/palette'
 import { BASE, FH } from '../../layout'
 import * as THREE from 'three'
@@ -9,7 +9,7 @@ import { Awning, Box, Cyl, Shutter, Sign } from '../../world/kit'
 import { FRONTAGE, atS, ROAD_LEN, LANE, MEDIAN, FOOTPATH, type FrontagePlot } from './frontage'
 import { AREAS } from './osm'
 import { Scooter } from '../../world/Props'
-import { rng } from '../../textures'
+import { rng, type SignSpec } from '../../textures'
 import { planArrival } from '../active'
 
 /**
@@ -51,6 +51,27 @@ const LIGHT = [
   { c: '#F7E4C8', e: '#E9B87E', i: 1.75 },
   { c: '#FFEFD9', e: '#FFC06B', i: 1.0 },
 ]
+
+/**
+ * A board, drawn where the plot puts it, and reporting where it actually landed. The position comes
+ * from the group's own world matrix after mount, not from a second copy of the transform maths: every
+ * inference about where a board sits has cost a wrong arrival today.
+ */
+function BoardAt({ name, at, w, h, spec, frame }: { name: string; at: [number, number, number]; w: number; h: number; spec: SignSpec; frame: string }) {
+  const ref = useRef<THREE.Group>(null)
+  useEffect(() => {
+    if (!ref.current) return
+    const v = new THREE.Vector3()
+    ref.current.getWorldPosition(v)
+    const list = ((window as unknown as { __boardPos?: { name: string; x: number; y: number; z: number }[] }).__boardPos ??= [])
+    list.push({ name, x: +v.x.toFixed(2), y: +v.y.toFixed(2), z: +v.z.toFixed(2) })
+  }, [name])
+  return (
+    <group ref={ref} position={at}>
+      <Sign p={[0, 0, 0]} w={w} h={h} spec={spec} frame={frame} />
+    </group>
+  )
+}
 
 /** Ground-floor shopfront: piers, lintel, open interior, shutter, board, awning, step. */
 function ShopFront({ p }: { p: FrontagePlot }) {
@@ -319,7 +340,14 @@ function Plot({ p }: { p: FrontagePlot }) {
           box set back only by the reveal stands in front of the interior, the counter and the goods,
           and the opening reads as a closed shutter under a board. */}
       {p.board && !p.shop && (
-        <Sign p={[0, G + 0.72, p.d / 2 + 0.04]} w={Math.min(p.w - 0.9, 6.6)} h={1.12} spec={p.board} frame={C.WALL_WHITE} />
+        <BoardAt
+          name={p.board.title}
+          at={[0, G + 0.72, p.d / 2 + 0.04]}
+          w={Math.min(p.w - 0.9, 6.6)}
+          h={1.12}
+          spec={p.board}
+          frame={C.WALL_WHITE}
+        />
       )}
       {p.shop ? (
         <>

@@ -1,6 +1,6 @@
 import { registerDistrict } from '../active'
 import { coastZ, ARRIVAL, PALMS, PORTAL, SPAWN, SUB, OSM_ZONE, osmColliders, POIS, ROADS } from './osm'
-import { ROAD_LINE } from './frontage'
+import { FRONTAGE, ROAD_LINE } from './frontage'
 import { FRONTAGE_COLLIDERS } from './frontage'
 
 // RK Beach, Visakhapatnam, built from OpenStreetMap: real Beach Road, real building
@@ -112,6 +112,21 @@ function laneClearance(x: number, z: number) {
 
 const cafes = POIS.filter((p) => p.k === 'cafe' || p.k === 'restaurant').slice(0, 3)
 
+/**
+ * Every board in the row with the point an arrival aims at: the board's centre on its plot's street
+ * face, `d/2 + 0.04` out along the plot's road-facing normal. The plot transform is the one the mesh
+ * uses; `__boardPos` reports where each board actually landed so the two can be compared rather than
+ * trusted.
+ */
+const BOARD_ROWS = FRONTAGE.flatMap((p) => {
+  const title = p.board?.title ?? p.shop?.sign?.title
+  if (!title) return []
+  const lz = p.d / 2 + 0.04
+  const sn = Math.sin(p.rot)
+  const cs = Math.cos(p.rot)
+  return [{ label: title, x: p.x + lz * sn, z: p.z + lz * cs, nx: sn, nz: cs }]
+})
+
 registerDistrict({
   id: 'rkbeach',
   colliders: [
@@ -123,6 +138,7 @@ registerDistrict({
     // and the sanctum it was meant to describe is 9 by 8 in plan and 6 m tall.
     { min: [-500.5, 0, 121], max: [-491.5, 6, 129] },
   ],
+  boards: BOARD_ROWS,
   ground: () => 0,
   blocked: (x, z) => z > coastZ(x) + 6,
   // The Bay of Bengal, by the measured waterline rather than the walk bound's slack: an arrival that

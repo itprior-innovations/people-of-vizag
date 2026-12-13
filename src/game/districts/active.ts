@@ -105,6 +105,12 @@ export type DistrictDef = {
   peopleOk?: (x: number, z: number) => boolean
   /** The nearest point a person may stand at, so an authored spot lands on paving, not on asphalt. */
   peopleHome?: (x: number, z: number) => [number, number]
+  /**
+   * Boards on the frontage row, each with the point on the shop's own face that an arrival aims at
+   * and the outward normal to search a stand along. A board is what a visitor recognises a shop by,
+   * and until now none of them was a place.
+   */
+  boards?: { label: string; x: number; z: number; nx: number; nz: number }[]
   /** Camera orbit centre for the intro screen. */
   orbit: [number, number, number]
 }
