@@ -211,9 +211,12 @@ registerDistrict({
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },
   ],
+  // Stop one is a short errand to a named resident a few metres away, because the first thing a
+  // visitor does should teach the walk control while they are still interested. The submarine is a
+  // landmark moored on this beach, not a 1.3 km walk, so it is stop two and the card says so.
   guide: [
-    { x: SUB.x, z: SUB.z - 12, r: 22, title: 'Reach the submarine museum', hint: 'INS Kursura' },
-    { x: 20, z: -125, r: 30, title: 'Walk up Beach Road', hint: 'Finish at the promenade' },
+    { x: SPAWN.x + 6, z: SPAWN.z + 12.5, r: 7, title: 'Say hello on the promenade', hint: 'A resident is waiting' },
+    { x: SUB.x, z: SUB.z - 12, r: 22, title: 'Walk along to the submarine', hint: 'INS Kursura, on the beach' },
   ],
   area: 'BEACH ROAD',
   spawn: SPAWN,

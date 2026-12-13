@@ -63,6 +63,9 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
         // A straight line from where he stands, not a route: said out loud, because a bare metre
         // count on a walking mission reads as walking distance and this one crosses buildings and water.
         const line = `${metres} m, ${bearing} · straight line`
+        // QA: the number in the card next to the geometry it came from, so a digit that goes missing
+        // is caught against coordinates rather than against the page agreeing with itself.
+        ;(window as unknown as { __walk?: unknown }).__walk = { metres, me: [+me.x.toFixed(1), +me.z.toFixed(1)], stop: [stop.x, stop.z], geom: Math.round(Math.hypot(stop.x - me.x, stop.z - me.z)) }
         if (dist.current && line !== lastLine) {
           dist.current.textContent = line
           lastLine = line

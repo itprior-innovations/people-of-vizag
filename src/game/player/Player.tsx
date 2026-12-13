@@ -682,9 +682,26 @@ export function Player() {
         const [tangentX, tangentZ] = active.def.tangent ? active.def.tangent(tx, tz) : [1, 0]
         // Which way along the road leads back toward the spawn: stand there, so the resident is
         // walking away from us down the promenade rather than across the frame.
-        const towardSpawn = (sp.x - tx) * tangentX + (sp.z - tz) * tangentZ > 0 ? 1 : -1
-        const backX = tangentX * towardSpawn
-        const backZ = tangentZ * towardSpawn
+        // Compose the opening on the landmark: the mission's first landmark is the submarine, and a
+        // portrait phone sees only about 22 degrees horizontally, so "somewhere on the promenade" is
+        // not enough. Stand on the far side of the residents FROM the submarine and look back at them,
+        // which puts the residents in the foreground and the submarine on the horizon behind them.
+        // With a 22 degree cone, aiming 22 degrees off the landmark is the same as aiming at nothing.
+        const subX = active.def.guide && active.def.guide.length ? active.def.guide[active.def.guide.length - 1].x : null
+        const subZ = active.def.guide && active.def.guide.length ? active.def.guide[active.def.guide.length - 1].z : null
+        let backX = tangentX
+        let backZ = tangentZ
+        if (subX !== null && subZ !== null) {
+          const lx = subX - tx
+          const lz = subZ - tz
+          const ll = Math.hypot(lx, lz) || 1
+          backX = -lx / ll
+          backZ = -lz / ll
+        } else {
+          const towardSpawn = (sp.x - tx) * tangentX + (sp.z - tz) * tangentZ > 0 ? 1 : -1
+          backX = tangentX * towardSpawn
+          backZ = tangentZ * towardSpawn
+        }
         // Sea side is the normal that points away from the road's inland side; pick it by asking the
         // district which side is water, so the bay sits in the frame instead of the shop row.
         const nx = -backZ
@@ -706,8 +723,11 @@ export function Player() {
         const tune = tuneRaw ? tuneRaw.split(',').map(Number) : []
         const [tb, ts, ta] = tune
         const back = Number.isFinite(tb) ? tb : portrait ? 9.5 : 9.5
-        const side = Number.isFinite(ts) ? ts : portrait ? 2.6 : 1.0
-        const aimSide = Number.isFinite(ta) ? ta : portrait ? 0.7 : 1.1
+        // Composing on the landmark leaves no room for the sea-side shift: a 2.6 m sideways step moved
+        // the aim 14 degrees off the submarine's bearing, which in a 22 degree portrait cone is the
+        // difference between the landmark being in the frame and not being in it at all.
+        const side = Number.isFinite(ts) ? ts : portrait ? 0.8 : 0.6
+        const aimSide = Number.isFinite(ta) ? ta : portrait ? 0.0 : 0.4
         // An upright phone at 50 deg vertical sees about 25 deg across, which cropped the resident off
         // the left edge and left a sliver of bay. Widen the lens in portrait so the same shot keeps
         // both the person and the water, and let the fov ease back as the orbit takes over.
