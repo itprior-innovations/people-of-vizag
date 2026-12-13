@@ -125,11 +125,16 @@ export function People() {
       ? '.intro-tag, .intro-title h1, .intro-title p, .intro-kicker, .intro-cta'
       : entry ? `${furniture}, .touch-tip, .joy-hint` : furniture
     const base = new URLSearchParams(location.search).has('noreserve') ? [] : furnitureRects(selector)
-    // The chip is placed first, against furniture only, and then its rectangle is reserved like any
-    // other piece of furniture, so the plates step below it instead of the two chasing each other.
-    const chip = placePrompt(base)
-    const reserved = chip ? [...base, chip] : base
-    declutter(size.width, size.height, uiState.introUp, reserved, entry)
+    // Plates settle first against furniture; the chip then yields to furniture AND to the plates. A
+    // name is content, a control is not, so the control is the one that moves.
+    declutter(size.width, size.height, uiState.introUp, base, entry)
+    const plateRects: DOMRect[] = []
+    for (const p of plates.values()) {
+      if (p.shown === 'off') continue
+      const r = p.el.getBoundingClientRect()
+      if (r.width > 1 && r.height > 1) plateRects.push(r)
+    }
+    placePrompt(base, plateRects)
     resetWanderBudget()
     if (QA_PEOPLE) {
       const now = Date.now()

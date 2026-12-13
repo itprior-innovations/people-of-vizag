@@ -39,7 +39,7 @@ export function furnitureRects(selector: string = FURNITURE, skip?: Element | nu
 export const promptSlot: { el: HTMLElement | null; id: string | null } = { el: null, id: null }
 
 /** Place the prompt for the selected person and return its rectangle, or null if it is not shown. */
-export function placePrompt(furniture: DOMRect[]): DOMRect | null {
+export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): DOMRect | null {
   const el = promptSlot.el
   if (!el || !promptSlot.id) return null
   const pw = el.offsetWidth || 160
@@ -47,15 +47,20 @@ export function placePrompt(furniture: DOMRect[]): DOMRect | null {
   const clampX = (x: number) => Math.min(Math.max(x, pw / 2 + 8), window.innerWidth - pw / 2 - 8)
   const clampY = (y: number) => Math.min(Math.max(y, 8), window.innerHeight - ph - 8)
   const playerZone = { left: window.innerWidth * 0.34, right: window.innerWidth * 0.76, top: window.innerHeight * 0.3, bottom: window.innerHeight }
+  // The chip yields to the plates, not the other way round: a name is content and the chip is a
+  // control, and a control that pushes a name off the screen has cost the visitor something they
+  // cannot recover by tapping. The declutter no longer reserves the chip; the chip avoids the
+  // plates it can see.
+  const all = [...furniture, ...plateRects]
   const clear = (x: number, y: number) =>
-    !furniture.some((q) => x - pw / 2 < q.right + 4 && x + pw / 2 > q.left - 4 && y < q.bottom + 4 && y + ph > q.top - 4) &&
+    !all.some((q) => x - pw / 2 < q.right + 4 && x + pw / 2 > q.left - 4 && y < q.bottom + 4 && y + ph > q.top - 4) &&
     !(x - pw / 2 < playerZone.right && x + pw / 2 > playerZone.left && y < playerZone.bottom && y + ph > playerZone.top)
   const plateEl = plates.get(promptSlot.id)?.el as HTMLElement | undefined
   const pr = plateEl ? plateEl.getBoundingClientRect() : null
   const anchor = pr && pr.height ? pr : new DOMRect(window.innerWidth / 2 - 40, 40, 80, 20)
   const cx = anchor.left + anchor.width / 2
   const xs: number[] = [cx]
-  for (const q of furniture) xs.push(q.left - pw / 2 - 6, q.right + pw / 2 + 6)
+  for (const q of all) xs.push(q.left - pw / 2 - 6, q.right + pw / 2 + 6)
   // Preferred slot: directly under the mission card, on its left edge. It is stable (the card does
   // not move), clear of the character, and it is where a player looks for the next action after
   // reading the card. Everything below is the fallback when that slot is taken.
@@ -64,13 +69,13 @@ export function placePrompt(furniture: DOMRect[]): DOMRect | null {
   const tries: [number, number][] = []
   if (card && card.height > 1) tries.push([card.left + pw / 2 + 8, card.bottom + 8])
   for (const y of [anchor.bottom + 6, anchor.top - ph - 6]) for (const x of xs) tries.push([x, y])
-  for (const q of furniture) tries.push([cx, q.bottom + 6])
+  for (const q of all) tries.push([cx, q.bottom + 6])
   tries.push([window.innerWidth / 2, 96])
   const ceiling = window.innerHeight * 0.62
   const pick = tries.map(([x, y]): [number, number] => [clampX(x), clampY(y)]).find(([x, y]) => y + ph <= ceiling && clear(x, y))
   let [x, y] = pick ?? [clampX(window.innerWidth / 2), clampY(96)]
   for (let guard = 0; guard < 3; guard++) {
-    const hits = furniture.filter((q) => x - pw / 2 < q.right + 4 && x + pw / 2 > q.left - 4 && y < q.bottom + 4 && y + ph > q.top - 4)
+    const hits = all.filter((q) => x - pw / 2 < q.right + 4 && x + pw / 2 > q.left - 4 && y < q.bottom + 4 && y + ph > q.top - 4)
     if (!hits.length) break
     y = clampY(Math.max(...hits.map((q) => q.bottom)) + 6)
   }
