@@ -121,3 +121,20 @@ line, because the obstruction is a different building. The honest options, in or
 
 Option 1 is a small change to the sight target and testable by the same probe. Option 2 needs the
 shopfront position per row, which the June 2025 frames can give.
+
+## Ibaco is unreachable from every street, which means the place is wrong, not the stand
+
+Generated 80 candidates covering the side street **and** the Beach Road frontage within 26 m of the
+node, including the corner itself, and tested all of them with the arrival's own test: **0 pass.**
+
+That is decisive. If a shop cannot be seen from any point on either of the two streets it stands on, the
+node is not where the shop is: it is a building centroid, 11 m inside the block, and every sight line to
+it crosses a neighbour. No stand point, no clearance rule and no frontage on the shop's own wall can fix
+that, because the obstruction is a different building.
+
+So the next move on Ibaco is to **move the place to the shopfront**, not to move the stand. The June 2025
+frame shows the shopfront on the corner facing Pandurangaswamy Temple Road, which is a point on the
+building's own boundary, and that point has a clear line to the junction by construction.
+
+Vista needs the same treatment: 16 candidates on its side street, 5 walkable, all blocked by three
+neighbouring blocks, and its node is a centroid too.
