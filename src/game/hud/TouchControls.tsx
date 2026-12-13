@@ -1,5 +1,8 @@
 'use client'
 
+/** Stored once the stick has been dragged: the drag hint is a first-time hint, not a permanent label. */
+const STICK_USED_KEY = 'vizagStickUsed'
+
 import * as THREE from 'three'
 import { useEffect, useRef, useState } from 'react'
 import { isTouch } from '../device'
@@ -21,6 +24,16 @@ const LOOK_Y = 0.0022
  *  · a pause button (there's no Esc on a phone)
  */
 export function TouchControls() {
+  // "DRAG TO WALK" is a first-time hint: it goes the moment the stick is first dragged and it does
+  // not come back on reload. Before this it faded on a timer and returned on every visit, which made
+  // the one control a new phone user has to find the one thing they had to re-learn each time.
+  const [stickUsed, setStickUsed] = useState(() => {
+    try {
+      return localStorage.getItem(STICK_USED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
   const phase = useGame((s) => s.phase)
   const blocked = useGame((s) => !!s.openId || s.searchOpen || s.statusOpen || s.connectOpen || s.invitesOpen || s.profileOpen || s.paused || s.portalOpen || !!s.travel)
   const [joy, setJoy] = useState<{ x: number; y: number; kx: number; ky: number; run: boolean } | null>(null)
@@ -101,6 +114,12 @@ export function TouchControls() {
       stick.x = kx
       stick.y = -ky
       stick.run = d > R * 1.15
+      if (!stickUsed) {
+        setStickUsed(true)
+        try {
+          localStorage.setItem(STICK_USED_KEY, '1')
+        } catch {}
+      }
       setJoy({ ...joy, kx, ky, run: stick.run })
     } else if (lookTouch.current && e.pointerId === lookTouch.current.id) {
       const lt = lookTouch.current
@@ -135,7 +154,7 @@ export function TouchControls() {
         // at 390 (measured from the frame: base 588-700, label top 672).
         <div className="joy joy--idle" style={{ left: 96, top: 'calc(100% - 252px)' }}>
           <div className="joy-knob" />
-          <span className="joy-hint">DRAG TO WALK</span>
+          {!stickUsed && <span className="joy-hint">DRAG TO WALK</span>}
         </div>
       )}
       {joy && (
