@@ -7766,16 +7766,15 @@ html.touch .pause-row--primary:focus-visible {
      The test is the intro element itself: .intro--gone does not exist in this build, so a
      :not(:has(.intro--gone)) test is true everywhere and would have moved the credit during the
      walk too. */
-  body:has(.intro) .osm-credit {
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
-    bottom: auto;
-  }
-  /* opened from the top corner, the panel has to hang downward, or it opens off the screen */
+  /* One placement at every width: the credit stays in the bottom-right corner, where it is on a
+     laptop, and never joins the top row. It was moved up here to dodge the entry column when that
+     column sat at the bottom; the column now stands above the band, so the corner is free again and
+     the credit has no reason to move between widths. */
   body:has(.intro) .osm-credit-panel {
-    top: 100%;
-    bottom: auto;
-    border-bottom: 0;
-    border-top: 2px solid var(--saffron);
+    bottom: 100%;
+    top: auto;
+    border-top: 0;
+    border-bottom: 2px solid var(--saffron);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7812,7 +7811,9 @@ body:has(.intro) .intro-bottom {
 }
 @media (max-width: 760px) {
   body:has(.intro) .intro-bottom {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 160px);
+    /* the dock's own band on a phone runs from 150 to 186 px off the bottom, so the column stands
+       above 194: measured from the dock's rect, not guessed */
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 200px);
   }
 }
 
