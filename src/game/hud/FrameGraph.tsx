@@ -11,6 +11,9 @@ export function RenderStats() {
   const gl = useThree((s) => s.gl)
   useEffect(() => {
     gl.info.autoReset = false
+    // defined at mount, not at the first frame: a QA read taken before the world's first render used
+    // to come back empty and read as "the hooks are gone".
+    ;(window as unknown as { __perf?: typeof renderStats }).__perf = renderStats
   }, [gl])
   // runs before this frame renders, so it reads (then clears) the previous frame's totals
   useFrame(() => {

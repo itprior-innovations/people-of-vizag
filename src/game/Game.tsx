@@ -225,11 +225,13 @@ function SceneCounts() {
   const { scene, camera, gl } = useThree()
   useEffect(() => {
     if (typeof window === 'undefined') return
-    // Only when asked for. This walks 14k meshes and, in its first version, compiled the scene and
-    // rendered an extra frame on the main thread: a QA instrument that every visitor paid for, and
-    // the 20 s anonymous task the mobile gate found on the build that shipped it.
-    if (!new URLSearchParams(window.location.search).has('scenecounts')) return
-    const t = window.setTimeout(() => {
+    // Always on, because the regression side reads these counters to hold a build to a number and a
+    // hook that is empty reads as a hook that is gone. It costs one walk and nothing else: the first
+    // version compiled the scene and rendered an extra frame on the main thread, which is where the
+    // 20 s anonymous task on the mobile gate came from. That is why it now waits for an idle slot,
+    // and why the per-geometry and per-material breakdowns still wait for &scenecounts.
+    const detail = new URLSearchParams(window.location.search).has('scenecounts')
+    const run = () => {
       type Row = { n: string; meshes: number; tris: number }
       const byGeo = new Map<string, Row>()
       const byMat = new Map<string, Row>()
@@ -244,6 +246,7 @@ function SceneCounts() {
         const g = m.geometry as THREE.BufferGeometry
         const count = g.index ? g.index.count / 3 : (g.attributes.position?.count ?? 0) / 3
         tris += count
+        if (!detail) return
         const gk = g.type + ':' + (g.attributes.position?.count ?? 0)
         const ge = byGeo.get(gk) ?? { n: gk, meshes: 0, tris: 0 }
         ge.meshes++
@@ -275,7 +278,13 @@ function SceneCounts() {
         topGeometry: top(byGeo),
         topMaterial: top(byMat),
       }
-    }, 4000)
+    }
+    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+    if (idle) {
+      const h = idle(run, { timeout: 8000 })
+      return () => (window as unknown as { cancelIdleCallback?: (h: number) => void }).cancelIdleCallback?.(h)
+    }
+    const t = window.setTimeout(run, 5000)
     return () => window.clearTimeout(t)
   }, [scene, camera, gl])
   return null

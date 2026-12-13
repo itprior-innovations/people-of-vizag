@@ -28,8 +28,30 @@ export default function BootIntro() {
   // re-render this component: the flag read true on window, three subscribers were registered, and
   // the shell stayed on screen with the city behind it. A 400 ms read of the same flag cannot fail
   // that way, and this is the door to the whole product.
+  // One owner of the intro slot. The world's own Intro renders as soon as the world's React tree
+  // mounts, which is long before the world is *ready*, so waiting for worldReady left both screens
+  // on at once: at 1 s and at 2 s the DOM held two .intro-bottom blocks and the boot placeholder's
+  // "loading the city" sat in the tagline slot under the real tagline. This shell now yields the
+  // moment the real intro exists, so there is never a second copy underneath.
+  const [taken, setTaken] = useState(false)
   const [worldReady, setWorldReady] = useState(() => bootState.worldReady)
   const [enterRequested, setEnterRequested] = useState(() => bootState.enterRequested)
+  useEffect(() => {
+    // Handover, observed rather than polled: a MutationObserver runs before the browser paints the
+    // mutation that added the real intro, so the two screens cannot both be painted in one frame.
+    const check = () => {
+      if (!document.querySelector('.intro:not(.intro--boot)')) return
+      // Hidden in the DOM as well as in state: the state change lands on React's next render, and a
+      // single frame with both screens painted is still a second copy. This runs before paint.
+      const root = document.querySelector('.intro--boot') as HTMLElement | null
+      if (root) root.style.display = 'none'
+      setTaken(true)
+    }
+    const mo = new MutationObserver(check)
+    mo.observe(document.body, { childList: true, subtree: true })
+    check()
+    return () => mo.disconnect()
+  }, [])
   useEffect(() => {
     const t = setInterval(() => {
       setWorldReady(bootState.worldReady)
@@ -38,7 +60,7 @@ export default function BootIntro() {
     return () => clearInterval(t)
   }, [])
 
-  if (worldReady) return null
+  if (worldReady || taken) return null
   // QA: ?hud=off drops the title card for the screenshot rig, exactly as the world's intro does
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hud') === 'off') return null
   return (
