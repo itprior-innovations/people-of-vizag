@@ -145,7 +145,7 @@ const atv = at ? at.split(',').map(Number) : null
 // the sea on the other. It used to stand out on the sand at (-318, 157), where the first thing anyone
 // saw was a wall of sand with the submarine's hull across the top third. face = atan2(dx, dz) along
 // the row, because the camera yaw is face + PI and looks along (sin face, cos face).
-export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: -513.5, z: 167.5, face: 2.1 }
+export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: -509.5, z: 167.5, face: 2.1 }
 export const SUB = { x: -372, z: 158, rot: 0.46, len: 91.3, r: 4 }
 // The portal stands on the landward footpath of Beach Road, against the row, not out on the
 // promenade: mid-promenade it was a 4.3 m glowing ring on open paving, the first thing anyone

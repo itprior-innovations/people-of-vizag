@@ -169,8 +169,8 @@ export function Player() {
   // One owner: the HUD and the render loop both read the store's camera mode.
   const blob = useRef<THREE.Mesh>(null)
   const frameN = useRef(0)
-  const lift = useRef(0)
-  const occ = useRef<{ n: number; d: number | null; name: string }>({ n: 0, d: null, name: '' })
+  const clear = useRef(99)
+  const occ = useRef<{ n: number; d: number | null; name: string; posY?: number; groundY?: number; camY?: number }>({ n: 0, d: null, name: '' })
   const rc = useMemo(() => new THREE.Raycaster(), [])
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const scene = useThree((s) => s.scene)
@@ -782,11 +782,6 @@ export function Player() {
       const room = hit - 0.35
       let dist = room < 1.8 ? Math.max(0.3, room) : Math.min(want, room)
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
-      // Third person rides high enough to see the whole body over a kerb wall, a parapet cap or the
-      // ledge at the promenade edge. At head height plus a shallow pitch the camera sat just behind
-      // one of those and took the player off at the thigh, which reads as standing in a hole. Three
-      // metres over his feet is a rule about the player, not a position tuned to this spawn.
-      v.goal.y = Math.max(v.goal.y, s.pos.y + (firstPerson ? 0.4 : 3.0)) + lift.current
       // A ledge, a kerb wall or the sea wall between the camera and the player's feet takes him
       // off at the waist, which reads as a man standing in a hole. The ray above only tests the
       // line to his head, so it sails over them. Lift the camera until a ray from it to his feet
@@ -794,27 +789,35 @@ export function Player() {
       // the next place a visitor is dropped. Throttled, because a whole-scene raycast is not
       // something to run every frame on a phone.
       if (!firstPerson && frameN.current % 15 === 0) {
-        const foot = v.target.set(s.pos.x, s.pos.y + 0.45, s.pos.z)
-        let want = 0
-        for (let k = 0; k < 6; k++) {
-          v.goal.copy(v.head).addScaledVector(v.dir, dist)
-          v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4) + want
+        // Something solid between the camera and his feet takes him off at the waist, and it is not
+        // always a collider: a 1.4 m wall behind this spawn is plain scene mesh, so the camera's own
+        // ray (which only looks at his head) never sees it. Pull the boom in until the sightline to
+        // his feet is clear, and keep the height natural so the horizon and the sea stay in frame.
+        // Measured against the scene every fifteenth frame, because a whole-scene raycast per frame
+        // is not something to run on a phone.
+        const foot = v.target.set(s.pos.x, s.pos.y + 0.05, s.pos.z)
+        const self = (o: THREE.Object3D) => {
+          for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === avatarHide.current || q === blob.current) return true
+          return false
+        }
+        let d = dist
+        for (let k = 0; k < 8 && d > 1.4; k++) {
+          v.goal.copy(v.head).addScaledVector(v.dir, d)
+          v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
           v.wish.copy(foot).sub(v.goal)
           const len = v.wish.length()
-          if (len < 0.3) break
           rc.set(v.goal, v.wish.divideScalar(len))
-          rc.far = len - 0.2
-          const self = (o: THREE.Object3D) => {
-            for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === avatarHide.current || q === blob.current) return true
-            return false
-          }
+          rc.far = len - 0.15
           const hits = rc.intersectObjects(scene.children, true).filter((h) => !self(h.object))
-          occ.current = { n: hits.length, d: hits[0] ? +hits[0].distance.toFixed(2) : null, name: hits[0] ? (hits[0].object.name || hits[0].object.type) : '' }
+          occ.current = { n: hits.length, d: hits[0] ? +hits[0].distance.toFixed(2) : null, name: hits[0] ? (hits[0].object.name || hits[0].object.type) + '@' + hits[0].point.y.toFixed(2) : '', posY: +s.pos.y.toFixed(2), groundY: +active.def.ground(s.pos.x, s.pos.z).toFixed(2), camY: +v.goal.y.toFixed(2) }
           if (!hits.length) break
-          want += 0.4
+          d *= 0.8
         }
-        lift.current = want
+        clear.current = d
       }
+      if (!firstPerson) dist = Math.min(dist, clear.current)
+      v.goal.copy(v.head).addScaledVector(v.dir, dist)
+      v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
       // A jump of more than a few metres in one frame is a teleport, not a step: a places row or a
       // scripted goto moves the body and the camera has to arrive with it. Lerping from the old
       // spot leaves the view behind, and if a card opens on the same frame the camera stops
@@ -844,7 +847,7 @@ export function Player() {
         // body's world position and the camera's, within two metres. A parentage test would read false
         // forever in this build, because the body hangs off the player root and not off the camera, so
         // the useful fact is whether it is being carried where the camera is.
-        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean; cameraMode: 'first' | 'third'; occ: { n: number; d: number | null; name: string } } }
+        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean; cameraMode: 'first' | 'third'; occ: { n: number; d: number | null; name: string; posY?: number; groundY?: number; camY?: number } } }
         const has = !!avatarHide.current
         if (has) avatarHide.current!.getWorldPosition(selfBody)
         camera.getWorldPosition(selfCam)
