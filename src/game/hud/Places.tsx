@@ -112,8 +112,27 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
       return { ok: false, reason: why }
     }
   }
-  const px = a.x
-  const pz = a.z
+  let px = a.x
+  let pz = a.z
+  // A stand inside the awning line puts a flat soffit across the top half of the frame and squeezes
+  // the shop into the bottom, which is what the Sonar Bangla landing did at 175 m. A shop is read
+  // from across the footpath, so a stand closer than this is pushed straight back along its own
+  // bearing until the arrival rules accept the further point. Never sideways, and never invented:
+  // if nothing further out is accepted, the original stand is kept.
+  const SHOP_MIN_VIEW = 11
+  const seen = Math.hypot(o.look.x - px, o.look.z - pz)
+  if ((o.lookY !== undefined || o.own) && seen > 0.5 && seen < SHOP_MIN_VIEW) {
+    const ux = (px - o.look.x) / seen
+    const uz = (pz - o.look.z) / seen
+    for (let d = SHOP_MIN_VIEW; d <= SHOP_MIN_VIEW + 12; d += 0.5) {
+      const b = planArrival(o.look.x + ux * d, o.look.z + uz * d, o.look.x, o.look.z, 0)
+      if (b.ok) {
+        px = b.x
+        pz = b.z
+        break
+      }
+    }
+  }
   if (typeof window !== 'undefined') {
     ;(window as unknown as { __placesLast?: unknown }).__placesLast = {
       row: o.row,
