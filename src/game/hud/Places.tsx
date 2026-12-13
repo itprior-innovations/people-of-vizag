@@ -547,9 +547,10 @@ export function Places() {
             modelled street can only walk you to the rows with coordinates, and a single count read
             as "fifty places you can visit". */}
         <span className="unslant">
-          {!isTouch && <span className="keycap">P</span>} PLACES ({rows.length} NAMED
+          {!isTouch && <span className="keycap">P</span>} PLACES (
+          {state === 'ok' ? `${walkable} OF ${rows.length} WALKABLE` : `${rows.length} NAMED`}
           {state === 'ok'
-            ? ` · ${walkable} WALKABLE`
+            ? ''
             : state === 'failed'
               ? ' · PLACES DATA FAILED'
               : state === 'waiting'

@@ -3431,11 +3431,15 @@ html.touch .find-chips {
 
   
   /* one pill now: the clock drops out on a phone, the temperature stays */
+  /* The scene runs on a pinned hour, so the frame and the readout have to name the same time: at
+     narrow widths the clock keeps its place and the temperature is what gives way. Hiding the clock
+     is how a 15:30 daylight scene sat under a one-in-the-morning wall clock with nothing on screen
+     saying which one the picture was. */
   .hud-weather .hud-clock {
-    display: none;
+    display: inline;
   }
   .hud-weather--temp {
-    display: inline;
+    display: none;
   }
 
   
@@ -8013,6 +8017,9 @@ body:has(.intro) .intro-bottom {
      temperature is what decides whether they go out. Hiding the whole pill here is what made
      an earlier commit message describe behaviour the build did not have. */
   .hud-weather .hud-clock {
+    display: inline;
+  }
+  .hud-weather--temp {
     display: none;
   }
 

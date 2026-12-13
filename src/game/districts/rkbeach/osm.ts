@@ -229,9 +229,16 @@ osmColliders.push(...portalColliders(PORTAL.x, PORTAL.z, PORTAL.face).map((b) =>
 
 // ---- palms along the sand edge of Beach Road --------------------------------
 export const PALMS: { x: number; z: number; s: number; seed: number }[] = []
+// Nothing belongs in the first few metres of the arrival: a fresh load is the only first impression
+// this gets, and a palm 10 m from the spawn covered a third of the arrival frame before the visitor
+// moved. 15 m is measured, not chosen: at the default camera's 62 degree field of view at 390, a
+// crown about 8 m across is out of the left third of the frame by 15 m, and the nearest palm stood
+// at 10.2 m from the spawn point.
+const SPAWN_CLEAR = 15
 for (let x = -430, i = 0; x < 430; x += 13, i++) {
   const z = roadZ(x) + 11 + (i % 2) * 3
   if (z > 430 || z < -430 || inBuilding(x, z) || z > coastZ(x) - 6) continue
+  if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < SPAWN_CLEAR) continue
   PALMS.push({ x, z, s: 0.95 + hash(i) * 0.25, seed: 600 + i })
 }
 for (const p of PALMS) osmColliders.push({ min: [p.x - 0.28, 0, p.z - 0.28], max: [p.x + 0.28, 4, p.z + 0.28], tag: 'palm' })
