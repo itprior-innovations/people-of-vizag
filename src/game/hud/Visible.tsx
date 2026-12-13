@@ -76,11 +76,6 @@ export function Visible() {
   }
   return (
     <>
-      {/* First-person orientation cue only. In third person the body is the marker. */}
-      <div className="ghost-marker" aria-hidden="true">
-        <span className="ghost-marker-label">YOU</span>
-        <span className="ghost-marker-ring" />
-      </div>
       <div className="vz-bar">
         <span className="vz-view-status">VIEW: {view === 'first' ? 'FIRST PERSON' : 'THIRD PERSON'}</span>
         <button

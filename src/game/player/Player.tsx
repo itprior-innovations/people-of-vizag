@@ -74,9 +74,7 @@ const TITLE_HOLD =
     ? Number(new URLSearchParams(window.location.search).get('hold') || 12) || 12
     : 12
 
-const qaRingLog = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('ringlog') : false
 
-const qaLabelFlip = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('labelflip')
 const qaNoBlob = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('noblob') : false
 const qaAutoWalk = qaAutoWalkRaw !== null
 // &autowalk=x,z steers toward a world point instead of walking into whatever is straight ahead.
@@ -170,8 +168,10 @@ export function Player() {
   const avatarFade = useRef(1)
   // One owner: the HUD and the render loop both read the store's camera mode.
   const blob = useRef<THREE.Mesh>(null)
-  const ghostRing = useRef<HTMLElement | null>(null)
   const frameN = useRef(0)
+  const lift = useRef(0)
+  const occ = useRef<{ n: number; d: number | null; name: string }>({ n: 0, d: null, name: '' })
+  const rc = useMemo(() => new THREE.Raycaster(), [])
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const scene = useThree((s) => s.scene)
   const gl = useThree((s) => s.gl)
@@ -764,7 +764,7 @@ export function Player() {
       const sinceStage = stage === 'walk' || stage === 'found' ? stageT : Infinity
       const blend = Math.min(since, sinceStage)
       const rate = THREE.MathUtils.lerp(2.2, 14, THREE.MathUtils.smoothstep(blend, 0, 2.2))
-      const pitch = game.view === 'third' ? Math.max(0.34, look.pitch) : look.pitch
+      const pitch = look.pitch
       // Over the shoulder normally, dead centre for a ghost: the ring on the ground is the only
       // thing telling him where he stands, so it has to be under the camera, not off to one side.
       v.head.set(s.pos.x, s.pos.y + 1.5, s.pos.z)
@@ -781,25 +781,40 @@ export function Player() {
       // the camera goes in front of it (and the avatar hides) instead of through it.
       const room = hit - 0.35
       let dist = room < 1.8 ? Math.max(0.3, room) : Math.min(want, room)
-      // A low wall between the camera and the player cuts him off at the waist, which reads as a
-      // man in a trench rather than a person on a pavement. The ray above only tests the line to
-      // the head, so it sails over that wall. Sample the sightline down to the knees and shorten
-      // the boom until the whole body is in the clear: a closer camera beats a half-hidden body.
-      if (!firstPerson) {
-        const foot = v.target.set(s.pos.x, s.pos.y + 0.5, s.pos.z)
-        for (let k = 0; k < 10; k++) {
-          v.goal.copy(v.head).addScaledVector(v.dir, dist)
-          let blocked = false
-          for (let i = 1; i <= 6 && !blocked; i++) {
-            const t = i / 6
-            blocked = insideSolid(v.goal.x + (foot.x - v.goal.x) * t, v.goal.y + (foot.y - v.goal.y) * t, v.goal.z + (foot.z - v.goal.z) * t, 0.05)
-          }
-          if (!blocked || dist < 1.3) break
-          dist *= 0.8
-        }
-      }
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
-      v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
+      // Third person rides high enough to see the whole body over a kerb wall, a parapet cap or the
+      // ledge at the promenade edge. At head height plus a shallow pitch the camera sat just behind
+      // one of those and took the player off at the thigh, which reads as standing in a hole. Three
+      // metres over his feet is a rule about the player, not a position tuned to this spawn.
+      v.goal.y = Math.max(v.goal.y, s.pos.y + (firstPerson ? 0.4 : 3.0)) + lift.current
+      // A ledge, a kerb wall or the sea wall between the camera and the player's feet takes him
+      // off at the waist, which reads as a man standing in a hole. The ray above only tests the
+      // line to his head, so it sails over them. Lift the camera until a ray from it to his feet
+      // is clear: measured against the scene rather than tuned to one spawn, so it also holds for
+      // the next place a visitor is dropped. Throttled, because a whole-scene raycast is not
+      // something to run every frame on a phone.
+      if (!firstPerson && frameN.current % 15 === 0) {
+        const foot = v.target.set(s.pos.x, s.pos.y + 0.45, s.pos.z)
+        let want = 0
+        for (let k = 0; k < 6; k++) {
+          v.goal.copy(v.head).addScaledVector(v.dir, dist)
+          v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4) + want
+          v.wish.copy(foot).sub(v.goal)
+          const len = v.wish.length()
+          if (len < 0.3) break
+          rc.set(v.goal, v.wish.divideScalar(len))
+          rc.far = len - 0.2
+          const self = (o: THREE.Object3D) => {
+            for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === avatarHide.current || q === blob.current) return true
+            return false
+          }
+          const hits = rc.intersectObjects(scene.children, true).filter((h) => !self(h.object))
+          occ.current = { n: hits.length, d: hits[0] ? +hits[0].distance.toFixed(2) : null, name: hits[0] ? (hits[0].object.name || hits[0].object.type) : '' }
+          if (!hits.length) break
+          want += 0.4
+        }
+        lift.current = want
+      }
       // A jump of more than a few metres in one frame is a teleport, not a step: a places row or a
       // scripted goto moves the body and the camera has to arrive with it. Lerping from the old
       // spot leaves the view behind, and if a card opens on the same frame the camera stops
@@ -829,7 +844,7 @@ export function Player() {
         // body's world position and the camera's, within two metres. A parentage test would read false
         // forever in this build, because the body hangs off the player root and not off the camera, so
         // the useful fact is whether it is being carried where the camera is.
-        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean; cameraMode: 'first' | 'third' } }
+        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean; cameraMode: 'first' | 'third'; occ: { n: number; d: number | null; name: string } } }
         const has = !!avatarHide.current
         if (has) avatarHide.current!.getWorldPosition(selfBody)
         camera.getWorldPosition(selfCam)
@@ -846,6 +861,7 @@ export function Player() {
           // bodyVisible means "hidden", not "missing", and the regression should not have to guess
           // which of the two it is looking at.
           cameraMode: game.view,
+          occ: occ.current,
         }
       }
       if (firstPerson) s.lookAt.copy(s.camPos).addScaledVector(v.dir, -6)
@@ -868,68 +884,10 @@ export function Player() {
     // they must be read after a frame has been drawn, not here. Hand the renderer over.
     renderStats.gl = gl
     renderStats.scene = scene
-    // A ghost's ring is drawn where he is actually standing, not at a fixed place on the screen:
-    // a fixed ring landed on the quest card at every width and on the bottom band on a phone, which
-    // is HUD furniture, not the world. Project a point on the ground just ahead of his feet and hide
-    // the ring when that point is behind the camera.
-    // The marker mounts when the HUD does, not on the first frame, so keep looking until it is
-    // there: caching the first miss left the ring at its off-screen placeholder for good.
-    // Retry every frame while it is missing, not every sixteenth: at 0.1 fps on a software renderer
-    // sixteen frames never arrive, and the ring sat at its off-screen placeholder for good. A
-    // remounted HUD also gets picked up, because a detached node is dropped here.
-    if (!ghostRing.current || !ghostRing.current.isConnected) ghostRing.current = document.querySelector<HTMLElement>('.ghost-marker')
     frameN.current++
-    if (qaRingLog) {
-      const w = window as unknown as { __ring?: unknown[] }
-      const L = (w.__ring = w.__ring || [])
-      if (L.length < 900) L.push({ t: Math.round(performance.now()), el: !!ghostRing.current, f: frameN.current })
-    }
-    const ring = ghostRing.current
-    if (ring && game.view !== 'first') ring.style.opacity = '0'
-    if (ring && game.view === 'first') {
-      v.dir.set(Math.sin(look.yaw), 0, Math.cos(look.yaw)).normalize()
-      v.ring.set(s.pos.x - v.dir.x * 3.5, s.pos.y + 0.05, s.pos.z - v.dir.z * 3.5).project(camera)
-      if (v.ring.z > 1) {
-        ring.style.opacity = '0'
-      } else {
-        // In first person the ground under his feet is below the frame, so the ring is the ground a
-        // few metres ahead, and it is held inside a safe box: the bottom 28% belongs to the quest
-        // card and the band, and a marker that lands on those is the defect this replaced.
-        const W = window.innerWidth
-        const H = window.innerHeight
-        const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
-        const sx = clamp(((v.ring.x + 1) / 2) * W, 24, W - 24)
-        const sy = clamp(((1 - v.ring.y) / 2) * H, 24, H * 0.66)
-        ring.style.opacity = '1'
-        ring.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`
-        // The word YOU sits under the ring, and a person's nameplate sits above their head, which is
-        // exactly where the ring often points. It yields by rule rather than by one tuned position:
-        // if a plate is inside the label's box, the label goes above the ring instead of below.
-        {
-          const label = ring.querySelector('.ghost-marker-label') as HTMLElement | null
-          if (label) {
-            const lx = sx
-            const ly = sy + 24
-            let hit = false
-            for (const node of Array.from(document.querySelectorAll<HTMLElement>('.np-wrap'))) {
-              const r = node.getBoundingClientRect()
-              if (!r.width || !r.height) continue
-              if (Math.abs(r.left + r.width / 2 - lx) < 70 && Math.abs(r.top + r.height / 2 - ly) < 40) {
-                hit = true
-                break
-              }
-            }
-            ring.classList.toggle('ghost-marker--above', hit)
-            if (qaLabelFlip) (window as unknown as { __labelFlip?: unknown }).__labelFlip = { hit, lx: Math.round(lx), ly: Math.round(ly), plates: document.querySelectorAll('.np-wrap').length }
-          }
-        }
-        if (qaRingLog) {
-          const w = window as unknown as { __ring?: unknown[] }
-          const L = (w.__ring = w.__ring || [])
-          if (L.length < 900) L.push({ t: Math.round(performance.now()), z: +v.ring.z.toFixed(3), x: +sx.toFixed(1), y: +sy.toFixed(1), nan: Number.isNaN(sx) || Number.isNaN(sy) })
-        }
-      }
-    }
+    // No player marker on screen. The yellow ellipse under a guest was read as a target to walk
+    // to, and in third person the body itself says where he stands, so it is gone from both modes
+    // rather than moved: a ring that promises a person and shows pavement is the defect it caused.
 
     // QA-only: &cam=x,y,z,tx,ty,tz pins the camera for showcase shots
     if (camPin) {
