@@ -97,7 +97,10 @@ export function People() {
           // painted is read from the scene, not from the intent: the element's own display state.
           if (p.el.style.display !== 'none') painted++
         }
-        return { count, labelled, painted, plates: plates.size, size: [Math.round(size.width), Math.round(size.height)], shown: [...plates.values()].map((p) => p.shown).join('') }
+        const wants: Record<string, number> = {}
+        let behind = 0
+        for (const p of plates.values()) { wants[p.want] = (wants[p.want] || 0) + 1; if (p.behind) behind++ }
+        return { count, labelled, painted, behind, wants, plates: plates.size, size: [Math.round(size.width), Math.round(size.height)], shown: [...plates.values()].map((p) => p.shown).join('') }
       },
     })
     return () => {
