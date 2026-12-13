@@ -463,7 +463,7 @@ export function BusinessPanel() {
             <span className="prompt-name biz-prompt-name">{near.name}</span>
             <span className="prompt-role">{near.category}</span>
             <span className="prompt-action">
-              <span className="keycap">{isTouch ? 'TAP' : 'E'}</span> {near.id ? 'OPEN SHOP' : 'SEE WHAT IS KNOWN'}
+              <span className="keycap">{isTouch ? 'TAP' : 'E'}</span> {near.id ? 'OPEN SHOP' : 'HAVE A LOOK'}
             </span>
           </span>
         </button>

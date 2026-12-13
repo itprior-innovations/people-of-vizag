@@ -599,7 +599,25 @@ function useBoardProbe() {
             break
           }
         }
-        return { name, board: [+bx.toFixed(1), +bz.toFixed(1)], first, tried }
+        // What a lower clearance floor would accept, so the size of the group a rule change would
+        // touch is a measurement rather than an argument. QA only: nothing in the app passes a floor.
+        const atFloor = (floor: number) => {
+          for (const back of [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30]) {
+            const a = planArrival(bx + sn * back, bz + c * back, bx, bz, 0, floor)
+            if (a.ok) return back
+          }
+          return null
+        }
+        return {
+          name,
+          board: [+bx.toFixed(1), +bz.toFixed(1)],
+          first,
+          tried,
+          floor4: first ? null : atFloor(4),
+          floor3: first ? null : atFloor(3),
+          lastWhy: tried.length ? tried[tried.length - 1].why : null,
+          allClearance: tried.length > 0 && tried.every((t) => t.why === 'there is no room to stand clear of a wall at that place'),
+        }
       })
       ;(window as unknown as { __boardprobe?: unknown }).__boardprobe = out
     }, 1500)

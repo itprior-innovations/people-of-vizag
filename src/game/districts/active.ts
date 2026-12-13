@@ -242,7 +242,16 @@ export type Arrival = { ok: true; x: number; z: number; nudged: number } | { ok:
  * "not on the map" while the landmark stood in front of the visitor. Every one of those was a move
  * that was requested rather than checked.
  */
-export function planArrival(x: number, z: number, tx: number, tz: number, maxNudge = ARRIVE_MAX_NUDGE): Arrival {
+export function planArrival(
+  x: number,
+  z: number,
+  tx: number,
+  tz: number,
+  maxNudge = ARRIVE_MAX_NUDGE,
+  /** QA only: test what a different clearance floor would accept, so a rule change can be sized
+   *  against measurements instead of argued. Never passed by the app's own paths. */
+  floorOverride?: number,
+): Arrival {
   if (!active.def) return { ok: true, x, z, nudged: 0 }
   // The place itself in the sea is not an arrival problem to be nudged around: the row is wrong.
   // Saying so is the whole point, because a silent nudge to the nearest sand reads as a working row.
@@ -270,7 +279,7 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
     // On a side street the floor is smaller, because the street itself is narrower than the main road:
     // a 9 m tertiary road gives 4.5 m from its centreline to the building line, so a 6 m floor would
     // make every stand on every side street impossible - which is what it did to Ibaco and Vista.
-    const floor = active.def.streetLane?.(x, z) ? STAND_CLEAR_MIN_SIDE : STAND_CLEAR_MIN
+    const floor = floorOverride ?? (active.def.streetLane?.(x, z) ? STAND_CLEAR_MIN_SIDE : STAND_CLEAR_MIN)
     if (clear < floor) return { ok: false, reason: 'there is no room to stand clear of a wall at that place' }
   }
   if (active.def.built && !active.def.built(tx, tz)) return { ok: false, reason: 'that place is outside the stretch of street built here' }
