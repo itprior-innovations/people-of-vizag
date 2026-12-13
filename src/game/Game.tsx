@@ -73,7 +73,71 @@ function SceneAudit() {
         })
       })
       big.sort((a, b) => Math.max(...(b.size as number[])) - Math.max(...(a.size as number[])))
-      ;(window as unknown as { __scenes?: unknown }).__scenes = { count: big.length, big: big.slice(0, 40) }
+      // Second list: what is standing near the camera. Size was ruled out by the first list, so the
+      // question is position, and a thing that fills the sky at a walking camera is a thing standing
+      // within a few metres of the lens. The camera point is the pinned one, not a live walk.
+      const near: Record<string, unknown>[] = []
+      const cam = camera.position
+      const centre = new THREE.Vector3()
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!m.isMesh) return
+        box.setFromObject(m)
+        box.getCenter(centre)
+        const d = Math.hypot(centre.x - cam.x, centre.z - cam.z)
+        if (d > 25) return
+        box.getSize(size)
+        near.push({
+          name: m.name || '(unnamed)',
+          geom: m.geometry?.type,
+          size: [+size.x.toFixed(1), +size.y.toFixed(1), +size.z.toFixed(1)],
+          at: [+centre.x.toFixed(1), +centre.y.toFixed(1), +centre.z.toFixed(1)],
+          d: +d.toFixed(1),
+          mat: (m.material as THREE.Material)?.type ?? '',
+        })
+      })
+      near.sort((a, b) => (a.d as number) - (b.d as number))
+      // Third instrument: name the thing under a pixel. A silhouette is a hypothesis; a ray hit is
+      // the object. ?pick=150,250 takes CSS pixels of the 390-wide frame.
+      const pick = new URLSearchParams(window.location.search).get('pick')
+      const hitsOut: Record<string, unknown>[] = []
+      let hit: Record<string, unknown> | null = null
+      for (const one of pick ? pick.split('|') : []) {
+        const [px, py] = one.split(',').map(Number)
+        const rc = new THREE.Raycaster()
+        const ndc = new THREE.Vector2((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1)
+        rc.setFromCamera(ndc, camera)
+        const hits = rc.intersectObjects(scene.children, true).filter((h) => (h.object as THREE.Mesh).isMesh)
+        const h = hits[0]
+        if (h) {
+          const m = h.object as THREE.Mesh
+          box.setFromObject(m)
+          box.getSize(size)
+          const chain: string[] = []
+          let q: THREE.Object3D | null = m
+          while (q) {
+            chain.push(`${q.type}${q.name ? ':' + q.name : ''}`)
+            q = q.parent
+          }
+          const mm = m.material as THREE.MeshStandardMaterial
+          hit = {
+            dist: +h.distance.toFixed(2),
+            geom: m.geometry?.type,
+            size: [+size.x.toFixed(1), +size.y.toFixed(1), +size.z.toFixed(1)],
+            at: [+box.min.x.toFixed(1), +box.min.y.toFixed(1), +box.min.z.toFixed(1)],
+            mat: mm?.type ?? '',
+            color: mm?.color ? '#' + mm.color.getHexString() : '',
+            hasMap: !!mm?.map,
+            chain: chain.slice(0, 8),
+            total: hits.length,
+            px,
+            py,
+          }
+          hitsOut.push(hit)
+        }
+      }
+      hit = hitsOut[0] ?? null
+      ;(window as unknown as { __scenes?: unknown }).__scenes = { count: big.length, big: big.slice(0, 40), cam: [+cam.x.toFixed(1), +cam.y.toFixed(1), +cam.z.toFixed(1)], near: near.slice(0, 40), pick: hit, picks: hitsOut }
     }, 3500)
     return () => clearTimeout(t)
   }, [scene, camera])
