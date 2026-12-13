@@ -204,6 +204,43 @@ function PickHook() {
   return null
 }
 
+/**
+ * QA and arrival sight test: is the line from a stand to a board clear of render meshes?
+ *
+ * planArrival can only refuse a stand for colliders, and the hotel canopy that swallowed the Sonar
+ * Bangla landing is a render mesh with no collider, so four different distance rules all produced the
+ * same frame. This asks the scene itself, and it is the same raycaster the pixel picker uses: one
+ * definition of what blocks sight, not a second one written beside it.
+ */
+function SightHook() {
+  const { scene } = useThree()
+  useEffect(() => {
+    ;(window as unknown as { __sightClear?: (ax: number, ay: number, az: number, bx: number, by: number, bz: number) => boolean }).__sightClear = (
+      ax, ay, az, bx, by, bz,
+    ) => {
+      const from = new THREE.Vector3(ax, ay, az)
+      const to = new THREE.Vector3(bx, by, bz)
+      const dir = to.clone().sub(from)
+      const len = dir.length()
+      if (len < 0.5) return true
+      dir.normalize()
+      // Stop short of the board itself, so its own face is not counted as an obstruction.
+      const rc = new THREE.Raycaster(from, dir, 0.2, len - 0.7)
+      const hits = rc.intersectObjects(scene.children, true)
+      for (const h of hits) {
+        const m = h.object as THREE.Mesh
+        const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial | undefined
+        // Glass is see-through: it does not block the sign, and counting it would refuse every
+        // stand in front of a shopfront.
+        if (mat && (mat.transparent || (mat.opacity ?? 1) < 0.9)) continue
+        return false
+      }
+      return true
+    }
+  }, [scene])
+  return null
+}
+
 function CameraRef() {
   const cam = useThree()
   useFrame(() => {
@@ -257,6 +294,7 @@ export default function Game() {
           <CameraRef />
           <GeoAuditHook />
         <PickHook />
+      <SightHook />
           <Player />
           <People />
           <Trail />

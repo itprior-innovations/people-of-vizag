@@ -59,16 +59,31 @@ const sameShop = (a: string, b: string) => {
  * above the top edge, and a shopfront is read from across the footpath.
  */
 function boardStand(bd: { x: number; z: number; nx: number; nz: number }): { x: number; z: number } | null {
+  // The sight test asks the scene, not the collider list: a canopy, a stair or a sign bracket has no
+  // collider and still blocks the board. Where the hook is not mounted yet the collider rules alone
+  // decide, exactly as before.
+  const sight = (window as unknown as { __sightClear?: (a: number, b: number, c: number, d: number, e: number, f: number) => boolean })
+    .__sightClear
   let fallback: { x: number; z: number } | null = null
+  let far: { x: number; z: number } | null = null
   for (let back = 2; back <= 30; back += 1) {
     const sx = bd.x + bd.nx * back
     const sz = bd.z + bd.nz * back
     const a = planArrival(sx, sz, bd.x, bd.z, 0)
     if (!a.ok) continue
-    if (back >= 6) return { x: sx, z: sz }
+    far = { x: sx, z: sz }
+    // Six metres or more, and the board must actually be visible from there: that second half is the
+    // test the collider rules cannot make.
+    if (back >= 6 && (!sight || sight(sx, 1.65, sz, bd.x, 4.22, bd.z))) return { x: sx, z: sz }
     fallback ??= { x: sx, z: sz }
   }
-  return fallback
+  // No stand with a clear view: take the furthest the rules accept, so the camera is at least out
+  // from under a canopy, and record it so the fallback is visible rather than silent.
+  if (typeof window !== 'undefined' && sight) {
+    const w = window as unknown as { __sightFail?: string[] }
+    ;(w.__sightFail ??= []).push('board blocked')
+  }
+  return far ?? fallback
 }
 
 function refuse(row: string, reason: string) {
