@@ -239,6 +239,26 @@ export function displayText(s: string, known: ReadonlySet<string> = new Set()): 
 }
 
 /**
+ * The display form of an address: the dataset's string tidied, then the city.
+ *
+ * displayText already raises the case and puts one space after a comma. What it cannot fix is the
+ * shape of the string itself, and the dataset's addresses are typed by whoever entered them: 87 of
+ * the 778 carry a comma with no space after it, a doubled separator, or the city written twice
+ * ("Vizag Vishakapatnam"). A place someone has to find cannot read like that, so the separators are
+ * collapsed to one, empty segments dropped, and a repeated city kept once.
+ */
+export function tidyAddress(s: string): string {
+  return s
+    .replace(/\s+/g, ' ')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/(,\s*)+/g, ', ')
+    .replace(/\bvizag\s+visakhapatnam\b/gi, 'Visakhapatnam')
+    .replace(/\bvisakhapatnam\s+vizag\b/gi, 'Visakhapatnam')
+    .replace(/^[,\s]+/, '')
+    .replace(/[,\s]+$/, '')
+}
+
+/**
  * The same rule, with the corpus in hand.
  *
  * 236 of the 778 addresses carry a token with a capital after the first letter, so lowercasing
@@ -323,7 +343,10 @@ export function loadBusinesses(): Promise<Business[]> {
           const fmt = displayTextWith(built.flatMap((b) => [b.addressSource ?? '', b.name]))
           // An address is a place someone has to find, so it carries the city: the rows are all in
           // Visakhapatnam and the dataset's strings stop at the colony ("thotagaruvu junction,arilova").
-          const withCity = (a: string) => (/visakhapatnam|vizag/i.test(a) ? a : `${a}, Visakhapatnam`)
+          const withCity = (a: string) => {
+            const tidy = tidyAddress(a)
+            return /visakhapatnam|vizag/i.test(tidy) ? tidy : `${tidy}, Visakhapatnam`
+          }
           rows = built.map((b) => ({ ...b, address: b.addressSource ? withCity(fmt(b.addressSource)) : null }))
           ready = true
           failure = null
