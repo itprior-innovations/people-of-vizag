@@ -212,6 +212,73 @@ function PickHook() {
  * same frame. This asks the scene itself, and it is the same raycaster the pixel picker uses: one
  * definition of what blocks sight, not a second one written beside it.
  */
+/**
+ * QA: what the scene is made of, and where the first frame goes.
+ *
+ * 145 draw calls against 431 geometries and 383k triangles says the cost is many small meshes rather
+ * than a few big ones, but a count is not an inventory. This walks the graph once, after mount, and
+ * reports meshes by geometry and by material with their triangle counts, so a merge list is measured
+ * rather than guessed. It also times an explicit shader compile and the first render, which is the
+ * split between "compile" and "draw" that a phone feels before anything moves.
+ */
+function SceneCounts() {
+  const { scene, camera, gl } = useThree()
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const t = window.setTimeout(() => {
+      type Row = { n: string; meshes: number; tris: number }
+      const byGeo = new Map<string, Row>()
+      const byMat = new Map<string, Row>()
+      let meshes = 0
+      let instanced = 0
+      let tris = 0
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!(m as unknown as { isMesh?: boolean }).isMesh || !m.geometry) return
+        meshes++
+        if ((m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) instanced++
+        const g = m.geometry as THREE.BufferGeometry
+        const count = g.index ? g.index.count / 3 : (g.attributes.position?.count ?? 0) / 3
+        tris += count
+        const gk = g.type + ':' + (g.attributes.position?.count ?? 0)
+        const ge = byGeo.get(gk) ?? { n: gk, meshes: 0, tris: 0 }
+        ge.meshes++
+        ge.tris += count
+        byGeo.set(gk, ge)
+        const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material | undefined
+        const mk = mat ? mat.type + ':' + (mat.name || '') + ':' + ((mat as THREE.MeshStandardMaterial).color?.getHexString?.() ?? '') : 'none'
+        const me = byMat.get(mk) ?? { n: mk, meshes: 0, tris: 0 }
+        me.meshes++
+        me.tris += count
+        byMat.set(mk, me)
+      })
+      const top = (m: Map<string, Row>) => [...m.values()].sort((a, b) => b.tris - a.tris).slice(0, 10)
+      const t0 = performance.now()
+      gl.compile(scene, camera)
+      const compileMs = +(performance.now() - t0).toFixed(0)
+      const t1 = performance.now()
+      gl.render(scene, camera)
+      const renderMs = +(performance.now() - t1).toFixed(0)
+      ;(window as unknown as { __sceneCounts?: unknown }).__sceneCounts = {
+        meshes,
+        instanced,
+        tris: Math.round(tris),
+        geometries: byGeo.size,
+        materials: byMat.size,
+        programs: gl.info.programs?.length ?? 0,
+        textures: gl.info.memory.textures,
+        geometryMemory: gl.info.memory.geometries,
+        compileMs,
+        renderMs,
+        topGeometry: top(byGeo),
+        topMaterial: top(byMat),
+      }
+    }, 4000)
+    return () => window.clearTimeout(t)
+  }, [scene, camera, gl])
+  return null
+}
+
 function SightHook() {
   const { scene } = useThree()
   useEffect(() => {
@@ -295,6 +362,7 @@ export default function Game() {
           <GeoAuditHook />
         <PickHook />
       <SightHook />
+      <SceneCounts />
           <Player />
           <People />
           <Trail />
