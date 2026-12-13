@@ -36,7 +36,22 @@ function Prompt({ p, onOpen }: { p: Profile; onOpen: () => void }) {
       // Furniture is measured every tenth frame, not every frame: getComputedStyle forces a style
       // recalculation and seven of them at 60 fps is a cost the phone pays for a rectangle that
       // changes only when a panel opens.
-      if (el && tick++ % 10 === 0) obstacles = furnitureRects(FURNITURE, el)
+      if (el && tick++ % 10 === 0) {
+        // Plates are content, not furniture, but the chip has to dodge them too: the declutter was
+        // reserving the chip's rectangle from the previous frame while the chip moved to its own
+        // plate in the same frame, so the two chased each other and a plate ended up cut in half by
+        // the button. One direction only: plates settle first, then the chip avoids them.
+        const own = plates.get(p.id)?.el as HTMLElement | undefined
+        const plateRects: DOMRect[] = []
+        for (const q of document.querySelectorAll('.np')) {
+          if (q === own || q.contains(own ?? null)) continue
+          const cs = getComputedStyle(q)
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue
+          const r = q.getBoundingClientRect()
+          if (r.width > 1 && r.height > 1) plateRects.push(r)
+        }
+        obstacles = [...furnitureRects(FURNITURE, el), ...plateRects]
+      }
       const pr = plate ? plate.getBoundingClientRect() : null
       if (el && (!pr || pr.height)) {
         // With no plate on screen the chip still has to dodge the same furniture, so it hangs from
