@@ -501,6 +501,20 @@ body:has(.touch-pause) .hud-status {
   animation: pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
+/* The one control that gets a person into the city does not animate itself.
+   .btn-primary carries an entrance pop, and the intro's call to action remounts twice: once when the
+   world's intro takes the slot over from the boot shell, and again when the loader swaps for the real
+   button at ready. Measured on db2c341b at 390: at 2.9 s the amber was at partial opacity (it read as
+   a dull olive button) and at 12.0 s the button itself was at opacity 0 and 252x40, which is the
+   0.85 scale of the first frames of that fade, going live under the thumb. The container fades once,
+   on its own mount; the button inside it is left alone from then on. */
+.intro-cta {
+  animation: pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.intro-cta .btn-primary {
+  animation: none;
+}
+
 .btn-primary:hover {
   transform: skewX(var(--skew)) translateY(-3px);
   box-shadow:
