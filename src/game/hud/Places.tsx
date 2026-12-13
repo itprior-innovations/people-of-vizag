@@ -58,7 +58,7 @@ const sameShop = (a: string, b: string) => {
  * more: the closest accepted point is against the glass and gives a frame of windows with the board
  * above the top edge, and a shopfront is read from across the footpath.
  */
-function boardStand(bd: { x: number; z: number; nx: number; nz: number }): { x: number; z: number } | null {
+function boardStand(bd: { x: number; z: number; nx: number; nz: number }, name?: string): { x: number; z: number } | null {
   // The sight test asks the scene, not the collider list: a canopy, a stair or a sign bracket has no
   // collider and still blocks the board. Where the hook is not mounted yet the collider rules alone
   // decide, exactly as before.
@@ -79,9 +79,12 @@ function boardStand(bd: { x: number; z: number; nx: number; nz: number }): { x: 
   }
   // No stand with a clear view: take the furthest the rules accept, so the camera is at least out
   // from under a canopy, and record it so the fallback is visible rather than silent.
-  if (typeof window !== 'undefined' && sight) {
+  // Recorded by name, once per row. The walkable count runs this on every render, so a bare push
+  // counted renders rather than rows and would have read as a far bigger problem than it is.
+  if (typeof window !== 'undefined' && sight && name) {
     const w = window as unknown as { __sightFail?: string[] }
-    ;(w.__sightFail ??= []).push('board blocked')
+    const list = (w.__sightFail ??= [])
+    if (!list.includes(name)) list.push(name)
   }
   return far ?? fallback
 }
@@ -339,8 +342,8 @@ export function Places() {
     const def = getDistrict(district)
     const out = rows.map((r) => {
       const place = r.bd ?? r.biz ?? r.lm ?? null
-      const st = r.bd ? boardStand(r.bd) : standFor(district, r.n)
-      const res = place ? (r.bd ? { ok: !!boardStand(r.bd), reason: null } : arrive({ row: r.n, stand: st, look: place, own: r.biz ? r.n : undefined })) : null
+      const st = r.bd ? boardStand(r.bd, r.n) : standFor(district, r.n)
+      const res = place ? (r.bd ? { ok: !!boardStand(r.bd, r.n), reason: null } : arrive({ row: r.n, stand: st, look: place, own: r.biz ? r.n : undefined })) : null
       return {
         n: r.n,
         kind: r.bd ? 'board' : r.biz ? 'dataset' : r.lm ? 'landmark' : 'none',
@@ -441,7 +444,7 @@ export function Places() {
   // and the regression run found that 14 of those 15 refuse when clicked - a label that promises a
   // walk and delivers a refusal is worse than a small number.
   const walkable = rows.filter((r) => {
-    if (r.bd) return !!boardStand(r.bd)
+    if (r.bd) return !!boardStand(r.bd, r.n)
     const st = standFor(district, r.n)
     const place = r.biz ?? r.lm ?? (st && Number.isFinite(st.px) ? { x: st.px as number, z: st.pz as number } : null)
     if (!st || !place) return false
@@ -519,7 +522,7 @@ export function Places() {
                     onClick={() => {
                       const res = arrive({
                         row: row.n,
-                        stand: boardStand(bd),
+                        stand: boardStand(bd, row.n),
                         look: bd,
                         lookY: 4.22,
                       })
