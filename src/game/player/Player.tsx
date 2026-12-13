@@ -368,6 +368,12 @@ export function Player() {
       s.district = game.district
     }
     if (game.phase !== s.phase) {
+      // Point the entry camera down Beach Road toward the residents, without changing the
+      // sweep, walking spawn, district transfers, or an explicit QA pose.
+      if (game.phase === 'play' && (s.phase === 'intro' || s.phase === '') && game.district === 'rkbeach' && !qaLook && !qaPose) {
+        look.yaw = Math.PI / 2
+        look.pitch = 0
+      }
       // character creation always happens on the home street, facing the camera
       if (select) {
         s.pos.copy(spawnOf())
@@ -962,7 +968,8 @@ export function Player() {
       const lm = active.def.landmarks.find((l) => Math.hypot(l.x - s.pos.x, l.z - s.pos.z) < l.r)?.label ?? active.def.area
       if (lm !== game.landmark) game.setLandmark(lm)
     }
-  })
+    camera.updateMatrixWorld()
+  }, -1)
 
   return (
     <group ref={root}>

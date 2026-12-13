@@ -293,3 +293,7 @@ canvas maps generated per building and per ribbon. Worth knowing before the atla
 with mips is about 22 MB on its own, so three atlases (2K + 2K + 1K) is roughly 48 MB - more bytes
 than today. The atlas argument is draw calls and uploads, not bytes. If the byte count has to come
 down too, the atlases are 1K each and the bill lands near 33 MB.
+
+### RK Beach landing nameplate check
+
+At 390 × 844, the ordinary intro orbit should show at least four readable resident names before ENTER. The settled arrival, about four seconds after ENTER with no camera override, should show at least three. Count only fully readable, non-overlapping nameplates whose residents are in the frame. Exclude labels clipped by the viewport or covered by the title, HUD, or another label. The painted count is a diagnostic, not the acceptance test.

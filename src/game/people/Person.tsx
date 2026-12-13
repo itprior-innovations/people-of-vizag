@@ -253,7 +253,7 @@ export function Person({ p }: { p: Profile }) {
     const tall = !!activeStatus(p.status)
     if (req) Object.assign(req, { el, d, want, x: tmp.scr.x, y: tmp.scr.y, behind: tmp.scr.z > 1, tall })
     else plates.set(p.id, { el, d, want, x: tmp.scr.x, y: tmp.scr.y, behind: tmp.scr.z > 1, shown: 'off', tall })
-  })
+  }, -0.5)
 
   return (
     <group ref={root}>

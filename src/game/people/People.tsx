@@ -100,7 +100,7 @@ export function People() {
         const wants: Record<string, number> = {}
         let behind = 0
         for (const p of plates.values()) { wants[p.want] = (wants[p.want] || 0) + 1; if (p.behind) behind++ }
-        return { count, labelled, painted, behind, wants, plates: plates.size, size: [Math.round(size.width), Math.round(size.height)], shown: [...plates.values()].map((p) => p.shown).join('') }
+        return { count, labelled, painted, behind, wants, ...(new URLSearchParams(location.search).has('entryprobe') ? { homes: [...bodies].map(([id,b]) => [id,+b.x.toFixed(1),+b.z.toFixed(1)]), requests: [...plates].map(([id,p]) => [id,+p.x.toFixed(2),+p.y.toFixed(2),p.want,p.behind,p.shown]) } : {}), plates: plates.size, size: [Math.round(size.width), Math.round(size.height)], shown: [...plates.values()].map((p) => p.shown).join('') }
       },
     })
     return () => {
@@ -112,7 +112,13 @@ export function People() {
   let qaAt = 0
   useFrame(() => {
     uiState.introUp = typeof document !== 'undefined' && !!document.querySelector('.intro')
-    declutter(size.width, size.height, uiState.introUp)
+    const game = useGame.getState()
+    const entry = game.district === 'rkbeach' && game.phase === 'play' && game.enteredAt > 0 && performance.now() - game.enteredAt < 7000
+    const selector = uiState.introUp
+      ? '.intro-tag, .intro-title h1, .intro-title p, .intro-kicker, .intro-cta'
+      : entry ? '.touch-tip, .beach-walk, .hud-top, .joy-hint' : ''
+    const reserved = selector ? Array.from(document.querySelectorAll(selector), (el) => el.getBoundingClientRect()) : []
+    declutter(size.width, size.height, uiState.introUp, reserved, entry)
     resetWanderBudget()
     if (QA_PEOPLE) {
       const now = Date.now()

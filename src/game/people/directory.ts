@@ -95,7 +95,10 @@ function sampleOnLand(p: Profile, i: number): Profile {
   // Sea-side footpath band (about 12 m off the road centreline on this road) and snapped with the
   // district's own paving rule, so a resident stands on the promenade and not in the traffic lane.
   const home = active.def.peopleHome ?? snapLand
-  const [x, z] = home(a.x + Math.cos(ang) * rad * 1.5, a.z + 12.5 + Math.sin(ang) * rad * 0.12)
+  // Stage existing fictional samples on the promenade. Live and approved profiles keep their homes.
+  const welcome: Record<string, [number, number]> = { sireesha: [-504,168], divya: [-494,166], arjunvarma: [-485,172.7], meghana: [-483,164], kiran: [-486,167.4], zoya: [-493,172] }
+  const slot = welcome[p.id]
+  const [x, z] = slot ? home(slot[0], slot[1]) : home(a.x + Math.cos(ang) * rad * 1.5, a.z + 12.5 + Math.sin(ang) * rad * 0.12)
   const out = { ...p, spot: { x, z, face: p.spot.face } }
   landed.set(p.id, out)
   return out

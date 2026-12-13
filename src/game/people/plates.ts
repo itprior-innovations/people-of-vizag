@@ -28,11 +28,11 @@ const DEMOTE: Record<Lod, Lod> = { near: 'far', mid: 'far', far: 'off', off: 'of
  * Closest person keeps the richest plate; anyone further whose plate would
  * collide is demoted (to name-only, then hidden). Keeps crowds readable.
  */
-export function declutter(width: number, height: number, preview = false) {
+export function declutter(width: number, height: number, preview = false, reserved: DOMRect[] = [], entry = false) {
   const list = [...plates.values()].sort((a, b) => a.d - b.d)
   const placed: [number, number, number, number][] = []
   for (const p of list) {
-    let lod: Lod = p.behind ? 'off' : p.want
+    let lod: Lod = p.behind || !Number.isFinite(p.x + p.y) || p.want === 'off' ? 'off' : entry ? 'far' : p.want
     const cx = ((p.x + 1) / 2) * width
     const cy = ((1 - p.y) / 2) * height
     while (lod !== 'off') {
@@ -46,7 +46,10 @@ export function declutter(width: number, height: number, preview = false) {
       // count as painted, so the number stopped meaning what a person sees.
       const slack = preview ? w * 0.2 : 0
       const edge = r[0] < 4 - slack || r[2] > width - 4 + slack || r[1] < 4 || r[3] > height - 4
-      const hit = edge || placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
+      const gap = 4
+      const overlaps = (x0: number, y0: number, x1: number, y1: number) =>
+        r[0] < x1 + gap && r[2] > x0 - gap && r[1] < y1 + gap && r[3] > y0 - gap
+      const hit = edge || placed.some((q) => overlaps(...q)) || reserved.some((q) => overlaps(q.left, q.top, q.right, q.bottom))
       if (!hit) {
         placed.push(r)
         break
