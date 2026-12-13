@@ -203,3 +203,20 @@ frame behind it.
 Next: read each board's world position from its own mesh (a ref on the board component), not from the
 plot's centre and normal, and aim at that. Until a landing frame shows the board the row names, the
 count stays at 1.
+
+## The ground floor, and a data flag that a frame contradicts
+
+A frame from across the road at the Matsyadarshini block shows a brown slab of identical windows
+straight down to the pavement: no shopfront, no shutters, no entrance, and the awning strip at
+first-floor height. So a board on that plot had nothing at eye level to hang on.
+
+`frontage.ts` routed any board on a `quiet` plot (a temple, a museum, an aquarium) to a bare wall:
+`best.board = spec` and no shop. That is now a street-level frontage instead: piers, lintel, glazing,
+a door and a step, with the name on the fascia. `__boards` reports 56 boards placed, 0 on a plot
+without a shopfront, and `plotDump` gives every plot's own flags.
+
+But the flag and the render disagree on that block. At 3 m from the computed street face the frame is
+a blank brown wall, and the plot's own dump says `shop: true, quiet: true, osm: true`. So either the
+frontage is drawn on the face away from the road on this plot, or a plain OSM extrusion stands in
+front of it. Until that is settled no count of "boards on a shopfront" means anything, and the
+walkable count stays at 1.

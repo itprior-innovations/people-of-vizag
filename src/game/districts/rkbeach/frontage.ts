@@ -583,9 +583,19 @@ export const BOARD_REPORT = (() => {
       facingWhy:
         'mounted on this plot, so it faces out from the building; board_faces points at the road centreline from the sign and is not used for mounted boards',
     }
-    // a temple, a museum, an aquarium: the board hangs on the plot but there is no shop under it
+    // A temple, a museum, an aquarium: the board hangs on the plot but there is no shop under it.
+    // What it may not be is a blank wall. Every plot that carries a name on this street gets a
+    // street-level frontage - piers, lintel, glazing, a door and a step - because RK Beach is a
+    // continuous run of entrances and signage at eye level, and a facade of windows straight down to
+    // the pavement is a building that was never modelled as somewhere you can walk into.
     if (best.quiet) {
-      best.board = spec
+      best.shop = {
+        sign: spec,
+        awning: false,
+        shutter: 'half',
+        goods: [],
+        real: true,
+      }
       continue
     }
     best.shop = {
@@ -614,6 +624,26 @@ export const BOARD_REPORT = (() => {
         for (const p of ROW) if (!taken.has(p)) near = Math.min(near, Math.abs(p.s - g.chainage_m))
         return { name: g.name!, seg: g.segment, s: +g.chainage_m.toFixed(1), free_plot_m: Number.isFinite(near) ? +near.toFixed(1) : null }
       }),
+    // How many names hang on a modelled shopfront, and how many on a blank wall. This is the number
+    // that decides whether a board can become a place: a name on a wall with no ground floor is
+    // decoration, whatever the list says.
+    onShopfront: ROW.filter((p) => p.shop).length,
+    boardsOnShopfront: ROW.filter((p) => p.shop && (p.board || p.shop?.real)).length,
+    boardsOnBareWall: ROW.filter((p) => !p.shop && p.board).length,
+    // Every plot's own answer, so a frame can be checked against the plot it shows instead of
+    // against an inference: which plots have a shopfront, which carry a name, and which are plain.
+    plotDump: ROW.map((p) => ({
+      s: +p.s.toFixed(1),
+      x: +p.x.toFixed(1),
+      z: +p.z.toFixed(1),
+      w: +p.w.toFixed(1),
+      d: +p.d.toFixed(1),
+      shop: !!p.shop,
+      quiet: !!p.quiet,
+      plain: !!p.plain,
+      osm: !!p.osm,
+      board: p.board?.title ?? null,
+    })),
     plots: ROW.map((p) => +p.s.toFixed(1)).sort((a, b) => a - b),
     plotsOsm: ROW.filter((p) => p.osm).map((p) => +p.s.toFixed(1)).sort((a, b) => a - b),
     anchorDebug: DEBUG_ANCHOR,
