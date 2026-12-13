@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
@@ -97,37 +97,33 @@ function refuse(row: string, reason: string) {
 }
 
 type ArriveResult = { ok: true } | { ok: false; reason: string }
+type ArriveCheck = { ok: true; x: number; z: number } | { ok: false; reason: string }
 
-function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void; own?: string; lookY?: number }): ArriveResult {
-  const activeDistrict = useGame.getState().district
-  const toast = (msg: string) => useGame.getState().showToast(msg, 'bad')
-  if (!player.pos) return { ok: false, reason: 'the visitor is not on the ground yet' }
-  if (!o.stand) {
+/**
+ * Whether an arrival would be accepted, without moving anybody.
+ *
+ * The click, the dock's count and the row probe all read this one function. They did not: the count
+ * ran its own lighter copy of the rules (a stand point that is clear ground) and so promised 48 walks
+ * where the click delivered 47, and a client clicking the rows found ten refusals in a row.
+ */
+function checkArrival(row: string, stand: Stand | null, look: Stand, own?: string, lookY?: number): ArriveCheck {
+  if (!stand) {
     // Where somebody has already worked out why, say that instead of the bare refusal: "no stand
     // point" is true but useless, "its only known coordinate is 83 m from Beach Road" is an answer.
-    const why = whyUnreachable(activeDistrict, o.row) ?? 'no stand point authored for this place'
-    refuse(o.row, why)
-    toast(`Cannot stand at ${o.row}: ${why}`)
+    const why = whyUnreachable(useGame.getState().district, row) ?? 'no stand point authored for this place'
     return { ok: false, reason: why }
   }
   // Zero nudge: the stand point is exact, or the row refuses. "Nearest clear point within six
   // metres" is satisfied by any pavement near the aim, which is how a bank landed on a plaza.
-  const a = planArrival(o.stand.x, o.stand.z, o.look.x, o.look.z, 0)
-  if (!a.ok) {
-    refuse(o.row, a.reason)
-    toast(`Cannot stand at ${o.row}: ${a.reason}`)
-    return { ok: false, reason: a.reason }
-  }
+  const a = planArrival(stand.x, stand.z, look.x, look.z, 0)
+  if (!a.ok) return { ok: false, reason: a.reason }
   // The shop in front of the stand has to be the row's own shop. Ibaco's only reachable vantage on the
   // side street faces Shubham Cafe's frontage, and a landing at the wrong shop is a wall landing with a
   // name on it: the frame shows SHUBHAM CAFE while the row says Ibaco.
-  if (o.own) {
-    const inFront = nearestBusiness(o.stand.x, o.stand.z, 25)
-    if (inFront && !sameShop(inFront.name, o.own)) {
-      const why = `the shop in front of that stand point is ${inFront.name}`
-      refuse(o.row, why)
-      toast(`Cannot stand at ${o.row}: ${why}`)
-      return { ok: false, reason: why }
+  if (own) {
+    const inFront = nearestBusiness(stand.x, stand.z, 25)
+    if (inFront && !sameShop(inFront.name, own)) {
+      return { ok: false, reason: `the shop in front of that stand point is ${inFront.name}` }
     }
   }
   let px = a.x
@@ -138,12 +134,12 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
   // bearing until the arrival rules accept the further point. Never sideways, and never invented:
   // if nothing further out is accepted, the original stand is kept.
   const SHOP_MIN_VIEW = 11
-  const seen = Math.hypot(o.look.x - px, o.look.z - pz)
-  if ((o.lookY !== undefined || o.own) && seen > 0.5 && seen < SHOP_MIN_VIEW) {
-    const ux = (px - o.look.x) / seen
-    const uz = (pz - o.look.z) / seen
+  const seen = Math.hypot(look.x - px, look.z - pz)
+  if ((lookY !== undefined || own) && seen > 0.5 && seen < SHOP_MIN_VIEW) {
+    const ux = (px - look.x) / seen
+    const uz = (pz - look.z) / seen
     for (let d = SHOP_MIN_VIEW; d <= SHOP_MIN_VIEW + 12; d += 0.5) {
-      const b = planArrival(o.look.x + ux * d, o.look.z + uz * d, o.look.x, o.look.z, 0)
+      const b = planArrival(look.x + ux * d, look.z + uz * d, look.x, look.z, 0)
       if (b.ok) {
         px = b.x
         pz = b.z
@@ -151,10 +147,24 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
       }
     }
   }
+  return { ok: true, x: px, z: pz }
+}
+
+function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void; own?: string; lookY?: number }): ArriveResult {
+  const toast = (msg: string) => useGame.getState().showToast(msg, 'bad')
+  if (!player.pos) return { ok: false, reason: 'the visitor is not on the ground yet' }
+  const c = checkArrival(o.row, o.stand, o.look, o.own, o.lookY)
+  if (!c.ok) {
+    refuse(o.row, c.reason)
+    toast(`Cannot stand at ${o.row}: ${c.reason}`)
+    return { ok: false, reason: c.reason }
+  }
+  const px = c.x
+  const pz = c.z
   if (typeof window !== 'undefined') {
     ;(window as unknown as { __placesLast?: unknown }).__placesLast = {
       row: o.row,
-      stand: [+o.stand.x.toFixed(1), +o.stand.z.toFixed(1)],
+      stand: o.stand ? [+o.stand.x.toFixed(1), +o.stand.z.toFixed(1)] : null,
       landmark: [+o.look.x.toFixed(1), +o.look.z.toFixed(1)],
       snapped: [+px.toFixed(1), +pz.toFixed(1)],
       ok: true,
@@ -334,6 +344,31 @@ export function Places() {
       Number(isLandmark(b.n)) - Number(isLandmark(a.n)) ||
       Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm),
   )
+  // One test, four branches, exactly the branches the row list clicks: a board row asks for a stand
+  // with a clear line to its board, a shop row asks the arrival from its stand point, a landmark row
+  // from the landmark's own stand or the authored table, and a researched name with no frontage walks
+  // only if the stands table carries its OSM position and the arrival accepts it. The dock's number,
+  // the row probe and the row's own "unplaced" tag all read this. Three copies of these rules is how
+  // the label came to promise a walk that the click refused.
+  const rowWalks = (r: (typeof rows)[number]): boolean => {
+    if (r.bd) return !!boardStand(r.bd, r.n)
+    if (r.biz) return checkArrival(r.n, standFor(district, r.n), { x: r.biz.x, z: r.biz.z }, r.n).ok
+    if (r.lm) return checkArrival(r.n, r.lm.stand ?? standFor(district, r.n), { x: r.lm.x, z: r.lm.z }).ok
+    const st = standFor(district, r.n)
+    if (!st || !Number.isFinite(st.px) || !Number.isFinite(st.pz)) return false
+    return checkArrival(r.n, st, { x: st.px as number, z: st.pz as number }).ok
+  }
+  // Once per render pass, not three times: the count, the row tag and the probe all ask the same
+  // question, and the board rows in it raycast the scene. Three passes was what made the page stop
+  // reaching ready after the rules were unified.
+  const walkMap = useMemo(() => {
+    const m = new Map<string, boolean>()
+    for (const r of rows) m.set(r.n, rowWalks(r))
+    return m
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, district])
+  const walkable = [...walkMap.values()].filter(Boolean).length
+
   // QA: &rowprobe=1 dumps every row with what it has to place it (a coordinate, a distance to the
   // built street) and what the arrival rules say about it. This is how "how many of the names we
   // cannot walk to are near the street" is answered from the list the dock counts, not from a
@@ -342,8 +377,11 @@ export function Places() {
     const def = getDistrict(district)
     const out = rows.map((r) => {
       const place = r.bd ?? r.biz ?? r.lm ?? null
-      const st = r.bd ? boardStand(r.bd, r.n) : standFor(district, r.n)
-      const res = place ? (r.bd ? { ok: !!boardStand(r.bd, r.n), reason: null } : arrive({ row: r.n, stand: st, look: place, own: r.biz ? r.n : undefined })) : null
+      // The verdict comes from the map, not from whether this row carries a coordinate: a researched
+      // name with no frontage still walks when the stands table has its OSM position, and gating on
+      // `place` here is what made the probe report 47 while the dock, reading the same map, said 48.
+      const walks = walkMap.get(r.n) ?? false
+      const res = { ok: walks, reason: walks ? null : (whyUnreachable(district, r.n) ?? null) }
       return {
         n: r.n,
         kind: r.bd ? 'board' : r.biz ? 'dataset' : r.lm ? 'landmark' : 'none',
@@ -351,8 +389,8 @@ export function Places() {
         roadDist: place && def.roadDist ? +def.roadDist(place.x, place.z).toFixed(1) : null,
         onStreet: place && def.street ? !!def.street(place.x, place.z) : null,
         built: place && def.built ? !!def.built(place.x, place.z) : null,
-        walkable: !!res && res.ok === true,
-        why: res && res.ok === false ? res.reason : null,
+        walkable: res.ok === true,
+        why: res.ok === false ? res.reason : null,
       }
     })
     ;(window as unknown as { __rowprobe?: unknown }).__rowprobe = out
@@ -443,18 +481,6 @@ export function Places() {
   // landing at it with the place in sight. The old label counted rows that merely had coordinates,
   // and the regression run found that 14 of those 15 refuse when clicked - a label that promises a
   // walk and delivers a refusal is worse than a small number.
-  const walkable = rows.filter((r) => {
-    if (r.bd) return !!boardStand(r.bd, r.n)
-    const st = standFor(district, r.n)
-    const place = r.biz ?? r.lm ?? (st && Number.isFinite(st.px) ? { x: st.px as number, z: st.pz as number } : null)
-    if (!st || !place) return false
-    if (!planArrival(st.x, st.z, place.x, place.z, 0).ok) return false
-    if (r.biz) {
-      const inFront = nearestBusiness(st.x, st.z, 25)
-      if (inFront && !sameShop(inFront.name, r.n)) return false
-    }
-    return true
-  }).length
   // One word for the state of the places data, for the rig and for the reader: the dock shows it and
   // window.__placesState carries the same word, so "no text" can never be confused with "no places".
   const state = !list.length ? 'no-rows' : bizFailed ? 'failed' : loaded ? 'ok' : 'waiting'
@@ -591,11 +617,7 @@ export function Places() {
               // world. The dock counts what can be walked to, so the tag has to use the same test or
               // the panel and the dock disagree about the same place.
               const stRow = standFor(district, row.n)
-              const walkHere =
-                !!stRow &&
-                Number.isFinite(stRow.px) &&
-                Number.isFinite(stRow.pz) &&
-                planArrival(stRow.x, stRow.z, stRow.px as number, stRow.pz as number, 0).ok
+              const walkHere = walkMap.get(row.n) ?? false
               return (
                 <button
                   key={row.n}
