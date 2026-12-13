@@ -193,6 +193,8 @@ function PickHook() {
         const c = mat?.color
         return {
           d: +h.distance.toFixed(2),
+          x: +h.point.x.toFixed(2),
+          z: +h.point.z.toFixed(2),
           y: +h.point.y.toFixed(3),
           col: c ? '#' + c.getHexString() : null,
           geo: m.geometry?.type ?? null,
