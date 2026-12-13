@@ -197,6 +197,9 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
 }
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
+// QA: ?qa=1 turns build metrics back on in the HUD (the walkable fraction among them).
+const QA = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('qa')
+
 export function Places() {
   // QA: counts React renders, so a claim about what re-renders can be measured rather than argued.
   if (typeof window !== 'undefined') (window as unknown as { __renders?: number }).__renders = ((window as unknown as { __renders?: number }).__renders ?? 0) + 1
@@ -547,15 +550,18 @@ export function Places() {
             modelled street can only walk you to the rows with coordinates, and a single count read
             as "fifty places you can visit". */}
         <span className="unslant">
-          {!isTouch && <span className="keycap">P</span>} PLACES (
-          {state === 'ok' ? `${walkable} OF ${rows.length} WALKABLE` : `${rows.length} NAMED`}
+          {/* A visitor is told what they can walk to, not what fraction of a build exists. The
+              fraction invites "what are the other 57", which is a question about the build rather
+              than about Vizag, so it lives behind ?qa=1 and in the reports. */}
+          {!isTouch && <span className="keycap">P</span>} PLACES
+          {state === 'ok' ? ` (${QA ? `${walkable} OF ${rows.length} WALKABLE` : walkable})` : state === 'failed' ? '' : ''}
           {state === 'ok'
             ? ''
             : state === 'failed'
               ? ' · PLACES DATA FAILED'
               : state === 'waiting'
                 ? ' · LOADING PLACES…'
-                : ''})
+                : ''}
         </span>
       </button>
       {state === 'failed' && (

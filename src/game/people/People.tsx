@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { usePeople } from './directory'
 import { homeDistrict } from '../districts/registry'
 import { useGame } from '../store'
-import { FURNITURE, furnitureRects } from '../hud/furniture'
+import { FURNITURE, furnitureRects, placePrompt } from '../hud/furniture'
 import { Person } from './Person'
 import { declutter, plates, uiState } from './plates'
 import { resetWanderBudget } from './wander'
@@ -124,7 +124,11 @@ export function People() {
     const selector = uiState.introUp
       ? '.intro-tag, .intro-title h1, .intro-title p, .intro-kicker, .intro-cta'
       : entry ? `${furniture}, .touch-tip, .joy-hint` : furniture
-    const reserved = new URLSearchParams(location.search).has('noreserve') ? [] : furnitureRects(selector)
+    const base = new URLSearchParams(location.search).has('noreserve') ? [] : furnitureRects(selector)
+    // The chip is placed first, against furniture only, and then its rectangle is reserved like any
+    // other piece of furniture, so the plates step below it instead of the two chasing each other.
+    const chip = placePrompt(base)
+    const reserved = chip ? [...base, chip] : base
     declutter(size.width, size.height, uiState.introUp, reserved, entry)
     resetWanderBudget()
     if (QA_PEOPLE) {

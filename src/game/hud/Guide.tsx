@@ -45,21 +45,28 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
   useEffect(() => {
     if (!stop || tracking || busy) return
     let raf = 0
-    let lastMetres = -1
+    let lastLine = ''
     const loop = () => {
       const me = player.pos
       if (me) {
         const dx = stop.x - me.x
         const dz = stop.z - me.z
         const metres = Math.round(Math.hypot(dx, dz))
-        if (dist.current && metres !== lastMetres) {
-          // A straight line from where he stands, not a route. Said out loud, because a bare
-          // metre count on a walking mission reads as walking distance and this one crosses
-          // buildings and water.
-          dist.current.textContent = `${metres} m straight line`
-          lastMetres = metres
-        }
         const rel = Math.atan2(dx, dz) - (look.yaw + Math.PI)
+        // A distance with no direction is a number a visitor cannot act on. The bearing comes from
+        // the same relative angle the arrow uses, and it is recomputed every frame, because a bearing
+        // that was right when the card opened is wrong as soon as the visitor turns.
+        const deg = ((((rel * 180) / Math.PI + 540) % 360) - 180)
+        const abs = Math.abs(deg)
+        const side = deg < 0 ? 'left' : 'right'
+        const bearing = abs < 18 ? 'ahead' : abs > 150 ? 'behind you' : abs < 100 ? `to your ${side}` : `behind you, to your ${side}`
+        // A straight line from where he stands, not a route: said out loud, because a bare metre
+        // count on a walking mission reads as walking distance and this one crosses buildings and water.
+        const line = `${metres} m, ${bearing} · straight line`
+        if (dist.current && line !== lastLine) {
+          dist.current.textContent = line
+          lastLine = line
+        }
         if (arrow.current) arrow.current.style.transform = `rotate(${-rel}rad)`
         progress.current = advanceWalk(progress.current, stop, me.x, me.z)
         if (progress.current.next > step) {

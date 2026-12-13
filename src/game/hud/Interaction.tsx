@@ -11,7 +11,7 @@ import { isTyping } from '../player/input'
 import { ConnectBlock, ConnectFlow } from './Connections'
 import { useNet } from '../net/useNet'
 import { districtInfo, placeLabel, type DistrictId } from '../districts/registry'
-import { FURNITURE, furnitureRects } from './furniture'
+import { promptSlot } from './furniture'
 
 const byId = (id: string | null) => (id ? getPeople().find((p) => p.id === id) : undefined)
 
@@ -25,80 +25,17 @@ function Prompt({ p, onOpen }: { p: Profile; onOpen: () => void }) {
   // middle of the screen. Centred at 390 it landed square on the player's chest, which reads as an
   // overlay bug: a control that covers the character it is telling you about. It follows the plate
   // every frame and stays inside the frame at both edges.
+  // Positioned by the declutter pass in <People/>, not here: one pass, one obstacle list, one order.
   useEffect(() => {
-    let raf = 0
-    let obstacles: DOMRect[] = []
-    let tick = 0
-    const loop = () => {
-      const el = box.current
-      // The R3F wrapper has no box of its own; the plate inside it is what has a size.
-      const plate = (plates.get(p.id)?.el as HTMLElement | undefined) ?? null
-      // Furniture is measured every tenth frame, not every frame: getComputedStyle forces a style
-      // recalculation and seven of them at 60 fps is a cost the phone pays for a rectangle that
-      // changes only when a panel opens.
-      if (el && tick++ % 10 === 0) {
-        // Plates are content, not furniture, but the chip has to dodge them too: the declutter was
-        // reserving the chip's rectangle from the previous frame while the chip moved to its own
-        // plate in the same frame, so the two chased each other and a plate ended up cut in half by
-        // the button. One direction only: plates settle first, then the chip avoids them.
-        const own = plates.get(p.id)?.el as HTMLElement | undefined
-        const plateRects: DOMRect[] = []
-        for (const q of document.querySelectorAll('.np')) {
-          if (q === own || q.contains(own ?? null)) continue
-          const cs = getComputedStyle(q)
-          if (cs.display === 'none' || cs.visibility === 'hidden') continue
-          const r = q.getBoundingClientRect()
-          if (r.width > 1 && r.height > 1) plateRects.push(r)
-        }
-        obstacles = [...furnitureRects(FURNITURE, el), ...plateRects]
+    promptSlot.el = box.current
+    promptSlot.id = p.id
+    ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id }
+    return () => {
+      if (promptSlot.id === p.id) {
+        promptSlot.el = null
+        promptSlot.id = null
       }
-      const pr = plate ? plate.getBoundingClientRect() : null
-      if (el && (!pr || pr.height)) {
-        // With no plate on screen the chip still has to dodge the same furniture, so it hangs from
-        // a virtual point under the top strip rather than being dropped at the middle of the frame.
-        const r = pr ?? new DOMRect(window.innerWidth / 2 - 40, 40, 80, 20)
-        const pw = el.offsetWidth || 160
-        const ph = el.offsetHeight || 57
-        const clampX = (x: number) => Math.min(Math.max(x, pw / 2 + 8), window.innerWidth - pw / 2 - 8)
-        const clampY = (y: number) => Math.min(Math.max(y, 8), window.innerHeight - ph - 8)
-        // The character stands in the middle of the frame, so that column is not free space: the
-        // prompt landed on the avatar's chest whenever the selected person had no plate on screen,
-        // which is the same defect as before in the one case the plate-anchored path cannot cover.
-        const playerZone = { left: window.innerWidth * 0.34, right: window.innerWidth * 0.76, top: window.innerHeight * 0.30, bottom: window.innerHeight }
-        const clear = (x: number, y: number) =>
-          !obstacles.some((q) => x - pw / 2 < q.right + 4 && x + pw / 2 > q.left - 4 && y < q.bottom + 4 && y + ph > q.top - 4) &&
-          !(x - pw / 2 < playerZone.right && x + pw / 2 > playerZone.left && y < playerZone.bottom && y + ph > playerZone.top)
-        const cx = r.left + r.width / 2
-        // Under the plate is where it belongs, but not at the cost of the mission line: the card in
-        // that corner was being cut in half by a chip that had no idea it was there. Try under the
-        // plate first, sliding sideways past whatever is in the way, then above it, then under each
-        // piece of furniture it would land on. Nothing is allowed into the lower half of the frame,
-        // because that is the character the player is looking at.
-        const ys = [r.bottom + 6, r.top - ph - 6]
-        const xs: number[] = [cx]
-        for (const q of obstacles) {
-          xs.push(q.left - pw / 2 - 6, q.right + pw / 2 + 6)
-        }
-        const tries: [number, number][] = []
-        for (const y of ys) for (const x of xs) tries.push([x, y])
-        for (const q of obstacles) tries.push([cx, q.bottom + 6])
-        tries.push([window.innerWidth / 2, 96])
-        const ceiling = window.innerHeight * 0.62
-        const pick = tries
-          .map(([x, y]): [number, number] => [clampX(x), clampY(y)])
-          .find(([x, y]) => y + ph <= ceiling && clear(x, y))
-        // Nothing free: the band under the top strip, never the middle of the screen.
-        const [x, y] = pick ?? [clampX(window.innerWidth / 2), clampY(96)]
-        el.style.left = `${x.toFixed(1)}px`
-        el.style.top = `${y.toFixed(1)}px`
-        el.style.bottom = 'auto'
-        el.style.translate = '-50% 0'
-        ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id, has: !!pr, x: Math.round(x), y: Math.round(y), free: !!pick, obstacles: obstacles.length }
-      }
-      raf = requestAnimationFrame(loop)
     }
-    loop()
-    return () => cancelAnimationFrame(raf)
   }, [p.id])
   return (
     <button ref={box} className="prompt prompt--person slant" key={p.id} onClick={onOpen} aria-label={`View ${p.name}'s profile`}>
