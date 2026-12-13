@@ -10,10 +10,15 @@ export const plates = new Map<string, Plate>()
 export const uiState = { introUp: false }
 
 // Approximate on-screen footprint (px) of a plate at each detail level.
+// Measured, not estimated. These were 250x86, 210x46 and 130x24 - guesses that were up to three
+// times the real width of a plate at 390, so the declutter dropped plates that would have fitted and
+// the landing showed three names where four is the target. At 390 the far plate measures 40-85 px
+// wide and 27 px tall; the numbers below are the largest measured in each band, with a little slack
+// for the longest name.
 const SIZE: Record<Exclude<Lod, 'off'>, [number, number]> = {
-  near: [250, 86],
-  mid: [210, 46],
-  far: [130, 24],
+  near: [210, 62],
+  mid: [160, 40],
+  far: [92, 28],
 }
 /** Extra height a two-line status adds to the plate (Phase 5F). */
 const STATUS_H: Record<Exclude<Lod, 'off'>, number> = { near: 18, mid: 0, far: 0 }
