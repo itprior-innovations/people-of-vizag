@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { player } from '../people/bodies'
 import { useGame } from '../store'
-import { loadPlots, nearestBusiness, plotFacingFrom } from '../businesses'
+import { businesses, loadPlots, plotFacingFrom } from '../businesses'
 import { active } from '../districts/active'
 import { isTyping } from '../player/input'
 import { withBasePath } from '../districts/city/basePath'
@@ -70,16 +70,43 @@ function candidates(all: Lm[]): Lm[] {
  * Ask the frontage for the plot first (that is the shop you are standing in front of) and fall back
  * to a row, which covers a landmark with shops around it but no plot of its own.
  */
+/**
+ * Kinds of neighbour a visitor would actually walk into from a landmark: something to eat, drink or
+ * buy, or a service you step inside. A temple card advertised "MATH TUITION CLASSES CUE (SCHOOL)"
+ * because the pick was nearest by distance alone, which is odd at a temple and not what anybody
+ * standing there is looking for. Anything not on this list is skipped rather than shown.
+ */
+const WANTED_NEIGHBOUR = new Set([
+  'restaurant', 'cafe', 'coffee', 'fast_food', 'food_court', 'bakery', 'bar', 'ice_cream', 'juice',
+  'supermarket', 'convenience', 'greengrocer', 'butcher', 'department_store', 'mall', 'shop',
+  'clothes', 'pharmacy', 'bookshop', 'stationery', 'gift', 'electronics', 'mobile_phone', 'jewelry',
+  'hardware', 'kiosk', 'toys', 'sports', 'pet', 'florist', 'tailor', 'laundry', 'beauty', 'spa',
+  'salon', 'services', 'travel_agency', 'atm', 'guest_house', 'hostel', 'hotel', 'lodge',
+])
+
 function shopNear(x: number, z: number, r = 0): { id?: string; name: string; category: string } | null {
   // The frontage row answers "which shop faces this landmark", anchored at the landmark's road edge;
   // nearest-centre answered "which shop is closest", which was the one next door. See plotFacingFrom.
+  // Nearest neighbour a visitor would want, not nearest anything: a school, an office or a tuition
+  // class is not what the line is for, and when it is all there is the line is dropped.
+  const wanted = (max: number, px: number, pz: number) => {
+    let best: { id?: string; name: string; category: string } | null = null
+    let bd = max
+    for (const b of businesses()) {
+      if (!WANTED_NEIGHBOUR.has((b.categoryKey ?? '').toLowerCase())) continue
+      const d = Math.hypot(b.x - px, b.z - pz)
+      if (d < bd) {
+        bd = d
+        best = { id: b.id, name: b.name, category: b.category }
+      }
+    }
+    return best
+  }
   const p = plotFacingFrom(x, z, r)
   if (p) {
-    const row = nearestBusiness(p.x, p.z, 12)
-    return row ? { id: row.id, name: row.name, category: row.category } : { name: p.name, category: p.category }
+    return wanted(12, p.x, p.z) ?? (WANTED_NEIGHBOUR.has(String(p.category ?? '').toLowerCase()) ? { name: p.name, category: p.category } : null)
   }
-  const row = nearestBusiness(x, z, 30)
-  return row ? { id: row.id, name: row.name, category: row.category } : null
+  return wanted(30, x, z)
 }
 
 /**

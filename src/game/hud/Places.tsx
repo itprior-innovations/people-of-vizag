@@ -297,6 +297,29 @@ export function Places() {
       Number(isLandmark(b.n)) - Number(isLandmark(a.n)) ||
       Number(!!b.biz || !!b.lm) - Number(!!a.biz || !!a.lm),
   )
+  // QA: &rowprobe=1 dumps every row with what it has to place it (a coordinate, a distance to the
+  // built street) and what the arrival rules say about it. This is how "how many of the names we
+  // cannot walk to are near the street" is answered from the list the dock counts, not from a
+  // second copy of the row-building logic.
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('rowprobe')) {
+    const def = getDistrict(district)
+    const out = rows.map((r) => {
+      const place = r.bd ?? r.biz ?? r.lm ?? null
+      const st = r.bd ? boardStand(r.bd) : standFor(district, r.n)
+      const res = place ? (r.bd ? { ok: !!boardStand(r.bd), reason: null } : arrive({ row: r.n, stand: st, look: place, own: r.biz ? r.n : undefined })) : null
+      return {
+        n: r.n,
+        kind: r.bd ? 'board' : r.biz ? 'dataset' : r.lm ? 'landmark' : 'none',
+        hasCoord: !!place,
+        roadDist: place && def.roadDist ? +def.roadDist(place.x, place.z).toFixed(1) : null,
+        onStreet: place && def.street ? !!def.street(place.x, place.z) : null,
+        built: place && def.built ? !!def.built(place.x, place.z) : null,
+        walkable: !!res && res.ok === true,
+        why: res && res.ok === false ? res.reason : null,
+      }
+    })
+    ;(window as unknown as { __rowprobe?: unknown }).__rowprobe = out
+  }
   // QA: &standprobe=1 tests every candidate in a row's stand record and reports which one a body can
   // actually stand on with the place in sight. This is how a stand point is chosen: by the same test
   // the arrival runs, not by eye.

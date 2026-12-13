@@ -89,6 +89,9 @@ export function Intro() {
       <div className="intro-tag slant">
         <span className="unslant">CITY PREVIEW</span>
       </div>
+      {/* Title and call to action in one flow column, so the district label and the tagline can
+          never land on top of each other at any width. Absolute boxes did exactly that at 390 px. */}
+      <div className="intro-bottom">
       {invited ? (
         <div className="intro-title intro-title--invite">
           <div className="intro-kicker">YOU’RE INVITED</div>
@@ -142,6 +145,7 @@ export function Intro() {
         {/* the loader is a state of its own: it must never sit in the same frame as a live call to
             action, which reads as "not ready" and "come in" at once */}
         {!ready && <LoaderLine label="loading the city" />}
+      </div>
       </div>
     </div>
   )

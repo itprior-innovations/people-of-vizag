@@ -617,7 +617,7 @@ export function Player() {
         // shop row. Ask the district which side is water rather than assuming a sign.
         let tx = sp.x
         let tz = sp.z
-        let best = Infinity
+        let best = -1
         let bestSea = Infinity
         let seaX = 0
         let seaZ = 0
@@ -631,16 +631,33 @@ export function Player() {
             seaX = b.x
             seaZ = b.z
           }
-          if (d < best) {
-            best = d
-            tx = b.x
-            tz = b.z
+          // The shot is people, so frame the busiest spot rather than the nearest body: the opening
+          // was of empty sand because the nearest resident stood alone behind the camera line. Count
+          // the neighbours within 15 m and take the densest cluster, nearest the spawn on a tie.
+          let crowd = 0
+          let cx = b.x
+          let cz = b.z
+          let n = 1
+          for (const [, o] of bodies) {
+            if (o === b) continue
+            if (Math.hypot(o.x - b.x, o.z - b.z) < 15) {
+              crowd++
+              cx += o.x
+              cz += o.z
+              n++
+            }
+          }
+          if (crowd > best || (crowd === best && d < bestSea)) {
+            best = crowd
+            bestSea = d
+            // Aim at the middle of the group, not at one body: the frame should carry the people
+            // standing together, which is the thing the screen is promising.
+            tx = cx / n
+            tz = cz / n
           }
         }
-        if (bestSea < 90) {
-          tx = seaX
-          tz = seaZ
-        }
+        // No sea-side override: it walked the camera onto the sand beside the submarine, which is
+        // how the title screen came to open on empty beach with nobody in frame.
         // Along the street at the resident: the district answers with its own road direction.
         const [tangentX, tangentZ] = active.def.tangent ? active.def.tangent(tx, tz) : [1, 0]
         // Which way along the road leads back toward the spawn: stand there, so the resident is
@@ -664,8 +681,8 @@ export function Player() {
         // `&tune=back,side,aim` overrides the stand-off so a frame can be tried without a rebuild.
         const tune = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tune') : null)
         const [tb, ts, ta] = (tune ?? '').split(',').map(Number)
-        const back = Number.isFinite(tb) ? tb : portrait ? 7.6 : 6.5
-        const side = Number.isFinite(ts) ? ts : portrait ? 2.4 : 1.6
+        const back = Number.isFinite(tb) ? tb : portrait ? 9.5 : 9.5
+        const side = Number.isFinite(ts) ? ts : portrait ? 2.6 : 1.0
         const aimSide = Number.isFinite(ta) ? ta : portrait ? 0.7 : 1.1
         // An upright phone at 50 deg vertical sees about 25 deg across, which cropped the resident off
         // the left edge and left a sliver of bay. Widen the lens in portrait so the same shot keeps

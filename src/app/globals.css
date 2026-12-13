@@ -415,10 +415,19 @@ body:has(.touch-pause) .hud-status {
   box-shadow: var(--hard);
 }
 
-.intro-title {
+/* Title and call to action stack in one column instead of two absolute boxes. The two boxes
+   collided at 390 px, where the tagline wrapped to a second line under the district label. */
+.intro-bottom {
   position: absolute;
   left: 44px;
-  bottom: 190px; /* clear of the call to action: the tagline ran under the button */
+  right: 44px;
+  bottom: 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.intro-title {
   max-width: min(62ch, calc(100vw - 88px));
 }
 
@@ -455,9 +464,6 @@ body:has(.touch-pause) .hud-status {
 }
 
 .intro-cta {
-  position: absolute;
-  left: 50px;
-  bottom: 58px;
   max-width: calc(100vw - 100px);
   /* Bounded on both sides, so a long district name wraps inside the button instead of pushing
      the label off the right edge of a phone. */
@@ -3620,10 +3626,15 @@ html.touch .find-chips {
     font-size: 11px;
   }
 
-  .intro-title {
+  .intro-bottom {
     left: 20px;
     right: 20px;
-    bottom: 104px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+    gap: 14px;
+  }
+
+  .intro-title {
+    max-width: none;
   }
 
   .intro-title h1 {
@@ -3640,9 +3651,7 @@ html.touch .find-chips {
   }
 
   .intro-cta {
-    left: 22px;
-    right: 22px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+    width: 100%;
   }
   .intro-cta .btn-primary {
     width: 100%;
