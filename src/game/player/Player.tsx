@@ -66,13 +66,13 @@ const qaAutoWalkRaw = typeof window !== 'undefined' ? new URLSearchParams(window
 // QA: &title=people frames the opening shot on the promenade where the residents walk, so the
 // proposal can be photographed beside the current framing before anything ships.
 const TITLE_PEOPLE =
-  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('title') === 'people'
+  typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('title') !== 'orbit' : true
 /** Seconds the opening shot holds on the promenade before it eases into the orbit. &hold=N lengthens
  *  it for photography, because the capture rig only reaches the scene 17-20 s after load. */
 const TITLE_HOLD =
   typeof window !== 'undefined'
-    ? Number(new URLSearchParams(window.location.search).get('hold') || 3) || 3
-    : 3
+    ? Number(new URLSearchParams(window.location.search).get('hold') || 12) || 12
+    : 12
 
 const qaRingLog = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('ringlog') : false
 
@@ -162,6 +162,9 @@ const selfBody = new THREE.Vector3()
 const selfCam = new THREE.Vector3()
 
 export function Player() {
+  // The crowd the opening shot found, so the orbit can keep framing people after the hold ends.
+  const titleTarget = useRef<{ x: number; z: number; y: number } | null>(null)
+  const titlePeopleAt = useRef<number | null>(null)
   const root = useRef<THREE.Group>(null!)
   const avatarHide = useRef<THREE.Group>(null)
   const avatarFade = useRef(1)
@@ -615,7 +618,12 @@ export function Player() {
     } else if (game.phase === 'intro') {
       const a = t * 0.05 + 0.5
       const [ox, oy, oz] = active.def.orbit
-      if (TITLE_PEOPLE && t < TITLE_HOLD) {
+      // The hold starts when the first resident exists, not at t=0: the character models are fetched
+      // after the first frames, so a hold measured from zero spent its whole window on a street with
+      // nobody in it, which is why the opening framed shopfronts.
+      if (bodies.size > 0 && titlePeopleAt.current === null) titlePeopleAt.current = t
+      const holdLeft = titlePeopleAt.current === null ? 0 : t - titlePeopleAt.current
+      if (TITLE_PEOPLE && titlePeopleAt.current !== null && holdLeft < TITLE_HOLD) {
         // The city's promise is people, and the opening shot was of empty sand. For the first three
         // seconds the same camera holds on the promenade where the residents actually walk, low
         // enough that they read as people rather than as dots; then it eases into the orbit that was
@@ -715,6 +723,7 @@ export function Player() {
         // QA: &shotdebug=1 reports where the residents are, which cluster the shot picked and where
         // the camera stands. The landscape opening framed the submarine and no people, and guessing
         // at the offset was not going to settle whether that is a camera problem or a placement one.
+        titleTarget.current = { x: tx, z: tz, y: gy }
         if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('shotdebug')) {
           ;(window as unknown as { __shot?: unknown }).__shot = {
             bodies: [...bodies.values()].map((b) => [+b.x.toFixed(1), +b.z.toFixed(1)]),
@@ -732,11 +741,20 @@ export function Player() {
         // crops the sides: at 42 m the submarine fills the right half of a 390-wide screen and the
         // beach, the palms and the city are outside the frame. Portrait stands further out and
         // higher so the same subject sits in a composition instead of in a crop.
+        // Lower and closer than it was (34 m up in portrait, looking down on sand and the submarine):
+        // the first screen has to show people, not scenery, and from 34 m twelve residents flatten
+        // into one band. At 15 m the beach, the promenade and the people on it stay in frame.
         const portraitOrbit = camera.aspect < 1
-        const R = portraitOrbit ? 78 : 42
-        const H = portraitOrbit ? 34 : 23
-        v.goal.set(ox + Math.sin(a) * R, H + Math.sin(t * 0.13) * 2, oz + 2 + Math.cos(a) * R)
-        v.head.set(ox, oy, oz)
+        const R = portraitOrbit ? 48 : 30
+        const H = portraitOrbit ? 15 : 12
+        // Orbit the crowd the opening shot found, not the submarine: the submarine is scenery, and a
+        // landing that drifts away from the people is the first-screen fault again with a slow pan.
+        const tt = titleTarget.current
+        const cx0 = tt ? tt.x : ox
+        const cz0 = tt ? tt.z : oz
+        const cy0 = tt ? tt.y + 1.2 : oy
+        v.goal.set(cx0 + Math.sin(a) * R, H + Math.sin(t * 0.13) * 2, cz0 + Math.cos(a) * R)
+        v.head.set(cx0, cy0, cz0)
       }
       if (!s.initialised) {
         s.camPos.copy(v.goal)

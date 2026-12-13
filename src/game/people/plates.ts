@@ -36,10 +36,11 @@ export function declutter(width: number, height: number, preview = false) {
       const r: [number, number, number, number] = [cx - w / 2, cy - h, cx + w / 2, cy]
       // An edge counts as occupied: a plate half outside the window showed as a clipped green
       // badge at 800, so a plate that would be cut is demoted or dropped instead.
-      // In the landing preview a plate may sit near the frame edge: the intro camera looks down at the
-      // street from 35 m and every plate lands high in the frame, so the edge rule demoted all twelve
-      // to off while drei kept drawing them. Play keeps the rule.
-      const edge = !preview && (r[0] < 4 || r[2] > width - 4 || r[1] < 4 || r[3] > height - 4)
+      // Preview allows a plate to hang a fifth of its width past the frame edge, play does not. Skipping
+      // the rule entirely (the previous version) let plates sit wholly outside the frame and still
+      // count as painted, so the number stopped meaning what a person sees.
+      const slack = preview ? w * 0.2 : 0
+      const edge = r[0] < 4 - slack || r[2] > width - 4 + slack || r[1] < 4 || r[3] > height - 4
       const hit = edge || placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
       if (!hit) {
         placed.push(r)
