@@ -44,6 +44,12 @@ export default function BootIntro() {
   return (
     <div className="intro intro--boot">
       <div className="intro-shade" />
+      {/* The same flow column the world's intro uses. Without it this screen's title and button
+          were laid out by nothing at all: at 390 the title sat at the top left with its right edge
+          under the credit strip and the temperature pill, and the button landed on the mission
+          card. One column definition for both screens is also what makes the handover invisible,
+          which is the whole point of this shell. */}
+      <div className="intro-bottom">
       <div className="intro-title">
         <div className="intro-kicker">PEOPLE OF</div>
         <h1>VIZAG</h1>
@@ -66,6 +72,7 @@ export default function BootIntro() {
             </button>
           </>
         )}
+      </div>
       </div>
     </div>
   )
