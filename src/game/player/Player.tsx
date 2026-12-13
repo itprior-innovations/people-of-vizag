@@ -9,6 +9,7 @@ import { RUN, WALK } from '@shared/net/config'
 import { active, snapLand } from '../districts/active'
 import { useGame } from '../store'
 import { Avatar, type AvatarState } from '../characters/Avatar'
+import { residentsMounted } from '../people/Person'
 import { camRef, installInput, keys, look, pendingMove, stick } from './input'
 import { rayDistance, resolveCircle } from './collision'
 import { bodies, player, resolveBodies } from '../people/bodies'
@@ -328,6 +329,11 @@ export function Player() {
       hold: +TITLE_HOLD,
       holdLeft: titlePeopleAt.current === null ? null : 'set',
       cinematic,
+      // The goal the branch wrote this frame vs what the camera actually is. If the goal stays on the
+      // promenade while the camera lifts, something later in the loop is writing the camera.
+      goal: [+s.camPos.x.toFixed(1), +s.camPos.y.toFixed(1), +s.camPos.z.toFixed(1)],
+      look: [+s.lookAt.x.toFixed(1), +s.lookAt.y.toFixed(1), +s.lookAt.z.toFixed(1)],
+      cam: [+camera.position.x.toFixed(1), +camera.position.y.toFixed(1), +camera.position.z.toFixed(1)],
     }
     const play = game.phase === 'play' && !talking && !game.searchOpen && !game.paused && !cinematic && !game.portalOpen && !game.travel
     const select = game.phase === 'create'
@@ -632,7 +638,10 @@ export function Player() {
       // nobody in it, which is why the opening framed shopfronts.
       // Wait for real character models, not just for bodies: the scene has positions before the GLBs
       // arrive, and a hold started on positions photographs loading capsules.
-      if (bodies.size > 0 && titlePeopleAt.current === null) titlePeopleAt.current = t
+      // The shot waits for mounted residents, not for their positions: positions come from the
+      // district data at once, components mount when the street is ready, and a hold started on
+      // positions photographed an empty promenade with only the player in it.
+      if (bodies.size > 0 && residentsMounted.n >= 2 && titlePeopleAt.current === null) titlePeopleAt.current = t
       const holdLeft = titlePeopleAt.current === null ? 0 : t - titlePeopleAt.current
       if (TITLE_PEOPLE && titlePeopleAt.current !== null && holdLeft < TITLE_HOLD) {
         // The city's promise is people, and the opening shot was of empty sand. For the first three

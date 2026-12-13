@@ -78,7 +78,18 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
 const TITLE_PEOPLE =
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('title') === 'people'
 
+/** How many residents are actually mounted in the scene. Their positions exist from the district data
+ *  immediately, but the components (and therefore the nameplates) only mount once the street reports
+ *  itself ready, so a shot timed on positions opens on a street with nobody in it. */
+export const residentsMounted = { n: 0 }
+
 export function Person({ p }: { p: Profile }) {
+  useEffect(() => {
+    residentsMounted.n++
+    return () => {
+      residentsMounted.n--
+    }
+  }, [])
   const phase = useGame((s) => s.phase)
   const emergency = useQuality((s) => s.emergency)
   const root = useRef<THREE.Group>(null!)
