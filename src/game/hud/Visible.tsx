@@ -91,7 +91,7 @@ export function Visible() {
         >
           {view === 'first' ? 'FIRST PERSON' : 'THIRD PERSON'}
         </button>
-        <button ref={pillRef} className="vz-pill" onClick={click}><span className="keycap">V</span> {supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button>
+        <button ref={pillRef} className="vz-pill" onClick={click}>{supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button>
       </div>
       {open && <div role="dialog" aria-label="Account availability" className="vz-notice">
         <div className="vz-head"><h2>GUEST PREVIEW</h2><button className="vz-x" onClick={() => setOpen(false)} aria-label="Close">×</button></div>

@@ -7,6 +7,7 @@ import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses, nearestBusiness } from '../businesses'
 import { player } from '../people/bodies'
 import { active, getDistrict, planArrival, walkable as walkableAt, sightClear } from '../districts/active'
+import { withBasePath } from '../districts/city/basePath'
 import standsRaw from '../districts/osmkit/stands.json'
 import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
@@ -95,6 +96,30 @@ function refuse(row: string, reason: string) {
     ;(window as unknown as { __placesRefused?: unknown }).__placesRefused = { row, reason, at: Date.now() }
   }
 }
+
+/**
+ * The walkable verdicts, computed once and shipped as data.
+ *
+ * The verdict for a row is fixed for a given build: the geometry does not move between visits. It was
+ * being computed in the browser on every visit, and for the 55 board rows that means a sight test that
+ * raycasts the whole scene up to 29 times each, on the main thread, before the dock can draw. The
+ * mobile gate measured a 10.7 s single task and 57 s of busy main thread before ready; that work is
+ * what this file replaces. The runtime test stays as the fallback for a row the file does not carry,
+ * so a new row is still judged rather than assumed.
+ */
+let shipped: Record<string, { walks: boolean; why: string | null }> | null = null
+let shippedLoading: Promise<void> | null = null
+export function loadVerdicts(): Promise<void> {
+  if (shippedLoading) return shippedLoading
+  shippedLoading = fetch(withBasePath('/row-verdicts.json'))
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && typeof d === 'object') shipped = d as Record<string, { walks: boolean; why: string | null }>
+    })
+    .catch(() => {})
+  return shippedLoading
+}
+export const verdictsLoaded = () => shipped
 
 type ArriveResult = { ok: true } | { ok: false; reason: string }
 type ArriveCheck = { ok: true; x: number; z: number } | { ok: false; reason: string }
@@ -361,12 +386,26 @@ export function Places() {
   // Once per render pass, not three times: the count, the row tag and the probe all ask the same
   // question, and the board rows in it raycast the scene. Three passes was what made the page stop
   // reaching ready after the rules were unified.
+  // Recomputed once when the shipped verdicts land, which is before the rows do in practice: the
+  // file is 8 KB from the same origin and the rows are a network fetch.
+  const [verdictTick, setVerdictTick] = useState(0)
+  useEffect(() => {
+    let live = true
+    void loadVerdicts().then(() => live && setVerdictTick((t) => t + 1))
+    return () => {
+      live = false
+    }
+  }, [])
   const walkMap = useMemo(() => {
     const m = new Map<string, boolean>()
-    for (const r of rows) m.set(r.n, rowWalks(r))
+    const table = verdictsLoaded()
+    for (const r of rows) {
+      const known = table?.[r.n]
+      m.set(r.n, known ? known.walks : rowWalks(r))
+    }
     return m
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, district])
+  }, [rows, district, verdictTick])
   const walkable = [...walkMap.values()].filter(Boolean).length
 
   // QA: &rowprobe=1 dumps every row with what it has to place it (a coordinate, a distance to the
