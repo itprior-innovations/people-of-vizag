@@ -51,6 +51,8 @@ export function TouchControls() {
     setJoy(null)
   }, [active])
 
+  // QA: &hidestick=1 removes the joystick layer alone, to prove what draws at the bottom left.
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('hidestick')) return null
   if (!isTouch || phase !== 'play') return null
 
   const tapPerson = (cx: number, cy: number) => {
