@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
-import { businesses } from '../businesses'
+import { businesses, nearestBusiness } from '../businesses'
 import { player } from '../people/bodies'
 import { active, getDistrict, planArrival, walkable as walkableAt, sightClear } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
@@ -41,6 +41,16 @@ function standFor(district: string, name: string): Stand | null {
  * That put The Square at Novotel in the Bay of Bengal with no refusal notice, and HDFC Bank on a
  * plaza a hundred metres from its own door, and both looked like working rows.
  */
+/**
+ * Whether two business names are the same shop. The rows carry the dataset's name and the frontage
+ * carries the plot's, so an exact match misses: "Ibaco" against "Ibaco, RK Beach".
+ */
+const sameShop = (a: string, b: string) => {
+  const x = a.toLowerCase().replace(/[^a-z0-9]+/g, '')
+  const y = b.toLowerCase().replace(/[^a-z0-9]+/g, '')
+  return !!x && !!y && (x === y || (x.length >= 4 && y.length >= 4 && (x.startsWith(y) || y.startsWith(x))))
+}
+
 function refuse(row: string, reason: string) {
   console.info('[arrive] refused', row, reason)
   if (typeof window !== 'undefined') {
@@ -50,7 +60,7 @@ function refuse(row: string, reason: string) {
 
 type ArriveResult = { ok: true } | { ok: false; reason: string }
 
-function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void }): ArriveResult {
+function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: () => void; own?: string }): ArriveResult {
   const activeDistrict = useGame.getState().district
   const toast = (msg: string) => useGame.getState().showToast(msg, 'bad')
   if (!player.pos) return { ok: false, reason: 'the visitor is not on the ground yet' }
@@ -69,6 +79,18 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
     refuse(o.row, a.reason)
     toast(`Cannot stand at ${o.row}: ${a.reason}`)
     return { ok: false, reason: a.reason }
+  }
+  // The shop in front of the stand has to be the row's own shop. Ibaco's only reachable vantage on the
+  // side street faces Shubham Cafe's frontage, and a landing at the wrong shop is a wall landing with a
+  // name on it: the frame shows SHUBHAM CAFE while the row says Ibaco.
+  if (o.own) {
+    const inFront = nearestBusiness(o.stand.x, o.stand.z, 25)
+    if (inFront && !sameShop(inFront.name, o.own)) {
+      const why = `the shop in front of that stand point is ${inFront.name}`
+      refuse(o.row, why)
+      toast(`Cannot stand at ${o.row}: ${why}`)
+      return { ok: false, reason: why }
+    }
   }
   const px = a.x
   const pz = a.z
@@ -326,7 +348,12 @@ export function Places() {
     const st = standFor(district, r.n)
     const place = r.biz ?? r.lm ?? (st && Number.isFinite(st.px) ? { x: st.px as number, z: st.pz as number } : null)
     if (!st || !place) return false
-    return planArrival(st.x, st.z, place.x, place.z, 0).ok
+    if (!planArrival(st.x, st.z, place.x, place.z, 0).ok) return false
+    if (r.biz) {
+      const inFront = nearestBusiness(st.x, st.z, 25)
+      if (inFront && !sameShop(inFront.name, r.n)) return false
+    }
+    return true
   }).length
   // One word for the state of the places data, for the rig and for the reader: the dock shows it and
   // window.__placesState carries the same word, so "no text" can never be confused with "no places".
@@ -394,6 +421,7 @@ export function Places() {
                       const res = arrive({
                         row: row.n,
                         stand: standFor(district, row.n),
+                        own: row.n,
                         look: { x: biz.x, z: biz.z },
                         onMoved: () => useGame.getState().openBusiness({ id: biz.id }),
                       })

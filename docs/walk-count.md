@@ -138,3 +138,17 @@ building's own boundary, and that point has a clear line to the junction by cons
 
 Vista needs the same treatment: 16 candidates on its side street, 5 walkable, all blocked by three
 neighbouring blocks, and its node is a centroid too.
+
+## The vantage that would have been wrong (11:00, camera -84.3,1.7,-74.2)
+
+Aiming the sight target at the nearest collider face instead of the place node gained Ibaco three
+passing candidates out of a hundred. The best of them, (-84.3,-74.2), was photographed: the frame
+shows a glass shopfront under a red and white awning with SHUBHAM CAFE on the fascia, and a hedge
+along the pavement. It is a good landing at the wrong shop. The same change cost Amul and Araku
+Coffee their landings, so it is out.
+
+Two things come out of that frame. A stand can pass every clearance and sight test and still face
+somebody else's shop, so the arrival now checks the shop in front of the stand against the row's own
+name and refuses with the name it found (`sameShop` in `hud/Places.tsx`; business rows only, so a
+landmark is not judged by the nearest shop). And Ibaco's real shopfront is the corner at
+(-116.6,-85.1), not the node 3.4 m inside its polygon: the fix is to move the place, not the stand.
