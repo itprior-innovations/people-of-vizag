@@ -225,6 +225,10 @@ function SceneCounts() {
   const { scene, camera, gl } = useThree()
   useEffect(() => {
     if (typeof window === 'undefined') return
+    // Only when asked for. This walks 14k meshes and, in its first version, compiled the scene and
+    // rendered an extra frame on the main thread: a QA instrument that every visitor paid for, and
+    // the 20 s anonymous task the mobile gate found on the build that shipped it.
+    if (!new URLSearchParams(window.location.search).has('scenecounts')) return
     const t = window.setTimeout(() => {
       type Row = { n: string; meshes: number; tris: number }
       const byGeo = new Map<string, Row>()
@@ -253,12 +257,10 @@ function SceneCounts() {
         byMat.set(mk, me)
       })
       const top = (m: Map<string, Row>) => [...m.values()].sort((a, b) => b.tris - a.tris).slice(0, 10)
-      const t0 = performance.now()
-      gl.compile(scene, camera)
-      const compileMs = +(performance.now() - t0).toFixed(0)
-      const t1 = performance.now()
-      gl.render(scene, camera)
-      const renderMs = +(performance.now() - t1).toFixed(0)
+      // No extra render and no extra compile: both were being done here, and both are the visitor's
+      // frame time. The counters below are read from the renderer instead.
+      const compileMs = -1
+      const renderMs = -1
       ;(window as unknown as { __sceneCounts?: unknown }).__sceneCounts = {
         meshes,
         instanced,
