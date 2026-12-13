@@ -414,11 +414,11 @@ function TexProbe() {
  * inferred. `&progtrace=1`.
  */
 function ProgTrace() {
-  const { gl } = useThree()
+  const { gl, camera } = useThree()
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (!new URLSearchParams(window.location.search).has('progtrace')) return
-    const rows: { t: number; progs: number; calls: number; ms: number }[] = []
+    const rows: { t: number; progs: number; calls: number; ms: number; cam: string }[] = []
     ;(window as unknown as { __progTrace?: unknown }).__progTrace = rows
     const t0 = performance.now()
     let last = t0
@@ -426,7 +426,7 @@ function ProgTrace() {
     const step = () => {
       if (stop) return
       const now = performance.now()
-      rows.push({ t: Math.round(now - t0), progs: gl.info.programs?.length ?? -1, calls: gl.info.render.calls, ms: Math.round(now - last) })
+      rows.push({ t: Math.round(now - t0), progs: gl.info.programs?.length ?? -1, calls: gl.info.render.calls, ms: Math.round(now - last), cam: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(1)},${camera.position.z.toFixed(0)}` })
       last = now
       if (now - t0 < 10000) requestAnimationFrame(step)
     }
@@ -434,7 +434,7 @@ function ProgTrace() {
     return () => {
       stop = true
     }
-  }, [gl])
+  }, [gl, camera])
   return null
 }
 
