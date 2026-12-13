@@ -25,11 +25,16 @@ const data = raw as unknown as { roads: OsmRoad[]; buildings: RawBuilding[]; are
  * When the Overture re-source lands they replace this file rather than joining it, so the district
  * keeps one source of truth.
  */
-const PROVISIONAL =
-  typeof location !== 'undefined' && new URLSearchParams(location.search).get('buildings') === 'provisional'
-const SOURCE_BUILDINGS: RawBuilding[] = PROVISIONAL
-  ? [...data.buildings, ...(provisionalRaw as unknown as { buildings: RawBuilding[] }).buildings]
-  : data.buildings
+const WANT = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('buildings') : null
+// QA: ?buildings=none drops the footprints, ?buildings=provisional adds the 193 pulled on 2026-12-14,
+// ?buildings=all is both. One flag per source, so a frame can be attributed to a source instead of to
+// a guess about which of them is drawing the thing on screen.
+const SOURCE_BUILDINGS: RawBuilding[] =
+  WANT === 'none'
+    ? []
+    : WANT === 'provisional' || WANT === 'all'
+      ? [...data.buildings, ...(provisionalRaw as unknown as { buildings: RawBuilding[] }).buildings]
+      : data.buildings
 
 export const ROADS = data.roads.map((r) => ({ ...r, w: r.k === 'primary' ? 8 : r.w }))
 export const AREAS = data.areas

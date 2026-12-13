@@ -1874,7 +1874,7 @@ function OsmBuildings() {
     <>
       <mesh geometry={sides} material={wallMat.wall} castShadow receiveShadow />
       <mesh geometry={roofs} material={wallMat.roof} castShadow receiveShadow />
-      <Massing />
+      {MASSING && <Massing />}
       {/* LOVE VIZAG: position from the street record, which lists it at (678, -463) on the inland
           footpath, 52 m in front of the TU-142 Museum at (685, -515). Facing the road and the sea. */}
       <LoveVizag x={678} z={-463} rot={0} />
@@ -2082,6 +2082,9 @@ function Temple() {
 
 /** Inland massing on the stretch OSM leaves empty: one block per named street-record entry.
  *  Why it exists and what is a choice are in ./massing.json, per block. */
+// QA: ?massing=0 drops the procedural patches, so a frame can say whether they are what is on screen.
+const MASSING = typeof location === 'undefined' || new URLSearchParams(location.search).get('massing') !== '0'
+
 function Massing() {
   const data = massingRaw as unknown as { patches: { x: number; z: number; w: number; d: number; h: number; rot: number; tint: string }[] }
   // one material per patch, because the window repeat has to follow the block's own size: a single

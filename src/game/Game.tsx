@@ -35,6 +35,51 @@ function ShadowThrottle() {
   })
   return null
 }
+
+/**
+ * QA: ?scenelist=1 dumps every mesh whose world bounding box is larger than a building could be.
+ * Geometry that fills the sky at a walking camera should name itself in a list rather than in a
+ * picture: the biggest object in the scene is a fact, and hunting it by eye costs a night.
+ */
+function SceneAudit() {
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !new URLSearchParams(window.location.search).has('scenelist')) return
+    const t = setTimeout(() => {
+      const box = new THREE.Box3()
+      const size = new THREE.Vector3()
+      const big: Record<string, unknown>[] = []
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!m.isMesh) return
+        box.setFromObject(m)
+        box.getSize(size)
+        if (Math.max(size.x, size.y, size.z) <= 300) return
+        let p: THREE.Object3D | null = m
+        let onCamera = false
+        while (p) {
+          if (p === camera) onCamera = true
+          p = p.parent
+        }
+        big.push({
+          name: m.name || '(unnamed)',
+          geom: m.geometry?.type,
+          size: [+size.x.toFixed(1), +size.y.toFixed(1), +size.z.toFixed(1)],
+          pos: [+m.position.x.toFixed(1), +m.position.y.toFixed(1), +m.position.z.toFixed(1)],
+          parent: (m.parent as THREE.Object3D)?.type ?? '',
+          mat: (m.material as THREE.Material)?.type ?? '',
+          camChild: onCamera,
+        })
+      })
+      big.sort((a, b) => Math.max(...(b.size as number[])) - Math.max(...(a.size as number[])))
+      ;(window as unknown as { __scenes?: unknown }).__scenes = { count: big.length, big: big.slice(0, 40) }
+    }, 3500)
+    return () => clearTimeout(t)
+  }, [scene, camera])
+  return null
+}
+
 const WALK_FAR = 1200
 const INTRO_FAR = 260
 const FULL_INTRO_DISTANCE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('fullintrofar')
@@ -667,6 +712,7 @@ export default function Game() {
         <IntroDrawDistance />
         <FrameBudgetGuard />
         {!emergency && <ShadowThrottle />}
+        <SceneAudit />
         <PerformanceMonitor
           bounds={() => [32, 55]}
           flipflops={2}
