@@ -24,6 +24,7 @@ export function SkyDome() {
           sunColor: { value: new THREE.Color(daylight.look.glow) },
           night: { value: daylight.look.night },
           overcast: { value: 0 },
+          fogCol: { value: new THREE.Color(daylight.look.fog) },
         },
         vertexShader: /* glsl */ `
           varying vec3 vDir;
@@ -38,6 +39,7 @@ export function SkyDome() {
           uniform vec3 sunColor;
           uniform float night;
           uniform float overcast;
+          uniform vec3 fogCol;
           varying vec3 vDir;
           float starHash(vec3 p) {
             p = fract(p * 0.3183099 + 0.1);
@@ -66,6 +68,11 @@ export function SkyDome() {
             // under it. The step is now spread over about 1.7 degrees of elevation, so there is still
             // a darker ground haze below the horizon and no edge to find.
             col = mix(horizon * 0.96, col, smoothstep(-0.030, 0.004, d.y));
+            // The horizon has to be the fog colour, or the two surfaces meet in a ruler line: the
+            // distant land and sea fade to the fog colour and the dome behind them was a different
+            // value, so the boundary between them was a straight edge across the whole screen. This
+            // makes the last ~6 degrees of sky the same colour the fogged world fades to.
+            col = mix(fogCol, col, smoothstep(0.0, 0.10, h));
             gl_FragColor = vec4(col, 1.0);
             #include <colorspace_fragment>
           }`,
@@ -86,6 +93,7 @@ export function SkyDome() {
     material.uniforms.horizon.value.set(l.horizon)
     material.uniforms.sunColor.value.set(l.glow)
     material.uniforms.night.value = l.night
+    material.uniforms.fogCol.value.set(l.fog)
   })
   return (
     <mesh material={material} renderOrder={-1} frustumCulled={false}>
