@@ -7661,6 +7661,10 @@ html.touch .pause-row--primary:focus-visible {
   border-left-color: var(--saffron);
 }
 
+/* The rotate hint is a first-minute hint, not a layer: with the places list open it sat across the
+   rows. It goes while a panel is up, and comes back when the list closes. */
+body:has(.places-panel) .rotate-hint { display: none; }
+
 /* The resting state is a real control, not a ghost of one: at 0.5 the base disappeared into the
    pavement and only the knob showed, which is how it came to read as a stray ball. */
 .joy--idle { opacity: 0.85; pointer-events: none; }
@@ -7835,6 +7839,9 @@ html.touch .pause-row--primary:focus-visible {
    on top of each other. */
 .places-dock {
   position: absolute;
+  /* above the ghost position marker (z 19), which is fixed and painted over a dock that had no
+     z-index of its own: the ring drew straight through the places list */
+  z-index: 21;
   left: 16px;
   bottom: 96px;
   pointer-events: auto;
@@ -7878,7 +7885,8 @@ body:has(.intro) .intro-bottom {
 @media (max-width: 760px) {
   .places-panel {
     margin-bottom: 8px;
-    max-height: min(46vh, 380px);
+    /* stops below the mission card and above the dock: the last rows used to run under the HUD */
+    max-height: min(52vh, calc(100vh - 300px));
     width: calc(100vw - 2 * var(--band-gap));
     max-width: none;
     border-radius: 12px;
@@ -8097,17 +8105,57 @@ body:has(.intro) .intro-bottom {
 }
 
 /* a row in the places list that can actually take you somewhere */
+/* 44px rows: a name in a 24px row is a target you miss with a thumb, and the list is the thing a
+   visitor uses most after the stick. */
 .places-row {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
+  min-height: 44px;
   text-align: left;
   border: 0;
   background: none;
-  padding: 3px 0;
+  padding: 8px 0;
+  gap: 8px;
   color: var(--saffron);
   font: inherit;
+  font-size: 15px;
+  line-height: 1.25;
   cursor: var(--cur-link);
 }
+.places-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 10px 6px;
+  background: var(--ink);
+  border-bottom: 1px solid rgba(255, 246, 229, 0.14);
+}
+.places-head strong {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--cream);
+  opacity: 0.85;
+}
+.places-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 246, 229, 0.3);
+  background: rgba(255, 246, 229, 0.08);
+  color: var(--cream);
+  font: inherit;
+  font-size: 15px;
+}
+.places-search:focus { outline: 2px solid var(--saffron); outline-offset: 1px; }
+.places-body { padding: 4px 10px 10px; font-size: 13px; line-height: 1.5; }
+.places-none { padding: 14px 0; color: var(--cream); opacity: 0.75; }
 .places-row:hover { text-decoration: underline; }
 
 /* a researched place with no coordinates: tappable, marked before the tap */
@@ -8116,7 +8164,11 @@ body:has(.intro) .intro-bottom {
   opacity: 0.72;
 }
 .places-tag {
-  margin-left: 8px;
+  /* the row is a flex line now, so the tag needs its own space: without it the name and the tag
+     ran together as "Welcomhotelnot on the map" */
+  margin-left: auto;
+  padding-left: 8px;
+  flex: none;
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;

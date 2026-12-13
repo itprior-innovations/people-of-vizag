@@ -256,6 +256,9 @@ export function Places() {
   // A refusal has to stay on screen where the row is. The toast is three seconds and the visitor is
   // looking at the panel; a refusal nobody reads is worse than the wrong arrival it replaced.
   const [refusal, setRefusal] = useState<{ row: string; why: string } | null>(null)
+  // 105 names is a list you scroll, not one you read: a search field is the difference between
+  // finding the shop you are standing outside and giving up.
+  const [q, setQ] = useState('')
   useEffect(() => {
     loadPlots().then(() => {
       // the rows are only final once the business list has settled too: plots alone gave "1 on the map"
@@ -533,6 +536,10 @@ export function Places() {
       </div>
     )
   }
+  // The search filters the same list the dock counts, so a search can never show a row the count
+  // does not know about.
+  const needle = q.trim().toLowerCase()
+  const shown = needle ? rows.filter((r) => r.n.toLowerCase().includes(needle)) : rows
   return (
     <div className="places-dock">
       <button className="slant hud-find" onClick={() => setOpen(!open)}>
@@ -569,8 +576,20 @@ export function Places() {
               </button>
             </div>
           )}
-          <div style={{ padding: 10, fontSize: 12, lineHeight: 1.5 }}>
-            {rows.map((row) => {
+          <div className="places-head">
+            <strong>PLACES ON THIS STREET</strong>
+            <input
+              className="places-search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search a name"
+              aria-label="Search places"
+              inputMode="search"
+            />
+          </div>
+          <div className="places-body">
+            {q && shown.length === 0 && <div className="places-none">NO NAME MATCHES “{q}”</div>}
+            {shown.map((row) => {
               // Every row answers. A shop on the built street walks you to it and opens its card; a
               // landmark the district already places walks you to it; a researched name with no
               // coordinates opens a card that says so. Rows you can reach come first, and the dock's
