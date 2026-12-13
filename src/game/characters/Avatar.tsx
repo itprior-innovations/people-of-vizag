@@ -263,7 +263,18 @@ type Foot = { bone: THREE.Object3D | null; lifted: boolean; last: number }
  * `onStep` fires when a foot actually plants in the animation: it must clearly
  * lift, then come back down near the ground (hysteresis, so heel+toe count once).
  */
+/** How many character models have actually mounted. The intro hold waits on this: bodies exist in
+ *  the scene before their GLBs arrive, so a shot timed from the first body photographed lavender
+ *  capsules where the residents should be. */
+export const avatarsReady = { n: 0 }
+
 export function Avatar({ id, state, onStep }: { id: string; state: MutableRefObject<AvatarState>; onStep?: () => void }) {
+  useEffect(() => {
+    avatarsReady.n++
+    return () => {
+      avatarsReady.n--
+    }
+  }, [])
   const def = getCharacter(id)
   const gltf = useGLTF(withBase(def.file))
   const built = useMemo(() => buildCharacter(gltf.scene, def), [gltf, def])

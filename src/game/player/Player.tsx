@@ -620,6 +620,8 @@ export function Player() {
       // The hold starts when the first resident exists, not at t=0: the character models are fetched
       // after the first frames, so a hold measured from zero spent its whole window on a street with
       // nobody in it, which is why the opening framed shopfronts.
+      // Wait for real character models, not just for bodies: the scene has positions before the GLBs
+      // arrive, and a hold started on positions photographs loading capsules.
       if (bodies.size > 0 && titlePeopleAt.current === null) titlePeopleAt.current = t
       const holdLeft = titlePeopleAt.current === null ? 0 : t - titlePeopleAt.current
       if (TITLE_PEOPLE && titlePeopleAt.current !== null && holdLeft < TITLE_HOLD) {
@@ -722,7 +724,10 @@ export function Player() {
         const tuneRaw = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tune') : null
         const tune = tuneRaw ? tuneRaw.split(',').map(Number) : []
         const [tb, ts, ta] = tune
-        const back = Number.isFinite(tb) ? tb : portrait ? 9.5 : 9.5
+        // Close enough that the nearest resident reads as a person with a face and a posture rather
+        // than a body at mid distance: at 9.5 m he was a silhouette and the plates above him had
+        // nobody visible under them.
+        const back = Number.isFinite(tb) ? tb : portrait ? 4.6 : 6.0
         // Composing on the landmark leaves no room for the sea-side shift: a 2.6 m sideways step moved
         // the aim 14 degrees off the submarine's bearing, which in a 22 degree portrait cone is the
         // difference between the landmark being in the frame and not being in it at all.

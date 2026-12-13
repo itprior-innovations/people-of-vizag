@@ -270,10 +270,7 @@ export function Person({ p }: { p: Profile }) {
             if (camera.position.distanceToSquared(q) < 196) footstep(p.character, q.x, q.y, q.z, false, false)
           }}
         />
-      </Suspense> : <mesh position={[0, 0.82, 0]}>
-        <capsuleGeometry args={[0.22, 1.05, 4, 6]} />
-        <meshBasicMaterial color="#ad91ac" />
-      </mesh>}
+      </Suspense> : null}
       <mesh ref={ring} material={ringMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} renderOrder={2} visible={false}>
         <ringGeometry args={[0.55, 0.68, 40, 1, 0, Math.PI * 1.7]} />
       </mesh>
