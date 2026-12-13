@@ -42,7 +42,7 @@ const FULL_INTRO_DISTANCE = typeof window !== 'undefined' && new URLSearchParams
 // Keep the existing sweep. Bound only its draw distance until the street is ready and the
 // visitor has entered; a deep far plane during the sweep pulls in whole blocks behind the beach.
 function IntroDrawDistance() {
-  const camera = useThree((s) => s.camera)
+  const { camera, scene } = useThree()
   useFrame(() => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return
     const far = camera.aspect < 1 && !FULL_INTRO_DISTANCE && (useGame.getState().phase === 'intro' || document.documentElement.dataset.sceneReady !== '1')
@@ -50,6 +50,10 @@ function IntroDrawDistance() {
     if (camera.far === far) return
     camera.far = far
     camera.updateProjectionMatrix()
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.near = far === INTRO_FAR ? 145 : 170
+      scene.fog.far = far === INTRO_FAR ? 248 : 1100
+    }
   }, -2)
   return null
 }
