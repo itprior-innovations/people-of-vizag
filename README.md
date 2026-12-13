@@ -82,6 +82,11 @@ Everything here exists in this codebase today.
   `.np[data-lod="off"]` therefore never matched, plates painted while the counter called them
   hidden, and the numbers disagreed with the screen for hours. If you add a counter, count what the
   scene is drawing (`__people.painted`), not what you intended (`__people.shown`).
+
+  **The first read of a session lies.** Before `declutter()` has run once, every plate still carries
+  the mount state: a regression pass that reads `__people` at that moment sees `labelled: 0` with
+  `painted: 11` and files a defect that does not exist. Take the second read. If `labelled` and
+  `painted` ever disagree from the second read on, that disagreement is the bug.
 - **Find someone:** search by name or role, and a guide line leads you to them (`F`).
 
 **The social layer** (needs a Supabase backend, see [Getting started](#getting-started))
