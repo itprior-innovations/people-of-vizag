@@ -220,3 +220,22 @@ a blank brown wall, and the plot's own dump says `shop: true, quiet: true, osm: 
 frontage is drawn on the face away from the road on this plot, or a plain OSM extrusion stands in
 front of it. Until that is settled no count of "boards on a shopfront" means anything, and the
 walkable count stays at 1.
+
+## The plain box in front of the frontage row
+
+The parent's hypothesis was right, and it is one fix. A raycast at the Matsyadarshini block put a
+white plain surface 12.78 m from the camera with the plot's own kit geometry behind it at 15.9 m: an
+OSM extrusion standing in front of the modelled frontage. `FRONTAGE_OSM` skipped a footprint only
+when its centroid was within 4 m of a plot centre, so a footprint that straddled a plot was extruded
+flat on top of it.
+
+Two changes, both in `frontage.ts`:
+
+- a filled plot whose rectangle overlaps a real footprint's plot is dropped, so the filler cannot
+  stand in front of a real building;
+- a footprint is skipped from the flat extrusion when any modelled plot's centre falls inside its
+  box, not just within 4 m of its centroid.
+
+Frame after both, 12 m from the same face: continuous glazing with mullions at eye level, the board
+reading PERCOLATOR COFFEE HOUSE on the fascia, the floors above. Before it, the same camera was a
+wall of windows with an awning strip and no shopfront.

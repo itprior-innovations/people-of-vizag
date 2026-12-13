@@ -251,7 +251,13 @@ export const FRONTAGE_OSM = new Set<number>()
 for (const [i, b] of BUILDINGS.entries()) {
   const cx = (b.bb[0] + b.bb[1]) / 2
   const cz = (b.bb[2] + b.bb[3]) / 2
-  if (realBuildings.some((r) => Math.hypot(r.x - cx, r.z - cz) < 4)) FRONTAGE_OSM.add(i)
+  // A footprint the row models as a plot must not also be extruded flat: the extrusion stands a few
+  // metres in front of the modelled frontage and the camera reads a plain wall where the shopfront
+  // is. Measured at the Matsyadarshini block: a white plain surface 12.78 m from the camera with the
+  // plot's own kit geometry behind it at 15.9 m. The centroid test alone misses a footprint that
+  // straddles a plot, so a plot centre inside the footprint's box counts too.
+  const straddles = realBuildings.some((r) => r.x >= b.bb[0] && r.x <= b.bb[1] && r.z >= b.bb[2] && r.z <= b.bb[3])
+  if (straddles || realBuildings.some((r) => Math.hypot(r.x - cx, r.z - cz) < 4)) FRONTAGE_OSM.add(i)
 }
 
 /** Muted, unpainted concrete: the plots OSM does not map are deliberately plainer than the mapped ones. */
@@ -469,7 +475,36 @@ function generic(r: () => number): SignSpec {
   return { title: g.title, kn: g.kn, sub: g.sub, bg: g.bg, fg: g.fg }
 }
 
-const ROW = build().filter((p) => !onWorshipGround(p.x, p.z, p.w, p.d, p.rot))
+const BUILT = build()
+const ROW_REAL = BUILT.filter((p) => !p.plain)
+/** A point in a plot's own frame, so overlap is tested on the rotated rectangle, not its box. */
+function inPlot(p: FrontagePlot, x: number, z: number): boolean {
+  const c = Math.cos(-p.rot)
+  const sn = Math.sin(-p.rot)
+  const dx = x - p.x
+  const dz = z - p.z
+  const lx = dx * c + dz * sn
+  const lz = -dx * sn + dz * c
+  return Math.abs(lx) <= p.w / 2 && Math.abs(lz) <= p.d / 2
+}
+const ROW = BUILT.filter((p) => !onWorshipGround(p.x, p.z, p.w, p.d, p.rot))
+  // A filled plot may not stand in front of a real footprint. The filler walks the row by station and
+  // knows nothing about the OSM footprints behind it, so it laid an 18 by 11 plain block across the
+  // Matsyadarshini footprint: the modelled frontage was there and the camera saw the plain box in
+  // front of it, which read as "this building has no ground floor". The real footprint wins and the
+  // overlapping filler is dropped, so the row keeps one plot per place.
+  .filter((p) => {
+    if (!p.plain) return true
+    return !ROW_REAL.some(
+      (r) =>
+        inPlot(r, p.x, p.z) ||
+        inPlot(p, r.x, r.z) ||
+        inPlot(r, p.x + p.w / 2, p.z) ||
+        inPlot(r, p.x - p.w / 2, p.z) ||
+        inPlot(r, p.x, p.z + p.d / 2) ||
+        inPlot(r, p.x, p.z - p.d / 2),
+    )
+  })
 
 // --- boards, from the signage file -------------------------------------------
 //
