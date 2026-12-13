@@ -55,6 +55,8 @@ export function StaticMerge({ children }: { children: ReactNode }) {
   const [merged, setMerged] = useState<THREE.Mesh[]>([])
 
   useLayoutEffect(() => {
+    const t0 = performance.now()
+    try { performance.mark('merge:bake:start') } catch {}
     const root = ref.current
     root.updateMatrixWorld(true)
     const inv = root.matrixWorld.clone().invert()
@@ -146,6 +148,12 @@ export function StaticMerge({ children }: { children: ReactNode }) {
       out.push(mesh)
     }
 
+    try {
+      performance.mark('merge:bake:end')
+      performance.measure('merge:bake', 'merge:bake:start', 'merge:bake:end')
+      const W = window as unknown as { __phase?: unknown[] }
+      ;(W.__phase ??= []).push({ n: 'merge:bake', ms: Math.round(performance.now() - t0), baked: sources.length, out: out.length })
+    } catch {}
     // Retire the originals. Any branch made ONLY of merged pieces is hidden and dropped
     // from per-frame matrix updates as a whole — otherwise three.js still walks ~13k
     // hidden nodes every frame. Branches holding live things (people, effects) stay.

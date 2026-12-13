@@ -3,6 +3,7 @@ import { Barlow, Barlow_Condensed, Noto_Sans_Telugu } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { ANALYTICS_ON, GA_ID, IS_PRODUCTION, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site'
 import './globals.css'
+import { InAppBrowser } from './InAppBrowser'
 
 const display = Barlow_Condensed({
   subsets: ['latin'],
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={`${display.variable} ${body.variable} ${telugu.variable}`}>
       <body>
         {IS_PRODUCTION && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
+        <InAppBrowser />
         {children}
         <details className="osm-credit">
           <summary aria-label="Map and asset credits">© OpenStreetMap · Credits</summary>

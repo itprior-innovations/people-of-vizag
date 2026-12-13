@@ -35,7 +35,18 @@ const SEA_FAR = '#256B93'
 const SAND = '#E7D5A8'
 
 /** Sand: a canvas of warm grains, drawn at runtime like every other texture here. */
+
+/** Phase timing for the ready-time investigation. Every entry is one construction step and the
+ *  milliseconds it took, read after the scene is ready. No profile reading, no inference. */
+function phase(n: string, t0: number, extra?: Record<string, number>) {
+  try {
+    const W = window as unknown as { __phase?: unknown[] }
+    ;(W.__phase ??= []).push({ n, ms: Math.round(performance.now() - t0), ...extra })
+  } catch {}
+}
+
 function sandTex() {
+  const __t = performance.now()
   const c = document.createElement('canvas')
   c.width = c.height = 256
   const g = c.getContext('2d')!
@@ -98,6 +109,7 @@ function sandTex() {
   }
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
+  phase('tex:sandTex', __t)
   return t
 }
 
@@ -288,6 +300,7 @@ function Submarine() {
 // ---------- OSM-driven world -------------------------------------------------
 
 function windowTex() {
+  const __t = performance.now()
   const c = document.createElement('canvas')
   c.width = c.height = 128
   const g = c.getContext('2d')!
@@ -307,6 +320,7 @@ function windowTex() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping
   t.repeat.set(1 / 3.2, 1 / 3.2)
   t.anisotropy = 4
+  phase('tex:windowTex', __t)
   return t
 }
 
@@ -1160,6 +1174,7 @@ function flat(color: string, layer: number, rough = 0.92) {
 /** CC0 Poly Haven texture (asphalt_02, concrete_pavement_02) mapped in world space so merged ribbons need no UVs. */
 const texCache = new Map<string, THREE.Texture>()
 function worldTex(name: string) {
+  const __t = performance.now()
   let t = texCache.get(name)
   if (!t) {
     t = new THREE.TextureLoader().load(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/tex/${name}.jpg`)
@@ -1171,6 +1186,7 @@ function worldTex(name: string) {
     t.anisotropy = 16
     texCache.set(name, t)
   }
+  phase('tex:worldTex', __t)
   return t
 }
 const WEATHER_GLSL = `#include <color_fragment>
@@ -1728,6 +1744,7 @@ function roofTone(b: { p: number[][]; h: number }) {
 const CONF_COLOUR: Record<string, string> = { measured: '#2E7D32', derived_levels: '#F2A03D', inferred: '#C0392B', unmatched: '#7B4FA0' }
 
 function OsmBuildings() {
+  const __t0 = performance.now()
   const confMode = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('conf') === '1'
   const { sides, roofs, mat: wallMat } = useMemo(() => {
     const sideG: THREE.BufferGeometry[] = []
@@ -1850,6 +1867,7 @@ function OsmBuildings() {
       mat: { wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })), roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) },
     }
   }, [confMode])
+  phase('osm:buildings (extrude + merge)', __t0, { buildings: BUILDINGS.length })
   return (
     <>
       <mesh geometry={sides} material={wallMat.wall} castShadow receiveShadow />
