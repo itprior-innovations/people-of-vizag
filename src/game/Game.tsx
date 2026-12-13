@@ -67,6 +67,83 @@ function ShadowOff() {
   return null
 }
 
+
+/**
+ * QA: ?drawid=1&pick=60,300 answers "what drew this pixel" by asking the renderer rather than the
+ * scene. Every renderable gets a flat colour unique to it, the scene is drawn once into an offscreen
+ * target, and the pixel is read back and decoded to the object. A raycaster can be skipped by a
+ * disabled raycast, a second scene graph or an instanced mesh; the renderer cannot.
+ */
+function DrawIdPass() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  const last = useRef(0)
+  useFrame((state) => {
+    if (typeof window === 'undefined' || !QA_DRAW) return
+    // Same frame as the screen: the pass draws into the default framebuffer and reads it back before
+    // the browser composites, so the pixels come from the camera the visitor is looking through.
+    if (state.clock.elapsedTime - last.current < 3) return
+    last.current = state.clock.elapsedTime
+    const params = new URLSearchParams(window.location.search)
+    const picks = (params.get('pick') ?? '60,300').split('|').map((one) => one.split(',').map(Number))
+    const saved: { o: THREE.Mesh; m: THREE.Material | THREE.Material[] }[] = []
+    const legend: Record<string, Record<string, unknown>> = {}
+    let n = 0
+    const colourFor = (i: number) => new THREE.Color(((i + 1) & 255) / 255, (((i + 1) >> 8) & 255) / 255, (((i + 1) >> 16) & 255) / 255)
+    scene.traverse((o) => {
+      const any = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean }
+      // Not only meshes: a Points, Line or Sprite keeps its own material and draws its own colour,
+      // which is how three pixels could read one flat brown that decodes to no mesh at all.
+      if (!any.isMesh && !any.isPoints && !any.isLine && !any.isSprite) return
+      const m = any
+      n++
+      const chain: string[] = []
+      let q: THREE.Object3D | null = m
+      while (q && chain.length < 7) {
+        chain.push(`${q.type}${q.name ? ':' + q.name : ''}`)
+        q = q.parent
+      }
+      const old = m.material as THREE.Material | THREE.Material[]
+      const oldMat = (Array.isArray(old) ? old[0] : old) as THREE.Material | undefined
+      legend[String(n)] = {
+        kind: any.isMesh ? 'Mesh' : any.isPoints ? 'Points' : any.isLine ? 'Line' : 'Sprite',
+        geom: m.geometry?.type,
+        mat: oldMat?.type,
+        unlit: oldMat?.type === 'MeshBasicMaterial',
+        color: (oldMat as THREE.MeshStandardMaterial)?.color ? '#' + (oldMat as THREE.MeshStandardMaterial).color.getHexString() : '',
+        hasMap: !!(oldMat as THREE.MeshStandardMaterial)?.map,
+        chain,
+      }
+      saved.push({ o: m as THREE.Mesh, m: old })
+      m.material = new THREE.MeshBasicMaterial({ color: colourFor(n), toneMapped: false, fog: false })
+    })
+    // Offscreen target with no colour-space conversion: the default framebuffer writes sRGB, which
+    // re-encodes every id colour on the way out and turns an id into a number that decodes to
+    // nothing. A linear target returns exactly the bytes that were written.
+    const dpr = gl.getPixelRatio()
+    const w = Math.round(window.innerWidth * dpr)
+    const h = Math.round(window.innerHeight * dpr)
+    const rt = new THREE.WebGLRenderTarget(w, h)
+    rt.texture.colorSpace = THREE.NoColorSpace
+    const prev = gl.getRenderTarget()
+    gl.setRenderTarget(rt)
+    gl.render(scene, camera)
+    gl.setRenderTarget(prev)
+    const buf = new Uint8Array(4)
+    const out: Record<string, unknown>[] = []
+    for (const [px, py] of picks) {
+      gl.readRenderTargetPixels(rt, Math.round(px * dpr), Math.round(h - py * dpr), 1, 1, buf)
+      const id = buf[0] | (buf[1] << 8) | (buf[2] << 16)
+      out.push({ px, py, rgb: [buf[0], buf[1], buf[2]], id, object: legend[String(id)] ?? null })
+    }
+    rt.dispose()
+    for (const s2 of saved) s2.o.material = s2.m
+    ;(window as unknown as { __drawid?: unknown }).__drawid = { meshes: n, picks: out, cam: [+camera.position.x.toFixed(1), +camera.position.y.toFixed(1), +camera.position.z.toFixed(1)] }
+  })
+  return null
+}
+
 function SceneAudit() {
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
@@ -233,6 +310,7 @@ const QA = typeof location === 'undefined' ? new URLSearchParams() : new URLSear
 const QA_SKY = QA.get('skydome') !== '0'
 const QA_SHADOWS = QA.get('shadows') !== '0'
 const QA_NAN = QA.has('nanscan')
+const QA_DRAW = QA.has('drawid')
 
 const WALK_FAR = 1200
 const INTRO_FAR = 260
@@ -867,6 +945,7 @@ export default function Game() {
         <FrameBudgetGuard />
         {!emergency && <ShadowThrottle />}
         <SceneAudit />
+        <DrawIdPass />
         <QaBackground />
         <ShadowOff />
         <PerformanceMonitor
