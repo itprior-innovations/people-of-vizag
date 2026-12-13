@@ -35,6 +35,25 @@ function ShadowThrottle() {
   })
   return null
 }
+const WALK_FAR = 1200
+const INTRO_FAR = 260
+const FULL_INTRO_DISTANCE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('fullintrofar')
+
+// Keep the existing sweep. Bound only its draw distance until the street is ready and the
+// visitor has entered; a deep far plane during the sweep pulls in whole blocks behind the beach.
+function IntroDrawDistance() {
+  const camera = useThree((s) => s.camera)
+  useFrame(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return
+    const far = camera.aspect < 1 && !FULL_INTRO_DISTANCE && (useGame.getState().phase === 'intro' || document.documentElement.dataset.sceneReady !== '1')
+      ? INTRO_FAR : WALK_FAR
+    if (camera.far === far) return
+    camera.far = far
+    camera.updateProjectionMatrix()
+  }, -2)
+  return null
+}
+
 /** A capture must not be taken until every layer has drawn. Timers are not a signal: a
     frame that completes early looks finished and is wrong, which is how a promenade with
     no paving on it got approved twice. This flips window.__sceneReady once the loading
@@ -629,7 +648,7 @@ export default function Game() {
         flat
         dpr={profile(level).dpr}
         gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
-        camera={{ fov: 56, near: 0.2, far: 1200, position: [40, 16, 30] }}
+        camera={{ fov: 56, near: 0.2, far: WALK_FAR, position: [40, 16, 30] }}
       >
         {/* starting colours of the hour; Lighting keeps them moving with the clock */}
         <color attach="background" args={[daylight.look.fog]} />
@@ -641,6 +660,7 @@ export default function Game() {
             play has started, so the orbit could not be frozen and reproduced: __camNow returns the
             position and the point it is looking at, which is what a pinned &cam= needs. */}
         <CamProbe />
+        <IntroDrawDistance />
         <FrameBudgetGuard />
         {!emergency && <ShadowThrottle />}
         <PerformanceMonitor

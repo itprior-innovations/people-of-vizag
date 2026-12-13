@@ -31,6 +31,8 @@ export function SkyDome() {
           void main() {
             vDir = normalize(position);
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            // The sky is a backdrop, not part of the street camera's draw-distance budget.
+            gl_Position.z = gl_Position.w * 0.99999;
           }`,
         fragmentShader: /* glsl */ `
           uniform vec3 top;

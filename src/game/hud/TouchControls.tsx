@@ -152,7 +152,7 @@ export function TouchControls() {
         // the bottom strip at both widths, and a thumb at the bottom of the stick used to open the
         // list instead of walking. 252px off the bottom puts the base's lower edge above the label
         // at 390 (measured from the frame: base 588-700, label top 672).
-        <div className="joy joy--idle" style={{ left: 96, top: 'calc(100% - 252px)' }}>
+        <div className="joy joy--idle" style={{ left: 96, top: 'calc(100% - var(--joy-center-bottom))' }}>
           <div className="joy-knob" />
           {!stickUsed && <span className="joy-hint">DRAG TO WALK</span>}
         </div>

@@ -296,7 +296,7 @@ export function LandmarkInfo() {
         </button>
       )}
       {open && near && (
-        <aside className="pp" ref={panelRef}>
+        <aside className="pp pp--landmark" ref={panelRef}>
           <div className="pp-inner">
             <div className="pp-top">
               <span className="pp-tag">LANDMARK</span>

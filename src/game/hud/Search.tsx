@@ -59,6 +59,20 @@ export function Search() {
   const input = useRef<HTMLInputElement>(null)
   const people = usePeople()
   const list = useRef<HTMLDivElement>(null)
+  const chips = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = chips.current
+    if (!open || !row) return
+    const update = () => {
+      row.toggleAttribute('data-more-right', row.scrollWidth - row.clientWidth - row.scrollLeft > 3)
+    }
+    const ro = new ResizeObserver(update)
+    ro.observe(row)
+    for (const child of row.children) ro.observe(child)
+    row.addEventListener('scroll', update, { passive: true })
+    update()
+    return () => { ro.disconnect(); row.removeEventListener('scroll', update) }
+  }, [open])
 
   // F opens, Esc closes
   useEffect(() => {
@@ -156,7 +170,7 @@ export function Search() {
             )}
           </div>
 
-          <div className="find-chips">
+          <div className="find-chips" ref={chips}>
             {CATEGORIES.map((c) => (
               <button
                 key={c.id}
