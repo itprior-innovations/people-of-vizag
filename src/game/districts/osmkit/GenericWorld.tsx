@@ -715,9 +715,14 @@ export function GenericWorld({ data, portal, zone }: { data: DistrictData; porta
     const seaMat = new THREE.MeshStandardMaterial({ color: '#2E7EA6', roughness: 0.32, metalness: 0.15, dithering: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
     seaMat.onBeforeCompile = (sh) => {
       sh.uniforms.uT = seaTime
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform float uT;')
+      // One guarded declaration, the same rule as the beach world: a material that gets a second
+      // handler stacked on it must not declare vW twice or its fragment shader will not compile.
+      sh.vertexShader = sh.vertexShader.includes('varying vec3 vW;')
+        ? sh.vertexShader
+        : sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+      sh.fragmentShader = sh.fragmentShader.includes('varying vec3 vW;')
+        ? sh.fragmentShader
+        : sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform float uT;')
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>

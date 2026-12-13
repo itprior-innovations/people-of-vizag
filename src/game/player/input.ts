@@ -95,17 +95,19 @@ export function installInput() {
   }
 }
 
-/** Ask for pointer lock. `drag` = this came from pressing on the world, so drag-to-look works as a fallback. */
+/** Start (or stop) drag-to-look. `drag` = this came from pressing on the world. No pointer lock: see below. */
 export function requestLook(drag = false) {
-  if (isTouch) return // touch: the right thumb looks, there's no pointer to lock
-  const g = useGame.getState()
-  if (g.openId || g.searchOpen || g.statusOpen || g.connectOpen || g.invitesOpen || g.profileOpen || g.business || g.paused) return
+  // No pointer lock on desktop any more.
+  //
+  // With the pointer locked, every mouse event goes to the locked element, which is the canvas: a
+  // click on a HUD button never reaches the button. Measured on a real desktop at 1440x900, pressing
+  // FIND SOMEONE produced pointerdown, mousedown and click all on the canvas and no panel, while the
+  // F key opened the same panel fine. Locking again on every canvas mousedown also meant that
+  // unlocking did not help: the next click anywhere in the world took the pointer back.
+  //
+  // Looking around is a drag on the world (`look.dragging`), which needs no lock, and the HUD stays
+  // live. The cost is the infinite mouse look of a locked pointer, which is the right trade for a map
+  // where every panel is a button.
+  if (isTouch) return
   if (drag) look.dragging = true
-  const canvas = document.querySelector<HTMLCanvasElement>('.game-root canvas')
-  try {
-    const p = canvas?.requestPointerLock() as unknown as Promise<void> | undefined
-    p?.catch?.(() => {})
-  } catch {
-    // pointer lock unavailable — drag-to-look still works
-  }
 }

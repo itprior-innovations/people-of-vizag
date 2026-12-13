@@ -894,6 +894,29 @@ function chequerTex(a: string, b: string, n = 2) {
 /** Beach Road's bearing: roadZ(x) = 105 - 0.524(x + 389), so the street runs atan2(-0.524, 1). */
 const ROAD_ROT = Math.atan2(-0.524, 1)
 
+/**
+ * Injects a declaration into a shader stage once.
+ *
+ * Why: every material in this file that needs world-space coordinates did the same string
+ * replacement by hand, and several of them stack on another handler (see weather(), which wraps
+ * whatever onBeforeCompile was already there). Two handlers on one material then declared
+ * `varying vec3 vW;` twice in the same stage, the fragment shader failed to compile with
+ * "ERROR: 0:198: 'vW' : redefinition", and a MeshStandardMaterial on the beach world stopped
+ * drawing correctly. One guarded injection used from every site means the next handler someone
+ * adds is safe without them having to remember this.
+ */
+function withVarying(src: string, decl: string, extra = '') {
+  return src.includes(decl) ? src : src.replace('#include <common>', `#include <common>\n${decl}${extra}`)
+}
+
+/** World position in the vertex stage: the varying plus its assignment, both only if absent. */
+function worldVertex(src: string) {
+  const v = withVarying(src, 'varying vec3 vW;')
+  return v.includes('vW = (modelMatrix')
+    ? v
+    : v.replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+}
+
 function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: number, rot = 0) {
   // `rot` turns the world-space UV grid to follow the street instead of world XZ. Beach Road runs at
   // about 28 deg to the axes, so an unrotated grid cuts across the kerb diagonally and the paving
@@ -903,9 +926,8 @@ function texWorldMat(tex: THREE.Texture, tint: string, layer: number, metres: nu
   const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.94, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer })
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTex = { value: tex }
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+    sh.vertexShader = worldVertex(sh.vertexShader)
+    sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;', '\nuniform sampler2D uTex;')
       .replace('#include <color_fragment>', `#include <color_fragment>\n vec2 pUv = vec2(vW.x * ${rc.toFixed(4)} + vW.z * ${rs.toFixed(4)}, -vW.x * ${rs.toFixed(4)} + vW.z * ${rc.toFixed(4)}) / ${metres.toFixed(2)};\n diffuseColor.rgb *= texture2D(uTex, pUv).rgb * 1.25;`)
   }
   return m
@@ -984,11 +1006,8 @@ function bayStrips(p: V2[], inset = 1.6, pitch = 2.8, width = 0.2): THREE.Buffer
 function bayPaint(m: THREE.MeshStandardMaterial) {
   m.transparent = true
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
+    sh.vertexShader = worldVertex(sh.vertexShader)
+    sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;')
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a *= 1.0 - smoothstep(70.0, 160.0, distance(vW.xz, cameraPosition.xz));')
   }
   return m
@@ -1164,11 +1183,8 @@ function weather(m: THREE.MeshStandardMaterial) {
   const prev = m.onBeforeCompile
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r)
-    sh.vertexShader = sh.vertexShader.includes('varying vec3 vW;')
-      ? sh.vertexShader
-      : sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
+    sh.vertexShader = worldVertex(sh.vertexShader)
+    sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;')
       .replace('#include <color_fragment>', WEATHER_GLSL)
   }
   return m
@@ -1179,9 +1195,8 @@ function texVert(name: string, tint: string, layer: number, metres: number) {
   const tex = worldTex(name)
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTex = { value: tex }
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+    sh.vertexShader = worldVertex(sh.vertexShader)
+    sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;', '\nuniform sampler2D uTex;')
       .replace('#include <color_fragment>', `#include <color_fragment>\n vec2 uvV = vec2((vW.x + vW.z) * 0.7071, vW.y) / ${metres.toFixed(2)};\n diffuseColor.rgb *= texture2D(uTex, uvV).rgb * 1.5;`)
   }
   return m
@@ -1192,9 +1207,8 @@ function texFlat(name: string, tint: string, layer: number, metres: number) {
   const tex = worldTex(name)
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTex = { value: tex }
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+    sh.vertexShader = worldVertex(sh.vertexShader)
+    sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;', '\nuniform sampler2D uTex;')
       .replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb *= texture2D(uTex, vW.xz / ${metres.toFixed(1)}).rgb * 1.5;`)
   }
   return m
@@ -1208,9 +1222,8 @@ function slabPaving(tint: string, layer: number) {
   const tex = worldTex('concrete_pavement_02')
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTex = { value: tex }
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+    sh.vertexShader = worldVertex(sh.vertexShader)
+    sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;', '\nuniform sampler2D uTex;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -1234,9 +1247,8 @@ function wallPlaster(m: THREE.MeshStandardMaterial) {
   const tex = worldTex('worn_plaster_wall')
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTex = { value: tex }
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform sampler2D uTex;')
+    sh.vertexShader = worldVertex(sh.vertexShader)
+    sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;', '\nuniform sampler2D uTex;')
       .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 g = texture2D(uTex, vec2(vW.x + vW.z, vW.y) / 4.0).rgb;\n diffuseColor.rgb *= mix(vec3(1.0), g * 1.35, 0.4);`)
   }
   return m
@@ -1291,11 +1303,8 @@ function OsmGround() {
     sea.onBeforeCompile = (sh) => {
       sh.uniforms.uT = seaTime
       sh.uniforms.uHaze = seaHaze
-      sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nattribute float aShore;\nvarying float vShore;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvShore = aShore;')
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nvarying float vShore;\nuniform float uT;\nuniform vec3 uHaze;')
+      sh.vertexShader = withVarying(sh.vertexShader, 'varying vec3 vW;', '\nattribute float aShore;\nvarying float vShore;').replace('#include <project_vertex>', '#include <project_vertex>\n' + (sh.vertexShader.includes('vW = (modelMatrix') ? '' : 'vW = (modelMatrix * vec4(transformed, 1.0)).xyz;\n') + (sh.vertexShader.includes('vShore = aShore;') ? '' : 'vShore = aShore;'))
+      sh.fragmentShader = withVarying(sh.fragmentShader, 'varying vec3 vW;', '\nvarying float vShore;\nuniform float uT;\nuniform vec3 uHaze;')
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
