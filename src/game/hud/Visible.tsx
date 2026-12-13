@@ -76,27 +76,19 @@ export function Visible() {
   }
   return (
     <>
-      {/* An invisible player has no body, and in first person his feet are below the frame, so
-          the ground ring the world draws cannot be seen. This is where he is standing, on
-          screen, always: the only thing telling a ghost his own position. */}
-      {/* The ring is the only thing telling a ghost where he is standing, and on its own it read as a
-          stray amber ellipse floating over the pavement with nothing attached. Ring and label are one
-          unit: the ring says where, the word says what. */}
+      {/* First-person orientation cue only. In third person the body is the marker. */}
       <div className="ghost-marker" aria-hidden="true">
         <span className="ghost-marker-label">YOU</span>
         <span className="ghost-marker-ring" />
       </div>
       <div className="vz-bar">
-        {/* The camera lives here because on a phone this corner is the thumb, and the only other way
-            to switch it is the T key. First person hides the body, so without this a phone visitor
-            has no way to see their own avatar at all. The label says the mode they are in, so it is
-            readable at a glance and the press is not a guess. */}
+        <span className="vz-view-status">VIEW: {view === 'first' ? 'FIRST PERSON' : 'THIRD PERSON'}</span>
         <button
           className="vz-pill vz-pill--view"
           onClick={() => useGame.getState().toggleView()}
           aria-label={view === 'first' ? 'Switch to third person' : 'Switch to first person'}
         >
-          {view === 'first' ? 'FIRST PERSON' : 'THIRD PERSON'}
+          {view === 'first' ? 'THIRD PERSON' : 'FIRST PERSON'}
         </button>
         {/* The keycap stays on this one: the pause menu shows V in a keycap for the same action, so a
             chip without it is the odd one out. The view chip carries no keycap because it is a state,

@@ -174,7 +174,7 @@ export const useGame = create<GameState>((set, get) => ({
     set({ openId })
   },
   closeProfile: () => set({ openId: null }),
-  view: 'first',
+  view: 'third',
   toggleView: () => set((st) => ({ view: st.view === 'first' ? 'third' : 'first' })),
   setSearch: (searchOpen) => {
     if (searchOpen) releaseMouse()

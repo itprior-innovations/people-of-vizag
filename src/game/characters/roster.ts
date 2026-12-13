@@ -244,7 +244,7 @@ export const ROSTER: CharacterDef[] = [
   },
 ]
 
-// Guests explore as the Invisible: a glass body in a hoodie, shorts and sneakers.
+// Guests have a local-only preview body; cool grey-blue clothes distinguish it from the cast.
 ROSTER.push({
   id: 'invisible',
   name: 'THE INVISIBLE',
@@ -253,8 +253,6 @@ ROSTER.push({
   rig: 'modular',
   accent: '#9AA0A8',
   colors: { Purple: '#ECE6DA', White: '#ECE6DA', LightBlue: '#7D8791' },
-  glass: ['Skin', 'Hair'],
-  invisible: ['Eye', 'Eyebrows'],
   hidden: true,
 })
 

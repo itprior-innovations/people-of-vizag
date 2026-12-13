@@ -168,21 +168,7 @@ export function Player() {
   const root = useRef<THREE.Group>(null!)
   const avatarHide = useRef<THREE.Group>(null)
   const avatarFade = useRef(1)
-  // Camera mode. Over the shoulder is the default and is what the city has always used; T pulls the
-  // camera into the player's own eyes and T again puts it back behind him. Not V: V is BECOME
-  // VISIBLE and must not be shared. Kept in a ref, not React
-  // state: it is read every frame in the camera block and must not re-render the scene.
-  // QA can open straight into third person with &view=third, the same way &pose fixes a frame:
-  // a software rasteriser cannot press T and hold a camera angle in the same run.
-  const camMode = useRef<'third' | 'first'>(
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'third' ? 'third' : 'first',
-  )
-  // The store is the single place the mode lives, so the thumb chip and the T key cannot drift
-  // apart. The ref stays for the frame loop, which must not re-render the scene to read it.
-  const storeView = useGame((s) => s.view)
-  useEffect(() => {
-    camMode.current = storeView
-  }, [storeView])
+  // One owner: the HUD and the render loop both read the store's camera mode.
   const blob = useRef<THREE.Mesh>(null)
   const ghostRing = useRef<HTMLElement | null>(null)
   const frameN = useRef(0)
@@ -371,8 +357,8 @@ export function Player() {
       // Point the entry camera down Beach Road toward the residents, without changing the
       // sweep, walking spawn, district transfers, or an explicit QA pose.
       if (game.phase === 'play' && (s.phase === 'intro' || s.phase === '') && game.district === 'rkbeach' && !qaLook && !qaPose) {
-        look.yaw = Math.PI / 2
-        look.pitch = 0
+        look.yaw = -Math.PI / 2
+        look.pitch = 0.16
       }
       // character creation always happens on the home street, facing the camera
       if (select) {
@@ -778,23 +764,40 @@ export function Player() {
       const sinceStage = stage === 'walk' || stage === 'found' ? stageT : Infinity
       const blend = Math.min(since, sinceStage)
       const rate = THREE.MathUtils.lerp(2.2, 14, THREE.MathUtils.smoothstep(blend, 0, 2.2))
-      const pitch = look.pitch
+      const pitch = game.view === 'third' ? Math.max(0.34, look.pitch) : look.pitch
       // Over the shoulder normally, dead centre for a ghost: the ring on the ground is the only
       // thing telling him where he stands, so it has to be under the camera, not off to one side.
       v.head.set(s.pos.x, s.pos.y + 1.5, s.pos.z)
       // Over the shoulder in third person too, ghost or not: dead centre puts the body on the
       // reticle and covers the spot you click on.
-      if (characterId !== 'invisible' || camMode.current === 'third') v.head.addScaledVector(v.right, 0.55)
+      if (game.view === 'third') v.head.addScaledVector(v.right, camera.aspect < 1 ? -0.23 : 0.55)
       v.dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
-      const firstPerson = camMode.current === 'first'
-      const want = firstPerson ? 0.16 : ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.9
+      const firstPerson = game.view === 'first'
+      const want = firstPerson ? 0.16 : ride.mounted ? (ride.kind === 'car' ? 6.4 : 4.4) + Math.min(Math.abs(ride.v), 24) * 0.16 : running && speed > 4 ? 4.6 : 3.4
       const hit = rayDistance(v.head, v.dir, want + 0.4)
       // Never let the camera end up inside the player's own head: keep a stand-off and hide the
       // avatar when something forces the camera closer than that. The floor must not beat a real
       // occluder, though: if a wall, a building or the submarine hull is closer than the floor,
       // the camera goes in front of it (and the avatar hides) instead of through it.
       const room = hit - 0.35
-      const dist = room < 1.8 ? Math.max(0.3, room) : Math.min(want, room)
+      let dist = room < 1.8 ? Math.max(0.3, room) : Math.min(want, room)
+      // A low wall between the camera and the player cuts him off at the waist, which reads as a
+      // man in a trench rather than a person on a pavement. The ray above only tests the line to
+      // the head, so it sails over that wall. Sample the sightline down to the knees and shorten
+      // the boom until the whole body is in the clear: a closer camera beats a half-hidden body.
+      if (!firstPerson) {
+        const foot = v.target.set(s.pos.x, s.pos.y + 0.5, s.pos.z)
+        for (let k = 0; k < 10; k++) {
+          v.goal.copy(v.head).addScaledVector(v.dir, dist)
+          let blocked = false
+          for (let i = 1; i <= 6 && !blocked; i++) {
+            const t = i / 6
+            blocked = insideSolid(v.goal.x + (foot.x - v.goal.x) * t, v.goal.y + (foot.y - v.goal.y) * t, v.goal.z + (foot.z - v.goal.z) * t, 0.05)
+          }
+          if (!blocked || dist < 1.3) break
+          dist *= 0.8
+        }
+      }
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
       v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
       // A jump of more than a few metres in one frame is a teleport, not a step: a places row or a
@@ -816,15 +819,8 @@ export function Player() {
       const near = THREE.MathUtils.smoothstep(camGap, 1.1, 2.4)
       avatarFade.current = firstPerson ? 0 : near
       if (avatarHide.current) {
-        // A guest's body is glass, not absent: the roster's 'invisible' character draws as clear
-        // material with a fresnel rim, so it reads as a body without pretending to be a person.
-        // But a body in first person is feet and legs when you look DOWN, and nothing when you look
-        // ahead: standing a whole figure in front of the camera reads as a stranger in your way and
-        // covers the spot you click on. So in first person it shows only below about 20 degrees of
-        // pitch; in third person, where the camera is behind and above it, it shows always.
-        // First person shows no body: standing inside the chest shows a smeared pane of glass, not
-        // feet, until the avatar is split into head and torso against legs and feet. T is where you
-        // see yourself.
+        // A full body surrounds the first-person camera. Third person shows it whenever
+        // there is room behind the player; a wall can still force the camera inside the rig.
         avatarHide.current.visible = !ride.mounted && !firstPerson && near > 0.02
       }
       if (typeof window !== 'undefined') {
@@ -849,10 +845,10 @@ export function Player() {
           // Which camera the visitor is in. First person hides the body by design, so a false
           // bodyVisible means "hidden", not "missing", and the regression should not have to guess
           // which of the two it is looking at.
-          cameraMode: camMode.current,
+          cameraMode: game.view,
         }
       }
-      if (firstPerson) s.lookAt.copy(v.head).addScaledVector(v.dir, 6)
+      if (firstPerson) s.lookAt.copy(s.camPos).addScaledVector(v.dir, -6)
       else s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
       camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 60 : 56, 4, dt)
       camera.updateProjectionMatrix()
@@ -889,9 +885,10 @@ export function Player() {
       if (L.length < 900) L.push({ t: Math.round(performance.now()), el: !!ghostRing.current, f: frameN.current })
     }
     const ring = ghostRing.current
-    if (ring) {
+    if (ring && game.view !== 'first') ring.style.opacity = '0'
+    if (ring && game.view === 'first') {
       v.dir.set(Math.sin(look.yaw), 0, Math.cos(look.yaw)).normalize()
-      v.ring.set(s.pos.x + v.dir.x * 3.5, s.pos.y + 0.05, s.pos.z + v.dir.z * 3.5).project(camera)
+      v.ring.set(s.pos.x - v.dir.x * 3.5, s.pos.y + 0.05, s.pos.z - v.dir.z * 3.5).project(camera)
       if (v.ring.z > 1) {
         ring.style.opacity = '0'
       } else {

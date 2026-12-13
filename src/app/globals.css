@@ -7698,7 +7698,8 @@ body:has(.places-panel) .rotate-hint { display: none; }
 
 /* Become Visible (Vizag), layout after the owner's reference screens, own colours */
 .vz-bar{position:fixed;left:0;right:0;bottom:var(--vz-bottom);z-index:60;display:flex;justify-content:flex-end;align-items:center;gap:var(--band-gap,8px);padding:0 16px 0 0;pointer-events:none}
-.vz-pill--view{background:#0c1b27;color:#ffc23a;box-shadow:4px 4px 0 rgba(8,32,44,.55)}
+.vz-view-status{position:absolute;top:calc(100% + 6px);right:16px;color:var(--cream);background:var(--ink);padding:3px 6px;font:700 10px var(--font-display),sans-serif;letter-spacing:.08em;white-space:nowrap}
+.vz-pill--view{min-height:44px;background:#0c1b27;color:#ffc23a;box-shadow:4px 4px 0 rgba(8,32,44,.55)}
 .vz-pill{box-sizing:border-box;height:var(--vz-h);display:inline-flex;align-items:center;pointer-events:auto;font-family:var(--font-display),sans-serif;font-weight:800;font-size:14px;letter-spacing:.1em;color:#08202c;background:#ffc23a;border:0;padding:12px 22px;transform:skewX(-8deg);box-shadow:4px 4px 0 #08202c;cursor:pointer}
 .vz-wait{pointer-events:auto;width:100%;background:#0c1b27;border-top:2px solid #243746;color:#cfe0e8;display:flex;gap:12px;align-items:center;padding:12px 14px;font-size:13px}
 .vz-wait b{font-family:var(--font-display),sans-serif;font-style:italic;font-size:17px;color:#fff;white-space:nowrap}
