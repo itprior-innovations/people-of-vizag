@@ -75,6 +75,8 @@ const TITLE_HOLD =
     : 3
 
 const qaRingLog = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('ringlog') : false
+
+const qaLabelFlip = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('labelflip')
 const qaNoBlob = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('noblob') : false
 const qaAutoWalk = qaAutoWalkRaw !== null
 // &autowalk=x,z steers toward a world point instead of walking into whatever is straight ahead.
@@ -892,6 +894,7 @@ export function Player() {
               }
             }
             ring.classList.toggle('ghost-marker--above', hit)
+            if (qaLabelFlip) (window as unknown as { __labelFlip?: unknown }).__labelFlip = { hit, lx: Math.round(lx), ly: Math.round(ly), plates: document.querySelectorAll('.np-wrap').length }
           }
         }
         if (qaRingLog) {
