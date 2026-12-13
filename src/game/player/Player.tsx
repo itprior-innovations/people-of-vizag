@@ -725,7 +725,14 @@ export function Player() {
           }
         }
       } else {
-        v.goal.set(ox + Math.sin(a) * 42, 23 + Math.sin(t * 0.13) * 2, oz + 2 + Math.cos(a) * 42)
+        // The orbit is the opening frame on a phone as well as a laptop, and a phone held upright
+        // crops the sides: at 42 m the submarine fills the right half of a 390-wide screen and the
+        // beach, the palms and the city are outside the frame. Portrait stands further out and
+        // higher so the same subject sits in a composition instead of in a crop.
+        const portraitOrbit = camera.aspect < 1
+        const R = portraitOrbit ? 78 : 42
+        const H = portraitOrbit ? 34 : 23
+        v.goal.set(ox + Math.sin(a) * R, H + Math.sin(t * 0.13) * 2, oz + 2 + Math.cos(a) * R)
         v.head.set(ox, oy, oz)
       }
       if (!s.initialised) {
