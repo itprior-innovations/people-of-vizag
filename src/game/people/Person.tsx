@@ -30,6 +30,8 @@ const PLATE_Y = 2.95
 const NEAR = 11
 const MID = 22
 const FAR = 38
+/** How far a nameplate may sit in the landing preview, where the camera is metres above the street. */
+const PREVIEW_FAR = 320
 
 function dampAngle(a: number, b: number, rate: number, dt: number) {
   let d = b - a
@@ -211,11 +213,20 @@ export function Person({ p }: { p: Profile }) {
     const el = plate.current
     if (!el) return
     const playing = g.phase === 'play'
-    if (!playing) return
+    // The landing used to place no plates at all, because this returned the moment play had not
+    // started. That left the one frame a first-time visitor sees showing twelve people with no names
+    // on them, which is the page's whole job undone. Preview now places plates too, at the smallest
+    // LOD, out to a preview distance that suits the intro camera; play keeps its own 11/22/38 m ladder.
+    if (!playing && (g.openId || g.searchOpen || g.paused)) return
     tmp.head.set(s.pos.x, s.pos.y + 1.6, s.pos.z)
     const d = camera.position.distanceTo(tmp.head)
     s.occT -= dt
-    if (s.occT <= 0) {
+    if (!playing) {
+      // No occlusion test in the landing preview: the intro camera looks down from 35 m, so almost
+      // every ray to a person's head meets a roof and every plate was demoted to 'off' before it
+      // could be placed. The preview exists to show that the city has people in it.
+      s.occluded = false
+    } else if (s.occT <= 0) {
       s.occT = 0.2
       // Hidden only when a real wall is in the way: three rays (head, and half a metre
       // either side). A street pole, sign or tree trunk can block one — never all three.
@@ -227,7 +238,8 @@ export function Person({ p }: { p: Profile }) {
         return rayDistance(camera.position, tmp.dir, dk) < dk - 0.6
       })
     }
-    const want: Lod = !playing || g.openId || g.searchOpen || g.paused || s.occluded || d > FAR ? 'off' : d < NEAR ? 'near' : d < MID ? 'mid' : 'far'
+    const cap = playing ? FAR : PREVIEW_FAR
+    const want: Lod = g.openId || g.searchOpen || g.paused || s.occluded || d > cap ? 'off' : d < NEAR ? 'near' : d < MID ? 'mid' : 'far'
     // they just came into view (≈22m) → the discovery cue, from where they stand
     if ((want === 'near' || want === 'mid') && (s.want === 'off' || s.want === 'far')) revealed(p.id, s.pos.x, s.pos.y, s.pos.z)
     s.want = want

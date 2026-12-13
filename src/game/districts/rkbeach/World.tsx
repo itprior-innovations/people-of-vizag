@@ -1133,7 +1133,10 @@ function leafSkin(m: THREE.MeshStandardMaterial) {
 }
 
 function merged(geoms: THREE.BufferGeometry[]) {
-  const nonIdx = geoms.map((g) => g.toNonIndexed())
+  // Only de-index what is indexed. Called on an already non-indexed geometry, three.js logs
+  // "BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed" and hands back a copy
+  // anyway, which is both a warning storm and a wasted allocation: a single load carried 199 of them.
+  const nonIdx = geoms.map((g) => (g.index ? g.toNonIndexed() : g))
   let n = 0
   for (const g of nonIdx) n += g.getAttribute('position').count
   const pos = new Float32Array(n * 3)
@@ -1754,7 +1757,7 @@ function OsmBuildings() {
       const cz = (minZ + maxZ) / 2
       const seed = Math.abs(Math.round(cx * 7 + cz * 13)) % 97
       const addBox = (g: THREE.BufferGeometry, c: THREE.Color) => {
-        const ng = g.toNonIndexed()
+        const ng = g.index ? g.toNonIndexed() : g
         const n = ng.getAttribute('position').count
         const cols = new Float32Array(n * 3)
         for (let k = 0; k < n; k++) cols.set([c.r, c.g, c.b], k * 3)
