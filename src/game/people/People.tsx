@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { usePeople } from './directory'
 import { homeDistrict } from '../districts/registry'
 import { useGame } from '../store'
+import { FURNITURE, furnitureRects } from '../hud/furniture'
 import { Person } from './Person'
 import { declutter, plates, uiState } from './plates'
 import { resetWanderBudget } from './wander'
@@ -119,23 +120,11 @@ export function People() {
     // only in that window is how a walker's name ended up printed behind it, with fragments of the
     // label poking out on either side of a rectangle that had no business sharing the space.
     // QA: &noreserve=1 measures what the permanent reservation costs, by taking it away.
-    const furniture = new URLSearchParams(location.search).has('noreserve') ? '' : '.beach-walk, .prompt'
+    const furniture = FURNITURE
     const selector = uiState.introUp
       ? '.intro-tag, .intro-title h1, .intro-title p, .intro-kicker, .intro-cta'
       : entry ? `${furniture}, .touch-tip, .joy-hint` : furniture
-    // Only what a person can actually see may take space from a name. A reserved rectangle is a
-    // promise that something is drawn there, so an element at opacity 0 (the touch tips fade out)
-    // or one that has no box at all reserves nothing but still costs a plate, silently. Both were
-    // real: a dead selector sat in this list for weeks, and the faded tips pushed a plate out of
-    // the frame during entry. Measure the box, then keep it only if the box is on screen.
-    const reserved = selector
-      ? Array.from(document.querySelectorAll(selector), (el) => {
-          const cs = getComputedStyle(el)
-          if (cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return null
-          const r = el.getBoundingClientRect()
-          return r.width > 0 && r.height > 0 ? r : null
-        }).filter((r): r is DOMRect => !!r)
-      : []
+    const reserved = new URLSearchParams(location.search).has('noreserve') ? [] : furnitureRects(selector)
     declutter(size.width, size.height, uiState.introUp, reserved, entry)
     resetWanderBudget()
     if (QA_PEOPLE) {

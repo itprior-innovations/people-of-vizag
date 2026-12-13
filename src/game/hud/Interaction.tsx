@@ -11,6 +11,7 @@ import { isTyping } from '../player/input'
 import { ConnectBlock, ConnectFlow } from './Connections'
 import { useNet } from '../net/useNet'
 import { districtInfo, placeLabel, type DistrictId } from '../districts/registry'
+import { FURNITURE, furnitureRects } from './furniture'
 
 const byId = (id: string | null) => (id ? getPeople().find((p) => p.id === id) : undefined)
 
@@ -26,26 +27,56 @@ function Prompt({ p, onOpen }: { p: Profile; onOpen: () => void }) {
   // every frame and stays inside the frame at both edges.
   useEffect(() => {
     let raf = 0
+    let obstacles: DOMRect[] = []
+    let tick = 0
     const loop = () => {
       const el = box.current
       // The R3F wrapper has no box of its own; the plate inside it is what has a size.
       const plate = (plates.get(p.id)?.el as HTMLElement | undefined) ?? null
-      ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id, has: !!plate, keys: [...plates.keys()].slice(0, 6) }
+      // Furniture is measured every tenth frame, not every frame: getComputedStyle forces a style
+      // recalculation and seven of them at 60 fps is a cost the phone pays for a rectangle that
+      // changes only when a panel opens.
+      if (el && tick++ % 10 === 0) obstacles = furnitureRects(FURNITURE, el)
       if (el && plate && plate.getBoundingClientRect().height) {
         const r = plate.getBoundingClientRect()
-        const w = el.offsetWidth || 160
-        const x = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), window.innerWidth - w / 2 - 8)
-        const y = Math.min(Math.max(r.bottom + 6, 96), window.innerHeight - 150)
+        const pw = el.offsetWidth || 160
+        const ph = el.offsetHeight || 57
+        const clampX = (x: number) => Math.min(Math.max(x, pw / 2 + 8), window.innerWidth - pw / 2 - 8)
+        const clampY = (y: number) => Math.min(Math.max(y, 8), window.innerHeight - ph - 8)
+        const clear = (x: number, y: number) =>
+          !obstacles.some((q) => x - pw / 2 < q.right + 4 && x + pw / 2 > q.left - 4 && y < q.bottom + 4 && y + ph > q.top - 4)
+        const cx = r.left + r.width / 2
+        // Under the plate is where it belongs, but not at the cost of the mission line: the card in
+        // that corner was being cut in half by a chip that had no idea it was there. Try under the
+        // plate first, sliding sideways past whatever is in the way, then above it, then under each
+        // piece of furniture it would land on. Nothing is allowed into the lower half of the frame,
+        // because that is the character the player is looking at.
+        const ys = [r.bottom + 6, r.top - ph - 6]
+        const xs: number[] = [cx]
+        for (const q of obstacles) {
+          xs.push(q.left - pw / 2 - 6, q.right + pw / 2 + 6)
+        }
+        const tries: [number, number][] = []
+        for (const y of ys) for (const x of xs) tries.push([x, y])
+        for (const q of obstacles) tries.push([cx, q.bottom + 6])
+        tries.push([window.innerWidth / 2, 96])
+        const ceiling = window.innerHeight * 0.62
+        const pick = tries
+          .map(([x, y]): [number, number] => [clampX(x), clampY(y)])
+          .find(([x, y]) => y + ph <= ceiling && clear(x, y))
+        const [x, y] = pick ?? [clampX(cx), clampY(330)]
         el.style.left = `${x.toFixed(1)}px`
         el.style.top = `${y.toFixed(1)}px`
         el.style.bottom = 'auto'
         el.style.translate = '-50% 0'
+        ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id, has: true, x: Math.round(x), y: Math.round(y), free: !!pick, obstacles: obstacles.length }
       } else if (el) {
         // No plate to hang from: sit under the plate band, never on the character.
         el.style.left = '50%'
         el.style.top = '330px'
         el.style.bottom = 'auto'
         el.style.translate = '-50% 0'
+        ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id, has: false }
       }
       raf = requestAnimationFrame(loop)
     }
