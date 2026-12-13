@@ -275,3 +275,21 @@ Please be kind: [Code of Conduct](CODE_OF_CONDUCT.md).
 [GNU AGPL-3.0](LICENSE). Use it, change it and run it. If you run a modified version for others, including as a website, publish your source under the same license.
 
 Copyright © 2026 People of City.
+
+## The look is pinned, and what it costs in textures
+
+The hour is fixed at 17:00 (`src/game/scene/time.ts`, `PINNED_HOUR`). It used to be night by default
+and, on the day look, the visitor's real clock - so a demo opened at 21:00 was a 21:00 street, and
+that is what a client saw and called the worst thing we have built. `?time=HH:MM` and `?look=night`
+remain for QA.
+
+The first frame at 17:00 exposed a second fault: GOLDEN's sky fill was 0.4, so the long shadows a low
+sun throws across the promenade had no colour in them and the bottom of the first screen read as a
+page that failed to load. The fill is 0.95 now. Colours unchanged.
+
+Texture bill before the atlas pass, measured with `?enter&texprobe=1` at 390x844 on `a5a2a5fc`:
+179 distinct textures, 106 uploads, 29,692 KB, 81 of them over 256 px. Most of the bytes are 512-wide
+canvas maps generated per building and per ribbon. Worth knowing before the atlases land: a 2K atlas
+with mips is about 22 MB on its own, so three atlases (2K + 2K + 1K) is roughly 48 MB - more bytes
+than today. The atlas argument is draw calls and uploads, not bytes. If the byte count has to come
+down too, the atlases are 1K each and the bill lands near 33 MB.
