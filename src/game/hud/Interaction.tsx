@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getCharacter } from '../characters/roster'
 import type { Profile } from '../people/profiles'
 import { getPeople } from '../people/directory'
+import { plates } from '../people/plates'
 import { useGame } from '../store'
 import { activeStatus } from '../status'
 import { isTyping } from '../player/input'
@@ -18,8 +19,41 @@ const byId = (id: string | null) => (id ? getPeople().find((p) => p.id === id) :
  * already on their nameplate right above them, and the ring on the ground marks who it's for.
  */
 function Prompt({ p, onOpen }: { p: Profile; onOpen: () => void }) {
+  const box = useRef<HTMLButtonElement>(null)
+  // The prompt belongs to a person, so it sits under that person's nameplate rather than in the
+  // middle of the screen. Centred at 390 it landed square on the player's chest, which reads as an
+  // overlay bug: a control that covers the character it is telling you about. It follows the plate
+  // every frame and stays inside the frame at both edges.
+  useEffect(() => {
+    let raf = 0
+    const loop = () => {
+      const el = box.current
+      // The R3F wrapper has no box of its own; the plate inside it is what has a size.
+      const plate = (plates.get(p.id)?.el as HTMLElement | undefined) ?? null
+      ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id, has: !!plate, keys: [...plates.keys()].slice(0, 6) }
+      if (el && plate && plate.getBoundingClientRect().height) {
+        const r = plate.getBoundingClientRect()
+        const w = el.offsetWidth || 160
+        const x = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), window.innerWidth - w / 2 - 8)
+        const y = Math.min(Math.max(r.bottom + 6, 96), window.innerHeight - 150)
+        el.style.left = `${x.toFixed(1)}px`
+        el.style.top = `${y.toFixed(1)}px`
+        el.style.bottom = 'auto'
+        el.style.translate = '-50% 0'
+      } else if (el) {
+        // No plate to hang from: sit under the plate band, never on the character.
+        el.style.left = '50%'
+        el.style.top = '330px'
+        el.style.bottom = 'auto'
+        el.style.translate = '-50% 0'
+      }
+      raf = requestAnimationFrame(loop)
+    }
+    loop()
+    return () => cancelAnimationFrame(raf)
+  }, [p.id])
   return (
-    <button className="prompt prompt--person slant" key={p.id} onClick={onOpen} aria-label={`View ${p.name}'s profile`}>
+    <button ref={box} className="prompt prompt--person slant" key={p.id} onClick={onOpen} aria-label={`View ${p.name}'s profile`}>
       <span className="unslant prompt-body">
         <span className="prompt-action">
           <span className="keycap">E</span> VIEW PROFILE

@@ -119,7 +119,7 @@ export function People() {
     // only in that window is how a walker's name ended up printed behind it, with fragments of the
     // label poking out on either side of a rectangle that had no business sharing the space.
     // QA: &noreserve=1 measures what the permanent reservation costs, by taking it away.
-    const furniture = new URLSearchParams(location.search).has('noreserve') ? '' : '.beach-walk, .hud-top'
+    const furniture = new URLSearchParams(location.search).has('noreserve') ? '' : '.beach-walk, .hud-top, .prompt'
     const selector = uiState.introUp
       ? '.intro-tag, .intro-title h1, .intro-title p, .intro-kicker, .intro-cta'
       : entry ? `${furniture}, .touch-tip, .joy-hint` : furniture
