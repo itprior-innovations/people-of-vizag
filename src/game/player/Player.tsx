@@ -171,6 +171,12 @@ export function Player() {
   const camMode = useRef<'third' | 'first'>(
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'third' ? 'third' : 'first',
   )
+  // The store is the single place the mode lives, so the thumb chip and the T key cannot drift
+  // apart. The ref stays for the frame loop, which must not re-render the scene to read it.
+  const storeView = useGame((s) => s.view)
+  useEffect(() => {
+    camMode.current = storeView
+  }, [storeView])
   const blob = useRef<THREE.Mesh>(null)
   const ghostRing = useRef<HTMLElement | null>(null)
   const frameN = useRef(0)
@@ -220,7 +226,7 @@ export function Player() {
       if (e.code !== 'KeyT' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement | null
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
-      camMode.current = camMode.current === 'third' ? 'first' : 'third'
+      useGame.getState().toggleView()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

@@ -8,6 +8,7 @@ import { useAccess } from '../access'
 
 /** One visible entry to the real account flow, or an honest guest preview notice. */
 export function Visible() {
+  const view = useGame((s) => s.view)
   const me = useDirectory((s) => s.me)
   const [open, setOpen] = useState(false)
   // ESC closes the notice, like every other panel: a dialog with no keyboard exit traps the player
@@ -78,7 +79,20 @@ export function Visible() {
           the ground ring the world draws cannot be seen. This is where he is standing, on
           screen, always: the only thing telling a ghost his own position. */}
       <div className="ghost-marker" aria-hidden="true"><span className="ghost-marker-ring" /></div>
-      <div className="vz-bar"><button ref={pillRef} className="vz-pill" onClick={click}><span className="keycap">V</span> {supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button></div>
+      <div className="vz-bar">
+        {/* The camera lives here because on a phone this corner is the thumb, and the only other way
+            to switch it is the T key. First person hides the body, so without this a phone visitor
+            has no way to see their own avatar at all. The label says the mode they are in, so it is
+            readable at a glance and the press is not a guess. */}
+        <button
+          className="vz-pill vz-pill--view"
+          onClick={() => useGame.getState().toggleView()}
+          aria-label={view === 'first' ? 'Switch to third person' : 'Switch to first person'}
+        >
+          {view === 'first' ? 'FIRST PERSON' : 'THIRD PERSON'}
+        </button>
+        <button ref={pillRef} className="vz-pill" onClick={click}><span className="keycap">V</span> {supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button>
+      </div>
       {open && <div role="dialog" aria-label="Account availability" className="vz-notice">
         <div className="vz-head"><h2>GUEST PREVIEW</h2><button className="vz-x" onClick={() => setOpen(false)} aria-label="Close">×</button></div>
         <div className="vz-scroll"><p>Email sign-in and public profiles are not available in this preview. You can explore the city without an account.</p></div>

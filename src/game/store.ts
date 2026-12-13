@@ -82,6 +82,10 @@ type GameState = {
   openProfile: (id: string) => void
   closeProfile: () => void
   setSearch: (open: boolean) => void
+  /** Which camera the visitor is in. On a phone this is the only way to reach third person, and so
+   *  the only way to see your own body. */
+  view: 'first' | 'third'
+  toggleView: () => void
   setStatusOpen: (open: boolean) => void
   setLandmarkCardOpen: (open: boolean) => void
   setConnectOpen: (open: boolean) => void
@@ -170,6 +174,8 @@ export const useGame = create<GameState>((set, get) => ({
     set({ openId })
   },
   closeProfile: () => set({ openId: null }),
+  view: 'first',
+  toggleView: () => set((st) => ({ view: st.view === 'first' ? 'third' : 'first' })),
   setSearch: (searchOpen) => {
     if (searchOpen) releaseMouse()
     set({ searchOpen })
