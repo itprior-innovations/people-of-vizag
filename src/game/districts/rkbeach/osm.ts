@@ -2,6 +2,7 @@ import { portalColliders } from '../koramangala'
 import type { AABB } from '../../layout'
 import raw from './osm.json'
 import heights from './heights.json'
+import provisionalRaw from './osm-provisional.json'
 
 // Real RK Beach, Visakhapatnam, from OpenStreetMap (ODbL, © OpenStreetMap contributors).
 // Local metres: +X east, +Z south, origin 17.7135°N 83.3235°E. Building heights come from
@@ -16,6 +17,19 @@ export type OsmArea = { k: string; n: string; p: V2[] }
 export type OsmPoi = { n: string; k: string; x: number; z: number }
 
 const data = raw as unknown as { roads: OsmRoad[]; buildings: RawBuilding[]; areas: OsmArea[]; coast: V2[][]; pois: OsmPoi[] }
+
+/**
+ * The 193 footprints pulled on 2026-12-14 are provisional: no height source of their own and no
+ * material, so in the default view they render as dark slabs that hide the promenade. A frame taken
+ * from that scene shows a place nobody would ship. They stay off unless asked for: ?buildings=provisional.
+ * When the Overture re-source lands they replace this file rather than joining it, so the district
+ * keeps one source of truth.
+ */
+const PROVISIONAL =
+  typeof location !== 'undefined' && new URLSearchParams(location.search).get('buildings') === 'provisional'
+const SOURCE_BUILDINGS: RawBuilding[] = PROVISIONAL
+  ? [...data.buildings, ...(provisionalRaw as unknown as { buildings: RawBuilding[] }).buildings]
+  : data.buildings
 
 export const ROADS = data.roads.map((r) => ({ ...r, w: r.k === 'primary' ? 8 : r.w }))
 export const AREAS = data.areas
@@ -64,7 +78,7 @@ const PRECINCTS: [number, number, number, number][] = [
 const overlapsPrecinct = (x0: number, z0: number, x1: number, z1: number) =>
   PRECINCTS.some(([ax, az, bx, bz]) => x0 < bx && x1 > ax && z0 < bz && z1 > az)
 
-const FOOTPRINTS = data.buildings.map((b, i) => ({ b, i })).filter(({ b }) => {
+const FOOTPRINTS = SOURCE_BUILDINGS.map((b, i) => ({ b, i })).filter(({ b }) => {
   const xs = b.p.map((q) => q[0])
   const zs = b.p.map((q) => q[1])
   const minX = Math.min(...xs)

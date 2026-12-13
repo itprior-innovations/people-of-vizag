@@ -78,6 +78,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {IS_PRODUCTION && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
         <InAppBrowser />
         {children}
+        {/* The picture and the claim have to be the same object: a frame sent to someone carries the
+            bundle hash it was actually built from, not the hash a message says it was. */}
+        <div className="build-stamp" aria-hidden="true">BUILD {BUILD_ID}</div>
         <details className="osm-credit">
           <summary aria-label="Map and asset credits">© OpenStreetMap · Credits</summary>
           <div className="osm-credit-panel">

@@ -37,14 +37,22 @@ function Prompt({ p, onOpen }: { p: Profile; onOpen: () => void }) {
       // recalculation and seven of them at 60 fps is a cost the phone pays for a rectangle that
       // changes only when a panel opens.
       if (el && tick++ % 10 === 0) obstacles = furnitureRects(FURNITURE, el)
-      if (el && plate && plate.getBoundingClientRect().height) {
-        const r = plate.getBoundingClientRect()
+      const pr = plate ? plate.getBoundingClientRect() : null
+      if (el && (!pr || pr.height)) {
+        // With no plate on screen the chip still has to dodge the same furniture, so it hangs from
+        // a virtual point under the top strip rather than being dropped at the middle of the frame.
+        const r = pr ?? new DOMRect(window.innerWidth / 2 - 40, 40, 80, 20)
         const pw = el.offsetWidth || 160
         const ph = el.offsetHeight || 57
         const clampX = (x: number) => Math.min(Math.max(x, pw / 2 + 8), window.innerWidth - pw / 2 - 8)
         const clampY = (y: number) => Math.min(Math.max(y, 8), window.innerHeight - ph - 8)
+        // The character stands in the middle of the frame, so that column is not free space: the
+        // prompt landed on the avatar's chest whenever the selected person had no plate on screen,
+        // which is the same defect as before in the one case the plate-anchored path cannot cover.
+        const playerZone = { left: window.innerWidth * 0.34, right: window.innerWidth * 0.76, top: window.innerHeight * 0.30, bottom: window.innerHeight }
         const clear = (x: number, y: number) =>
-          !obstacles.some((q) => x - pw / 2 < q.right + 4 && x + pw / 2 > q.left - 4 && y < q.bottom + 4 && y + ph > q.top - 4)
+          !obstacles.some((q) => x - pw / 2 < q.right + 4 && x + pw / 2 > q.left - 4 && y < q.bottom + 4 && y + ph > q.top - 4) &&
+          !(x - pw / 2 < playerZone.right && x + pw / 2 > playerZone.left && y < playerZone.bottom && y + ph > playerZone.top)
         const cx = r.left + r.width / 2
         // Under the plate is where it belongs, but not at the cost of the mission line: the card in
         // that corner was being cut in half by a chip that had no idea it was there. Try under the
@@ -64,19 +72,13 @@ function Prompt({ p, onOpen }: { p: Profile; onOpen: () => void }) {
         const pick = tries
           .map(([x, y]): [number, number] => [clampX(x), clampY(y)])
           .find(([x, y]) => y + ph <= ceiling && clear(x, y))
-        const [x, y] = pick ?? [clampX(cx), clampY(330)]
+        // Nothing free: the band under the top strip, never the middle of the screen.
+        const [x, y] = pick ?? [clampX(window.innerWidth / 2), clampY(96)]
         el.style.left = `${x.toFixed(1)}px`
         el.style.top = `${y.toFixed(1)}px`
         el.style.bottom = 'auto'
         el.style.translate = '-50% 0'
-        ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id, has: true, x: Math.round(x), y: Math.round(y), free: !!pick, obstacles: obstacles.length }
-      } else if (el) {
-        // No plate to hang from: sit under the plate band, never on the character.
-        el.style.left = '50%'
-        el.style.top = '330px'
-        el.style.bottom = 'auto'
-        el.style.translate = '-50% 0'
-        ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id, has: false }
+        ;(window as unknown as { __prompt?: unknown }).__prompt = { id: p.id, has: !!pr, x: Math.round(x), y: Math.round(y), free: !!pick, obstacles: obstacles.length }
       }
       raf = requestAnimationFrame(loop)
     }
