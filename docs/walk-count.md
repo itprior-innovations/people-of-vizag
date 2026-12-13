@@ -94,3 +94,30 @@ blocked as well. Two separate pieces of work, and neither is a stand-point choic
 
 Until those two are answered, Ibaco stays out of the count. The count is 4: Kali Temple, Amul, Araku
 Coffee, AP Tourism Information Center.
+
+## What actually blocks Ibaco and Vista (measured 13 Dec 07:03, with the sight box named)
+
+The standprobe now reports the box the sight line hits, using the same 3 m forgiveness the sight test
+uses. For the candidates that are walkable but refused:
+
+| row | walkable candidates | the box in the way |
+| --- | --- | --- |
+| Ibaco | 3 of 26 | (-123.7, -80.6) to (-108.3, -64.7), 15.4 x 15.9 m |
+| Vista | 5 of 16 | (-12, -133.8) to (2.2, -120.5), 14.2 x 13.3 m, and two more |
+
+Both boxes are **neighbouring buildings, not the shop's own wall**. Ibaco's node sits at (-116.1, -88.5)
+and the box in the way lies between the side street and the node, further inland. So the shop is not on
+the street frontage in the model: its OSM node is a building centroid, 11 m inside a block, with another
+building between it and the street its door is on.
+
+That changes what block 1 is. Building a shopfront on the block's own side wall will not clear the sight
+line, because the obstruction is a different building. The honest options, in order:
+
+1. **Aim at the corner that faces the street.** For a corner shop the thing a visitor looks at is the
+   corner of the block, not the centroid. The sight target should be the point of the block's footprint
+   nearest the stand, and the building that stands between is then behind the visitor, not in front.
+2. **Move the place, not the stand.** If the OSM node is a centroid, the record's own position for the
+   shopfront is the street edge, and that is what the row should aim at.
+
+Option 1 is a small change to the sight target and testable by the same probe. Option 2 needs the
+shopfront position per row, which the June 2025 frames can give.

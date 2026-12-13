@@ -266,6 +266,42 @@ export function Places() {
           // How much room the stand has: distance from the point to the nearest collider box. A stand
           // against a shopfront passes every other test and puts the camera nose-to-facade, which is a
           // wall landing. This is the number the clearance rule is set from.
+          // Which box the sight line actually hits. "Not clear ground" splits into walkable and sight,
+          // and the sight half has no answer without the box: the shop's own wall and a neighbour's
+          // look identical from the reason string.
+          sightBox: (() => {
+            const tx = place.x
+            const tz = place.z
+            for (const b of cols) {
+              // same 3 m margin the sight test itself uses, or this reports the shop's own wall as
+              // the blocker when the sight test has already forgiven it
+              if (tx > b.min[0] - 3 && tx < b.max[0] + 3 && tz > b.min[2] - 3 && tz < b.max[2] + 3) continue
+              let t0 = 0
+              let t1 = 1
+              const dx = tx - cx
+              const dz = tz - cz
+              const pp = [-dx, dx, -dz, dz]
+              const qq = [cx - (b.min[0] - 0.6), b.max[0] + 0.6 - cx, cz - (b.min[2] - 0.6), b.max[2] + 0.6 - cz]
+              let hit = true
+              for (let i = 0; i < 4; i++) {
+                if (Math.abs(pp[i]) < 1e-9) {
+                  if (qq[i] < 0) hit = false
+                } else {
+                  const t = qq[i] / pp[i]
+                  if (pp[i] < 0) {
+                    if (t > t1) hit = false
+                    if (t > t0) t0 = t
+                  } else {
+                    if (t < t0) hit = false
+                    if (t < t1) t1 = t
+                  }
+                }
+                if (!hit) break
+              }
+              if (hit) return { min: b.min.map((v) => +v.toFixed(1)), max: b.max.map((v) => +v.toFixed(1)) }
+            }
+            return null
+          })(),
           clear: +Math.min(
             ...cols.map((b) => {
               const dx = Math.max(b.min[0] - cx, 0, cx - b.max[0])
