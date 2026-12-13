@@ -324,6 +324,14 @@ function windowTex() {
   return t
 }
 
+/** Facade map for the merged OSM walls: UVs are in metres, so one window bay every 3.6 m. */
+function facadeMap() {
+  const t = windowTex()
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(1 / 3.6, 1 / 3.0)
+  return t
+}
+
 function sandMap() {
   const t = sandTex()
   t.wrapS = t.wrapT = THREE.RepeatWrapping
@@ -1866,7 +1874,16 @@ function OsmBuildings() {
     return {
       sides: join(sideG),
       roofs: join(roofG),
-      mat: { wall: wallPlaster(new THREE.MeshStandardMaterial({ map: windowTex(), vertexColors: true, roughness: 0.85 })), roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) },
+      mat: {
+        // ExtrudeGeometry writes UVs in METRES, so a texture with the default repeat of 1 tiles once
+        // per metre: at any distance those windows average out to the flat grey the opening frame
+        // showed. One window bay every 3.6 m and one storey every 3.0 m is what a Vizag street wall
+        // actually repeats at, and it is the difference between a wall and a box.
+        wall: wallPlaster(
+          new THREE.MeshStandardMaterial({ map: facadeMap(), vertexColors: true, roughness: 0.85 }),
+        ),
+        roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
+      },
     }
   }, [confMode])
   phase('osm:buildings (extrude + merge)', __t0, { buildings: BUILDINGS.length })
