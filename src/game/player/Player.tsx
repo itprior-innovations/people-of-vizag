@@ -679,8 +679,12 @@ export function Player() {
         // in frame with the bay behind him. Both numbers were read off frames at 390x844 and 1280x800.
         const portrait = camera.aspect < 1
         // `&tune=back,side,aim` overrides the stand-off so a frame can be tried without a rebuild.
-        const tune = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tune') : null)
-        const [tb, ts, ta] = (tune ?? '').split(',').map(Number)
+        // Only a present &tune sets an override. `('' ).split(',').map(Number)` is [0], so every
+        // absent tune was read as "stand exactly at the resident": the camera sat on the body and the
+        // landscape opening photographed the submarine hull with nobody in frame.
+        const tuneRaw = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tune') : null
+        const tune = tuneRaw ? tuneRaw.split(',').map(Number) : []
+        const [tb, ts, ta] = tune
         const back = Number.isFinite(tb) ? tb : portrait ? 9.5 : 9.5
         const side = Number.isFinite(ts) ? ts : portrait ? 2.6 : 1.0
         const aimSide = Number.isFinite(ta) ? ta : portrait ? 0.7 : 1.1
@@ -695,6 +699,21 @@ export function Player() {
           tz + backZ * back + nz * seaSign * side + Math.cos(drift) * 0.8,
         )
         v.head.set(tx + nx * seaSign * aimSide + Math.sin(drift) * 0.5, gy + 1.2, tz + nz * seaSign * aimSide + Math.cos(drift) * 0.5)
+        // QA: &shotdebug=1 reports where the residents are, which cluster the shot picked and where
+        // the camera stands. The landscape opening framed the submarine and no people, and guessing
+        // at the offset was not going to settle whether that is a camera problem or a placement one.
+        if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('shotdebug')) {
+          ;(window as unknown as { __shot?: unknown }).__shot = {
+            bodies: [...bodies.values()].map((b) => [+b.x.toFixed(1), +b.z.toFixed(1)]),
+            target: [+tx.toFixed(1), +tz.toFixed(1)],
+            cam: [+v.goal.x.toFixed(1), +v.goal.y.toFixed(1), +v.goal.z.toFixed(1)],
+            back,
+            side,
+            seaSign,
+            portrait,
+            spawn: [+sp.x.toFixed(1), +sp.z.toFixed(1)],
+          }
+        }
       } else {
         v.goal.set(ox + Math.sin(a) * 42, 23 + Math.sin(t * 0.13) * 2, oz + 2 + Math.cos(a) * 42)
         v.head.set(ox, oy, oz)
