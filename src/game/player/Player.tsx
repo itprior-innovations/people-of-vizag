@@ -788,7 +788,7 @@ export function Player() {
         // body's world position and the camera's, within two metres. A parentage test would read false
         // forever in this build, because the body hangs off the player root and not off the camera, so
         // the useful fact is whether it is being carried where the camera is.
-        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean } }
+        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean; cameraMode: 'first' | 'third' } }
         const has = !!avatarHide.current
         if (has) avatarHide.current!.getWorldPosition(selfBody)
         camera.getWorldPosition(selfCam)
@@ -801,6 +801,10 @@ export function Player() {
         w.__self = {
           bodyVisible: has && !!avatarHide.current!.visible,
           attachedToCamera: has && inGraph && selfBody.distanceTo(selfCam) < 8,
+          // Which camera the visitor is in. First person hides the body by design, so a false
+          // bodyVisible means "hidden", not "missing", and the regression should not have to guess
+          // which of the two it is looking at.
+          cameraMode: camMode.current,
         }
       }
       if (firstPerson) s.lookAt.copy(v.head).addScaledVector(v.dir, 6)
