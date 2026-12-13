@@ -1,0 +1,34 @@
+{
+ "Indus Hospitals": {
+  "src": "logos/indus-hospitals.png",
+  "credit": "favicon of www.indushospital.com (site tagged in OSM)"
+ },
+ "Lawrance and Mayo Hospital": {
+  "src": "logos/lawrance-and-mayo-hospital.png",
+  "credit": "favicon of lawrenceandmayo.co.in (site tagged in OSM)"
+ },
+ "Green Park": {
+  "src": "logos/green-park.png",
+  "credit": "favicon of hotelgreenpark.com (site tagged in OSM)"
+ },
+ "Indian Overseas Bank": {
+  "src": "logos/indian-overseas-bank.png",
+  "credit": "Wikimedia Commons file Indian Overseas Bank Logo.svg (see Commons for license)"
+ },
+ "Punjab National Bank": {
+  "src": "logos/punjab-national-bank.png",
+  "credit": "Wikimedia Commons file Punjab National Bank.svg (see Commons for license)"
+ },
+ "ICICI Bank": {
+  "src": "logos/icici-bank.png",
+  "credit": "favicon of icicibank.com (official site, verified title)"
+ },
+ "Canara Bank": {
+  "src": "logos/canara-bank.png",
+  "credit": "favicon of canarabank.com (official site, verified title)"
+ },
+ "Pantaloons": {
+  "src": "logos/pantaloons.png",
+  "credit": "site icon from pantaloons.com (official site, verified)"
+ }
+}
