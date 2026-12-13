@@ -47,10 +47,14 @@ export function declutter(width: number, height: number, preview = false) {
       }
       lod = DEMOTE[lod]
     }
-    // Written every frame, not only on change: a plate whose first decision is 'off' never got the
-    // attribute, so `.np[data-lod="off"]` never matched it and it stayed on screen while the counter
-    // called it hidden. That is why the screen showed names and __people said 0.
+    // Visibility is decided here and nowhere else. It used to be driven by a CSS attribute on the
+    // wrapper (`.np[data-lod="off"]`), which never matched because React rewrote the attribute on
+    // every re-render: the rule was decorative, the plates always painted, and the counter disagreed
+    // with the screen for hours. One variable, no proxy: this pass sets the element's own display.
     p.shown = lod
-    if (p.el.dataset.lod !== lod) p.el.dataset.lod = lod
+    const hidden = lod === 'off'
+    if ((p.el.style.display === 'none') !== hidden) p.el.style.display = hidden ? 'none' : ''
+    // data-lod stays as a read-only detail switch for the mid/far rules (role, building, status).
+    if (!hidden && p.el.dataset.lod !== lod) p.el.dataset.lod = lod
   }
 }

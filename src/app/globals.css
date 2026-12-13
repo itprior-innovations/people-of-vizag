@@ -732,10 +732,7 @@ body:has(.touch-pause) .hud-status {
     transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
-.np[data-lod="off"] {
-  opacity: 0;
-  transform: translateY(-40%) scale(0.85);
-}
+
 
 .np-name {
   font-size: 22px;

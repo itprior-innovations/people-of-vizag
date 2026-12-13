@@ -49,7 +49,7 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
   const status = activeStatus(p.status)
   const here = useNet((s) => s.live.has(p.id))
   return (
-    <div ref={plate} className="np" data-lod="off">
+    <div ref={plate} className="np">
       {p.openToWork && (
         <div className="np-open">
           <span className="np-dot" /> OPEN TO WORK

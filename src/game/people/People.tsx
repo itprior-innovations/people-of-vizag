@@ -91,8 +91,13 @@ export function People() {
         let count = 0
         for (const id of bodies.keys()) if (id !== 'portal') count++
         let labelled = 0
-        for (const p of plates.values()) if (p.shown !== 'off') labelled++
-        return { count, labelled, plates: plates.size, size: [Math.round(size.width), Math.round(size.height)], shown: [...plates.values()].map((p) => p.shown).join('') }
+        let painted = 0
+        for (const p of plates.values()) {
+          if (p.shown !== 'off') labelled++
+          // painted is read from the scene, not from the intent: the element's own display state.
+          if (p.el.style.display !== 'none') painted++
+        }
+        return { count, labelled, painted, plates: plates.size, size: [Math.round(size.width), Math.round(size.height)], shown: [...plates.values()].map((p) => p.shown).join('') }
       },
     })
     return () => {

@@ -74,6 +74,14 @@ Everything here exists in this codebase today.
 - **Sound:** generative music and ambience, synthesised live in the browser, plus UI sounds (`src/game/audio/`).
 - **Desktop and phone:** keyboard and mouse, or touch with a thumb joystick (`src/game/hud/TouchControls.tsx`).
 - **Residents as characters:** each person is a 3D character with a name plate showing their role and what they're looking for. Without a database, sample residents walk the streets.
+
+  **How a name plate decides to show itself.** One variable, no proxy. `declutter()` in
+  `src/game/people/plates.ts` picks a level for every plate each frame (near, mid, far or off) and
+  sets the element's own `display` from it in that same pass. Do not drive this from a CSS attribute
+  on the wrapper: it was done that way, React rewrote the attribute on every re-render, the rule
+  `.np[data-lod="off"]` therefore never matched, plates painted while the counter called them
+  hidden, and the numbers disagreed with the screen for hours. If you add a counter, count what the
+  scene is drawing (`__people.painted`), not what you intended (`__people.shown`).
 - **Find someone:** search by name or role, and a guide line leads you to them (`F`).
 
 **The social layer** (needs a Supabase backend, see [Getting started](#getting-started))
