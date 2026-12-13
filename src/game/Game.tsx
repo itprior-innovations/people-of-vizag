@@ -296,7 +296,10 @@ function SceneCounts() {
         tris: Math.round(tris),
         geometries: byGeo.size,
         materials: byMat.size,
-        programs: gl.info.programs?.length ?? 0,
+        // No program count here. `gl.info.programs.length` was exposed in two places and read at two
+        // moments, so the two numbers disagreed (42 at 6 s, 64 at 24 s) and it looked like two counters
+        // contradicting each other when it was one counter growing as materials entered the frustum.
+        // `__perf.progs` is the single source: it is refreshed every frame from the same list.
         textures: gl.info.memory.textures,
         geometryMemory: gl.info.memory.geometries,
         compileMs,
