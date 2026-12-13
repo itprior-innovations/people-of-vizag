@@ -7804,6 +7804,18 @@ html.touch .pause-row--primary:focus-visible {
   align-items: flex-start;
 }
 
+/* While the entry screen is up, the entry column stands above the places label instead of on top of
+   it. The label is where it always is and stays whole; the newcomer moves. The offset is the dock's
+   own placement plus the label's height, so the two cannot cross at either width. */
+body:has(.intro) .intro-bottom {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 150px);
+}
+@media (max-width: 760px) {
+  body:has(.intro) .intro-bottom {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 160px);
+  }
+}
+
 /* The list's own box. Desktop keeps the small popover above the label; the phone gets a sheet that
    is anchored above the dock label with a gap, so its last row can never sit under the label, and a
    height that leaves the street visible behind it. */
