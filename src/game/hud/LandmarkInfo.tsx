@@ -200,6 +200,13 @@ export function LandmarkInfo() {
     if (!near) setOpen(false)
   }, [near])
 
+  // Escape has to close this card before it pauses the game, and the pause handler reads the store, so
+  // the card's own open state has to live there too.
+  useEffect(() => {
+    useGame.getState().setLandmarkCardOpen(open)
+    return () => useGame.getState().setLandmarkCardOpen(false)
+  }, [open])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const g = useGame.getState()

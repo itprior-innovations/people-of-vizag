@@ -27,6 +27,8 @@ type GameState = {
   searchOpen: boolean
   /** Your status editor (Phase 5F). */
   statusOpen: boolean
+  /** The landmark card is a local panel, but Escape has to know about it: see Pause.tsx. */
+  landmarkCardOpen: boolean
   /** Connections screen (Phase 5G). */
   connectOpen: boolean
   /** Your invites screen (Phase 5D). */
@@ -81,6 +83,7 @@ type GameState = {
   closeProfile: () => void
   setSearch: (open: boolean) => void
   setStatusOpen: (open: boolean) => void
+  setLandmarkCardOpen: (open: boolean) => void
   setConnectOpen: (open: boolean) => void
   setInvitesOpen: (open: boolean) => void
   setProfileOpen: (open: boolean) => void
@@ -105,6 +108,7 @@ export const useGame = create<GameState>((set, get) => ({
   openId: null,
   searchOpen: false,
   statusOpen: false,
+  landmarkCardOpen: false,
   connectOpen: false,
   invitesOpen: false,
   profileOpen: false,
@@ -170,6 +174,7 @@ export const useGame = create<GameState>((set, get) => ({
     if (searchOpen) releaseMouse()
     set({ searchOpen })
   },
+  setLandmarkCardOpen: (landmarkCardOpen) => set({ landmarkCardOpen }),
   setStatusOpen: (statusOpen) => {
     if (statusOpen) releaseMouse()
     set(statusOpen ? { statusOpen, openId: null, searchOpen: false, connectOpen: false, invitesOpen: false, profileOpen: false } : { statusOpen })

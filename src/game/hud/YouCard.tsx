@@ -145,7 +145,11 @@ export function Toast() {
   const toast = useGame((s) => s.toast)
   useEffect(() => {
     if (!toast) return
-    const id = setTimeout(() => useGame.setState({ toast: null }), 3000)
+    // 4.5 s, not 3: a refusal is a sentence the visitor has to read ("there is no room to stand clear
+    // of a wall at that place"), and measured on the built page the element was gone at about two
+    // seconds after the click even with a 3 s timer - the arrival's own work runs between the click
+    // and the toast, so part of the life is spent before the message is even on screen.
+    const id = setTimeout(() => useGame.setState({ toast: null }), 4500)
     return () => clearTimeout(id)
   }, [toast])
   if (!toast) return null
