@@ -2,7 +2,7 @@
 
 import './districts' // registers every built district (must load first)
 import * as THREE from 'three'
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useProgress } from '@react-three/drei'
 import { Lighting } from './scene/Lighting'
@@ -418,7 +418,7 @@ function ProgTrace() {
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (!new URLSearchParams(window.location.search).has('progtrace')) return
-    const rows: { t: number; progs: number; calls: number; ms: number; cam: string }[] = []
+    const rows: { t: number; progs: number; calls: number; ms: number; cam: string; rot: string; fov: number }[] = []
     ;(window as unknown as { __progTrace?: unknown }).__progTrace = rows
     const t0 = performance.now()
     let last = t0
@@ -426,7 +426,9 @@ function ProgTrace() {
     const step = () => {
       if (stop) return
       const now = performance.now()
-      rows.push({ t: Math.round(now - t0), progs: gl.info.programs?.length ?? -1, calls: gl.info.render.calls, ms: Math.round(now - last), cam: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(1)},${camera.position.z.toFixed(0)}` })
+      rows.push({ t: Math.round(now - t0), progs: gl.info.programs?.length ?? -1, calls: gl.info.render.calls, ms: Math.round(now - last), cam: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(1)},${camera.position.z.toFixed(0)}`,
+        rot: `${THREE.MathUtils.radToDeg(camera.rotation.x).toFixed(0)},${THREE.MathUtils.radToDeg(camera.rotation.y).toFixed(0)},${THREE.MathUtils.radToDeg(camera.rotation.z).toFixed(0)}`,
+        fov: Math.round((camera as THREE.PerspectiveCamera).fov ?? 0) })
       last = now
       if (now - t0 < 10000) requestAnimationFrame(step)
     }
