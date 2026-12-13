@@ -1687,15 +1687,15 @@ function OsmGround() {
       <mesh geometry={m.promPave} material={m.promPaveMat} receiveShadow />
       <mesh geometry={m.promSlab} material={m.promSlabMat} receiveShadow />
       <mesh geometry={m.promKerb} material={m.promKerbMat} receiveShadow />
-      <mesh geometry={m.promConc} material={m.promConcMat} receiveShadow />
-      <mesh geometry={m.promWave} material={m.promWaveMat} receiveShadow />
-      <mesh geometry={m.promConcTop} material={m.promConcTopMat} receiveShadow />
-      <mesh geometry={m.promPanelBack} material={m.promPanelBackMat} receiveShadow />
-      <mesh geometry={m.promPanelReveal} material={m.promPanelRevealMat} receiveShadow />
-      <mesh geometry={m.promPanelW} material={m.promPanelWMat} receiveShadow />
-      <mesh geometry={m.promPanelG} material={m.promPanelGMat} receiveShadow />
-      <mesh geometry={m.promCap} material={m.promCapMat} receiveShadow />
-      <mesh geometry={m.promRail} material={m.promRailMat} castShadow />
+      <mesh name="prom-edge" geometry={m.promConc} material={m.promConcMat} receiveShadow />
+      <mesh name="prom-edge" geometry={m.promWave} material={m.promWaveMat} receiveShadow />
+      <mesh name="prom-edge" geometry={m.promConcTop} material={m.promConcTopMat} receiveShadow />
+      <mesh name="prom-edge" geometry={m.promPanelBack} material={m.promPanelBackMat} receiveShadow />
+      <mesh name="prom-edge" geometry={m.promPanelReveal} material={m.promPanelRevealMat} receiveShadow />
+      <mesh name="prom-edge" geometry={m.promPanelW} material={m.promPanelWMat} receiveShadow />
+      <mesh name="prom-edge" geometry={m.promPanelG} material={m.promPanelGMat} receiveShadow />
+      <mesh name="prom-edge" geometry={m.promCap} material={m.promCapMat} receiveShadow />
+      <mesh name="prom-edge" geometry={m.promRail} material={m.promRailMat} castShadow />
       <mesh geometry={m.parking} material={m.parkingMat} receiveShadow />
       <mesh geometry={m.parkingBays} material={m.parkingBayMat} receiveShadow />
       <mesh geometry={m.parkingKerb} material={m.parkingKerbMat} receiveShadow />

@@ -145,7 +145,7 @@ const atv = at ? at.split(',').map(Number) : null
 // the sea on the other. It used to stand out on the sand at (-318, 157), where the first thing anyone
 // saw was a wall of sand with the submarine's hull across the top third. face = atan2(dx, dz) along
 // the row, because the camera yaw is face + PI and looks along (sin face, cos face).
-export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: -509.5, z: 167.5, face: 2.1 }
+export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: -506.5, z: 167.5, face: 2.1 }
 // INS Kursura, placed on the OSM grounds centre: way 635582175, tagged park, "INS Kursura
 // Submarine Museum", 17.7170864, 83.3298119, projected with this district's own transform
 // (x = (lon - 83.3235) * 106100, z = -(lat - 17.7135) * 111320). The hull is a separate OSM

@@ -1,6 +1,6 @@
 export type Lod = 'near' | 'mid' | 'far' | 'off'
 
-type Plate = { el: HTMLDivElement; d: number; want: Lod; x: number; y: number; behind: boolean; shown: Lod; tall?: boolean }
+type Plate = { el: HTMLDivElement; d: number; want: Lod; x: number; y: number; behind: boolean; shown: Lod; tall?: boolean; shift?: number }
 
 /** Per-frame nameplate requests, written by each <Person/>, resolved by declutter(). */
 export const plates = new Map<string, Plate>()
@@ -54,6 +54,19 @@ export function declutter(width: number, height: number, preview = false, reserv
         placed.push(r)
         break
       }
+      // A plate whose only problem is HUD furniture above it steps down instead of disappearing.
+      // Dropping it outright is how the person nearest the mission card lost her name while the
+      // card sat there with fragments of her label around it; a name that moves is still a name.
+      const onlyFurniture = !edge && !placed.some((q) => overlaps(...q)) && reserved.some((q) => overlaps(q.left, q.top, q.right, q.bottom))
+      if (onlyFurniture) {
+        const blocked = reserved.filter((q) => overlaps(q.left, q.top, q.right, q.bottom))
+        const drop = Math.min(...blocked.map((q) => q.bottom - r[1] + gap))
+        if (drop > 0 && drop <= 90 && r[3] + drop <= height - 4 && !placed.some((q) => overlaps(r[0], r[1] + drop, r[2], r[3] + drop))) {
+          placed.push([r[0], r[1] + drop, r[2], r[3] + drop])
+          p.shift = drop
+          break
+        }
+      }
       lod = DEMOTE[lod]
     }
     // Visibility is decided here and nowhere else. It used to be driven by a CSS attribute on the
@@ -63,6 +76,9 @@ export function declutter(width: number, height: number, preview = false, reserv
     p.shown = lod
     const hidden = lod === 'off'
     if ((p.el.style.display === 'none') !== hidden) p.el.style.display = hidden ? 'none' : ''
+    const shift = hidden ? 0 : p.shift || 0
+    p.shift = 0
+    if (p.el.style.translate !== `0 ${shift}px`) p.el.style.translate = `0 ${shift}px`
     // data-lod stays as a read-only detail switch for the mid/far rules (role, building, status).
     if (!hidden && p.el.dataset.lod !== lod) p.el.dataset.lod = lod
   }

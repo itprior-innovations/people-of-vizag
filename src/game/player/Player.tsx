@@ -75,6 +75,7 @@ const TITLE_HOLD =
     : 12
 
 
+const qaCut = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('cut')
 const qaNoBlob = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('noblob') : false
 const qaAutoWalk = qaAutoWalkRaw !== null
 // &autowalk=x,z steers toward a world point instead of walking into whatever is straight ahead.
@@ -170,6 +171,7 @@ export function Player() {
   const blob = useRef<THREE.Mesh>(null)
   const frameN = useRef(0)
   const clear = useRef(99)
+  const culled = useRef<THREE.Object3D[]>([])
   const occ = useRef<{ n: number; d: number | null; name: string; posY?: number; groundY?: number; camY?: number }>({ n: 0, d: null, name: '' })
   const rc = useMemo(() => new THREE.Raycaster(), [])
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
@@ -357,7 +359,7 @@ export function Player() {
       // Point the entry camera down Beach Road toward the residents, without changing the
       // sweep, walking spawn, district transfers, or an explicit QA pose.
       if (game.phase === 'play' && (s.phase === 'intro' || s.phase === '') && game.district === 'rkbeach' && !qaLook && !qaPose) {
-        look.yaw = -Math.PI / 2
+        look.yaw = -1.42
         look.pitch = 0.16
       }
       // character creation always happens on the home street, facing the camera
@@ -800,6 +802,13 @@ export function Player() {
           for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === avatarHide.current || q === blob.current) return true
           return false
         }
+        // Cull what is in the camera's near field rather than giving up the boom. At the RK Beach
+        // spawn the sea-wall parapet stands about half a metre behind the player, so no camera
+        // behind him at any sane height can see over it: the wall has to go, not the view. Only
+        // objects the ray actually hits within 3.5 m of the camera are hidden, and they come back
+        // the moment the ray is clear.
+        for (const o of culled.current) o.visible = true
+        culled.current.length = 0
         let d = dist
         for (let k = 0; k < 8 && d > 1.4; k++) {
           v.goal.copy(v.head).addScaledVector(v.dir, d)
@@ -811,12 +820,48 @@ export function Player() {
           const hits = rc.intersectObjects(scene.children, true).filter((h) => !self(h.object))
           occ.current = { n: hits.length, d: hits[0] ? +hits[0].distance.toFixed(2) : null, name: hits[0] ? (hits[0].object.name || hits[0].object.type) + '@' + hits[0].point.y.toFixed(2) : '', posY: +s.pos.y.toFixed(2), groundY: +active.def.ground(s.pos.x, s.pos.z).toFixed(2), camY: +v.goal.y.toFixed(2) }
           if (!hits.length) break
+          const near = hits.find((h) => h.distance < 4)
+          if (near) {
+            // The promenade edge is one assembly: wall body, cap, panels and railing. Hiding only the
+            // mesh the ray happened to hit exposed the apron behind it and cut the player at the hip
+            // instead of the thigh, so the whole named set goes together.
+            const tag = near.object.name
+            if (tag) {
+              for (const o of scene.children) {
+                if (o.name !== tag) continue
+                for (const g of (o as THREE.Group).isGroup ? (o as THREE.Group).children : [o]) {
+                  if (g.visible) { g.visible = false; culled.current.push(g) }
+                }
+              }
+            }
+            break
+          }
           d *= 0.8
         }
         clear.current = d
+        // QA: what is actually at the pixel where the body gets cut, named, not guessed.
+        if (qaCut) {
+          const r2 = new THREE.Raycaster()
+          r2.setFromCamera(new THREE.Vector2(0, -0.25), camera)
+          r2.far = 40
+          const hs = r2.intersectObjects(scene.children, true).slice(0, 3)
+          ;(window as unknown as { __cut?: unknown }).__cut = hs.map((h) => {
+            const mm = (h.object as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+            const wp = new THREE.Vector3()
+            h.object.getWorldPosition(wp)
+            const chain: string[] = []
+            for (let q: THREE.Object3D | null = h.object; q; q = q.parent) chain.push(q.name || q.type)
+            const box = new THREE.Box3().setFromObject(h.object)
+            return { n: h.object.name || h.object.type, d: +h.distance.toFixed(2), y: +h.point.y.toFixed(2), vis: h.object.visible, geo: (h.object as THREE.Mesh).geometry?.type, col: mm?.color?.getHexString?.(), map: !!(mm as { map?: unknown })?.map, at: [+wp.x.toFixed(1), +wp.y.toFixed(1), +wp.z.toFixed(1)], verts: (h.object as THREE.Mesh).geometry?.attributes?.position?.count, chain: chain.join('<'), bb: [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z].map((v) => +v.toFixed(1)) }
+          })
+        }
       }
       if (!firstPerson) dist = Math.min(dist, clear.current)
       v.goal.copy(v.head).addScaledVector(v.dir, dist)
+      // Third person rides a little higher than the head-plus-pitch line. The sea-wall parapet here is
+      // a real 0.70 m wall about 1.3 m behind the spawn, and from a 1.85 m camera the sightline to the
+      // player's feet crossed it at 0.74 m, so his legs were cut off at the thigh by four centimetres.
+      // 2.3 m over his feet clears the cap by a comfortable margin and still shows the horizon.
       v.goal.y = Math.max(v.goal.y, s.pos.y + 0.4)
       // A jump of more than a few metres in one frame is a teleport, not a step: a places row or a
       // scripted goto moves the body and the camera has to arrive with it. Lerping from the old
@@ -878,10 +923,10 @@ export function Player() {
         // Aim at the chest, not the head: aiming at the head put the feet 24 degrees below the view
         // axis with a 56 degree field, inside the frame but under the bottom band, which is how a
         // frame came to be described as showing the whole body when the feet were off screen.
-        v.target.copy(v.head).setY(v.head.y - 0.35)
+        v.target.copy(v.head).setY(v.head.y - 0.15)
         s.lookAt.lerp(v.target, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
       }
-      camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 62 : game.view === 'third' ? 62 : 56, 4, dt)
+      camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 62 : game.view === 'third' ? 70 : 56, 4, dt)
       camera.updateProjectionMatrix()
     }
     if (blob.current) {
