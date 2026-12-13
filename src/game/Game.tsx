@@ -223,6 +223,30 @@ function PickHook() {
  * rather than guessed. It also times an explicit shader compile and the first render, which is the
  * split between "compile" and "draw" that a phone feels before anything moves.
  */
+/** QA: the live camera, at any phase. Read-only. */
+function CamProbe() {
+  const camera = useThree((s) => s.camera)
+  useEffect(() => {
+    const dir = new THREE.Vector3()
+    ;(window as unknown as { __camNow?: () => unknown }).__camNow = () => {
+      camera.getWorldDirection(dir)
+      return {
+        pos: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)],
+        target: [
+          +(camera.position.x + dir.x * 60).toFixed(2),
+          +(camera.position.y + dir.y * 60).toFixed(2),
+          +(camera.position.z + dir.z * 60).toFixed(2),
+        ],
+        cam: [camera.position.x, camera.position.y, camera.position.z, camera.position.x + dir.x * 60, camera.position.y + dir.y * 60, camera.position.z + dir.z * 60].map((n) => +n.toFixed(2)).join(','),
+      }
+    }
+    return () => {
+      delete (window as unknown as { __camNow?: unknown }).__camNow
+    }
+  }, [camera])
+  return null
+}
+
 function SceneCounts() {
   const { scene, camera, gl } = useThree()
   useEffect(() => {
@@ -488,6 +512,10 @@ export default function Game() {
         {/* adaptive quality: step down if this device can't hold ~45fps, back up when it can */}
         {/* renderer counters always collected (cheap); exposed read-only for QA as window.__perf */}
         <RenderStats />
+        {/* The camera, readable at any phase including the landing orbit. &dump=1 only exists once
+            play has started, so the orbit could not be frozen and reproduced: __camNow returns the
+            position and the point it is looking at, which is what a pinned &cam= needs. */}
+        <CamProbe />
         <FrameBudgetGuard />
         {!emergency && <ShadowThrottle />}
         <PerformanceMonitor
