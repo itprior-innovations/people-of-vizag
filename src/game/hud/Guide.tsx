@@ -62,7 +62,9 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
         const bearing = abs < 18 ? 'ahead' : abs > 150 ? 'behind you' : abs < 100 ? `to your ${side}` : `behind you, to your ${side}`
         // A straight line from where he stands, not a route: said out loud, because a bare metre
         // count on a walking mission reads as walking distance and this one crosses buildings and water.
-        const line = `${metres} m, ${bearing} · straight line`
+        // Under about 25 m the compass is slower to read than looking up: the visitor can already see
+        // the target, so the line says what the stop is and drops the bearing.
+        const line = metres < 25 ? `${metres} m · ${stop.title.toLowerCase()}` : `${metres} m, ${bearing} · straight line`
         // QA: the number in the card next to the geometry it came from, so a digit that goes missing
         // is caught against coordinates rather than against the page agreeing with itself.
         ;(window as unknown as { __walk?: unknown }).__walk = { metres, me: [+me.x.toFixed(1), +me.z.toFixed(1)], stop: [stop.x, stop.z], geom: Math.round(Math.hypot(stop.x - me.x, stop.z - me.z)) }
