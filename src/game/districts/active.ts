@@ -83,6 +83,8 @@ export type DistrictDef = {
    * the district sits within 20 m. A row stands the visitor on the public street or it refuses.
    */
   roadDist?: (x: number, z: number) => number
+  /** Whether the point is on a mapped carriageway - a street with a width, not a footway or cycleway. */
+  streetLane?: (x: number, z: number) => boolean
   /**
    * Whether a place is inside the stretch this district actually models. A stand can sit on the road
    * with a clear sightline to a place 100 m inland where nothing has been built, and that passes
@@ -211,6 +213,13 @@ const TARGET_OWN_MASS = 3
  */
 export const STAND_CLEAR_MIN = 6
 
+/**
+ * The same floor on a side street. A mapped tertiary road is 9 m wide and a residential one 7 m, so
+ * half its width is 4.5 and 3.5 m: standing on the centreline of such a street is a normal place to
+ * stand, and a 6 m floor refuses every one of them - which is what it did to Ibaco and Vista.
+ */
+export const STAND_CLEAR_MIN_SIDE = 2.5
+
 /** How far an arrival is allowed to nudge before it gives up and refuses the move. */
 export const ARRIVE_MAX_NUDGE = 6
 
@@ -252,7 +261,11 @@ export function planArrival(x: number, z: number, tx: number, tz: number, maxNud
       const d = Math.hypot(dx, dz)
       if (d < clear) clear = d
     }
-    if (clear < STAND_CLEAR_MIN) return { ok: false, reason: 'there is no room to stand clear of a wall at that place' }
+    // On a side street the floor is smaller, because the street itself is narrower than the main road:
+    // a 9 m tertiary road gives 4.5 m from its centreline to the building line, so a 6 m floor would
+    // make every stand on every side street impossible - which is what it did to Ibaco and Vista.
+    const floor = active.def.streetLane?.(x, z) ? STAND_CLEAR_MIN_SIDE : STAND_CLEAR_MIN
+    if (clear < floor) return { ok: false, reason: 'there is no room to stand clear of a wall at that place' }
   }
   if (active.def.built && !active.def.built(tx, tz)) return { ok: false, reason: 'that place is outside the stretch of street built here' }
   let wet = false
