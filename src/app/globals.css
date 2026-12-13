@@ -8263,15 +8263,17 @@ body:has(.intro) .intro-bottom {
 }
 
 
-/* On portrait touch screens the landmark description is a scrollable card above the movement
-   band, not a full-width bottom sheet over the joystick. Keep its close control thumb-sized. */
+/* Keep both the landmark and the movement band in view. The mobile card scrolls below
+   the resting stick instead of covering the camera's subject. */
 @media (max-width: 820px) and (min-height: 521px) {
   .touch .pp--landmark {
-    top: max(84px, calc(env(safe-area-inset-top, 0px) + 68px));
-    bottom: var(--joy-clearance);
+    top: calc(100dvh - var(--joy-center-bottom) + var(--joy-size) / 2 + 12px);
+    bottom: 0;
     max-height: none;
     animation: none;
   }
-  .touch .pp--landmark .pp-inner { max-height: 100%; }
+  .touch .pp--landmark .pp-inner { max-height: 100%; padding-top: 8px; }
   .touch .pp--landmark .pp-close { min-width: 44px; min-height: 44px; }
+  .touch:has(.pp--landmark) .places-dock,
+  .touch:has(.pp--landmark) .osm-credit { visibility: hidden; }
 }
