@@ -185,3 +185,21 @@ So the ground already reaches most shopfronts. What is missing is that a board i
 target: nothing in the places list points at one. That is wiring, not forecourt geometry, for the 66.
 PUNJABI GRILL and Matsyadarshini have no board of their own title in the row, which has to be
 checked before either is called in the render.
+
+## Wiring boards as arrivals, tried and pulled back
+
+Boards were made arrival targets: the district exposed every board with the point on its plot's
+street face, Places appended a row for each board not already named, and the stand was the nearest
+point out from the fascia at 6 m or more where the arrival rules accept. The dock went from "50 NAMED
+1 YOU CAN WALK TO" to "109 NAMED 50 YOU CAN WALK TO".
+
+The frames do not support it, so it is out of the tree. Landing on PERCOLATOR COFFEE HOUSE put the
+camera 12.0 m from the computed face point, aimed 4.22 m up, and the frame is a wall of windows with
+an awning strip along the bottom: no board, no shopfront. A frame from across the road shows that
+plot as a plain multi-storey facade with no shopfront and no board at all. So the face point I derived
+from the plot is not where that board renders, and the count of 50 would have been a number with no
+frame behind it.
+
+Next: read each board's world position from its own mesh (a ref on the board component), not from the
+plot's centre and normal, and aim at that. Until a landing frame shows the board the row names, the
+count stays at 1.
