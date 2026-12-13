@@ -154,6 +154,10 @@ function contactsAt(x: number, z: number, r: number, y = 0) {
   return out
 }
 
+// Scratch for the QA body check, allocated once: the frame loop must not allocate.
+const selfBody = new THREE.Vector3()
+const selfCam = new THREE.Vector3()
+
 export function Player() {
   const root = useRef<THREE.Group>(null!)
   const avatarHide = useRef<THREE.Group>(null)
@@ -777,6 +781,27 @@ export function Player() {
         // feet, until the avatar is split into head and torso against legs and feet. T is where you
         // see yourself.
         avatarHide.current.visible = !ride.mounted && !firstPerson && near > 0.02
+      }
+      if (typeof window !== 'undefined') {
+        // QA: the body check a pixel pass cannot make. bodyVisible is the app's own flag, the same one
+        // the renderer obeys. attachedToCamera is measured rather than named: the distance between the
+        // body's world position and the camera's, within two metres. A parentage test would read false
+        // forever in this build, because the body hangs off the player root and not off the camera, so
+        // the useful fact is whether it is being carried where the camera is.
+        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean } }
+        const has = !!avatarHide.current
+        if (has) avatarHide.current!.getWorldPosition(selfBody)
+        camera.getWorldPosition(selfCam)
+        // In the render graph and travelling with the camera. Eight metres, because third person puts
+        // the camera about three behind and above the head and a long pull-in is still the same body;
+        // an orphaned mesh sits at the world origin, which is hundreds of metres away, so the gap
+        // between "attached" and "left behind" is not close to this number.
+        let inGraph = false
+        for (let o: THREE.Object3D | null = avatarHide.current; o; o = o.parent) if (o === scene) { inGraph = true; break }
+        w.__self = {
+          bodyVisible: has && !!avatarHide.current!.visible,
+          attachedToCamera: has && inGraph && selfBody.distanceTo(selfCam) < 8,
+        }
       }
       if (firstPerson) s.lookAt.copy(v.head).addScaledVector(v.dir, 6)
       else s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
