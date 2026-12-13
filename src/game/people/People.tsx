@@ -114,9 +114,14 @@ export function People() {
     uiState.introUp = typeof document !== 'undefined' && !!document.querySelector('.intro')
     const game = useGame.getState()
     const entry = game.district === 'rkbeach' && game.phase === 'play' && game.enteredAt > 0 && performance.now() - game.enteredAt < 7000
+    // The mission card is HUD furniture at the top of the frame and a person's nameplate is content:
+    // the plate yields, always, not only during the seven seconds after entry. Reserving the card
+    // only in that window is how a walker's name ended up printed behind it, with fragments of the
+    // label poking out on either side of a rectangle that had no business sharing the space.
+    const furniture = '.beach-walk, .hud-top'
     const selector = uiState.introUp
       ? '.intro-tag, .intro-title h1, .intro-title p, .intro-kicker, .intro-cta'
-      : entry ? '.touch-tip, .beach-walk, .hud-top, .joy-hint' : ''
+      : entry ? `${furniture}, .touch-tip, .joy-hint` : furniture
     const reserved = selector ? Array.from(document.querySelectorAll(selector), (el) => el.getBoundingClientRect()) : []
     declutter(size.width, size.height, uiState.introUp, reserved, entry)
     resetWanderBudget()
