@@ -148,8 +148,8 @@ function SceneAudit() {
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
   useEffect(() => {
-    if (typeof window === 'undefined' || !(new URLSearchParams(window.location.search).has('scenelist') || QA_NAN)) return
-    const t = setTimeout(() => {
+    if (typeof window === 'undefined' || !(new URLSearchParams(window.location.search).has('scenelist') || QA_NAN || QA_SKINS)) return
+    const run = () => {
       const box = new THREE.Box3()
       const size = new THREE.Vector3()
       const big: Record<string, unknown>[] = []
@@ -202,6 +202,80 @@ function SceneAudit() {
       near.sort((a, b) => (a.d as number) - (b.d as number))
       // Third instrument: name the thing under a pixel. A silhouette is a hypothesis; a ray hit is
       // the object. ?pick=150,250 takes CSS pixels of the 390-wide frame.
+      if (QA_SKINS) {
+        // Which rig each drawn character is actually bound to: bone count and names, the bind matrix,
+        // and how far the bones sit from the mesh's own origin. A merged mesh bound to the wrong
+        // skeleton shows up here as a bone list that does not match its neighbours.
+        const rows: Record<string, unknown>[] = []
+        scene.traverse((o) => {
+          const m = o as THREE.SkinnedMesh
+          if (!m.isSkinnedMesh) return
+          const chain: string[] = []
+          let q: THREE.Object3D | null = m
+          while (q && chain.length < 4) {
+            chain.push(`${q.type}${q.name ? ':' + q.name : ''}`)
+            q = q.parent
+          }
+          const bones = m.skeleton?.bones ?? []
+          let far = 0
+          let scaleMin = Infinity
+          let scaleMax = 0
+          const v = new THREE.Vector3()
+          for (const b of bones) {
+            b.getWorldPosition(v)
+            far = Math.max(far, Math.abs(v.x), Math.abs(v.y), Math.abs(v.z))
+            const sc = b.getWorldScale(new THREE.Vector3())
+            scaleMin = Math.min(scaleMin, sc.x, sc.y, sc.z)
+            scaleMax = Math.max(scaleMax, sc.x, sc.y, sc.z)
+          }
+          const g = m.geometry as THREE.BufferGeometry
+          g.computeBoundingBox()
+          const size = new THREE.Vector3()
+          g.boundingBox?.getSize(size)
+          // Where the mesh is actually DRAWN, not where its bind pose sits: skin a sample of vertices
+          // through the bone matrices and take the world extent. A rig that sprays reaches hundreds of
+          // metres here while its bind-pose geometry looks perfectly normal.
+          // Distance from the mesh's OWN origin, not from the world origin: a character standing at
+          // x=-506 legitimately has world coordinates near 500, so absolute position proves nothing.
+          // A rig that sprays sends vertices hundreds of metres away from the body they belong to.
+          let skinned = 0
+          const pos = (g.getAttribute('position') as THREE.BufferAttribute | undefined)
+          const vv = new THREE.Vector3()
+          const own = m.getWorldPosition(new THREE.Vector3())
+          if (pos && typeof (m as unknown as { applyBoneTransform?: unknown }).applyBoneTransform === 'function') {
+            for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 40))) {
+              vv.fromBufferAttribute(pos, i)
+              ;(m as unknown as { applyBoneTransform: (i: number, t: THREE.Vector3) => THREE.Vector3 }).applyBoneTransform(i, vv)
+              vv.applyMatrix4(m.matrixWorld)
+              skinned = Math.max(skinned, vv.distanceTo(own))
+            }
+          }
+          const wp = m.getWorldPosition(new THREE.Vector3())
+          rows.push({
+            chain,
+            at: [+wp.x.toFixed(1), +wp.y.toFixed(1), +wp.z.toFixed(1)],
+            fromCam: +Math.hypot(wp.x - camera.position.x, wp.z - camera.position.z).toFixed(1),
+            skinned: +skinned.toFixed(1),
+            bones: bones.length,
+            first: bones.slice(0, 3).map((b) => b.name),
+            bind: m.bindMatrix.elements.map((e) => +e.toFixed(2)).slice(12, 15),
+            far: +far.toFixed(1),
+            scale: [+scaleMin.toFixed(2), +scaleMax.toFixed(2)],
+            geom: [+size.x.toFixed(1), +size.y.toFixed(1), +size.z.toFixed(1)],
+            mat: (m.material as THREE.Material)?.type,
+          })
+        })
+        // A pinned QA camera that lands inside a character is a broken instrument, not a view: the
+        // lens was sitting at the player's own position and its untextured interior filled the frame
+        // as dark slabs for an hour of frames. Say so, loudly, in the page and the console.
+        const nearest = rows.reduce<{ d: number; chain: string[] } | null>((best, r) => {
+          const d = r.fromCam as number
+          return !best || d < best.d ? { d, chain: r.chain as string[] } : best
+        }, null)
+        const inside = nearest && nearest.d < 1.5 ? nearest : null
+        if (inside) console.warn('[qa] camera is inside a character:', inside.d, 'm', inside.chain.join(' < '))
+        ;(window as unknown as { __skins?: unknown }).__skins = { count: rows.length, rows: rows.slice(0, 40), inside }
+      }
       if (QA_NAN) {
         // A single non-finite vertex turns a plane into a spray of spikes, and the mesh it belongs to
         // still reports itself to a raycast, which is exactly what the sky-dome hit said. Name them.
@@ -297,8 +371,15 @@ function SceneAudit() {
       }
       hit = hitsOut[0] ?? null
       ;(window as unknown as { __scenes?: unknown }).__scenes = { count: big.length, big: big.slice(0, 40), cam: [+cam.x.toFixed(1), +cam.y.toFixed(1), +cam.z.toFixed(1)], near: near.slice(0, 40), pick: hit, picks: hitsOut }
-    }, 3500)
-    return () => clearTimeout(t)
+    }
+    // Re-run: a single pass at 3.5 s lands while the characters are still loading, and an empty
+    // list reads as "there are none". The last pass wins, so a probe at arrival sees arrival.
+    const t = setTimeout(run, 3500)
+    const iv = setInterval(run, 3000)
+    return () => {
+      clearTimeout(t)
+      clearInterval(iv)
+    }
   }, [scene, camera])
   return null
 }
@@ -311,6 +392,7 @@ const QA_SKY = QA.get('skydome') !== '0'
 const QA_SHADOWS = QA.get('shadows') !== '0'
 const QA_NAN = QA.has('nanscan')
 const QA_DRAW = QA.has('drawid')
+const QA_SKINS = QA.has('skins')
 
 const WALK_FAR = 1200
 const INTRO_FAR = 260
