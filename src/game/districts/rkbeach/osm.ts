@@ -146,7 +146,14 @@ const atv = at ? at.split(',').map(Number) : null
 // saw was a wall of sand with the submarine's hull across the top third. face = atan2(dx, dz) along
 // the row, because the camera yaw is face + PI and looks along (sin face, cos face).
 export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x: atv[0], z: atv[1], face: atv[2] ?? 0 } : { x: -509.5, z: 167.5, face: 2.1 }
-export const SUB = { x: -372, z: 158, rot: 0.46, len: 91.3, r: 4 }
+// INS Kursura, placed on the OSM grounds centre: way 635582175, tagged park, "INS Kursura
+// Submarine Museum", 17.7170864, 83.3298119, projected with this district's own transform
+// (x = (lon - 83.3235) * 106100, z = -(lat - 17.7135) * 111320). The hull is a separate OSM
+// object, way 170618228, "INS Kursura Museum", attraction, 17.7172973, 83.3301853, 44 m from the
+// grounds centre; that is the hull, not a disagreement about the place. The old anchor,
+// (-372, 158), was 1,190 m from this point and made the Kali Temple leg read a tenth of its real
+// 1,278.6 m.
+export const SUB = { x: 669.7, z: -399.2, rot: 0.46, len: 91.3, r: 4 }
 // The portal stands on the landward footpath of Beach Road, against the row, not out on the
 // promenade: mid-promenade it was a 4.3 m glowing ring on open paving, the first thing anyone
 // saw from the sand. Here it reads as a kiosk on the footpath, and the row of shopfronts is what

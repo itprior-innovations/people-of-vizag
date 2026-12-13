@@ -1440,7 +1440,9 @@ function OsmGround() {
     const KERB_GREEN_TO = 780 // metres of arc from INS Kursura, chainage 0 of the record
     const KERB_HALF = 0.2 // the kerb band is 0.4 m wide; its face is this far off its centreline
     const FOOT_PAVER_FROM = 900 // grey and red pavers from here to the southwest end
-    const KURSURA: V2 = [(83.330296 - 83.3235) * 106100, -(17.7176256 - 17.7135) * 111320]
+    // Same anchor as SUB: the OSM grounds centre, way 635582175. The old hard-coded pair,
+    // (83.330296, 17.7176256), was an unverified point 60 m off and belonged to no OSM object.
+    const KURSURA: V2 = [SUB.x, SUB.z]
     const kbGreen: THREE.BufferGeometry[] = []
     const kbDark: THREE.BufferGeometry[] = []
     const kbWhite: THREE.BufferGeometry[] = []
