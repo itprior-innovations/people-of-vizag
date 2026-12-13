@@ -53,3 +53,32 @@ Street View renders in the cloud browser on **config-h** for google.com/maps; on
 URL opens to a black canvas and never draws, twice, while the ordinary place page renders fine on both.
 Start on config-h and skip the ten minutes it took to find that out. The pano opens directly from
 `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=<lat>,<lon>&heading=<deg>&pitch=0`.
+
+## 31 Beach Road, looking south (Street View, May 2025)
+
+Second viewpoint, about 300 m along from the Ibaco corner. Eyes only, nothing downloaded or traced.
+
+What the frame shows, in the order it matters to the build:
+
+- **The median carries a decorative iron railing on a black-and-white painted kerb.** Low planting
+  behind it, and the railing has a repeating floral motif along its length. The build's median is a
+  painted kerb with a hedge and no railing, which is the single most visible difference in this view:
+  the railing is what gives the road its long horizontal line.
+- **The median kerb is painted in black-and-white blocks**, not the red-and-white check that appears at
+  the junctions. Two different kerb treatments on the same road, and the build currently paints one.
+- **The sea-side footpath is red brick** with a black-and-white painted edge, and the promenade behind
+  it is a separate paved strip with palms. This matches what the build already does, which is worth
+  recording as confirmed rather than assumed.
+- **Lamps stand on the median**, tall grey poles with a single arm reaching over the carriageway,
+  roughly 30 to 40 m apart, plus a heritage-style lamp post with a peaked lantern at the promenade edge
+  near the palms. The build has the poles and no heritage post.
+- **The road surface carries painted lane markings and "Beach Rd" lettering** in white, and the
+  carriageway is two lanes each way. The build has the lanes and no road lettering.
+- Frontage heights are not readable from this viewpoint: the buildings are far to the right and
+  foreshortened. They need a viewpoint facing inland, which is the next one to take.
+
+### What it changes
+
+1. A median railing, modelled as one repeated element, because it is the strongest line in the view.
+2. Kerb paint that varies by stretch: black-and-white on the median, red-and-white at junctions.
+3. A heritage lamp post at the promenade edge, which is a landmark in its own right.
