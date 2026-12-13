@@ -20,7 +20,11 @@ import { poseOf } from '../net/remotes'
 import { useNet } from '../net/useNet'
 import { useQuality, liteMode } from '../device'
 
-const PLATE_Y = 2.2
+// The plate clears the highlight arc at the person's feet. At 2.2 m a plate on someone thirty metres
+// up the street landed within a few pixels of the top of their own ring, so the name read as crossing
+// it. Measured off the 390 frame at the default camera; the arc tops out around 0.68 m and the plate
+// needs this much lift to sit clear of it at that distance.
+const PLATE_Y = 2.95
 
 // Nameplate detail by distance (design.md §10.5)
 const NEAR = 11
@@ -265,7 +269,7 @@ export function Person({ p }: { p: Profile }) {
           <octahedronGeometry args={[0.26, 0]} />
         </mesh>
       </group>
-      <Html position={[0, PLATE_Y, 0]} center zIndexRange={[20, 0]} wrapperClass="np-wrap">
+      <Html position={[0, PLATE_Y, 0]} center zIndexRange={[24, 20]} wrapperClass="np-wrap">
         <Nameplate p={p} plate={plate} />
       </Html>
     </group>

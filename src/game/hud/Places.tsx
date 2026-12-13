@@ -197,6 +197,8 @@ function arrive(o: { row: string; stand: Stand | null; look: Stand; onMoved?: ()
 
 /** Names of places that research CONFIRMED for this area. Names only: no pins, because the research has no coordinates. */
 export function Places() {
+  // QA: counts React renders, so a claim about what re-renders can be measured rather than argued.
+  if (typeof window !== 'undefined') (window as unknown as { __renders?: number }).__renders = ((window as unknown as { __renders?: number }).__renders ?? 0) + 1
   const district = useGame((s) => s.district)
   const [open, setOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('places') === 'open')
   // QA: &arrive=Kali clicks that row once the list is up, so an arrival can be photographed on a

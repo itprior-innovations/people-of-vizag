@@ -36,6 +36,8 @@ function qaPeopleOverlay(district: string, shown: number) {
 }
 
 export function People() {
+  // QA: counts React renders, so a claim about what re-renders can be measured rather than argued.
+  if (typeof window !== 'undefined') (window as unknown as { __renders?: number }).__renders = ((window as unknown as { __renders?: number }).__renders ?? 0) + 1
   const size = useThree((s) => s.size)
   const district = useGame((s) => s.district)
   const live = useNet((s) => s.live)

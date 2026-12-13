@@ -936,12 +936,12 @@ export function Player() {
         </group>
       </Suspense>
       {phase === 'create' && (
-        <Html position={[0, 2.2, 0]} center zIndexRange={[20, 0]} wrapperClass="np-wrap">
+        <Html position={[0, 2.2, 0]} center zIndexRange={[24, 20]} wrapperClass="np-wrap">
           <DraftPlate />
         </Html>
       )}
       {phase === 'play' && (
-        <Html position={[0, 2.25, 0]} center zIndexRange={[20, 0]} wrapperClass="np-wrap">
+        <Html position={[0, 2.25, 0]} center zIndexRange={[24, 20]} wrapperClass="np-wrap">
           <MyStatusBubble />
         </Html>
       )}

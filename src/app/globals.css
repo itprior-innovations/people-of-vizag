@@ -8029,10 +8029,15 @@ body:has(.intro) .intro-bottom {
   position: fixed;
   left: 0;
   top: 0;
+  /* Below the nameplates, not above them. drei's Html used the 0-20 band, so a plate far away got a
+     z-index near 0 and the ring at 26 cut straight through its text: the label read as broken rather
+     than as layered. Plates now occupy 20-24 (see zIndexRange in Person.tsx and Player.tsx), which is
+     above this ring and below the lowest HUD chrome at 25. The ring marks the ground, so it belongs
+     under the people, near or far. */
   /* placed every frame from the player's own feet, projected to the screen (Player.tsx) */
   transform: translate3d(-200px, -200px, 0) translate(-50%, -50%);
   will-change: transform;
-  z-index: 26;
+  z-index: 19;
   pointer-events: none;
 }
 .ghost-marker-ring {
