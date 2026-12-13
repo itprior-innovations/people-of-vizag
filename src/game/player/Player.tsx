@@ -319,6 +319,16 @@ export function Player() {
     const tracking = game.trackId ? bodies.get(game.trackId) : undefined
     const stage = tracking ? game.trackStage : null
     const cinematic = stage === 'fly' || stage === 'hold'
+    // QA: which camera branch is actually driving this frame, and what the sequence thinks its clock
+    // is. A parameter that nothing reads looks exactly like a parameter that works until you print it.
+    ;(window as unknown as { __camWhy?: unknown }).__camWhy = {
+      phase: game.phase,
+      stage,
+      stageT: +((performance.now() - game.trackT0) / 1000).toFixed(2),
+      hold: +TITLE_HOLD,
+      holdLeft: titlePeopleAt.current === null ? null : 'set',
+      cinematic,
+    }
     const play = game.phase === 'play' && !talking && !game.searchOpen && !game.paused && !cinematic && !game.portalOpen && !game.travel
     const select = game.phase === 'create'
     if (game.district !== s.district) {
