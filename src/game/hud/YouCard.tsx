@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { isTouch } from '../device'
 import { useNet } from '../net/useNet'
 import { useDirectory } from '../people/directory'
 import { useOnboarding } from '../onboarding'
@@ -97,7 +98,7 @@ export function YouCard() {
           </span>
           <button className={`btn-primary slant ghostbar-cta${status === 'rejected' ? ' ghostbar-cta--quiet' : ''}`} onClick={become}>
             <span className="unslant">
-              {status === 'ghost' && invited ? 'USE YOUR INVITE' : GHOST_COPY[status].cta} <span className="keycap">V</span>
+              {status === 'ghost' && invited ? 'USE YOUR INVITE' : GHOST_COPY[status].cta} {!isTouch && <span className="keycap">V</span>}
             </span>
           </button>
           {!signedIn && canSignIn(status) && (
@@ -122,7 +123,7 @@ export function YouCard() {
         <span className="you-head">
           <span className="np-dot" />
           <span className="you-name">{me.name.toUpperCase()}</span>
-          <span className="keycap">V</span>
+          {!isTouch && <span className="keycap">V</span>}
         </span>
         {!(live && !elsewhere) ? (
           <span className="you-state">{state}</span>

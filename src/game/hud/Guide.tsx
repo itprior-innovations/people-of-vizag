@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { isTouch } from '../device'
 import { player } from '../people/bodies'
 import { look } from '../player/input'
 import { useGame } from '../store'
@@ -78,7 +79,9 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
         <div className="beach-walk-kicker">RK Beach Walk <span>{step + 1}/{stops.length}</span></div>
         <strong aria-live="polite">{stop.title}</strong>
         <div className="beach-walk-hint"><span>{stop.hint}</span><span aria-hidden="true">|</span><span ref={dist} /></div>
-        {!locked && <div className="beach-walk-look">Click to look around</div>}
+        {/* The gesture a phone actually has, not the one a mouse has: the card was telling a thumb
+            to click. */}
+        {!locked && <div className="beach-walk-look">{isTouch ? 'Drag to look around' : 'Click to look around'}</div>}
       </div>
     </aside>
   )

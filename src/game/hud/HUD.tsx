@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../store'
 import { districtInfo } from '../districts/registry'
-import { flag, showQualityDebug } from '../device'
+import { flag, isTouch, showQualityDebug } from '../device'
 import { renderStats } from '../stats'
 import { ConnectHud } from './Connections'
 import { InvitesHud } from './Invites'
@@ -99,7 +99,10 @@ export function HUD() {
             ended up underneath the dock at 1280 - visible in the DOM, invisible on the screen. So
             it takes a row in the column that already exists for this corner, under the district
             plate, where it flows instead of being positioned. */}
-        <div ref={keysRef} className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
+        {/* No keys row on a touch screen: there is no keyboard to press, and a row of keycaps on a
+            phone is a lie about how the thing is used. The gesture that does work is named in the
+            thumb tips, and the pause menu still lists the desktop keys for anyone curious. */}
+        {!isTouch && <div ref={keysRef} className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
           <div className="hud-key">
             <Keycap k="WASD" wide /> MOVE
           </div>
@@ -125,7 +128,7 @@ export function HUD() {
               </div>
             </>
           )}
-        </div>
+        </div>}
         <Missions />
       </div>
 
@@ -152,7 +155,7 @@ export function HUD() {
           </div>
           <button className="slant hud-find" onClick={() => useGame.getState().setSearch(true)}>
             <span className="unslant">
-              <span className="find-glass" /> FIND SOMEONE <span className="keycap">F</span>
+              <span className="find-glass" /> FIND SOMEONE {!isTouch && <span className="keycap">F</span>}
             </span>
           </button>
         </div>
@@ -163,7 +166,7 @@ export function HUD() {
       {/* on RK Beach the mission card carries this line, so it cannot be covered by a button */}
       {!locked && !talking && district !== 'rkbeach' && (
         <div className="hud-hint slant">
-          <span className="unslant">CLICK TO LOOK AROUND</span>
+          <span className="unslant">{isTouch ? 'DRAG TO LOOK AROUND' : 'CLICK TO LOOK AROUND'}</span>
         </div>
       )}
     </div>

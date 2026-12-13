@@ -3296,8 +3296,9 @@ html.touch .find-chips {
   position: fixed;
   z-index: 37;
   left: 50%;
-  /* above the bottom band: at 84px it landed on the BECOME VISIBLE pill at 390 */
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 148px);
+  /* above the whole bottom band: at 84px it landed on the BECOME VISIBLE pill, and at 148 on the
+     PLACES HERE label, both at 390 */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 212px);
   translate: -50% 0;
   background: var(--ink);
   color: var(--cream);

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { isTouch } from '../device'
 import { bodies, player } from '../people/bodies'
 import { getPeople } from '../people/directory'
 import { districtInfo } from '../districts/registry'
@@ -58,11 +59,11 @@ export function Tracker() {
           <span className="tracker-hint">
             {stage === 'walk' ? (
               <>
-                <span className="keycap keycap--wide">WASD</span> TAKE OVER · <span className="keycap">X</span> STOP
+                {!isTouch && <span className="keycap keycap--wide">WASD</span>} TAKE OVER{!isTouch && <> · <span className="keycap">X</span></>} STOP
               </>
             ) : (
               <>
-                <span className="keycap keycap--wide">WASD</span> SKIP
+                {!isTouch && <span className="keycap keycap--wide">WASD</span>} SKIP
               </>
             )}
           </span>
