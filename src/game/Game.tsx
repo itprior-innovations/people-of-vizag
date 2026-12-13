@@ -258,7 +258,7 @@ function SceneCounts() {
     // and why the per-geometry and per-material breakdowns still wait for &scenecounts.
     const detail = new URLSearchParams(window.location.search).has('scenecounts')
     const run = () => {
-      type Row = { n: string; meshes: number; tris: number }
+      type Row = { n: string; meshes: number; tris: number; sample?: string }
       const byGeo = new Map<string, Row>()
       const byMat = new Map<string, Row>()
       let meshes = 0
@@ -274,9 +274,18 @@ function SceneCounts() {
         tris += count
         if (!detail) return
         const gk = g.type + ':' + (g.attributes.position?.count ?? 0)
-        const ge = byGeo.get(gk) ?? { n: gk, meshes: 0, tris: 0 }
+        const ge = byGeo.get(gk) ?? { n: gk, meshes: 0, tris: 0, sample: '' }
         ge.meshes++
         ge.tris += count
+        // Name the family, not just the count: a geometry with twelve thousand meshes on it is only
+        // actionable if the next line says which part of the city those meshes are.
+        if (!ge.sample) {
+          const chain: string[] = []
+          let p: THREE.Object3D | null = o
+          while (p && chain.length < 4) { if (p.name) chain.push(p.name); p = p.parent }
+          const c = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial | undefined
+          ge.sample = chain.join(' < ') + ' [' + (c?.type ?? '') + ' ' + (c?.color?.getHexString?.() ?? '') + ']'
+        }
         byGeo.set(gk, ge)
         const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material | undefined
         const mk = mat ? mat.type + ':' + (mat.name || '') + ':' + ((mat as THREE.MeshStandardMaterial).color?.getHexString?.() ?? '') : 'none'
