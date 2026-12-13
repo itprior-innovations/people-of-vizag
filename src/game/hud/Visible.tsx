@@ -101,11 +101,16 @@ export function Visible() {
         {/* The keycap stays on this one: the pause menu shows V in a keycap for the same action, so a
             chip without it is the odd one out. The view chip carries no keycap because it is a state,
             not a key. */}
-        <button ref={pillRef} className="vz-pill" onClick={click}>{!isTouch && <span className="keycap">V</span>} {supabase ? 'SIGN IN' : 'BECOME VISIBLE'}</button>
+        <button ref={pillRef} className="vz-pill" onClick={click}>{!isTouch && <span className="keycap">V</span>} SIGN IN TO BE SEEN</button>
       </div>
       {open && <div role="dialog" aria-label="Account availability" className="vz-notice">
         <div className="vz-head"><h2>GUEST PREVIEW</h2><button className="vz-x" onClick={() => setOpen(false)} aria-label="Close">×</button></div>
-        <div className="vz-scroll"><p>Email sign-in and public profiles are not available in this preview. You can explore the city without an account.</p></div>
+        <div className="vz-scroll">
+          {/* What the button does, in the words that were approved: the people, what they get, and
+              what stays private. "Visible" on a public map means nothing until it names who. */}
+          <p>Other people using this map will see your name over your head, can find you in FIND SOMEONE, and can walk up and talk to you. Your card shows only what you put on it.</p>
+          <p>Email sign-in and public profiles are not available in this preview. You can explore the city without an account.</p>
+        </div>
       </div>}
     </>
   )

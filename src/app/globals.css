@@ -8160,6 +8160,12 @@ body:has(.intro) .intro-bottom {
   background: none;
   padding: 8px 0;
   gap: 8px;
+  /* Long business names are the norm in Vizag (BANK OF VIZAG(SKILLED MA..., WELCOMHOTEL...): a
+     single unwrapped line ran off the right edge and was cut mid-word. The name wraps, and the row
+     grows to fit it rather than clipping, so every one of the 105 is readable. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   color: var(--saffron);
   font: inherit;
   font-size: 15px;
@@ -8199,6 +8205,10 @@ body:has(.intro) .intro-bottom {
 .places-search:focus { outline: 2px solid var(--saffron); outline-offset: 1px; }
 .places-body { padding: 4px 10px 10px; font-size: 13px; line-height: 1.5; }
 .places-none { padding: 14px 0; color: var(--cream); opacity: 0.75; }
+.places-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .places-row:hover { text-decoration: underline; }
 
 /* a researched place with no coordinates: tappable, marked before the tap */
