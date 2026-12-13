@@ -286,6 +286,30 @@ export function displayTextWith(corpus: Iterable<string>): (s: string) => string
   return (s: string) => displayText(s, known)
 }
 
+/**
+ * The walkable verdicts, computed once and shipped as data.
+ *
+ * The verdict for a row is fixed for a given build: the geometry does not move between visits. It was
+ * being computed in the browser on every visit, and for the 55 board rows that means a sight test that
+ * raycasts the whole scene up to 29 times each, on the main thread, before the dock can draw. The
+ * mobile gate measured a 10.7 s single task and 57 s of busy main thread before ready; that work is
+ * what this file replaces. The runtime test stays as the fallback for a row the file does not carry,
+ * so a new row is still judged rather than assumed.
+ */
+let shipped: Record<string, { walks: boolean; why: string | null }> | null = null
+let shippedLoading: Promise<void> | null = null
+export function loadVerdicts(): Promise<void> {
+  if (shippedLoading) return shippedLoading
+  shippedLoading = fetch(withBasePath('/row-verdicts.json'))
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && typeof d === 'object') shipped = d as Record<string, { walks: boolean; why: string | null }>
+    })
+    .catch(() => {})
+  return shippedLoading
+}
+export const verdictsLoaded = () => shipped
+
 let rows: Business[] = []
 let loading: Promise<Business[]> | null = null
 /** True once a fetch has produced rows. A failed load leaves this false, so the panel can say so. */
@@ -334,6 +358,9 @@ export function loadBusinesses(): Promise<Business[]> {
   loading = (async () => {
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       try {
+        // The verdicts come with the rows, not after them: the dock's count is computed from both,
+        // and computing it before the file lands is the very raycast pass this file replaces.
+        await loadVerdicts()
         const data = await fetchRows()
         const list = Array.isArray(data) ? data : (data as { rows?: unknown })?.rows
         const built = Array.isArray(list) ? (list as Raw[]).map(normalize).filter((b): b is Business => !!b) : []
