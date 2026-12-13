@@ -75,6 +75,7 @@ const TITLE_HOLD =
     : 3
 
 const qaRingLog = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('ringlog') : false
+const qaNoBlob = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).has('noblob') : false
 const qaAutoWalk = qaAutoWalkRaw !== null
 // &autowalk=x,z steers toward a world point instead of walking into whatever is straight ahead.
 // A straight line into a diagonal wall is not a walk: a player steers, and so must the harness.
@@ -827,7 +828,9 @@ export function Player() {
     }
     if (blob.current) {
       blob.current.position.set(s.pos.x, s.pos.y + 0.03, s.pos.z)
-      blob.current.visible = !ride.mounted
+      // QA: &noblob=1 removes the shadow disc alone, so whatever is left on the ground can be named
+      // instead of guessed at. It is the only way to tell our own ring from a neighbour's.
+      blob.current.visible = !ride.mounted && !qaNoBlob
       // a ghost does not cast a solid shadow: the blob fades with the same state the body does
       // A ghost is a marker on the ground at his feet, not a silhouette at eye height.
       ;(blob.current.material as THREE.MeshBasicMaterial).opacity = characterId === 'invisible' ? 0.5 : 0.34 * avatarFade.current
