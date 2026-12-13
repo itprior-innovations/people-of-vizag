@@ -1300,6 +1300,13 @@ function OsmGround() {
     // fog off: the sea carries its own distance gradient (shore to horizon), and letting the scene fog
     // paint over it turned the bay into a flat pale wash from the air, with a hard line at the horizon
     const sea = new THREE.MeshStandardMaterial({ color: SEA, roughness: 0.32, metalness: 0.15, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
+    // QA: &seatest=1 kills the specular on the water and nothing else. One property, two frames: if
+    // the bright wedge over the sea goes with it, the wedge is a highlight at a grazing angle and the
+    // fix belongs in this material; if it stays, it is geometry or the texture and the picker is right.
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('seatest')) {
+      sea.roughness = 1
+      sea.metalness = 0
+    }
     sea.onBeforeCompile = (sh) => {
       sh.uniforms.uT = seaTime
       sh.uniforms.uHaze = seaHaze
