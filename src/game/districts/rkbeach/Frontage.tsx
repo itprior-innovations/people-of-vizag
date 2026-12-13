@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactElement } from 'react'
+import { useEffect, type ReactElement } from 'react'
 import { C } from '@/lib/palette'
 import { BASE, FH } from '../../layout'
 import * as THREE from 'three'
@@ -10,6 +10,7 @@ import { FRONTAGE, atS, ROAD_LEN, LANE, MEDIAN, FOOTPATH, type FrontagePlot } fr
 import { AREAS } from './osm'
 import { Scooter } from '../../world/Props'
 import { rng } from '../../textures'
+import { planArrival } from '../active'
 
 /**
  * Beach Road, built block by block: the landward row of the RK Beach frontage.
@@ -541,7 +542,45 @@ function deckTone(p: { w: number; d: number; floors: number }) {
   return DECK_TONES[Math.abs(h) % DECK_TONES.length]
 }
 
+/**
+ * QA: &boardprobe=1 asks, for every board in the row, how far back a body has to stand before the
+ * arrival rules accept it, and why they refuse when they do. The board's own position on the plot's
+ * street face is the target, not the dataset's place node: that was the mistake the Ibaco block cost
+ * us a day on. Runs after the district is registered, because planArrival needs active.def.
+ */
+function useBoardProbe() {
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has('boardprobe')) return
+    const t = setTimeout(() => {
+      const out = FRONTAGE.filter((p) => p.board || p.shop).map((p) => {
+        const sn = Math.sin(p.rot)
+        const c = Math.cos(p.rot)
+        const lz = p.d / 2 + 0.04
+        const bx = p.x + lz * sn
+        const bz = p.z + lz * c
+        const name = (p.board as { title?: string } | null)?.title ?? (p.shop?.sign as { title?: string } | undefined)?.title ?? '?'
+        const tried: { back: number; ok: boolean; why: string | null; x: number; z: number }[] = []
+        let first: { back: number; x: number; z: number } | null = null
+        for (const back of [2, 4, 6, 8, 10, 12, 15, 20, 25, 30]) {
+          const sx = bx + sn * back
+          const sz = bz + c * back
+          const a = planArrival(sx, sz, bx, bz, 0)
+          tried.push({ back, ok: a.ok, why: a.ok ? null : a.reason, x: +sx.toFixed(1), z: +sz.toFixed(1) })
+          if (a.ok && !first) {
+            first = { back, x: +sx.toFixed(1), z: +sz.toFixed(1) }
+            break
+          }
+        }
+        return { name, board: [+bx.toFixed(1), +bz.toFixed(1)], first, tried }
+      })
+      ;(window as unknown as { __boardprobe?: unknown }).__boardprobe = out
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [])
+}
+
 export function FrontageRow() {
+  useBoardProbe()
   const lamps: { x: number; z: number; rot: number }[] = []
   const hedge: { x: number; z: number; rot: number }[] = []
   const kiosks: { x: number; z: number; rot: number }[] = []

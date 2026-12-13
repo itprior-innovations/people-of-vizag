@@ -166,3 +166,22 @@ reference it came from (Ibaco: the corner polygon vertex (-116.6,-85.1) plus the
 View frame; Vista: its street edge, 17.5 m off the node). Stand matching and the arrival sight target
 read the override, the dataset row stays the record of what OSM says, and `businesses.json` is not
 hand-edited.
+
+## Boards, measured on their own faces (?boardprobe=1)
+
+The table above measured places rows, not boards, and signs.json's `offset_m` is the dataset place's
+offset, not where a board renders. A board renders on its plot's street face at `d/2 + 0.04` and
+4.22 m up. The QA hook `&boardprobe=1` walks outward from each board's own face in 2, 4, 6, 8, 10,
+12, 15, 20, 25, 30 m steps and asks `planArrival` for the first distance a body is accepted.
+
+Result on the row as built: 81 boards, 66 accepted from the street, 15 refused. Accepted distances
+run 4 to 15 m back from the fascia. Of the 16 named boards in the signage table, 7 are accepted
+(PERCOLATOR 12, temptoys 8, Shubham Cafe 8, Stark Cafe 6, Kandhari 10, Ramyun 10, Madras Filter
+Coffee 6, AP Tourism 15) and 7 are refused (Cafe Coffee Day, A N Beach Hospital, Baba Cha, Ibaco,
+Beach View Holiday Home, Araku coffee), all with "there is no room to stand clear of a wall" or
+"the stand point for that place is not clear ground".
+
+So the ground already reaches most shopfronts. What is missing is that a board is not an arrival
+target: nothing in the places list points at one. That is wiring, not forecourt geometry, for the 66.
+PUNJABI GRILL and Matsyadarshini have no board of their own title in the row, which has to be
+checked before either is called in the render.
