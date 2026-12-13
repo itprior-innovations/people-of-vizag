@@ -414,11 +414,11 @@ function TexProbe() {
  * inferred. `&progtrace=1`.
  */
 function ProgTrace() {
-  const { gl, camera } = useThree()
+  const { gl, camera, scene } = useThree()
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (!new URLSearchParams(window.location.search).has('progtrace')) return
-    const rows: { t: number; progs: number; calls: number; ms: number; cam: string; rot: string; fov: number }[] = []
+    const rows: { t: number; progs: number; calls: number; ms: number; cam: string; rot: string; fov: number; pass: number; total: number }[] = []
     ;(window as unknown as { __progTrace?: unknown }).__progTrace = rows
     const t0 = performance.now()
     let last = t0
@@ -426,7 +426,28 @@ function ProgTrace() {
     const step = () => {
       if (stop) return
       const now = performance.now()
-      rows.push({ t: Math.round(now - t0), progs: gl.info.programs?.length ?? -1, calls: gl.info.render.calls, ms: Math.round(now - last), cam: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(1)},${camera.position.z.toFixed(0)}`,
+      // What the frustum says should be drawn, against what the renderer actually drew. If the
+      // renderer draws far more than the frustum passes, the culling test is not the one being used;
+      // if they agree, the camera really is looking at that much city and the fix is the pose.
+      let pass = 0
+      let total = 0
+      if (rows.length < 12) {
+        const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+        const sph = new THREE.Sphere()
+        scene.traverse((o) => {
+          const m = o as THREE.Mesh
+          if (!m.isMesh || !m.geometry) return
+          total++
+          const g = m.geometry
+          if (!g.boundingSphere) g.computeBoundingSphere()
+          const bs = g.boundingSphere
+          if (!bs) return
+          sph.center.copy(bs.center).applyMatrix4(m.matrixWorld)
+          sph.radius = bs.radius * m.matrixWorld.getMaxScaleOnAxis()
+          if (f.intersectsSphere(sph)) pass++
+        })
+      }
+      rows.push({ pass, total, t: Math.round(now - t0), progs: gl.info.programs?.length ?? -1, calls: gl.info.render.calls, ms: Math.round(now - last), cam: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(1)},${camera.position.z.toFixed(0)}`,
         rot: `${THREE.MathUtils.radToDeg(camera.rotation.x).toFixed(0)},${THREE.MathUtils.radToDeg(camera.rotation.y).toFixed(0)},${THREE.MathUtils.radToDeg(camera.rotation.z).toFixed(0)}`,
         fov: Math.round((camera as THREE.PerspectiveCamera).fov ?? 0) })
       last = now
@@ -436,7 +457,7 @@ function ProgTrace() {
     return () => {
       stop = true
     }
-  }, [gl, camera])
+  }, [gl, camera, scene])
   return null
 }
 

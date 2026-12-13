@@ -212,7 +212,7 @@ export function Player() {
     district: '',
     vel: new THREE.Vector3(),
     facing: Math.PI,
-    camPos: new THREE.Vector3(),
+    camPos: (() => { const p = spawnOf(); return new THREE.Vector3(p.x - Math.sin(0) * 4.2, 2.2, p.z - Math.cos(0) * 4.2) })(),
     flyFrom: new THREE.Vector3(),
     lastDry: new THREE.Vector3(),
     flyLook: new THREE.Vector3(),
@@ -220,7 +220,12 @@ export function Player() {
     phase: '' as string,
     manual: false,
     repathT: 0,
-    lookAt: new THREE.Vector3(6, 3, -4),
+    // The camera's starting look point. This was the world origin, 500 m from the beach spawn, so the
+    // first frames of the page pointed across the whole city: 11,475 of 14,054 meshes passed the
+    // frustum, 545 draw calls, and a program compiled for every material in it. Starting on the spawn
+    // itself means the first frame looks at the street the visitor is standing in, which is what the
+    // settled camera does a few frames later (515 meshes, 84 calls).
+    lookAt: new THREE.Vector3(spawnOf().x, 1.5, spawnOf().z),
     landmarkT: 0,
     initialised: false,
   })
