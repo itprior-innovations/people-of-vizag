@@ -60,7 +60,12 @@ export function SkyDome() {
             vec3 cell = floor(d * 160.0);
             float star = step(0.9965, starHash(cell)) * smoothstep(0.08, 0.45, d.y);
             col += vec3(0.85, 0.9, 1.0) * star * smoothstep(0.7, 1.0, night) * 0.55 * (1.0 - overcast);
-            if (d.y < 0.0) col = horizon * 0.96;
+            // Below the horizon the dome darkens toward the ground haze, but it used to do it with a
+            // hard cut at d.y = 0, which drew a dead straight edge right across the sky wherever the
+            // two values met: at rest on the landing that read as a flat brown band with a ruler line
+            // under it. The step is now spread over about 1.7 degrees of elevation, so there is still
+            // a darker ground haze below the horizon and no edge to find.
+            col = mix(horizon * 0.96, col, smoothstep(-0.030, 0.004, d.y));
             gl_FragColor = vec4(col, 1.0);
             #include <colorspace_fragment>
           }`,
