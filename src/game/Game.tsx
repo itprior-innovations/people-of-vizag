@@ -41,11 +41,37 @@ function ShadowThrottle() {
  * Geometry that fills the sky at a walking camera should name itself in a list rather than in a
  * picture: the biggest object in the scene is a fact, and hunting it by eye costs a night.
  */
+function QaBackground() {
+  const scene = useThree((s) => s.scene)
+  useEffect(() => {
+    if (QA_SKY) return
+    const prev = scene.background
+    scene.background = new THREE.Color('#808080')
+    return () => {
+      scene.background = prev
+    }
+  }, [scene])
+  return null
+}
+
+function ShadowOff() {
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    if (QA_SHADOWS) return
+    const prev = gl.shadowMap.enabled
+    gl.shadowMap.enabled = false
+    return () => {
+      gl.shadowMap.enabled = prev
+    }
+  }, [gl])
+  return null
+}
+
 function SceneAudit() {
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
   useEffect(() => {
-    if (typeof window === 'undefined' || !new URLSearchParams(window.location.search).has('scenelist')) return
+    if (typeof window === 'undefined' || !(new URLSearchParams(window.location.search).has('scenelist') || QA_NAN)) return
     const t = setTimeout(() => {
       const box = new THREE.Box3()
       const size = new THREE.Vector3()
@@ -99,6 +125,50 @@ function SceneAudit() {
       near.sort((a, b) => (a.d as number) - (b.d as number))
       // Third instrument: name the thing under a pixel. A silhouette is a hypothesis; a ray hit is
       // the object. ?pick=150,250 takes CSS pixels of the 390-wide frame.
+      if (QA_NAN) {
+        // A single non-finite vertex turns a plane into a spray of spikes, and the mesh it belongs to
+        // still reports itself to a raycast, which is exactly what the sky-dome hit said. Name them.
+        const bad: Record<string, unknown>[] = []
+        scene.traverse((o) => {
+          const m = o as THREE.Mesh
+          if (!m.isMesh) return
+          const g = m.geometry as THREE.BufferGeometry | undefined
+          const attr = g?.getAttribute?.('position') as THREE.BufferAttribute | undefined
+          if (!attr) return
+          const arr = attr.array as ArrayLike<number>
+          let badCount = 0
+          let firstAt = -1
+          for (let i = 0; i < arr.length; i++) {
+            const v = arr[i]
+            if (!Number.isFinite(v)) {
+              badCount++
+              if (firstAt < 0) firstAt = i
+            }
+          }
+          g!.computeBoundingSphere()
+          const r = g!.boundingSphere?.radius ?? Number.NaN
+          if (badCount || !Number.isFinite(r)) {
+            bad.push({
+              geom: g?.type,
+              verts: attr.count,
+              badCount,
+              firstAt,
+              radius: Number.isFinite(r) ? +r.toFixed(1) : 'NaN',
+              parent: (m.parent as THREE.Object3D)?.type ?? '',
+              chain: (() => {
+                const c: string[] = []
+                let q: THREE.Object3D | null = m
+                while (q && c.length < 6) {
+                  c.push(`${q.type}${q.name ? ':' + q.name : ''}`)
+                  q = q.parent
+                }
+                return c
+              })(),
+            })
+          }
+        })
+        ;(window as unknown as { __nans?: unknown }).__nans = { count: bad.length, bad: bad.slice(0, 25) }
+      }
       const pick = new URLSearchParams(window.location.search).get('pick')
       const hitsOut: Record<string, unknown>[] = []
       let hit: Record<string, unknown> | null = null
@@ -107,7 +177,17 @@ function SceneAudit() {
         const rc = new THREE.Raycaster()
         const ndc = new THREE.Vector2((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1)
         rc.setFromCamera(ndc, camera)
-        const hits = rc.intersectObjects(scene.children, true).filter((h) => (h.object as THREE.Mesh).isMesh)
+        // No filtering and double-sided: a mesh seen from behind is invisible to a FrontSide raycast,
+        // and a Points or Line object was being dropped by an isMesh filter, which is how four rays
+        // through a visible wedge could each report only the sky behind it.
+        scene.traverse((o) => {
+          const mm2 = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
+          for (const one of Array.isArray(mm2) ? mm2 : mm2 ? [mm2] : []) {
+            ;(one as THREE.Material & { __side?: number }).__side = one.side
+            one.side = THREE.DoubleSide
+          }
+        })
+        const hits = rc.intersectObjects(scene.children, true)
         const h = hits[0]
         if (h) {
           const m = h.object as THREE.Mesh
@@ -129,7 +209,9 @@ function SceneAudit() {
             color: mm?.color ? '#' + mm.color.getHexString() : '',
             hasMap: !!mm?.map,
             chain: chain.slice(0, 8),
+            objType: (h.object as THREE.Object3D).type,
             total: hits.length,
+            first3: hits.slice(0, 3).map((x) => ({ t: (x.object as THREE.Object3D).type, d: +x.distance.toFixed(1) })),
             px,
             py,
           }
@@ -143,6 +225,14 @@ function SceneAudit() {
   }, [scene, camera])
   return null
 }
+
+// QA switches. Each removes exactly one suspect, so a frame can be attributed to a cause instead of
+// a guess: ?skydome=0 drops the painted sky and paints flat grey behind everything, ?shadows=0 stops
+// the shadow pass, ?nanscan=1 lists every geometry with a non-finite vertex or a NaN bounding sphere.
+const QA = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search)
+const QA_SKY = QA.get('skydome') !== '0'
+const QA_SHADOWS = QA.get('shadows') !== '0'
+const QA_NAN = QA.has('nanscan')
 
 const WALK_FAR = 1200
 const INTRO_FAR = 260
@@ -757,7 +847,7 @@ export default function Game() {
       }}
     >
       <Canvas
-        shadows={liteMode ? false : { type: THREE.PCFShadowMap }}
+        shadows={liteMode || !QA_SHADOWS ? false : { type: THREE.PCFShadowMap }}
         flat
         dpr={profile(level).dpr}
         gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
@@ -777,6 +867,8 @@ export default function Game() {
         <FrameBudgetGuard />
         {!emergency && <ShadowThrottle />}
         <SceneAudit />
+        <QaBackground />
+        <ShadowOff />
         <PerformanceMonitor
           bounds={() => [32, 55]}
           flipflops={2}
@@ -787,7 +879,7 @@ export default function Game() {
         />
         <Suspense fallback={null}>
           <SceneReady />
-          <SkyDome />
+          {QA_SKY && <SkyDome />}
           {!emergency && <Clouds />}
           <Lighting />
           <DistrictWorld />

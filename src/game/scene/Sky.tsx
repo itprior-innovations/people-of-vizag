@@ -2,7 +2,7 @@
 
 import * as THREE from 'three'
 import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { canopyGeo } from '../geometry'
 import { SUN_DIR } from './Lighting'
 import { daylight } from './time'
@@ -105,9 +105,18 @@ export function SkyDome() {
     material.uniforms.night.value = l.night
     material.uniforms.fogCol.value.set(l.fog)
   })
+  // The dome was a 520 m sphere pinned at the world origin, and the RK Beach spawn is 533 m from that
+  // origin: the camera stood just outside its shell, so the shell cut across the view as a fan of
+  // brown facets that read as untextured buildings. A sky belongs to the camera, not to the world, so
+  // it follows the camera and the camera can never be outside it.
+  const dome = useRef<THREE.Mesh>(null!)
+  const camera = useThree((s) => s.camera)
+  useFrame(() => {
+    if (dome.current) dome.current.position.copy(camera.position)
+  })
   return (
-    <mesh material={material} renderOrder={-1} frustumCulled={false}>
-      <sphereGeometry args={[520, 32, 16]} />
+    <mesh ref={dome} material={material} renderOrder={-1} frustumCulled={false}>
+      <sphereGeometry args={[520, 48, 24]} />
     </mesh>
   )
 }
