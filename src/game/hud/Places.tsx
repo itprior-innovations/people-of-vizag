@@ -549,7 +549,7 @@ export function Places() {
         <span className="unslant">
           {!isTouch && <span className="keycap">P</span>} PLACES ({rows.length} NAMED
           {state === 'ok'
-            ? ` · ${walkable} YOU CAN WALK TO`
+            ? ` · ${walkable} WALKABLE`
             : state === 'failed'
               ? ' · PLACES DATA FAILED'
               : state === 'waiting'

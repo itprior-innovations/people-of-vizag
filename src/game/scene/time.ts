@@ -17,7 +17,11 @@ export const NIGHT_HOUR = 20.5
 // and no material work fixes a night frame. 17:00 is the low late-afternoon sun that throws shadows
 // with an edge across the promenade and separates sand from water. ?look=night and ?time=HH:MM still
 // exist for QA.
-export const PINNED_HOUR = 17
+// 15:30, not 17:00. At Visakhapatnam in December the sun sets around 17:20, so the 17:00 pin was
+// dusk: a client opening the demo at midnight saw a street the colour of the sky at closing time
+// and called it the worst thing in the build. 15:30 keeps the sun high enough to read sand
+// against water and the shadows long enough that the promenade does not go flat.
+export const PINNED_HOUR = 15.5
 export const SCENE_LOOK: 'night' | 'day' =
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('look') === 'night' ? 'night' : 'day'
 export const SCENE_HOUR = SCENE_LOOK === 'day' ? DAY_HOUR : NIGHT_HOUR

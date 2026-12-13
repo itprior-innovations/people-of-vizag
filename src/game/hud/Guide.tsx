@@ -53,7 +53,10 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
         const dz = stop.z - me.z
         const metres = Math.round(Math.hypot(dx, dz))
         if (dist.current && metres !== lastMetres) {
-          dist.current.textContent = `${metres} m`
+          // A straight line from where he stands, not a route. Said out loud, because a bare
+          // metre count on a walking mission reads as walking distance and this one crosses
+          // buildings and water.
+          dist.current.textContent = `${metres} m straight line`
           lastMetres = metres
         }
         const rel = Math.atan2(dx, dz) - (look.yaw + Math.PI)
