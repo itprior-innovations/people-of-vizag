@@ -6,7 +6,7 @@ import { usePeople } from './directory'
 import { homeDistrict } from '../districts/registry'
 import { useGame } from '../store'
 import { Person } from './Person'
-import { declutter, plates } from './plates'
+import { declutter, plates, uiState } from './plates'
 import { resetWanderBudget } from './wander'
 import { useNet } from '../net/useNet'
 import { bodies, player } from './bodies'
@@ -92,7 +92,7 @@ export function People() {
         for (const id of bodies.keys()) if (id !== 'portal') count++
         let labelled = 0
         for (const p of plates.values()) if (p.shown !== 'off') labelled++
-        return { count, labelled }
+        return { count, labelled, plates: plates.size, size: [Math.round(size.width), Math.round(size.height)], shown: [...plates.values()].map((p) => p.shown).join('') }
       },
     })
     return () => {
@@ -103,6 +103,7 @@ export function People() {
   // Runs after every <Person/> has posted its plate request this frame.
   let qaAt = 0
   useFrame(() => {
+    uiState.introUp = typeof document !== 'undefined' && !!document.querySelector('.intro')
     declutter(size.width, size.height)
     resetWanderBudget()
     if (QA_PEOPLE) {

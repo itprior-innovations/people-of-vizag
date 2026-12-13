@@ -5,6 +5,10 @@ type Plate = { el: HTMLDivElement; d: number; want: Lod; x: number; y: number; b
 /** Per-frame nameplate requests, written by each <Person/>, resolved by declutter(). */
 export const plates = new Map<string, Plate>()
 
+/** Set once per frame by <People/>: is the intro card on screen? The landing runs with phase already
+ *  'play' behind the title, so phase cannot tell a preview from a walk. */
+export const uiState = { introUp: false }
+
 // Approximate on-screen footprint (px) of a plate at each detail level.
 const SIZE: Record<Exclude<Lod, 'off'>, [number, number]> = {
   near: [250, 86],

@@ -8,7 +8,7 @@ import { Avatar, type AvatarState } from '../characters/Avatar'
 import { active } from '../districts/active'
 import { useGame } from '../store'
 import { bodies, player } from './bodies'
-import { plates, type Lod } from './plates'
+import { plates, type Lod, uiState } from './plates'
 import { footstep } from '../audio/footsteps'
 import { revealed } from '../audio/cues'
 import type { Profile } from './profiles'
@@ -217,11 +217,14 @@ export function Person({ p }: { p: Profile }) {
     // started. That left the one frame a first-time visitor sees showing twelve people with no names
     // on them, which is the page's whole job undone. Preview now places plates too, at the smallest
     // LOD, out to a preview distance that suits the intro camera; play keeps its own 11/22/38 m ladder.
-    if (!playing && (g.openId || g.searchOpen || g.paused)) return
+    // A preview is either not in play yet or a camera above head height (the intro orbit is 35 m up,
+    // and the phase is already 'play' behind the title card, so phase alone is not the test).
+    const preview = uiState.introUp || !playing || camera.position.y > 12
+    if (!preview && (g.openId || g.searchOpen || g.paused)) return
     tmp.head.set(s.pos.x, s.pos.y + 1.6, s.pos.z)
     const d = camera.position.distanceTo(tmp.head)
     s.occT -= dt
-    if (!playing) {
+    if (preview) {
       // No occlusion test in the landing preview: the intro camera looks down from 35 m, so almost
       // every ray to a person's head meets a roof and every plate was demoted to 'off' before it
       // could be placed. The preview exists to show that the city has people in it.
@@ -238,7 +241,7 @@ export function Person({ p }: { p: Profile }) {
         return rayDistance(camera.position, tmp.dir, dk) < dk - 0.6
       })
     }
-    const cap = playing ? FAR : PREVIEW_FAR
+    const cap = preview ? PREVIEW_FAR : FAR
     const want: Lod = g.openId || g.searchOpen || g.paused || s.occluded || d > cap ? 'off' : d < NEAR ? 'near' : d < MID ? 'mid' : 'far'
     // they just came into view (≈22m) → the discovery cue, from where they stand
     if ((want === 'near' || want === 'mid') && (s.want === 'off' || s.want === 'far')) revealed(p.id, s.pos.x, s.pos.y, s.pos.z)
