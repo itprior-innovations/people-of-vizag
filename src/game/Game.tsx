@@ -405,6 +405,40 @@ function TexProbe() {
 }
 
 /**
+ * QA: when the programs compile, and how many the first frames actually need.
+ *
+ * Main's lead, to be tested rather than believed: 64 programs for 170 draw calls is almost no reuse,
+ * and if each program compiles in 80-100 ms then 64 of them is 5-6 s - the unattributed gap between
+ * the first rendered frame and walkable. This records, every frame for the first ten seconds,
+ * `gl.info.programs.length` and the frame's own duration, so the compile window can be seen instead of
+ * inferred. `&progtrace=1`.
+ */
+function ProgTrace() {
+  const { gl } = useThree()
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (!new URLSearchParams(window.location.search).has('progtrace')) return
+    const rows: { t: number; progs: number; calls: number; ms: number }[] = []
+    ;(window as unknown as { __progTrace?: unknown }).__progTrace = rows
+    const t0 = performance.now()
+    let last = t0
+    let stop = false
+    const step = () => {
+      if (stop) return
+      const now = performance.now()
+      rows.push({ t: Math.round(now - t0), progs: gl.info.programs?.length ?? -1, calls: gl.info.render.calls, ms: Math.round(now - last) })
+      last = now
+      if (now - t0 < 10000) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+    return () => {
+      stop = true
+    }
+  }, [gl])
+  return null
+}
+
+/**
  * QA: how many shader programs the scene compiles, and what makes them different.
  *
  * Main's target for the surface pass is a single-digit program count: 57-74 programs is a number that
@@ -607,6 +641,7 @@ export default function Game() {
       <SightHook />
       <SceneCounts />
       <TexProbe />
+      <ProgTrace />
       <MatProbe />
       <GraphDump />
           <Player />
