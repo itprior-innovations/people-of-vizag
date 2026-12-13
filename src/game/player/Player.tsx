@@ -874,6 +874,26 @@ export function Player() {
         const sy = clamp(((1 - v.ring.y) / 2) * H, 24, H * 0.66)
         ring.style.opacity = '1'
         ring.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`
+        // The word YOU sits under the ring, and a person's nameplate sits above their head, which is
+        // exactly where the ring often points. It yields by rule rather than by one tuned position:
+        // if a plate is inside the label's box, the label goes above the ring instead of below.
+        {
+          const label = ring.querySelector('.ghost-marker-label') as HTMLElement | null
+          if (label) {
+            const lx = sx
+            const ly = sy + 24
+            let hit = false
+            for (const node of Array.from(document.querySelectorAll<HTMLElement>('.np-wrap'))) {
+              const r = node.getBoundingClientRect()
+              if (!r.width || !r.height) continue
+              if (Math.abs(r.left + r.width / 2 - lx) < 70 && Math.abs(r.top + r.height / 2 - ly) < 40) {
+                hit = true
+                break
+              }
+            }
+            ring.classList.toggle('ghost-marker--above', hit)
+          }
+        }
         if (qaRingLog) {
           const w = window as unknown as { __ring?: unknown[] }
           const L = (w.__ring = w.__ring || [])

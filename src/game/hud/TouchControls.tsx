@@ -172,7 +172,12 @@ export function TouchControls() {
             <br />
             TAP SOMEONE · TALK
           </span>
-          {portrait && <span className="rotate-hint">↻ TURN SIDEWAYS FOR THE BEST VIEW</span>}
+          {/* The rotate hint is gone until landscape is actually designed. Measured at 844x390 in
+              play: the resting stick sits up over the district plate and the BEACH ROAD pill, the
+              mission card collides with DRAG TO WALK and with the FIRST PERSON pill, and ARJUN's
+              nameplate sits on the card. Sending a portrait visitor into that layout is worse than
+              saying nothing. */}
+          {false && portrait && <span className="rotate-hint">↻ TURN SIDEWAYS FOR THE BEST VIEW</span>}
         </>
       )}
       {!blocked && (

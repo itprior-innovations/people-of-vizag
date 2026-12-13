@@ -3316,9 +3316,10 @@ html.touch .find-chips {
   position: fixed;
   z-index: 37;
   left: 50%;
-  /* above the whole bottom band: at 84px it landed on the BECOME VISIBLE pill, and at 148 on the
-     PLACES HERE label, both at 390 */
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 212px);
+  /* above the whole bottom band: at 84px it landed on the BECOME VISIBLE pill, at 148 on the
+     PLACES HERE label, and at 212 it crossed the resting stick's right edge by about 37x40 px at
+     390. 340 puts it in the open middle, clear of the stick (top 536) and the mission card. */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 340px);
   translate: -50% 0;
   background: var(--ink);
   color: var(--cream);
@@ -8120,8 +8121,10 @@ body:has(.intro) .intro-bottom {
 .ghost-marker-label {
   position: absolute;
   left: 50%;
-  bottom: 100%;
-  transform: translate(-50%, -4px);
+  /* Under the ring, not over it: above, the word YOU landed on whatever person's nameplate was
+     standing where the ring points, and in the 390 play frame it sat on KIRAN DASARI's plate. */
+  top: 100%;
+  transform: translate(-50%, 4px);
   padding: 2px 7px;
   border-radius: 3px;
   background: rgba(12, 14, 22, 0.72);
@@ -8131,6 +8134,11 @@ body:has(.intro) .intro-bottom {
   font-weight: 800;
   letter-spacing: 0.16em;
   white-space: nowrap;
+}
+.ghost-marker--above .ghost-marker-label {
+  top: auto;
+  bottom: 100%;
+  transform: translate(-50%, -4px);
 }
 .ghost-marker-ring {
   display: block;
