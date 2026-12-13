@@ -847,7 +847,7 @@ export function Player() {
         // body's world position and the camera's, within two metres. A parentage test would read false
         // forever in this build, because the body hangs off the player root and not off the camera, so
         // the useful fact is whether it is being carried where the camera is.
-        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean; cameraMode: 'first' | 'third'; occ: { n: number; d: number | null; name: string; posY?: number; groundY?: number; camY?: number } } }
+        const w = window as unknown as { __self?: { bodyVisible: boolean; attachedToCamera: boolean; cameraMode: 'first' | 'third'; occ: { n: number; d: number | null; name: string; posY?: number; groundY?: number; camY?: number }; feetNdc?: number } }
         const has = !!avatarHide.current
         if (has) avatarHide.current!.getWorldPosition(selfBody)
         camera.getWorldPosition(selfCam)
@@ -865,11 +865,23 @@ export function Player() {
           // which of the two it is looking at.
           cameraMode: game.view,
           occ: occ.current,
+          // Where his feet land on screen, as NDC y: -1 is the bottom edge. A frame only counts as
+          // showing the whole body when this clears the bottom band, and the number is in the probe.
+          feetNdc: (() => {
+            v.target.set(s.pos.x, s.pos.y + 0.02, s.pos.z).project(camera)
+            return +v.target.y.toFixed(3)
+          })(),
         }
       }
       if (firstPerson) s.lookAt.copy(s.camPos).addScaledVector(v.dir, -6)
-      else s.lookAt.lerp(v.head, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
-      camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 60 : 56, 4, dt)
+      else {
+        // Aim at the chest, not the head: aiming at the head put the feet 24 degrees below the view
+        // axis with a 56 degree field, inside the frame but under the bottom band, which is how a
+        // frame came to be described as showing the whole body when the feet were off screen.
+        v.target.copy(v.head).setY(v.head.y - 0.35)
+        s.lookAt.lerp(v.target, 1 - Math.exp(-Math.max(rate, 6) * 1.4 * dt))
+      }
+      camera.fov = damp(camera.fov, ride.mounted ? 56 + Math.min(Math.abs(ride.v), 24) * 0.6 : running && speed > 4 ? 62 : game.view === 'third' ? 62 : 56, 4, dt)
       camera.updateProjectionMatrix()
     }
     if (blob.current) {
