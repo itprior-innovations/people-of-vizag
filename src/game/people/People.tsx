@@ -104,7 +104,7 @@ export function People() {
   let qaAt = 0
   useFrame(() => {
     uiState.introUp = typeof document !== 'undefined' && !!document.querySelector('.intro')
-    declutter(size.width, size.height)
+    declutter(size.width, size.height, uiState.introUp)
     resetWanderBudget()
     if (QA_PEOPLE) {
       const now = Date.now()

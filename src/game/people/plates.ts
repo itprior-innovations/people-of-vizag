@@ -23,7 +23,7 @@ const DEMOTE: Record<Lod, Lod> = { near: 'far', mid: 'far', far: 'off', off: 'of
  * Closest person keeps the richest plate; anyone further whose plate would
  * collide is demoted (to name-only, then hidden). Keeps crowds readable.
  */
-export function declutter(width: number, height: number) {
+export function declutter(width: number, height: number, preview = false) {
   const list = [...plates.values()].sort((a, b) => a.d - b.d)
   const placed: [number, number, number, number][] = []
   for (const p of list) {
@@ -36,7 +36,10 @@ export function declutter(width: number, height: number) {
       const r: [number, number, number, number] = [cx - w / 2, cy - h, cx + w / 2, cy]
       // An edge counts as occupied: a plate half outside the window showed as a clipped green
       // badge at 800, so a plate that would be cut is demoted or dropped instead.
-      const edge = r[0] < 4 || r[2] > width - 4 || r[1] < 4 || r[3] > height - 4
+      // In the landing preview a plate may sit near the frame edge: the intro camera looks down at the
+      // street from 35 m and every plate lands high in the frame, so the edge rule demoted all twelve
+      // to off while drei kept drawing them. Play keeps the rule.
+      const edge = !preview && (r[0] < 4 || r[2] > width - 4 || r[1] < 4 || r[3] > height - 4)
       const hit = edge || placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
       if (!hit) {
         placed.push(r)
@@ -44,9 +47,10 @@ export function declutter(width: number, height: number) {
       }
       lod = DEMOTE[lod]
     }
-    if (lod !== p.shown) {
-      p.shown = lod
-      p.el.dataset.lod = lod
-    }
+    // Written every frame, not only on change: a plate whose first decision is 'off' never got the
+    // attribute, so `.np[data-lod="off"]` never matched it and it stayed on screen while the counter
+    // called it hidden. That is why the screen showed names and __people said 0.
+    p.shown = lod
+    if (p.el.dataset.lod !== lod) p.el.dataset.lod = lod
   }
 }
