@@ -357,6 +357,64 @@ function TexProbe() {
   return null
 }
 
+/**
+ * QA: what is actually at the camera.
+ *
+ * Two candidates for the grey ball at a first-person ghost's feet were eliminated by toggling, and
+ * both times the frame was unchanged. This asks the scene instead: every mesh within three metres of
+ * the camera, nearest first, with its geometry parameters, material type, transparency and the
+ * material's own program cache key, so a custom shader can be spotted without guessing. Opt-in.
+ */
+function GraphDump() {
+  const { scene, camera } = useThree()
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (!new URLSearchParams(window.location.search).has('dump')) return
+    const run = () => {
+      const cp = camera.position
+      const rows: Record<string, unknown>[] = []
+      const v = new THREE.Vector3()
+      scene.traverse((o) => {
+        const m = o as unknown as {
+          isMesh?: boolean; isPoints?: boolean; isSprite?: boolean; name?: string
+          geometry?: THREE.BufferGeometry; material?: unknown
+        }
+        if (!m.isMesh && !m.isPoints && !m.isSprite) return
+        o.getWorldPosition(v)
+        const d = v.distanceTo(cp)
+        if (d > 3.5) return
+        const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as {
+          type?: string; transparent?: boolean; opacity?: number; color?: { getHexString?: () => string }
+          customProgramCacheKey?: () => string
+        } | undefined
+        const g = m.geometry as THREE.BufferGeometry & { parameters?: unknown }
+        rows.push({
+          d: Math.round(d * 100) / 100,
+          geo: g?.type,
+          params: g?.parameters ? JSON.stringify(g.parameters).slice(0, 130) : '',
+          mat: mat?.type,
+          transparent: !!mat?.transparent,
+          opacity: mat?.opacity,
+          color: mat?.color?.getHexString?.() ?? '',
+          key: mat?.customProgramCacheKey?.() ?? '',
+          name: m.name || o.name || '',
+        })
+      })
+      rows.sort((a, b) => (a.d as number) - (b.d as number))
+      ;(window as unknown as { __dump?: unknown }).__dump = {
+        camera: [cp.x, cp.y, cp.z].map((n) => Math.round(n * 100) / 100),
+        count: rows.length,
+        rows: rows.slice(0, 40),
+      }
+    }
+    // Callable, because the first seconds are the intro orbit and the camera is not yet at the
+    // player: a fixed timer dumps the sky. The probe calls this once the scene is in play.
+    ;(window as unknown as { __dumpNow?: () => void }).__dumpNow = run
+    return () => { delete (window as unknown as { __dumpNow?: () => void }).__dumpNow }
+  }, [scene, camera])
+  return null
+}
+
 function SightHook() {
   const { scene } = useThree()
   useEffect(() => {
@@ -442,6 +500,7 @@ export default function Game() {
       <SightHook />
       <SceneCounts />
       <TexProbe />
+      <GraphDump />
           <Player />
           <People />
           <Trail />
