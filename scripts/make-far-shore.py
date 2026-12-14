@@ -27,6 +27,10 @@ LAT0, LON0 = 17.7121, 83.3200988        # RK Beach anchor
 # build did exactly that, which is why nothing appeared where the sea is.
 KX, KZ = 106100.0, 111320.0             # the district's own metres per degree
 CELL = 45.0
+# The sea reaches this far (src/game/districts/rkbeach/sea.ts, the camera's far plane). A cell beyond
+# it would stand past the edge of the water, which is the fault this guard exists for: the band used
+# to run to 5 km while the sea stopped at 4, and the outer kilometre of shore floated on nothing.
+SEA_REACH = 6000.0
 STOREY = 3.2
 DEFAULT_FLOORS = 3
 
@@ -47,10 +51,17 @@ SELECT floor(x/{CELL})::INT AS cx, floor(z/{CELL})::INT AS cz,
        max(height) AS hmax
 FROM b
 WHERE abs(x) BETWEEN 1200 AND 5000 AND abs(z) BETWEEN 1200 AND 5000
+  AND x*x + z*z <= (5000 - {CELL}) * (5000 - {CELL})
 GROUP BY 1,2
 ORDER BY 1,2
 """
 rows = con.execute(q).fetchall()
+over = [(cx, cz) for cx, cz, *_ in rows if ((cx + 0.5) * CELL) ** 2 + ((cz + 0.5) * CELL) ** 2 > (SEA_REACH - CELL) ** 2]
+if over:
+    raise SystemExit(
+        f"make-far-shore: {len(over)} cells sit beyond the water, which reaches {SEA_REACH:.0f} m; "
+        "refusing to write a record whose shore stands past the sea"
+    )
 out = []
 for cx, cz, n, w, d, hmax in rows:
     floors = round(hmax / STOREY) if hmax else DEFAULT_FLOORS

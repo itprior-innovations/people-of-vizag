@@ -18,6 +18,7 @@ import { asphaltTex, paverTex, repeated, rng } from '../../textures'
 import { daylight } from '../../scene/time'
 import { Horizon } from './Horizon'
 import { FarShore } from './FarShore'
+import { SEA_REACH } from './sea'
 import { Box, Cyl, Sign } from '../../world/kit'
 import { Building } from '../../world/Building'
 import { Bench, Railing } from '../../world/Park'
@@ -1297,7 +1298,11 @@ function OsmGround() {
     const area = (k: string[]) => AREAS.filter((a) => k.includes(a.k) && a.p.length > 3)
     const sandG = AREAS.filter((a) => a.k === "beach").map((a) => new THREE.ShapeGeometry(poly(a.p)))
     const rot = (g: THREE.BufferGeometry, y: number) => (g.rotateX(-Math.PI / 2), g.translate(0, y, 0), g)
-    const seaShape = poly([...COAST, [COAST[COAST.length - 1][0], 4000], [COAST[0][0], 4000]])
+    // The water has to reach as far as anything that stands on it. The far-shore band runs to 5 km
+    // and the sea used to stop at 4, so the outer kilometre of shore floated past the water's edge:
+    // the first thing a client sees looking seaward. The reach is the camera's far plane, so the
+    // water fills the horizon and no shore cell can sit beyond it. FarShore asserts the same number.
+    const seaShape = poly([...COAST, [COAST[COAST.length - 1][0], SEA_REACH], [COAST[0][0], SEA_REACH]])
     const seaGeo = rot(new THREE.ShapeGeometry(seaShape), 0.03)
     // How far each sea vertex is from the shoreline, in metres. The deep-water gradient is a
     // property of the water's geography, not of where the camera happens to stand: measuring it from

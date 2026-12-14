@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { daylight } from '../../scene/time'
 import raw from './far-shore.json'
+import { SEA_REACH } from './sea'
 
 /**
  * The city across the bay.
@@ -72,6 +73,11 @@ function assertPlaced(cells: Cell[], cellM: number) {
   const kz = -(17.7414 - LAT0) * 111320
   const nearest = Math.min(...cells.map((c) => Math.hypot(c.x - kx, c.z - kz)))
   if (nearest > cellM * 4) bad.push(`nearest cell to Kailasagiri is ${nearest.toFixed(0)} m away, expected within ${cellM * 4} m`)
+  // No shore cell may stand beyond the water. The sea reaches SEA_REACH (the camera's far plane), so
+  // a cell further out than that is a hill standing past the edge of the sea, which is what a client
+  // saw looking seaward. Refused here, at load, rather than fixed by eye in a frame.
+  const beyond = cells.filter((c) => Math.hypot(c.x, c.z) > SEA_REACH - cellM)
+  if (beyond.length) bad.push(`${beyond.length} cells sit beyond the water, which reaches ${SEA_REACH} m (furthest ${Math.max(...beyond.map((c) => Math.hypot(c.x, c.z))).toFixed(0)} m)`)
   if (bad.length) throw new Error(`far-shore record failed placement: ${bad.join('; ')}`)
 }
 assertPlaced((raw as Rec).b, (raw as Rec).cell_m)
