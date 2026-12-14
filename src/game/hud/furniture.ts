@@ -113,6 +113,12 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
     hold.id = promptSlot.id
     hold.slot = null
     hold.contestedSince = 0
+    // A chip for a new person gets one entrance animation. The same chip moving because the card
+    // closed does not: a control whose position is computed must arrive where it was put, in one
+    // frame. Measured before this: y 129 for six samples then 115, the entrance transform easing out
+    // under a 10 px gap that read as 4 px of overlap for a second.
+    delete el.dataset.placed
+    el.style.animation = ''
   }
   // The mission card is onboarding with a job to do, not furniture to compete with. While it is up the
   // prompt is not drawn at all; once it is dismissed or completed the prompt appears in its held slot.
@@ -167,6 +173,8 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
     el.style.visibility = 'hidden'
     return null
   }
+  if (el.dataset.placed) el.style.animation = 'none'
+  else el.dataset.placed = '1'
   el.style.visibility = 'visible'
   el.style.left = `${x.toFixed(1)}px`
   el.style.top = `${y.toFixed(1)}px`

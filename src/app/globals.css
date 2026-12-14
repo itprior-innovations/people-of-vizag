@@ -751,15 +751,14 @@ body:has(.touch-pause) .hud-status {
   font-style: italic;
   letter-spacing: 0.03em;
   line-height: 1;
-  /* The fourth copy used to be a hard 4 px offset at 0.45 alpha, and on a plate over pale sky it read
-     as a second, ghosted nameplate under the real one. One plate per person is the rule, so the drop
-     copy is blurred: it still lifts the name off the sky without spelling it twice. */
+  /* The outline copies, and nothing that spells the name a second time. The fifth copy that used to sit
+     4-5 px down spelled SIREESHA NAIDU again on a plate over pale sky, at any alpha and any blur: the
+     eye reads text wherever it can. A shadow that is legible as the word is the bug. */
   text-shadow:
     0 2px 0 var(--ink),
     0 -1px 0 var(--ink),
     2px 0 0 var(--ink),
-    -2px 0 0 var(--ink),
-    0 5px 7px rgba(12, 14, 22, 0.35);
+    -2px 0 0 var(--ink);
 }
 
 .np-role {
