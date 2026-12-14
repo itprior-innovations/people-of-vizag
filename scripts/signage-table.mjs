@@ -166,6 +166,9 @@ const bucketOf = (r) => {
   if (/inside modelled ground/i.test(why)) return 'a stand would land on a wall'
   if (/no coordinate on the built street/i.test(why)) return 'no coordinate for a stand'
   if (/inland of Beach Road/i.test(why)) return 'coverage'
+  // The record has a position but the street never gets a clear look at it, so this is record work
+  // (find the shopfront) rather than stand work: no candidate point can fix it.
+  if (/clear sight line/i.test(why)) return 'no clear sight line from the street'
   return 'no stand authored'
 }
 const queue = out.filter((r) => r.verdict === 'stays' && !r.walkable && bucketOf(r) !== 'coverage')
