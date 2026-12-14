@@ -12,6 +12,9 @@
 export type HeldView = {
   yaw: number
   pitch: number
+  /** The body's own facing. While a card is open the body turns toward the person, and in third
+   *  person the camera orbits the body, so a turning body drags the view with it. */
+  facing: number
   at: { x: number; y: number; z: number } | null
   camAt: { x: number; y: number; z: number } | null
 }

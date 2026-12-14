@@ -23,6 +23,7 @@ export function ViewHold() {
       return {
         yaw: look.yaw,
         pitch: look.pitch,
+        facing: player.facing,
         at: p ? { x: p.x, y: p.y, z: p.z } : null,
         camAt: cam ? { x: cam.position.x, y: cam.position.y, z: cam.position.z } : null,
       }
@@ -30,6 +31,7 @@ export function ViewHold() {
     viewState.restore = (v) => {
       look.yaw = v.yaw
       look.pitch = v.pitch
+      player.facing = v.facing
       if (v.at && player.pos) player.pos.set(v.at.x, v.at.y, v.at.z)
       const cam = camRef.current
       if (v.camAt && cam) cam.position.set(v.camAt.x, v.camAt.y, v.camAt.z)
