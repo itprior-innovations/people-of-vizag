@@ -85,10 +85,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <summary aria-label="Map and asset credits">© OpenStreetMap · Credits</summary>
           <div className="osm-credit-panel">
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Map data © OpenStreetMap contributors</a>
+            <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Far-shore buildings: Overture Maps Foundation, ODbL 1.0 (OSM-derived)</a>
             <span>Textures: Poly Haven (CC0)</span>
             <span>Landmark text: Wikipedia (CC BY-SA, summaries may change)</span>
             <span>Weather: Open-Meteo (CC BY 4.0)</span>
-            <span>Building heights estimated where not mapped</span>
+            <span>Building heights estimated where not mapped; every far-shore height is inferred from footprint size, not surveyed</span>
             <span>INS Kursura reference photographs: IM3847 (CC BY-SA 4.0) and Pulkit Sinha (CC BY-SA 2.0), Wikimedia Commons</span>
             <span>
               Jagadamba Junction signage from a 28 January 2024 photograph,{' '}
