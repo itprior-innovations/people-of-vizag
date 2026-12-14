@@ -85,6 +85,31 @@ const HAZE = 0.30
 const HAZE_NEAR = 1900
 const HAZE_FAR = 4500
 
+/**
+ * QA: what is at a pixel. `?pick=1` exposes window.__pick(ndcX, ndcY), which raycasts the scene and
+ * names the first few objects with their material colour. A frame shows a shape; this says what the
+ * shape is, which is the difference between "the planting is clipping the camera" and a guess.
+ */
+function installPick() {
+  if (typeof window === 'undefined') return
+  if (!new URLSearchParams(window.location.search).has('pick')) return
+  ;(window as unknown as { __pick?: unknown }).__pick = (x: number, y: number) => {
+    const w = window as unknown as { __scene?: THREE.Scene; __camera?: THREE.Camera }
+    if (!w.__scene || !w.__camera) return null
+    const rc = new THREE.Raycaster()
+    rc.setFromCamera(new THREE.Vector2(x, y), w.__camera)
+    return rc.intersectObjects(w.__scene.children, true).slice(0, 4).map((h) => ({
+      name: h.object.name || '(unnamed)',
+      parent: h.object.parent?.name || '',
+      dist: +h.distance.toFixed(2),
+      type: h.object.type,
+      geo: (h.object as THREE.Mesh).geometry?.type ?? '',
+      mat: ((h.object as THREE.Mesh).material as THREE.MeshStandardMaterial)?.color?.getHexString?.() ?? '',
+    }))
+  }
+}
+installPick()
+
 export function FarShore() {
   const rec = raw as Rec
   const cells = rec.b
