@@ -542,6 +542,11 @@ export function Places() {
     // The same question split into its two halves, because "not clear ground" covers a body that
     // cannot stand there and a sight line that is blocked, and they are different bugs with
     // different fixes: one is the stand point, the other is the place's own recorded position.
+    // QA: stand a body at a chosen point and face it at a chosen place, for a frame of a specific
+    // frontage. It runs the same arrival as a row, so a frame can only be taken from a point the
+    // visitor could stand on.
+    ;(window as unknown as { __walkTo?: unknown }).__walkTo = (x: number, z: number, lx: number, lz: number) =>
+      arrive({ row: 'QA stand', stand: { x, z }, look: { x: lx, z: lz } })
     ;(window as unknown as { __standSplit?: unknown }).__standSplit = (rowName: string, x: number, z: number) => {
       const r = rows.find((q) => q.n === rowName) ?? rows.find((q) => key(q.n) === key(rowName))
       const look = r?.biz ? { x: r.biz.x, z: r.biz.z } : r?.lm ? { x: r.lm.x, z: r.lm.z } : null

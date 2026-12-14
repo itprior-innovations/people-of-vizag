@@ -151,6 +151,11 @@ export type FrontagePlot = {
   /** shopfront on the ground floor */
   shop: null | {
     sign: SignSpec
+    /** Further names on the same frontage. One building holds three shops more often than one on
+     *  this street (PERCOLATOR, temptoys and PUNJABI GRILL are one building), and with a single
+     *  board per plot the second and third names were refused outright. They share the frontage,
+     *  side by side, which is what the street looks like. */
+    more?: SignSpec[]
     awning: boolean
     shutter: 'open' | 'half' | 'closed'
     goods: string[]
@@ -572,7 +577,11 @@ export const BOARD_REPORT = (() => {
   // with a footprint, then the rest in road order.
   const rank = (g: RawSign) => (g.board_anchor === 'building' ? 2 : 0) + (g.in_render ? 1 : 0)
   signs.sort((a, b) => rank(b) - rank(a) || a.chainage_m - b.chainage_m)
-  const taken = new Set<FrontagePlot>()
+  // A plot can carry more than one board: the frontage is split between them. Three is the cap,
+  // because a fourth name on one shopfront stops being a row of shops and becomes a list.
+  const MAX_BOARDS_PER_PLOT = 3
+  const taken = new Map<FrontagePlot, number>()
+  const free = (p: FrontagePlot) => (taken.get(p) ?? 0) < MAX_BOARDS_PER_PLOT
   const placedNames = new Set<string>()
   let placed = 0
   const kali: { name: string; s: number; landed: boolean }[] = []
@@ -586,7 +595,7 @@ export const BOARD_REPORT = (() => {
     // shop's board could land two doors down because a neighbour's sign got there first.
     if (g.board_anchor === 'building') {
       for (const p of ROW) {
-        if (taken.has(p) || !p.osm) continue
+        if (!free(p) || !p.osm) continue
         // 6 m, not 1.5: the sign's chainage is where the board is, the plot's is the building's
         // centroid, which sits half the building's depth inland. Cafe Coffee Day measured 3.3 m
         // apart and was being refused as "no footprint". Plots are 9 to 15 m apart, so 6 m still
@@ -601,7 +610,7 @@ export const BOARD_REPORT = (() => {
     }
     if (!best) {
       for (const p of ROW) {
-        if (taken.has(p)) continue
+        if (!free(p)) continue
         const dd = Math.abs(p.s - g.chainage_m)
         if (dd < bd) {
           bd = dd
@@ -613,7 +622,7 @@ export const BOARD_REPORT = (() => {
     const ok = !!best && bd <= reach
     if (isKali) kali.push({ name: g.name!, s: g.chainage_m, landed: ok })
     if (!ok || !best) continue
-    taken.add(best)
+    taken.set(best, (taken.get(best) ?? 0) + 1)
     placedNames.add(g.name!)
     placed++
     const spec = {
@@ -635,6 +644,11 @@ export const BOARD_REPORT = (() => {
     // street-level frontage - piers, lintel, glazing, a door and a step - because RK Beach is a
     // continuous run of entrances and signage at eye level, and a facade of windows straight down to
     // the pavement is a building that was never modelled as somewhere you can walk into.
+    if (best.shop) {
+      // The plot already has a name: this one takes a slot beside it rather than replacing it.
+      ;(best.shop.more ??= []).push(spec)
+      continue
+    }
     if (best.quiet) {
       best.shop = {
         sign: spec,
@@ -668,14 +682,14 @@ export const BOARD_REPORT = (() => {
       .filter((g) => !placedNames.has(g.name!))
       .map((g) => {
         let near = Infinity
-        for (const p of ROW) if (!taken.has(p)) near = Math.min(near, Math.abs(p.s - g.chainage_m))
+        for (const p of ROW) if (free(p)) near = Math.min(near, Math.abs(p.s - g.chainage_m))
         return { name: g.name!, seg: g.segment, s: +g.chainage_m.toFixed(1), free_plot_m: Number.isFinite(near) ? +near.toFixed(1) : null }
       }),
     // How many names hang on a modelled shopfront, and how many on a blank wall. This is the number
     // that decides whether a board can become a place: a name on a wall with no ground floor is
     // decoration, whatever the list says.
     onShopfront: ROW.filter((p) => p.shop).length,
-    boardsOnShopfront: ROW.filter((p) => p.shop && (p.board || p.shop?.real)).length,
+    boardsOnShopfront: ROW.reduce((n, p) => n + (p.shop ? 1 + (p.shop.more?.length ?? 0) : 0), 0),
     boardsOnBareWall: ROW.filter((p) => !p.shop && p.board).length,
     // Every plot's own answer, so a frame can be checked against the plot it shows instead of
     // against an inference: which plots have a shopfront, which carry a name, and which are plain.
@@ -689,7 +703,8 @@ export const BOARD_REPORT = (() => {
       quiet: !!p.quiet,
       plain: !!p.plain,
       osm: !!p.osm,
-      board: p.board?.title ?? null,
+      board: p.board?.title ?? p.shop?.sign?.title ?? null,
+      boards: p.shop ? [p.shop.sign.title, ...(p.shop.more ?? []).map((m) => m.title)] : p.board ? [p.board.title] : [],
     })),
     plots: ROW.map((p) => +p.s.toFixed(1)).sort((a, b) => a - b),
     plotsOsm: ROW.filter((p) => p.osm).map((p) => +p.s.toFixed(1)).sort((a, b) => a - b),

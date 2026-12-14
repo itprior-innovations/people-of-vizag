@@ -164,7 +164,24 @@ function ShopFront({ p }: { p: FrontagePlot }) {
       })()}
       {shop.shutter === 'half' && <Shutter p={[0, G - 1.15, zf - 0.05]} w={w - 1.35} h={1.0} />}
       {shop.shutter === 'closed' && <Shutter p={[0, 1.5, zf - 0.05]} w={w - 1.35} h={2.9} />}
-      <Sign p={[0, G + 0.72, zf + 0.04]} w={bw} h={1.12} spec={shop.sign} frame={shop.real ? C.WALL_WHITE : C.GRILLE} />
+      {/* One name or three: the frontage is split between them, because a building that holds three
+          shops shows three boards side by side and one board in the middle would name a third of it. */}
+      {(() => {
+        const names = [shop.sign, ...(shop.more ?? [])]
+        const usable = w - 1.2
+        const slot = usable / names.length
+        const sw = Math.min(slot - 0.25, 6.6)
+        return names.map((sp, i) => (
+          <Sign
+            key={i}
+            p={[-usable / 2 + slot * (i + 0.5), G + 0.72, zf + 0.04]}
+            w={sw}
+            h={1.12}
+            spec={sp}
+            frame={shop.real ? C.WALL_WHITE : C.GRILLE}
+          />
+        ))
+      })()}
       {shop.awning && (
         <Awning p={[0, G - 0.05, zf + 0.42]} w={w - 1.0} depth={1.7} a={shop.real ? C.SIGN_RED : C.AUTO_GREEN} b={C.WALL_WHITE} drop={0.34} />
       )}
