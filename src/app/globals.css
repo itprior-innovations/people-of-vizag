@@ -7767,6 +7767,11 @@ body:has(.places-panel) .rotate-hint { display: none; }
   box-sizing: border-box;
 }
 .beach-walk-arrow { flex: 0 0 auto; color: var(--saffron); font-size: 22px; }
+/* Put the card away without abandoning the walk. */
+.beach-walk-close { pointer-events: auto; position: absolute; top: 6px; right: 6px; background: none; border: 0; color: inherit; opacity: .7; cursor: pointer; padding: 2px; }
+.beach-walk-close:hover { opacity: 1; }
+.beach-walk-chip { pointer-events: auto; position: absolute; left: 50%; transform: translateX(-50%); bottom: 92px; background: #16181F; color: #F0E6CF; border: 1px solid var(--saffron); border-radius: 3px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 5px 9px; cursor: pointer; }
+.beach-walk-chip span { color: var(--saffron); margin-left: 4px; }
 .beach-walk-kicker { color: var(--saffron); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
 .beach-walk-kicker span { margin-left: 5px; }
 .beach-walk-body strong { display: block; font-size: 17px; margin-block: 2px; }

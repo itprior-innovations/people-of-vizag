@@ -20,6 +20,11 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
   const locked = useGame((s) => s.pointerLocked)
   const busy = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen || s.statusOpen || s.portalOpen || !!s.travel)
   const [step, setStep] = useState(0)
+  // The card can be put away without abandoning the walk. It used to be undismissable until the
+  // visitor walked to a stop somewhere else, which is a panel holding the lower half of the screen
+  // hostage: someone who only wants to look around had no way out. Hiding it does not touch the step:
+  // the tracking loop keeps running and the chip shows the step it has reached, so nothing is dropped.
+  const [hidden, setHidden] = useState(false)
   const progress = useRef<WalkProgress>({ next: 0, needsExit: false })
   const arrow = useRef<HTMLSpanElement>(null)
   const card = useRef<HTMLElement>(null)
@@ -89,8 +94,18 @@ function BeachWalk({ stops }: { stops: NonNullable<ReturnType<typeof getDistrict
   }, [busy, step, stop, stops.length, tracking])
 
   if (!stop || tracking || busy) return null
+  if (hidden) {
+    return (
+      <button className="beach-walk-chip" onClick={() => setHidden(false)} aria-label="Show the RK Beach Walk card">
+        RK BEACH WALK <span>{step + 1}/{stops.length}</span>
+      </button>
+    )
+  }
   return (
     <aside className="beach-walk" ref={card} aria-label="RK Beach Walk mission">
+      <button className="beach-walk-close" onClick={() => setHidden(true)} aria-label="Hide the walk card">
+        <span className="keycap">×</span>
+      </button>
       <span className="beach-walk-arrow" ref={arrow} aria-hidden="true">▲</span>
       <div className="beach-walk-body">
         <div className="beach-walk-kicker">RK Beach Walk <span>{step + 1}/{stops.length}</span></div>
