@@ -212,19 +212,22 @@ export const STAND_ON_ROAD_MAX = 26
 const TARGET_OWN_MASS = 3
 
 /**
- * How much clear room a stand point needs. Measured on the built scene: the one landing that reads as
- * a place (Kali Temple) has 23 m to the nearest wall; the three the regression run found to be walls
- * have 4.39, 3.15 and 2.03 m, and Vista's alley has 0.93 m. The gap between 4.4 and 23 is wide, so the
- * floor sits at the low end of it: 6 m keeps a modest set-back while refusing a nose-to-facade.
+ * How much clear room a stand point needs: enough for a body to stand, not enough for a plaza.
+ *
+ * This was 6 m, and 6 m is not a walking rule. A footpath against a building line is 2-3 m deep on
+ * every real street, so the only points that could clear 6 m were in the middle of the road or on a
+ * plaza: all twelve signboard places failed at every candidate on their own side, and the points that
+ * did pass were 41 and 55 m from the sign across the road, which reads as the app guessing.
+ *
+ * What standing actually needs is room to stand: 1 m clear of a wall so a person fits. Everything
+ * else that used to be carried by this number is carried by its own test - a point inside a collider
+ * has zero clearance and still fails, and the sight line to the place is checked separately. Vista's
+ * alley, the case this floor was raised for, measured 0.93 m and still fails.
  */
-export const STAND_CLEAR_MIN = 6
+export const STAND_CLEAR_MIN = 1
 
-/**
- * The same floor on a side street. A mapped tertiary road is 9 m wide and a residential one 7 m, so
- * half its width is 4.5 and 3.5 m: standing on the centreline of such a street is a normal place to
- * stand, and a 6 m floor refuses every one of them - which is what it did to Ibaco and Vista.
- */
-export const STAND_CLEAR_MIN_SIDE = 2.5
+/** The same floor on a side street, which is the same fit test: a footpath is a footpath. */
+export const STAND_CLEAR_MIN_SIDE = 1
 
 /** How far an arrival is allowed to nudge before it gives up and refuses the move. */
 export const ARRIVE_MAX_NUDGE = 6

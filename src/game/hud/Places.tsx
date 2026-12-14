@@ -539,6 +539,16 @@ export function Places() {
       if (!look) return { ok: false, reason: 'the row has no position' }
       return checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined)
     }
+    // The same question split into its two halves, because "not clear ground" covers a body that
+    // cannot stand there and a sight line that is blocked, and they are different bugs with
+    // different fixes: one is the stand point, the other is the place's own recorded position.
+    ;(window as unknown as { __standSplit?: unknown }).__standSplit = (rowName: string, x: number, z: number) => {
+      const r = rows.find((q) => q.n === rowName) ?? rows.find((q) => key(q.n) === key(rowName))
+      const look = r?.biz ? { x: r.biz.x, z: r.biz.z } : r?.lm ? { x: r.lm.x, z: r.lm.z } : null
+      if (!r || !look) return { walk: null, sight: null, reason: 'no row' }
+      const c = checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined)
+      return { walk: walkableAt(x, z), sight: sightClear(x, z, look.x, look.z), ok: c.ok, reason: c.ok ? null : c.reason }
+    }
   }
   // QA: &stands=1 exposes every row's resolution, so the stands table is generated from what the app
   // actually resolves instead of a second copy of the matching rules that can drift from this one.

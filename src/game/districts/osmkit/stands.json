@@ -339,16 +339,16 @@
       "pz": -88.5
     },
     "cafecoffeeday": {
-      "x": -411.9,
-      "z": 130.6
+      "x": -417.2,
+      "z": 106.1
     },
     "kandhari": {
-      "x": 429.2,
-      "z": -327.6
+      "x": 427.1,
+      "z": -332
     },
     "ramyun": {
-      "x": 441.4,
-      "z": -312.5
+      "x": 433.5,
+      "z": -328.9
     }
   },
   "_unreachable": {
@@ -384,7 +384,16 @@
       "Swagruha Coral": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
       "Paradise": "no coordinate on the built street for this name",
       "State Bank of India Kohinoor - Premium Banking Centre": "no coordinate on the built street for this name",
-      "Department of Marine Science": "the only real position for it is 382 m inland of Beach Road, on a street this district has not built"
+      "Department of Marine Science": "the only real position for it is 382 m inland of Beach Road, on a street this district has not built",
+      "A N Beach Hospital - Multi Speciality Hospital": "its sign is recorded 40 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront",
+      "PERCOLATOR Coffee House": "its sign is recorded 28 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront",
+      "temptoys": "its sign is recorded 28 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront",
+      "PUNJABI GRILL": "its sign is recorded 28 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront",
+      "Baba Cha": "its sign is recorded 44 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront",
+      "Shubham Cafe": "its sign is recorded 45 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront",
+      "Stark Cafe": "its sign is recorded 36 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront",
+      "Beach View Holiday Home": "its sign is recorded 40 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront",
+      "Madras Filter Coffee": "its sign is recorded 36 m inside the block, and no point on the street has a clear sight line to it: the record carries a position, not a shopfront"
     }
   }
 }
