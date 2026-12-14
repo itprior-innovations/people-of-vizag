@@ -307,7 +307,9 @@ registerDistrict({
   ],
   // Stop one is a short errand to a named resident a few metres away, because the first thing a
   // visitor does should teach the walk control while they are still interested. The submarine is a
-  // landmark moored on this beach, not a 1.3 km walk, so it is stop two and the card says so.
+  // landmark moored on this beach, so it is stop two and the card says so. The 1,278.6 m between the
+  // temple and the submarine is a straight-line distance and nothing more: no walking route or
+  // walking distance between them is published, so no caption may call it one.
   guide: [
     { x: SPAWN.x + 6, z: SPAWN.z + 12.5, r: 7, title: 'Say hello on the promenade', hint: 'A resident is waiting' },
     { x: SUB.x, z: SUB.z - 12, r: 22, title: 'Walk along to the submarine', hint: 'INS Kursura, on the beach' },

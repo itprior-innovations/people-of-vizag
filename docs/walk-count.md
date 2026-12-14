@@ -24,6 +24,24 @@ district's own `built` test (`roadDistance <= 60 && -622 <= x <= 629`): the OSM 
 record agrees (`side: inland`, `chainage_m: 913.5`). It is a real shop behind the frontage, not a bad
 coordinate.
 
+## Kursura to Kali Temple: straight line only
+
+The 1,278.6 m between the submarine and the temple is a straight-line distance, computed from their
+own coordinates through the district transform. It is not a walking distance and it is not a route.
+
+No walking route or walking distance between the two is published. Two official pages do place both
+on the beachfront and nothing more: the Visakhapatnam district site records the Kali Temple as built
+in 1984 on Beach Road (https://visakhapatnam.ap.gov.in/religion/), and the tourism page places the
+submarine on the sands of RK Beach
+(https://www.incredibleindia.gov.in/en/andhra-pradesh/visakhapatnam). Neither says anything about a
+connection between them. The GVMC 2018 beachfront redevelopment draft maps both as landmarks on a
+proposed continuous promenade, but it is a draft design presentation with no walking distance and the
+readable copy is third-party hosted, so it is not citable as a route.
+
+So: keep the number labelled straight line, do not derive a walk time or a walk distance from it, and
+do not build a route by joining landmark pins. If it comes up in a status, the line is that the walk
+between the two is straight-line only, because nobody publishes a walking route.
+
 ## The two honest ways out
 
 1. **Mark it unreachable, with this reason**: 50 m inland behind the frontage, no clear sight line

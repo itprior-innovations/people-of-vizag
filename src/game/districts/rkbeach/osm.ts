@@ -170,8 +170,9 @@ export const SPAWN = atv && atv.length >= 2 && atv.every(Number.isFinite) ? { x:
 // (x = (lon - 83.3235) * 106100, z = -(lat - 17.7135) * 111320). The hull is a separate OSM
 // object, way 170618228, "INS Kursura Museum", attraction, 17.7172973, 83.3301853, 44 m from the
 // grounds centre; that is the hull, not a disagreement about the place. The old anchor,
-// (-372, 158), was 1,190 m from this point and made the Kali Temple leg read a tenth of its real
-// 1,278.6 m.
+// (-372, 158), was 1,190 m from this point and made the distance from the Kali Temple read a tenth
+// of its real 1,278.6 m. That figure is STRAIGHT LINE only: no walking route or walking distance
+// between the two is published anywhere, and nothing derived from it may be presented as one.
 export const SUB = { x: 669.7, z: -399.2, rot: 0.46, len: 91.3, r: 4 }
 // The portal stands on the landward footpath of Beach Road, against the row, not out on the
 // promenade: mid-promenade it was a 4.3 m glowing ring on open paving, the first thing anyone
