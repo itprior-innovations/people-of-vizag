@@ -1329,6 +1329,13 @@ a.pp-btn:active {
   letter-spacing: inherit;
 }
 
+/* A keyboard cheat sheet on a phone-shaped window is a lie and it clips: the strip has a 220 px
+   column reserved for the credits, which at 390 wide leaves it 140 px for three chips. Touch already
+   hides it; this hides it on any narrow window, where the visitor has no keyboard to read it from. */
+@media (max-width: 560px) {
+  .hud-keys { display: none; }
+}
+
 .hud-keys--hidden {
   opacity: 0;
 }
