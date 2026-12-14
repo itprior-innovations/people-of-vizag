@@ -26,6 +26,10 @@ const places = read('../src/game/districts/osmkit/places.json')[DISTRICT] ?? []
 const landmarks = read('../src/game/districts/osmkit/landmarks.json')[DISTRICT] ?? []
 const published = read('../public/landmarks.json')
 const stands = read('../src/game/districts/osmkit/stands.json')
+// Records attached by the research pass: one row per name, with the source that establishes it.
+// A name is only "established" when one of these rows names a source; the record line is quoted from
+// the row rather than reconstructed here.
+const venue = read('../src/game/districts/osmkit/venue-records.json')
 const standTable = stands[DISTRICT] ?? {}
 const unreachable = (stands._unreachable ?? {})[DISTRICT] ?? {}
 
@@ -40,6 +44,22 @@ const standsByKey = {}
 for (const [k, v] of Object.entries(standTable)) standsByKey[norm(k)] = v
 const publishedByKey = {}
 for (const p of published) publishedByKey[norm(p.n)] = p
+const venueByKey = new Map()
+for (const r of venue.rows) {
+  const url = (r.sources ?? '').split(/[\s|]+/).find((s) => /^https?:/.test(s)) ?? ''
+  venueByKey.set(norm(r.name), { line: r.record_line, url, row: r })
+}
+// A row renamed by a build change keeps its record: match by containment so "SBI Kohinoor Branch"
+// still finds "State Bank of India Kohinoor - Premium Banking Centre".
+const venueFor = (name) => {
+  const k = norm(name)
+  for (const v of venueByKey.values()) if (v.row.build_row && norm(v.row.build_row) === k) return v
+  if (venueByKey.has(k)) return venueByKey.get(k)
+  for (const [kk, v] of venueByKey) {
+    if (kk && (kk.includes(k) || k.includes(kk)) && Math.abs(kk.length - k.length) <= 12) return v
+  }
+  return null
+}
 const signsByKey = {}
 for (const s of signs) (signsByKey[norm(s.name)] ??= []).push(s)
 
@@ -71,15 +91,21 @@ for (const r of rows.values()) {
   const onBoard = Boolean(s?.in_render)
   const inPanel = Boolean(r.place) || Boolean(r.landmark)
   if (!onBoard && !inPanel) continue
-  const record = s?.id ?? publishedByKey[norm(r.name)]?.url ?? null
+  const venueRec = venueFor(r.name)
+  const record = s?.id ?? publishedByKey[norm(r.name)]?.url ?? (venueRec ? venueRec.line : null)
   const stand = standFor(r.name)
   const footprint = Boolean(s?.building_osm)
+  // A record is what the rule asks for. A stand is a separate question and has its own column, so an
+  // established name with no stand stays; it is simply not walkable yet. "Moves" is reserved for a name
+  // whose record says it is not on this street, or a board painted where no footprint exists.
+  const offStreet = (venue.build_changes ?? []).some((c) => norm(c.name) === norm(r.name) && /off the beach frontage|out of the Places panel/i.test(c.change))
   let verdict, why
   if (!record) [verdict, why] = ['goes', 'no record line']
+  else if (offStreet) [verdict, why] = ['moves', 'record says it is not on this frontage']
+  else if (onBoard && !footprint) [verdict, why] = ['moves', 'board with no footprint behind it']
   else if (stand) [verdict, why] = ['stays', 'stand point']
-  else if (onBoard && footprint) [verdict, why] = ['stays', 'board on its own footprint']
-  else if (onBoard) [verdict, why] = ['moves', 'board with no footprint behind it']
-  else [verdict, why] = ['moves', 'panel only, no stand point']
+  else if (onBoard) [verdict, why] = ['stays', 'board on its own footprint']
+  else [verdict, why] = ['stays', 'record line, no stand point yet']
   out.push({ name: r.name, where: `${onBoard ? 'board' : ''}${onBoard && inPanel ? '+' : ''}${inPanel ? 'panel' : ''}`, record, walkable: Boolean(stand), verdict, why, unreachable: unreachable[r.name] ?? null })
 }
 
@@ -110,9 +136,10 @@ L.push('## Counts\n')
 L.push('| | count |')
 L.push('| --- | --- |')
 L.push(`| Names in the build | ${out.length} |`)
+L.push(`| — with a record line | ${count((r) => r.record)} |`)
 L.push(`| Stays | ${count((r) => r.verdict === 'stays')} |`)
 L.push(`| — inside the walkable set (has a stand point) | ${stays.filter((r) => r.walkable).length} |`)
-L.push(`| — painted on a board only, no stand | ${stays.filter((r) => !r.walkable).length} |`)
+L.push(`| — established, no stand point (not walkable yet) | ${stays.filter((r) => !r.walkable).length} |`)
 L.push(`| Moves | ${count((r) => r.verdict === 'moves')} |`)
 L.push(`| Goes — unestablished (no record line) | ${count((r) => r.verdict === 'goes' && r.why === 'no record line')} |`)
 L.push(`| Goes — duplicate of another row | ${count((r) => r.verdict === 'goes' && r.why.startsWith('duplicate'))} |`)

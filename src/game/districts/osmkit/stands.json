@@ -343,18 +343,15 @@
     "rkbeach": {
       "Aura Spa, THE Park": "no coordinate on the built street for this name",
       "Bamboo Bay, The Park": "no coordinate on the built street for this name",
-      "Paradise Vizag Food Court, NTR Beach Road": "no coordinate on the built street for this name",
       "Axis Bank Pandurangpuram": "the only real position for it is 307 m inland of Beach Road, on a street this district has not built",
       "Kotak Mahindra Bank Visakhapatnam - Beach Road": "no coordinate on the built street for this name",
       "State Bank of India Kirlampudi Layout Branch": "no coordinate on the built street for this name",
-      "State Bank of India Kohinoor Branch": "no coordinate on the built street for this name",
       "More Supermarket - Beach Road": "no coordinate on the built street for this name",
       "F45 Training, Pandurangapuram": "no coordinate on the built street for this name",
       "WelcomCafe Oceanic, Welcomhotel": "no coordinate on the built street for this name",
       "The Eatery, Four Points": "no coordinate on the built street for this name",
       "Visakha Eye Hospital - Pedda Waltair": "no coordinate on the built street for this name",
       "AU Exhibition Ground": "the only real position for it is 213 m inland of Beach Road, on a street this district has not built",
-      "AU Marine Sciences": "the only real position for it is 382 m inland of Beach Road, on a street this district has not built",
       "Brundavan": "the only real position for it is 298 m inland of Beach Road, on a street this district has not built",
       "Chalamaji's One": "the only real position for it is 454 m inland of Beach Road, on a street this district has not built",
       "Creative Vihar": "the only real position for it is 162 m inland of Beach Road, on a street this district has not built",
@@ -372,7 +369,10 @@
       "Sagar Vihar": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
       "Vishwapriya Function Hall": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
       "Aqua Sports Complex": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
-      "Swagruha Coral": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall"
+      "Swagruha Coral": "a lane reaches it in the map, but the point where you would stand is inside modelled ground, so the walk is refused rather than dropping you in a wall",
+      "Paradise": "no coordinate on the built street for this name",
+      "State Bank of India Kohinoor - Premium Banking Centre": "no coordinate on the built street for this name",
+      "Department of Marine Science": "the only real position for it is 382 m inland of Beach Road, on a street this district has not built"
     }
   }
 }

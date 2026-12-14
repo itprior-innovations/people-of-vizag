@@ -7896,18 +7896,13 @@
       "c": "restaurant"
     },
     {
-      "n": "The Eatery, Four Points",
-      "w": false,
-      "c": "restaurant"
-    },
-    {
       "n": "Harbour Vue Bar, Novotel",
       "w": false,
       "c": "restaurant",
       "inside": "Novotel Varun Beach"
     },
     {
-      "n": "Paradise Vizag Food Court, NTR Beach Road",
+      "n": "Paradise",
       "w": false,
       "c": "restaurant"
     },
@@ -7915,10 +7910,6 @@
       "n": "Visakha Eye Hospital - Pedda Waltair",
       "w": false,
       "c": "clinic"
-    },
-    {
-      "n": "Axis Bank Pandurangpuram",
-      "w": false
     },
     {
       "n": "HDFC Bank Beach Road",
@@ -7929,7 +7920,7 @@
       "w": false
     },
     {
-      "n": "State Bank of India Kohinoor Branch",
+      "n": "State Bank of India Kohinoor - Premium Banking Centre",
       "w": false
     }
   ]
