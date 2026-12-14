@@ -394,7 +394,9 @@ const QA_NAN = QA.has('nanscan')
 const QA_DRAW = QA.has('drawid')
 const QA_SKINS = QA.has('skins')
 
-const WALK_FAR = 1200
+// 6,000 m so the horizon pass reaches the GLO-30 ridge at 4.73 km. The district is inside 1 km, so
+// nothing else new draws; fog still closes at 1,100 m and the hills are fog exempt.
+const WALK_FAR = 6000
 const INTRO_FAR = 260
 const FULL_INTRO_DISTANCE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('fullintrofar')
 

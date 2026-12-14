@@ -1,8 +1,8 @@
 'use client'
 
 import * as THREE from 'three'
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 
 const seaTime = { value: 0 }
 // the scene's own haze colour, so the water's horizon dissolves into the same sky the rest of the
@@ -16,6 +16,7 @@ import { LoveVizag } from './LoveVizag'
 import { cyl, plane, rbox, sphere } from '../../geometry'
 import { asphaltTex, paverTex, repeated, rng } from '../../textures'
 import { daylight } from '../../scene/time'
+import { Horizon } from './Horizon'
 import { Box, Cyl, Sign } from '../../world/kit'
 import { Building } from '../../world/Building'
 import { Bench, Railing } from '../../world/Park'
@@ -26,7 +27,7 @@ import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
 import { Portal } from '../../world/Portal'
 import { AREAS, BUILDINGS, COAST, PALMS, POIS, PORTAL, ROADS, SUB, roadZ, type V2 } from './osm'
-import { FRONTAGE_OSM, LANE, MEDIAN, FOOTPATH, ROAD_LINE } from './frontage'
+import { FRONTAGE_OSM, HEIGHT_AUDIT, LANE, MEDIAN, FOOTPATH, ROAD_LINE } from './frontage'
 import { FrontageRow } from './Frontage'
 
 const EXT = 120
@@ -1983,20 +1984,26 @@ function Temple() {
   // footpathZ: the inland edge of the footpath at a given world x, from the road line and the
   // district's own lane/median/footpath widths. Measured, not chosen.
   const footpathZ = (x: number) => roadZAtX(x) - (MEDIAN / 2 + LANE + FOOTPATH + 0.25)
-  const TEMPLE_X = -498.2
+  // Placed on the mapped building footprint centre (17.7123057 N, 83.3188333 E through the district
+  // transform), not the grounds centre. The grounds polygon still sets the plot: the plinth and the
+  // forecourt run inside z 99.2 to 153.6. The block used to stand at the grounds centre (-498.2,
+  // 115.9), which put the shrine 17.3 m north of its own footprint. The 47.4 m back-from-road
+  // figure was derived from that old position, so it gave way to the trace.
+  const TEMPLE_X = -495.1
+  const TEMPLE_Z = 132.9
   const forecourtShape = useMemo(() => {
     const shape = new THREE.Shape()
     const x0 = TEMPLE_X - 20
     const x1 = TEMPLE_X + 20
-    const innerZ = 115.9 + 17 // the plinth's road-side face
-    shape.moveTo(x0 - TEMPLE_X, -(innerZ - 115.9))
-    shape.lineTo(x1 - TEMPLE_X, -(innerZ - 115.9))
+    const innerZ = TEMPLE_Z + 17 // the plinth's road-side face
+    shape.moveTo(x0 - TEMPLE_X, -(innerZ - TEMPLE_Z))
+    shape.lineTo(x1 - TEMPLE_X, -(innerZ - TEMPLE_Z))
     const n = 8
     for (let i = 0; i <= n; i++) {
       const x = x1 + ((x0 - x1) * i) / n
-      shape.lineTo(x - TEMPLE_X, -(footpathZ(x) - 115.9))
+      shape.lineTo(x - TEMPLE_X, -(footpathZ(x) - TEMPLE_Z))
     }
-    shape.lineTo(x0 - TEMPLE_X, -(innerZ - 115.9))
+    shape.lineTo(x0 - TEMPLE_X, -(innerZ - TEMPLE_Z))
     const g = new THREE.ShapeGeometry(shape)
     g.rotateX(-Math.PI / 2)
     return g
@@ -2015,7 +2022,7 @@ function Temple() {
     [5.2, 4.6, 2.8, 0.5, 1.5],
   ]
   return (
-    <group position={[-498.2, 0, 115.9]}>
+    <group position={[TEMPLE_X, 0, TEMPLE_Z]}>
       {/* The forecourt meets the street.
           It used to be a 40 x 30 m rectangle at a fixed z, and Beach Road runs diagonally here, so the
           paving fell 12 m short of the footpath at the west end (the bare wedge) and overshot into the
@@ -2024,8 +2031,8 @@ function Temple() {
       <mesh geometry={forecourtShape} material={forecourtMat} position={[0, 0.06, 0]} receiveShadow />
       {/* the line from the pavement to the door: a pale stone band, so the way in is obvious */}
       <Box
-        s={[3.4, 0.02, footpathZ(-498.2) - (115.9 + 17)]}
-        p={[0, 0.15, (footpathZ(-498.2) + (115.9 + 17)) / 2 - 115.9]}
+        s={[3.4, 0.02, footpathZ(TEMPLE_X) - (TEMPLE_Z + 17)]}
+        p={[0, 0.15, (footpathZ(TEMPLE_X) + (TEMPLE_Z + 17)) / 2 - TEMPLE_Z]}
         c="#DED6C6"
         shadow={false}
       />
@@ -2035,15 +2042,15 @@ function Temple() {
       {/* green-and-white boundary wall along the frontage, on the footpath line, parking access open.
           Painted masonry, not a hedge: a white painted face, a green plinth band and a coping that
           overhangs, which is what stops a plain green box reading as planting. */}
-      {[[-518.2, -508.0], [-488.0, -478.2]].map(([xa, xb], i) => {
+      {[0, 1].map((i) => [i ? TEMPLE_X + 10.2 : TEMPLE_X - 20, i ? TEMPLE_X + 20 : TEMPLE_X - 9.8] as [number, number]).map(([xa, xb], i) => {
         // 2 m back from the footpath edge and 1.35 m high: at 1.9 m on the edge it hid the temple
         // from the pavement, and a boundary wall is not a screen
         const za = footpathZ(xa) - 2.0
         const zb = footpathZ(xb) - 2.0
         const L = Math.hypot(xb - xa, zb - za)
         const yaw = -Math.atan2(zb - za, xb - xa)
-        const cx = (xa + xb) / 2 - -498.2
-        const cz = (za + zb) / 2 - 115.9
+        const cx = (xa + xb) / 2 - TEMPLE_X
+        const cz = (za + zb) / 2 - TEMPLE_Z
         return (
           <group key={i} position={[cx, 0, cz]} rotation={[0, yaw, 0]}>
             <Box s={[L, 1.35, 0.42]} p={[0, 0.675, 0]} c="#EFEDE6" />
@@ -2156,6 +2163,17 @@ function Massing() {
 }
 
 export function RKBeachWorld() {
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  // QA: ?comp=1 exposes the scene, the camera and the frontage height audit so a probe can price what
+  // is actually inside the frustum and say where every storey on the row came from.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !new URLSearchParams(window.location.search).has('comp')) return
+    const w = window as unknown as { __scene?: unknown; __camera?: unknown; __heights?: unknown }
+    w.__scene = scene
+    w.__camera = camera
+    w.__heights = HEIGHT_AUDIT
+  }, [scene, camera])
   // first render of the district: the gap between this mark and scene:ready is geometry, materials
   // and the first drawn frames
   try {
@@ -2163,6 +2181,7 @@ export function RKBeachWorld() {
   } catch {}
   return (
     <>
+      <Horizon />
       <OsmGround />
       <OsmBuildings />
       <StaticMerge>

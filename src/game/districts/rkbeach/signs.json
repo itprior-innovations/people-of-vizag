@@ -720,8 +720,8 @@
    "board_facing_basis": "unit vector from the board toward the nearest point on the road centreline"
   },
   {
-   "id": "photo:Shubhan Caf\u00e9",
-   "name": "Shubhan Caf\u00e9",
+   "id": "photo:Shubhan Café",
+   "name": "Shubhan Café",
    "name_te": null,
    "cat": "food",
    "group": "food",
@@ -979,42 +979,6 @@
     "board": "commons: Perculator Coffee shop on Vizag Beach Road.jpg, CC BY-SA 4.0",
     "frontage": "derived"
    },
-   "board_anchor": "building",
-   "board_faces": [
-    0.505,
-    0.863
-   ],
-   "board_facing_basis": "unit vector from the board toward the nearest point on the road centreline"
-  },
-  {
-   "id": "osm:way/263983586",
-   "name": "Matsyadarshini",
-   "name_te": null,
-   "cat": "aquarium",
-   "group": "leisure",
-   "x": -379.1,
-   "z": 65.9,
-   "chainage_m": 239.6,
-   "offset_m": 28.9,
-   "side": "land",
-   "building_i": 7,
-   "building_osm": 263983586,
-   "in_render": true,
-   "along": 1.0,
-   "segment": "kali-kursura",
-   "board": {
-    "bg": "#1B4F9C",
-    "text": "#FFFFFF",
-    "lettering": "sans capitals, white on blue",
-    "source": "sourced"
-   },
-   "sources": {
-    "name": "openstreetmap",
-    "position": "openstreetmap",
-    "board": "commons: Perculator Coffee shop on Vizag Beach Road.jpg, IM3847, CC BY-SA 4.0",
-    "frontage": "derived: nearest footprint within 45 m"
-   },
-   "verified": true,
    "board_anchor": "building",
    "board_faces": [
     0.505,
