@@ -7855,10 +7855,10 @@
       "n": "Aura Spa, THE Park",
       "w": false,
       "c": "spa",
-      "x": 1408.0,
-      "z": -864.9,
-      "src": "address",
-      "fp": "osm:way/1337015269"
+      "x": 1366.3,
+      "z": -876.1,
+      "src": "footprint",
+      "fp": "osm:way/389829546"
     },
     {
       "n": "The Square, Novotel",
@@ -7893,10 +7893,10 @@
       "n": "Bamboo Bay, The Park",
       "w": false,
       "c": "restaurant",
-      "x": 1408.0,
-      "z": -864.9,
-      "src": "address",
-      "fp": "osm:way/1337015269"
+      "x": 1366.3,
+      "z": -876.1,
+      "src": "footprint",
+      "fp": "osm:way/389829546"
     },
     {
       "n": "WelcomCafe Oceanic, Welcomhotel",

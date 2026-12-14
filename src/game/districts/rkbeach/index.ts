@@ -294,12 +294,12 @@ registerDistrict({
       why: 'Placed on the street-facing edge of the building its address names, Sanpra Bay View Hotel, not recorded at a door.',
     },
     {
-      x: 1408.0, z: -864.9, r: 6, label: "Aura Spa, THE Park",
-      why: 'Placed at the hotel that lists it, not recorded at the door.',
+      x: 1366.3, z: -876.1, r: 6, label: "Aura Spa, THE Park",
+      why: 'Placed on the street-facing edge of the hotel building that lists it, not recorded at a door.',
     },
     {
-      x: 1408.0, z: -864.9, r: 6, label: "Bamboo Bay, The Park",
-      why: 'Placed at the hotel that lists it, not recorded at the door.',
+      x: 1366.3, z: -876.1, r: 6, label: "Bamboo Bay, The Park",
+      why: 'Placed on the street-facing edge of the hotel building that lists it, not recorded at a door.',
     },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
