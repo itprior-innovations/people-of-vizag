@@ -139,7 +139,18 @@ export function TouchControls() {
     } else if (lookTouch.current && e.pointerId === lookTouch.current.id) {
       const lt = lookTouch.current
       // a quick tap (not a drag) on someone = talk to them
-      if (Math.hypot(e.clientX - lt.sx, e.clientY - lt.sy) < 12 && performance.now() - lt.t < 300) tapPerson(e.clientX, e.clientY)
+      if (Math.hypot(e.clientX - lt.sx, e.clientY - lt.sy) < 12 && performance.now() - lt.t < 300) {
+        // The nameplate is drawn under this surface, so the tap has to be resolved here rather than
+        // by a hit test on the world: elementsFromPoint sees through the surface to the plate, and a
+        // tap on the label opens that person the same way a tap on their body does.
+        const under = document
+          .elementsFromPoint(e.clientX, e.clientY)
+          .map((el) => (el instanceof Element ? el.closest('.np') : null))
+          .find((el): el is HTMLElement => !!el)
+        const id = under?.dataset.id
+        if (id) useGame.getState().openProfile(id)
+        else tapPerson(e.clientX, e.clientY)
+      }
       lookTouch.current = null
     }
   }
