@@ -346,8 +346,16 @@ export function Places() {
     const sx = (p as { x?: number }).x
     const sz = (p as { z?: number }).z
     const sig = (p as { src?: string }).src === 'signage'
-    const at = biz ? undefined : mark ? { x: mark.x, z: mark.z, r: mark.r, stand: mark.stand, sig: false } : sig && Number.isFinite(sx) && Number.isFinite(sz) ? { x: sx as number, z: sz as number, r: 6, sig: true } : undefined
-    rows.push({ n: p.n, c: p.c, biz, lm: at })
+    // A signage record outranks the name match. The row is then the place the sign records, at the
+    // point the sign was read, and its card is the landmark card, which is the one that says where the
+    // position came from. Letting the business row win sent the click down the shop branch: it aimed at
+    // a different point, applied the right-shop rule against a stand 36 m from the sign, and would have
+    // opened a business card with no verified business record behind it.
+    const at = sig && Number.isFinite(sx) && Number.isFinite(sz) ? { x: sx as number, z: sz as number, r: 6, sig: true } : biz ? undefined : mark ? { x: mark.x, z: mark.z, r: mark.r, stand: mark.stand, sig: false } : undefined
+    // The row is the signage place, but the right-shop rule still applies to it: a stand that lands in
+    // front of a different shop shows that shop's name while the card says this one. Keeping the rule
+    // is what makes a refusal mean "no stand faces this sign yet" instead of hiding it.
+    rows.push({ n: p.n, c: p.c, biz: at ? undefined : biz, lm: at })
   }
   for (const n of lm) {
     const at = findMark(n)
@@ -384,7 +392,7 @@ export function Places() {
   const rowWalks = (r: (typeof rows)[number]): boolean => {
     if (r.bd) return !!boardStand(r.bd, r.n)
     if (r.biz) return checkArrival(r.n, standFor(district, r.n), { x: r.biz.x, z: r.biz.z }, r.n).ok
-    if (r.lm) return checkArrival(r.n, r.lm.stand ?? standFor(district, r.n), { x: r.lm.x, z: r.lm.z }).ok
+    if (r.lm) return checkArrival(r.n, r.lm.stand ?? standFor(district, r.n), { x: r.lm.x, z: r.lm.z }, r.lm.sig ? r.n : undefined).ok
     const st = standFor(district, r.n)
     if (!st || !Number.isFinite(st.px) || !Number.isFinite(st.pz)) return false
     return checkArrival(r.n, st, { x: st.px as number, z: st.pz as number }).ok
@@ -518,6 +526,19 @@ export function Places() {
       out[r.n] = { place: [+place.x.toFixed(1), +place.z.toFixed(1)], first: tried.find((t) => t.ok) ?? null, tried }
     }
     ;(window as unknown as { __standprobe?: unknown }).__standprobe = out
+    // The arrival the panel actually runs, exposed for the stand harness: planArrival alone says a
+    // point is clear ground, but the panel also refuses a point that faces a different shop, and a
+    // harness that skips that rule will bless a stand the visitor is then refused at.
+    // The row's own arrival, by name. The harness asks the panel's question, so a stand it blesses is
+    // one the visitor can walk to; the look point and the right-shop rule belong to the row, because
+    // they are what the click runs.
+    ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = (rowName: string, x: number, z: number) => {
+      const r = rows.find((q) => q.n === rowName) ?? rows.find((q) => key(q.n) === key(rowName))
+      if (!r) return { ok: false, reason: 'no such row' }
+      const look = r.biz ? { x: r.biz.x, z: r.biz.z } : r.lm ? { x: r.lm.x, z: r.lm.z } : null
+      if (!look) return { ok: false, reason: 'the row has no position' }
+      return checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined)
+    }
   }
   // QA: &stands=1 exposes every row's resolution, so the stands table is generated from what the app
   // actually resolves instead of a second copy of the matching rules that can drift from this one.
@@ -670,6 +691,7 @@ export function Places() {
                         row: row.n,
                         // The landmark's own record first, then the authored table.
                         stand: at.stand ?? standFor(district, row.n),
+                        own: at.sig ? row.n : undefined,
                         look: { x: at.x, z: at.z },
                         onMoved: () => {
                           useGame.getState().setLandmark(row.n)

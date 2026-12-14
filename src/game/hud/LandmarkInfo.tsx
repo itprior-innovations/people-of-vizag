@@ -57,7 +57,10 @@ function candidates(all: Lm[]): Lm[] {
   // A landmark with a write-up can always be read; a place the zone authored can be read even
   // though nothing has been written about it yet. An OSM building with neither is scenery: it
   // still names itself in the area tag, but it does not take the E key from the shop in front of it.
-  for (const m of active.def?.landmarks ?? []) if (find(m.label) || own.has(key(m.label))) put(m)
+  // A registry entry that carries its own `why` has already been decided to be readable, which is how
+  // a place recorded from a signboard gets a card: it has no write-up and the zone did not author it,
+  // so the two tests above both missed it and the card could not be opened by name at all.
+  for (const m of active.def?.landmarks ?? []) if (find(m.label) || own.has(key(m.label)) || m.why) put(m)
   for (const m of own.values()) put(m)
   // A row the registry has no position for can still be asked for by name from a places row.
   for (const l of all) if (!out.some((o) => loose(o.n, l.n))) out.push(l)

@@ -54,7 +54,10 @@ if (!inPanel) {
 // 3. candidates into the stand record, with x/z left as the first candidate so the row resolves
 const stands = JSON.parse(readFileSync(standsPath, 'utf8'))
 const prev = stands[district][key(name)]
-stands[district][key(name)] = { ...(prev ?? {}), x: cands[0][0], z: cands[0][1], cands }
+// The candidates go in for the probe to test, but the stand point itself is only written when one
+// passes: a run that finds nothing must leave the previous stand exactly as it was. A deliberately
+// broken candidate left in place is how the panel refused a point the harness had already rejected.
+stands[district][key(name)] = { ...(prev ?? {}), x: prev?.x ?? cands[0][0], z: prev?.z ?? cands[0][1], cands }
 writeFileSync(standsPath, JSON.stringify(stands, null, 2) + '\n')
 
 // 4. build and probe
@@ -108,12 +111,16 @@ for (let i = 0; i < 120; i++) {
   const raw = await ev('window.__standprobe ? JSON.stringify(window.__standprobe) : ""')
   if (raw && raw !== '""') { probe = JSON.parse(raw); break }
 }
-chrome.kill()
 if (!probe) { console.error('stand-walk: the probe never reported'); process.exit(1) }
 
 const row = probe[name] ?? Object.entries(probe).find(([k]) => key(k) === key(name))?.[1]
 if (!row) { console.error(`stand-walk: ${name} was not probed`); process.exit(1) }
 
+// The panel's own arrival, when the build exposes it: that is the test the visitor meets.
+const realArrival = async (x, z) => {
+  const r = await ev(`window.__checkArrival ? JSON.stringify(window.__checkArrival(${JSON.stringify(name)}, ${x}, ${z})) : null`)
+  try { return r && r !== 'null' ? JSON.parse(r) : null } catch { return null }
+}
 const classify = (t) => {
   if (t.ok) return 'ok'
   if (t.walk === false) return 'walk'
@@ -121,7 +128,19 @@ const classify = (t) => {
   if (t.why) return 'arrival'
   return 'no reason (harness bug)'
 }
-const verdicts = row.tried.map((t) => ({ i: t.i, x: t.x, z: t.z, verdict: classify(t), why: t.why ?? null, box: t.box, sightBox: t.sightBox, clear: t.clear }))
+const verdicts = []
+for (const t of row.tried) {
+  const real = await realArrival(t.x, t.z)
+  const base = { i: t.i, x: t.x, z: t.z, verdict: classify(t), why: t.why ?? null, box: t.box, sightBox: t.sightBox, clear: t.clear }
+  if (real && !real.ok) {
+    // the panel refuses it even though the probe passed: the reason from the panel wins
+    base.verdict = 'arrival'
+    base.why = real.reason
+  }
+  verdicts.push(base)
+  if (real && real.ok) break
+}
+chrome.kill()
 console.log(JSON.stringify({ name, place: row.place, verdicts }, null, 1))
 const win = verdicts.find((v) => v.verdict === 'ok')
 if (win) {
