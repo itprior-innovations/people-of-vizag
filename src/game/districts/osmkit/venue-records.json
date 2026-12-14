@@ -8,7 +8,7 @@
   "A building that is demonstrably there with a sourced polygon and no sourced use stays, and its record line says only what is established. No function is invented for it."
  ],
  "counts": {
-  "rows": 30,
+  "rows": 32,
   "with_coords": 21,
   "no_coords": 9,
   "renamed": 2,
@@ -528,6 +528,36 @@
    "name_change": "",
    "has_coords": false,
    "walkable": "no pin, list only"
+  },
+  {
+   "name": "Bamboo Bay, The Park",
+   "kind": "beachfront restaurant (status unresolved)",
+   "record_line": "Listed by the hotel as an indoor and open-air beachfront dinner restaurant; Google records it permanently closed with no review since about 2022, and October 2026 press coverage places the hotel's dining at Vista instead. Current status unresolved.",
+   "there": "At The Park, Beach Road.",
+   "happens": "Dinner service historically; current trading unresolved.",
+   "sources": "",
+   "source_date": "Google listing closed ~2022; October 2026 press places dining at Vista",
+   "lat": "none",
+   "lon": "none",
+   "has_coords": false,
+   "walkable": "no pin, list only",
+   "status": "unresolved, leaning closed",
+   "no_pin_reason": "a pin is not a fact about trading, and the hotel's location is not the outlet's"
+  },
+  {
+   "name": "Aura Spa, THE Park",
+   "kind": "spa and health club (status unresolved)",
+   "record_line": "Listed by the hotel as a spa and health club; Google records it temporarily closed, and a guest review of February 2025 records using it. Current status unresolved.",
+   "there": "At The Park, Beach Road.",
+   "happens": "Spa and health club; current trading unresolved.",
+   "sources": "",
+   "source_date": "Google temporarily closed; guest review February 2025",
+   "lat": "none",
+   "lon": "none",
+   "has_coords": false,
+   "walkable": "no pin, list only",
+   "status": "unresolved",
+   "no_pin_reason": "the Maps record places Aura Spa inside Palm Beach Hotel, a different building, so no pin"
   }
  ],
  "build_changes": [
