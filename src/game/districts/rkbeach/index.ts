@@ -207,6 +207,54 @@ registerDistrict({
       why: 'the third of the three museums, opened 2023',
       edge: 'Broad steps from the paved plaza to the entrance, no gate in that view, from a single 27 Mar 2024 frame; same photographer and outing as the TU-142 frame, so not independent. Beach Road out of frame.',
     },
+    {
+      x: -425.1, z: 76.7, r: 6, label: 'Cafe Coffee Day',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: -396.7, z: 63.7, r: 6, label: 'A N Beach Hospital - Multi Speciality Hospital',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: -378.6, z: 67.7, r: 6, label: 'PERCOLATOR Coffee House',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: -378.6, z: 67.7, r: 6, label: 'temptoys',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: -378.6, z: 67.7, r: 6, label: 'PUNJABI GRILL',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: -143.5, z: -85.8, r: 6, label: 'Baba Cha',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: -117.8, z: -99.2, r: 6, label: 'Shubham Cafe',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: -108.6, z: -94.2, r: 6, label: 'Stark Cafe',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: -27.9, z: -137.4, r: 6, label: 'Beach View Holiday Home',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: 419.5, z: -347.8, r: 6, label: 'Kandhari',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: 427.2, z: -351.3, r: 6, label: 'Ramyun',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
+    {
+      x: 441.1, z: -362.9, r: 6, label: 'Madras Filter Coffee',
+      why: 'Recorded from its signboard, not confirmed as a business.',
+    },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },

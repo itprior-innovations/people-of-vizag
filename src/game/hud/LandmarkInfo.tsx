@@ -11,7 +11,7 @@ import standsRaw from '../districts/osmkit/stands.json'
 
 /** Landmark info panels: walk up to a landmark board, E reads about it.
     Facts are Wikipedia summaries (CC BY-SA), always marked UNVERIFIED; positions and names are OSM (ODbL). */
-type Lm = { n: string; c: string; x: number; z: number; r?: number; sum?: string | null; url?: string | null; wt?: string | null; zone?: boolean }
+type Lm = { n: string; c: string; x: number; z: number; r?: number; sum?: string | null; url?: string | null; wt?: string | null; zone?: boolean; why?: string | null }
 let cache: Promise<Lm[]> | null = null
 // Keyed by build: the file changes with the build, and a cached copy is how a landmark kept saying
 // it had no write-up after the write-up was added.
@@ -52,7 +52,7 @@ function candidates(all: Lm[]): Lm[] {
     const w = find(m.label)
     // The write-up's own name is the one a reader should see ("Kali Temple, RK Beach"), while the
     // position and radius come from the district, which is the frame the world is drawn in.
-    out.push({ n: w?.n ?? m.label, c: w?.c ?? 'Place', x: m.x, z: m.z, r: m.r, sum: w?.sum ?? null, url: w?.url ?? null, zone: !w })
+    out.push({ n: w?.n ?? m.label, c: w?.c ?? 'Place', x: m.x, z: m.z, r: m.r, sum: w?.sum ?? null, url: w?.url ?? null, zone: !w, why: (m as { why?: string }).why ?? null })
   }
   // A landmark with a write-up can always be read; a place the zone authored can be read even
   // though nothing has been written about it yet. An OSM building with neither is scenery: it
@@ -318,6 +318,7 @@ export function LandmarkInfo() {
               <h3>ABOUT</h3>
               <p>
                 {near.sum ??
+                  near.why ??
                   (near.zone
                     ? 'No write-up for this one yet. The district places it, and its name is the one the place goes by.'
                     : 'No write-up found for this one yet. The name and position come from OpenStreetMap.')}
