@@ -1149,9 +1149,9 @@ function leafSkin(m: THREE.MeshStandardMaterial) {
         float clump = ln(vL.xz * 12.0 + vL.y * 8.0);
         float leaf = ln(vL.xz * 34.0 + vL.y * 22.0) * 0.6 + ln(vL.xz * 90.0 + vL.y * 55.0) * 0.4;
         float gap = smoothstep(0.46, 0.06, clump);
-        float shade = mix(0.56 + leaf * 0.52, 0.26 + leaf * 0.26, gap);
+        float shade = mix(0.56 + leaf * 0.52, 0.42 + leaf * 0.22, gap);
         float blotch = ln(vL.xz * 1.7 + vL.y * 0.9);
-        diffuseColor.rgb *= shade * (0.88 + blotch * 0.24);`,
+        diffuseColor.rgb *= shade * (0.94 + blotch * 0.10);`,
       )
   }
   return m
@@ -1573,7 +1573,11 @@ function OsmGround() {
         ribbonUV(offsetLine(r.p, MEDIAN / 2 + LANE * 0.5), LANE, 0.06),
         ribbonUV(offsetLine(r.p, -(MEDIAN / 2 + LANE * 0.5)), LANE, 0.06),
       ]),
-      green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.015))),
+      // The planted areas: a bed with a kerb around it, not a green sheet laid on the paving. A flat
+      // polygon at 1.5 cm seen at eye level read as a torn surface with holes in it, because there was
+      // no edge to tell the eye where the planting stops and the paving starts.
+      green: merged(area(['park', 'garden', 'pitch']).map((a) => rot(new THREE.ShapeGeometry(poly(a.p)), 0.1))),
+      parkKerb: merged(area(['park', 'garden', 'pitch']).flatMap((a) => wall([...a.p, a.p[0]], 0.14, 0.26))),
       // the promenade edge: a low parapet where the paving meets the sand, so the sea is not pasted on the road.
       // The beach polygon is a ring: the coast leg runs out to the far end, then the inland leg comes back.
       // The promenade edge in three runs, placed where the dated 2019 photos put them along this stretch:
@@ -1694,6 +1698,7 @@ function OsmGround() {
         <mesh key={i} geometry={g} material={m.sandMat} receiveShadow />
       ))}
       <mesh geometry={m.green} material={flat('#77805D', 2)} receiveShadow />
+      <mesh geometry={m.parkKerb} material={flat('#B9B3A6', 3, 0.85)} receiveShadow castShadow />
       <mesh geometry={m.promEarth} material={m.promEarthMat} receiveShadow />
       <mesh geometry={m.promApron} material={m.promApronMat} receiveShadow />
       <mesh geometry={m.promRock} material={m.promRockMat} receiveShadow />
