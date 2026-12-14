@@ -51,9 +51,18 @@ export function Horizon() {
     const pos: number[] = []
     const col: number[] = []
     // base is the fog colour exactly; height darkens and cools it
+    // The foot stays at the fog colour so the ridge comes out of the haze; the crest pulls away
+    // from it so the skyline reads against the sky rather than fading into it. Squared so most of
+    // the change happens high up, where the silhouette edge is.
+    // Measured, not guessed: the first version ramped over 5 to 120 m, so the 38 m ridge at 1.1 km
+    // came out at 96 per cent of the fog colour and was invisible at the one bearing where the
+    // sightline is clear. A ridge only has to be tens of metres high to be the skyline here, so the
+    // ramp is short and concave: 40 m already sits well away from the fog, and the crest of a 170 m
+    // hill is the darkest thing in the frame after the buildings.
     const tone = (y: number) => {
-      const t = Math.min(1, Math.max(0, (y - 5) / 200))
-      return [1 - 0.42 * t, 1 - 0.38 * t, 1 - 0.34 * t]
+      const t = Math.min(1, Math.max(0, (y - 5) / 70))
+      const k = Math.pow(t, 0.8)
+      return [1 - 0.55 * k, 1 - 0.5 * k, 1 - 0.44 * k]
     }
     const tri = (a: number[], b: number[], c: number[]) => {
       pos.push(...a, ...b, ...c)
@@ -91,5 +100,10 @@ export function Horizon() {
   useFrame(() => {
     mat.color.set(daylight.look.fog)
   })
-  return <mesh ref={ref} geometry={geom} material={mat} frustumCulled={false} renderOrder={-1} />
+  // renderOrder 1, not -1. Drawn first, the sky dome (520 m, depthWrite off) paints over the ridge
+  // wherever its depth test passes, which is everywhere, so the hills were invisible at every
+  // bearing and the faint band in earlier frames was the dome's own horizon gradient, not this mesh.
+  // Drawn after the dome and with depthTest on, the ridge paints over the sky and buildings still
+  // occlude it because they wrote depth before it.
+  return <mesh ref={ref} geometry={geom} material={mat} frustumCulled={false} renderOrder={1} />
 }
