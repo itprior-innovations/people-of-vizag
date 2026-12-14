@@ -1,0 +1,314 @@
+{
+ "generated": "2026-12-14",
+ "rule": "containment + (25 m or same door) + related category; richer record survives; distance alone never folds",
+ "rows_before": 1092,
+ "rows_after": 1076,
+ "folds": [
+  {
+   "kept": {
+    "id": "osm:node/13901121243",
+    "name": "HDFC Bank",
+    "phone": "+919426792001",
+    "category": "Bank"
+   },
+   "folded": {
+    "id": "overture:fcab3cd4b89e",
+    "name": "HDFC Bank ATM",
+    "phone": "+919426792001",
+    "category": "Atm",
+    "nameSource": "overture"
+   },
+   "distance_m": 13.3,
+   "same_door": false,
+   "why": "13.3 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:0fa20ac17dbc",
+    "name": "Novotel Visakhapatnam Varun Beach",
+    "phone": "+918912822222",
+    "category": "Hotel"
+   },
+   "folded": {
+    "id": "osm:way/1357997852",
+    "name": "Novotel",
+    "phone": "+918912822222",
+    "category": "Hotel",
+    "nameSource": "osm"
+   },
+   "distance_m": 19.5,
+   "same_door": false,
+   "why": "19.5 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:1db77491eb50",
+    "name": "The Park Hotel Vizag",
+    "phone": "+919889988888",
+    "category": "Hotel"
+   },
+   "folded": {
+    "id": "osm:way/1337015269",
+    "name": "The Park Hotel",
+    "phone": "+918913045678",
+    "category": "Hotel",
+    "nameSource": "osm"
+   },
+   "distance_m": 21.7,
+   "same_door": false,
+   "why": "21.7 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:4742536a4407",
+    "name": "Lawson's Bay Post Office",
+    "phone": "+918912546263",
+    "category": "Services"
+   },
+   "folded": {
+    "id": "osm:node/3913957353",
+    "name": "post office",
+    "phone": null,
+    "category": "Post office",
+    "nameSource": "osm"
+   },
+   "distance_m": 2,
+   "same_door": false,
+   "why": "2 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:8a3b663a2ff7",
+    "name": "Post Office-Lawsonsbay Colony",
+    "phone": "+918912546265",
+    "category": "Services"
+   },
+   "folded": {
+    "id": "osm:node/3913957353",
+    "name": "post office",
+    "phone": null,
+    "category": "Post office",
+    "nameSource": "osm"
+   },
+   "distance_m": 19.1,
+   "same_door": false,
+   "why": "19.1 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:f3374607f8ac",
+    "name": "WelcomHotel Grand Bay",
+    "phone": "+918912560101",
+    "category": "Hotel"
+   },
+   "folded": {
+    "id": "osm:way/874659917",
+    "name": "Hotel Grand Bay",
+    "phone": null,
+    "category": "Hotel",
+    "nameSource": "osm"
+   },
+   "distance_m": 2.4,
+   "same_door": false,
+   "why": "2.4 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "osm:way/402662675",
+    "name": "Kotak Salesian School",
+    "phone": "+919949523412",
+    "category": "School"
+   },
+   "folded": {
+    "id": "osm:way/1057316579",
+    "name": "kotak salesian school play ground",
+    "phone": null,
+    "category": "Playground",
+    "nameSource": "osm"
+   },
+   "distance_m": 9.4,
+   "same_door": false,
+   "why": "9.4 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:5a8109f93029",
+    "name": "HDFC Bank",
+    "phone": "+919426792001",
+    "category": "Bank"
+   },
+   "folded": {
+    "id": "overture:3317658600d6",
+    "name": "HDFC Bank ATM",
+    "phone": "+917573919585",
+    "category": "Atm",
+    "nameSource": "overture"
+   },
+   "distance_m": 0.4,
+   "same_door": false,
+   "why": "0.4 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "osm:node/12713272985",
+    "name": "Central Pharmacy",
+    "phone": "+918466039667",
+    "category": "Pharmacy"
+   },
+   "folded": {
+    "id": "overture:f689aa128b3e",
+    "name": "Central Pharmacy - Best Pharmacy in Visakhapatnam",
+    "phone": "+918466039667",
+    "category": "Pharmacy",
+    "nameSource": "overture"
+   },
+   "distance_m": 12.3,
+   "same_door": false,
+   "why": "12.3 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:6b53889421fc",
+    "name": "Gitam School Of Law",
+    "phone": "+918912840511",
+    "category": "College"
+   },
+   "folded": {
+    "id": "osm:node/13253888220",
+    "name": "School of Law",
+    "phone": null,
+    "category": "College",
+    "nameSource": "osm"
+   },
+   "distance_m": 16,
+   "same_door": false,
+   "why": "16 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "osm:node/9714678391",
+    "name": "HDFC Bank",
+    "phone": "+919426792001",
+    "category": "Bank"
+   },
+   "folded": {
+    "id": "overture:f9af823af0fd",
+    "name": "HDFC Bank ATM",
+    "phone": "+919426792001",
+    "category": "Atm",
+    "nameSource": "overture"
+   },
+   "distance_m": 2.1,
+   "same_door": false,
+   "why": "2.1 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:33cb8fa86d62",
+    "name": "School of Distance Education, Andhra University",
+    "phone": "+918912844143",
+    "category": "College"
+   },
+   "folded": {
+    "id": "osm:way/133765244",
+    "name": "School of Distance Education",
+    "phone": null,
+    "category": "College",
+    "nameSource": "osm"
+   },
+   "distance_m": 7.4,
+   "same_door": false,
+   "why": "7.4 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:676b7acef523",
+    "name": "Indian Red Cross Society Blood Bank",
+    "phone": "+919642277885",
+    "category": "Clinic"
+   },
+   "folded": {
+    "id": "osm:node/6749704999",
+    "name": "Indian Red Cross Society Blood Bank - Visakhapatnam",
+    "phone": "+918912703953",
+    "category": "Blood bank",
+    "nameSource": "osm"
+   },
+   "distance_m": 9.5,
+   "same_door": false,
+   "why": "9.5 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:50d36dba6edf",
+    "name": "Cafooze restro cafe",
+    "phone": "+917799888969",
+    "category": "Cafe"
+   },
+   "folded": {
+    "id": "osm:node/13703099925",
+    "name": "Cafooze",
+    "phone": null,
+    "category": "Cafe",
+    "nameSource": "osm"
+   },
+   "distance_m": 13.9,
+   "same_door": false,
+   "why": "13.9 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:cc91f9b7384d",
+    "name": "Indian Overseas Bank",
+    "phone": "+918925952385",
+    "category": "Bank"
+   },
+   "folded": {
+    "id": "overture:12356066023d",
+    "name": "Indian Overseas Bank - ATM",
+    "phone": "+918925952385",
+    "category": "Bank",
+    "nameSource": "overture"
+   },
+   "distance_m": 0,
+   "same_door": true,
+   "why": "same door number, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:d42f08a48358",
+    "name": "Aliens Tattoo Visakhapatnam",
+    "phone": "+919833065209",
+    "category": "Beauty"
+   },
+   "folded": {
+    "id": "osm:node/9301950642",
+    "name": "Aliens Tattoo",
+    "phone": "+919494665565",
+    "category": "Tattoo",
+    "nameSource": "osm"
+   },
+   "distance_m": 5.5,
+   "same_door": false,
+   "why": "5.5 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:bfa64e255175",
+    "name": "HDFC Bank",
+    "phone": "+919426792001",
+    "category": "Bank"
+   },
+   "folded": {
+    "id": "overture:b6af253afcce",
+    "name": "HDFC Bank ATM",
+    "phone": "+919426792001",
+    "category": "Bank",
+    "nameSource": "overture"
+   },
+   "distance_m": 0,
+   "same_door": true,
+   "why": "same door number, one name contains the other"
+  }
+ ]
+}

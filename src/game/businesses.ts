@@ -372,6 +372,11 @@ const NAME_CUT = [/\s\|\s/, /\|/, /\s[–—]\s/, /\s-\s/, /\s·\s/, /\s::\s/]
 export function displayNameOf(raw: string): string {
   let out = raw
   for (const sep of NAME_CUT) out = out.split(sep)[0]
+  // A trailing parenthetical is the same stuffing in another shape ("Hotel V- Comforts (Premium
+  // Accommodations Near to Gitam and Beach)"). Same rule as a separator: cut it, but only when what
+  // is left still names something, so a name that is entirely a parenthetical survives whole.
+  const withoutParen = out.replace(/\s*\([^)]*\)\s*$/, '')
+  if (withoutParen.trim().length >= 3) out = withoutParen
   return out.replace(/\s+/g, ' ').replace(/^[\s,;:.\-–—|]+/, '').replace(/[\s,;:.\-–—|]+$/, '')
 }
 
