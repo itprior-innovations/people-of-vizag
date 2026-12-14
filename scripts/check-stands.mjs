@@ -27,13 +27,7 @@ const key = (v) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
 // stand went with it, so the reachable count legitimately fell by one. Nothing re-flowed and nothing
 // became unreachable; one place stopped existing. The floor is lowered to 17 to record that, and it
 // must not be lowered again for any other reason.
-// 14 Dec 2026, second change of the day: 17 -> 16. The signage table found two Places rows carrying
-// one Overture record ("HDFC Bank Beach Road" and "HDFC Bank RK Beach"), so the panel now carries one
-// of them and a duplicate row with a stand went with it. A row stopped existing; no place did. That is
-// the same shape as the Matsyadarshini change above and it is the only other case this file allows:
-// the count fell because the list got shorter by a duplicate, not because something became
-// unreachable. It must not be lowered a third time today for any other reason.
-const FLOOR = { rkbeach: 16, recorded: '2026-12-14', runtimeOnMap: 15 }
+const FLOOR = { rkbeach: 17, recorded: '2026-12-14', runtimeOnMap: 15 }
 
 // HOW TO TAKE THE RUNTIME COUNT (settled-read rule, recorded 12 Dec 2026):
 // The Places panel is blank for the first three or four reads after load, then holds its number.
