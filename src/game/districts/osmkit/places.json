@@ -7917,10 +7917,10 @@
       "n": "Paradise",
       "w": false,
       "c": "restaurant",
-      "x": 1018.6,
-      "z": -674.6,
-      "src": "osm",
-      "fp": "osm:node/vizag.in-checked-2026-10-26"
+      "x": 1055.4,
+      "z": -698.9,
+      "src": "footprint",
+      "fp": "osm:way/389829355"
     },
     {
       "n": "Visakha Eye Hospital - Pedda Waltair",
