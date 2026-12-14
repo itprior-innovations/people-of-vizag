@@ -170,12 +170,22 @@ const bucketOf = (r) => {
   // (find the shopfront) rather than stand work: no candidate point can fix it.
   if (/clear sight line/i.test(why)) return 'no clear sight line from the street'
   if (/outside the stretch/i.test(why)) return 'coverage'
+  if (/no position of its own/i.test(why)) return 'no coordinate for a stand'
   return 'no stand authored'
 }
 const queue = out.filter((r) => r.verdict === 'stays' && !r.walkable && bucketOf(r) !== 'coverage')
 const coverage = out.filter((r) => r.verdict === 'stays' && !r.walkable && bucketOf(r) === 'coverage')
 const buckets = {}
 for (const r of queue) (buckets[bucketOf(r)] ??= []).push(r)
+
+// What the city covers, as its own line: a place beyond the built stretch is not a stand defect, it is
+// a statement about how much of the seafront this district builds, and it belongs where a decision to
+// publish can see it rather than inside a bucket.
+const coverageRows = out.filter((r) => /outside the stretch/i.test(r.unreachable ?? ''))
+const coverageFar = coverageRows
+  .map((r) => ({ n: r.name, m: Number((r.unreachable ?? '').match(/(\d+) m outside/)?.[1] ?? NaN) }))
+  .filter((r) => Number.isFinite(r.m))
+  .sort((a, b) => a.m - b.m)
 
 const L = []
 L.push(`# Signage table — every name in the ${DISTRICT} build\n`)
@@ -197,6 +207,16 @@ L.push(`| Goes — unestablished (no record line) | ${count((r) => r.verdict ===
 L.push(`| Goes — duplicate of another row | ${count((r) => r.verdict === 'goes' && r.why.startsWith('duplicate'))} |`)
 L.push(`| Signage rows painted nowhere — footprint exists, board missing (missing geometry) | ${missingGeometry.length} |`)
 L.push(`| Signage rows painted nowhere — no footprint (dead data) | ${deadData.length} |`)
+L.push('')
+L.push('## What the city covers\n')
+L.push(`**${coverageRows.length} named places with record lines sit outside the stretch of street this district builds.** They are not stand defects: the district builds one stretch of Beach Road, and these are beyond it. The list is what a decision to publish needs, because it says how much of the seafront the city actually covers.\n`)
+if (coverageFar.length) {
+  L.push('| Name | Beyond the built edge |')
+  L.push('| --- | --- |')
+  for (const r of coverageFar) L.push(`| ${r.n.replace(/\|/g, '/')} | ${r.m} m |`)
+  L.push('')
+}
+L.push('The rest are on streets the build does not reach, inside the district map but off the built street.\n')
 L.push('')
 L.push('## The table\n')
 L.push('| Name | Where | Record line | Walkable | Verdict | Why |')

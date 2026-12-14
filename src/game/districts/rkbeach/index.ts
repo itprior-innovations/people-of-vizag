@@ -291,6 +291,14 @@ registerDistrict({
       x: 1018.6, z: -674.6, r: 6, label: "Paradise",
       why: "Position from OpenStreetMap via vizag.in, checked 26 October 2026, not a door survey.",
     },
+    {
+      x: 1408.0, z: -864.9, r: 6, label: "Aura Spa, THE Park",
+      why: 'Placed at the hotel that lists it, not recorded at the door.',
+    },
+    {
+      x: 1408.0, z: -864.9, r: 6, label: "Bamboo Bay, The Park",
+      why: 'Placed at the hotel that lists it, not recorded at the door.',
+    },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },
