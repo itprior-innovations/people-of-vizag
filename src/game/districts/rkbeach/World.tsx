@@ -17,6 +17,7 @@ import { cyl, plane, rbox, sphere } from '../../geometry'
 import { asphaltTex, paverTex, repeated, rng } from '../../textures'
 import { daylight } from '../../scene/time'
 import { Horizon } from './Horizon'
+import { FarShore } from './FarShore'
 import { Box, Cyl, Sign } from '../../world/kit'
 import { Building } from '../../world/Building'
 import { Bench, Railing } from '../../world/Park'
@@ -2182,6 +2183,7 @@ export function RKBeachWorld() {
   return (
     <>
       <Horizon />
+      <FarShore />
       <OsmGround />
       <OsmBuildings />
       <StaticMerge>
