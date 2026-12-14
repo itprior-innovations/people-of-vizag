@@ -86,6 +86,20 @@ function Action({
   )
 }
 
+/** An action the data cannot support: present, dead, and saying why. A missing button reads as an
+    oversight; a dead one carrying its reason reads as "we do not have this". */
+function Off({ icon, label, sub }: { icon: keyof typeof Icon; label: string; sub: string }) {
+  return (
+    <span className="biz-act biz-act--off" aria-disabled="true" tabIndex={-1}>
+      <span className="biz-act-ico">{Icon[icon]}</span>
+      <span className="biz-act-text">
+        <span className="biz-act-label">{label}</span>
+        <span className="biz-act-sub">{sub}</span>
+      </span>
+    </span>
+  )
+}
+
 function Field({ icon, title, children }: { icon: keyof typeof Icon; title: string; children: React.ReactNode }) {
   return (
     <section className="biz-field">
@@ -123,7 +137,7 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
           </button>
         </div>
         <h2 className="pp-name biz-name">{b.name}</h2>
-        <div className="pp-role">{b.category}</div>
+        <div className="pp-role biz-role">{b.category}</div>
         {/* What a visitor needs to know, in their words. The precise reason - which dataset, no
             photograph of this frontage - stays in the data (nameSource, and the signage audit), not
             on the card: "frontage not photographed" reads like our note, "location approximate" is
@@ -131,7 +145,11 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
         {approx && <p className="biz-src biz-approx">Location approximate</p>}
 
         <div className="biz-actions">
-          {callable && <Action icon="phone" label="CALL" sub={prettyPhone(b.phone as string)} href={`tel:${telHref(b.phone as string)}`} primary />}
+          {callable ? (
+            <Action icon="phone" label="CALL" sub={prettyPhone(b.phone as string)} href={`tel:${telHref(b.phone as string)}`} primary />
+          ) : (
+            <Off icon="phone" label="CALL" sub="No number published" />
+          )}
           {(menu || order || site) && (
             <div className="biz-actions-row">
               {order && <Action icon="bag" label="ORDER" href={order} />}
@@ -155,36 +173,34 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
               {b.phoneSource && <span className="biz-src">from {b.phoneSource}</span>}
             </>
           ) : (
-            <p className="biz-missing">No number published for this shop, so there is nothing here to call.</p>
+            <p className="biz-missing">Not published in the sources we have. It may still take calls, but there is no number here to dial.</p>
           )}
         </Field>
 
-        {b.hours && (
-          <Field icon="clock" title="OPENING HOURS">
-            <p className="biz-value">{b.hours}</p>
-            {b.hoursSource && <span className="biz-src">from {b.hoursSource}</span>}
-          </Field>
-        )}
+        <Field icon="clock" title="OPENING HOURS">
+          {b.hours ? (
+            <>
+              <p className="biz-value">{b.hours}</p>
+              {b.hoursSource && <span className="biz-src">from {b.hoursSource}</span>}
+            </>
+          ) : (
+            <p className="biz-missing">Not published in the sources we have. It may keep hours it does not list.</p>
+          )}
+        </Field>
 
-        {b.address ? (
-          <Field icon="pin" title="ADDRESS">
+        <Field icon="pin" title="ADDRESS">
+          {b.address ? (
             <p className="biz-value">{b.address}</p>
-          </Field>
-        ) : (
-          <Field icon="pin" title="ADDRESS">
-            <p className="biz-value biz-value--none">The source did not publish an address for this one.</p>
-          </Field>
-        )}
+          ) : (
+            <p className="biz-value biz-value--none">Not published in the sources we have.</p>
+          )}
+          {!onStreet && (
+            <span className="biz-src">Off the stretch of Beach Road modelled here, so there is no frontage to walk up to.</span>
+          )}
+        </Field>
 
-        {!menu && !order && (
-          <p className="biz-missing biz-missing--inline">No menu or order page published, so there is no MENU button on this one.</p>
-        )}
-
-        {!onStreet && (
-          <p className="biz-missing biz-missing--inline">
-            This shop is off the stretch of Beach Road built here, so there is no frontage to walk up to. The details
-            above are the listing's own.
-          </p>
+        {!menu && !order && !site && (
+          <p className="biz-missing biz-missing--inline">No menu or ordering page is published for this shop.</p>
         )}
 
         <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
@@ -210,7 +226,7 @@ function Signboard({ name, category, unplaced, onClose }: { name: string; catego
           </button>
         </div>
         <h2 className="pp-name biz-name">{name}</h2>
-        <div className="pp-role">{category}</div>
+        <div className="pp-role biz-role">{category}</div>
         <section className="pp-section">
           <h3>{unplaced ? 'NOT ON THE MAP YET' : 'NO LISTING YET'}</h3>
           <p>

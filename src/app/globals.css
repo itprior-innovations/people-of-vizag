@@ -959,6 +959,7 @@ body:has(.minimap-wrap) .hud-keys {
 
 /* Big overlays cover the fixed map credit (their backgrounds are opaque); panels
    that cover it carry their own attribution line inside instead. */
+body:has(.pp) .build-stamp,
 body:has(.pp) .osm-credit,
 body:has(.cn-tray-wrap) .osm-credit,
 body:has(.vz-sheet) .osm-credit,

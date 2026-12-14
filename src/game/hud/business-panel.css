@@ -25,6 +25,28 @@
   overflow-wrap: anywhere;
 }
 
+.biz-role {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.66;
+  margin-top: 8px;
+}
+
+/* an action the data cannot support: drawn, dead, and saying why */
+.biz-act--off {
+  background: transparent;
+  border: 1px dashed rgba(255, 246, 229, 0.28);
+  box-shadow: none;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.biz-act--off:hover,
+.biz-act--off:active {
+  transform: none;
+}
+
 .biz-actions {
   display: flex;
   flex-direction: column;
@@ -240,6 +262,10 @@
 
   .biz-name {
     font-size: 30px;
+  }
+
+  .biz-role {
+    font-size: 13px;
   }
 
   .prompt--biz {
