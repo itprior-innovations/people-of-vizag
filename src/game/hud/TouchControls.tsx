@@ -185,7 +185,10 @@ export function TouchControls() {
           {joy.run && <span className="joy-run">RUN</span>}
         </div>
       )}
-      {!blocked && showTips && (
+      {/* The hints retire the moment the visitor has walked once: "drag to look around" has done its
+          job by then, and the slot under a person's name is worth more to them as the prompt that says
+          they can talk to that person. */}
+      {!blocked && showTips && !stickUsed && (
         <>
           {/* first-time hints; they fade on their own */}
           <span className="touch-tip touch-tip--l">LEFT THUMB · MOVE</span>

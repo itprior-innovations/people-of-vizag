@@ -61,9 +61,13 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
     return null
   }
   const x = clampX(pr.left + pr.width / 2)
+  // Furniture only. Another person's name is content, and a chip that sits beside its own name for a
+  // moment is worth more than no affordance at all: measured at spawn, the slot under the name is
+  // taken by another nameplate, so treating plates as obstacles hid the prompt exactly where a visitor
+  // first needs it. The mission card still wins, because it is furniture and it is above the names.
   const free = (y: number) => {
     const box = { left: x - pw / 2, right: x + pw / 2, top: y, bottom: y + ph }
-    return ![...furniture, ...plateRects].some(
+    return !furniture.some(
       (q) => box.left < q.right + 4 && box.right > q.left - 4 && box.top < q.bottom + 4 && box.bottom > q.top - 4,
     )
   }

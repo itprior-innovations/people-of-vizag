@@ -851,6 +851,9 @@ body:has(.touch-pause) .hud-status {
      floor, which keeps it clear of the bottom band on every width */
   bottom: max(170px, calc(env(safe-area-inset-bottom, 0px) + 98px + var(--walk-card-h, 0px) + 12px), calc(env(safe-area-inset-bottom, 0px) + var(--vz-bottom) + var(--vz-h) + 12px));
   translate: -50% 0;
+  /* Above the nameplates (26-28) and below the panels (30). Anchored under a person's name it has to
+     paint over the other names it sits among, or it is placed correctly and never seen. */
+  z-index: 29;
   border: 0;
   cursor: var(--cur-link);
   background: var(--ink);
