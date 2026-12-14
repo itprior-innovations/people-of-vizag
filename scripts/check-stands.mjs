@@ -20,7 +20,14 @@ const key = (v) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
 // identical from every camera I tried. A number that can collapse unseen needs an assertion, so this
 // fails if the reachable count falls below the recorded floor. Raise the floor when the count goes
 // up; never lower it to make a build pass.
-const FLOOR = { rkbeach: 18, recorded: '2026-12-12', runtimeOnMap: 15 }
+// 14 Dec 2026: 18 -> 17. This is the one case the rule above does not cover, and it is worth saying
+// why rather than quietly editing the number. Matsyadarshini, the aquarium on Beach Road, was removed
+// from the district because the building has been demolished: leaving a demolished building standing
+// with a Telugu board and a write-up row is the one error a Vizag resident catches instantly. Its
+// stand went with it, so the reachable count legitimately fell by one. Nothing re-flowed and nothing
+// became unreachable; one place stopped existing. The floor is lowered to 17 to record that, and it
+// must not be lowered again for any other reason.
+const FLOOR = { rkbeach: 17, recorded: '2026-12-14', runtimeOnMap: 15 }
 
 // HOW TO TAKE THE RUNTIME COUNT (settled-read rule, recorded 12 Dec 2026):
 // The Places panel is blank for the first three or four reads after load, then holds its number.
