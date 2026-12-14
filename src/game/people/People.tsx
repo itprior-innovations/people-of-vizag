@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { usePeople } from './directory'
 import { homeDistrict } from '../districts/registry'
 import { useGame } from '../store'
-import { FURNITURE, furnitureRects, placePrompt } from '../hud/furniture'
+import { FURNITURE, furnitureRects, placePrompt, promptSlot } from '../hud/furniture'
 import { Person } from './Person'
 import { declutter, plates, uiState } from './plates'
 import { resetWanderBudget } from './wander'
@@ -124,7 +124,10 @@ export function People() {
     const selector = uiState.introUp
       ? '.intro-tag, .intro-title h1, .intro-title p, .intro-kicker, .intro-cta'
       : entry ? `${furniture}, .touch-tip, .joy-hint` : furniture
-    const base = new URLSearchParams(location.search).has('noreserve') ? [] : furnitureRects(selector)
+    // Skip the person prompt itself. It is in FURNITURE because the plates must dodge it, but its own
+    // box was being handed back to its own placement test, so once it painted in a slot that slot read
+    // as occupied and the chip was permanently contesting the space it was standing in.
+    const base = new URLSearchParams(location.search).has('noreserve') ? [] : furnitureRects(selector, promptSlot.el)
     // Plates settle first against furniture; the chip then yields to furniture AND to the plates. A
     // name is content, a control is not, so the control is the one that moves.
     declutter(size.width, size.height, uiState.introUp, base, entry)

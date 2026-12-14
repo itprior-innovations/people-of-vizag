@@ -27,6 +27,18 @@ export function furnitureRects(selector: string = FURNITURE, skip?: Element | nu
   return out
 }
 
+/** Is the mission card up? The card is onboarding with a job to do, not furniture to compete with, so
+ *  the prompt keys off its own visible state: while it is drawn the prompt is not drawn at all. That
+ *  state changes rarely (dismissed, completed, or re-opened from its chip), which is why it cannot
+ *  flicker the way a per-frame overlap test did. */
+export function missionCardUp(): boolean {
+  if (typeof document === 'undefined') return false
+  const card = document.querySelector<HTMLElement>('.beach-walk')
+  if (!card) return false
+  const cs = getComputedStyle(card)
+  return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) >= 0.05
+}
+
 /**
  * The approach prompt, positioned by the SAME pass that declutters the nameplates.
  *
@@ -98,10 +110,28 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
   if (hold.id !== promptSlot.id) {
     hold.id = promptSlot.id
     hold.slot = null
-    ;(window as unknown as { __promptBox?: unknown }).__promptBox = {
-    slot: hold.slot, above: at.above, below: at.below, pw, ph,
-    freeAbove: free(at.above), freeBelow: free(at.below),
+    hold.contestedSince = 0
+  }
+  // The mission card is onboarding with a job to do, not furniture to compete with. While it is up the
+  // prompt is not drawn at all; once it is dismissed or completed the prompt appears in its held slot.
+  const cardUp = missionCardUp()
+  // Written every frame, not once per person: the old hook froze the furniture boxes from the frame the
+  // slot was first chosen, so reading it later showed a card box eight pixels above the live card and a
+  // null slot, and that stale snapshot is what a diagnostic must never hand back.
+  ;(window as unknown as { __promptBox?: unknown }).__promptBox = {
+    cardUp,
+    slot: hold.slot,
+    above: at.above,
+    below: at.below,
+    pw,
+    ph,
+    freeAbove: free(at.above),
+    freeBelow: free(at.below),
     furniture: furniture.map((q) => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]),
+  }
+  if (cardUp) {
+    el.style.visibility = 'hidden'
+    return null
   }
   if (hold.slot && !free(at[hold.slot])) {
     // Furniture is in the held slot. Switch to the other attached slot if that one is clear, rather
@@ -117,7 +147,6 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
     }
   } else {
     hold.contestedSince = 0
-  }
   }
   if (!hold.slot) {
     const order: ('above' | 'below')[] = touch ? ['above', 'below'] : ['below', 'above']
