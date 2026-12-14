@@ -7837,7 +7837,8 @@
     {
       "n": "In Balance Gym, Novotel",
       "w": false,
-      "c": "gym"
+      "c": "gym",
+      "inside": "Novotel Varun Beach"
     },
     {
       "n": "F45 Training, Pandurangapuram",
@@ -7847,7 +7848,8 @@
     {
       "n": "Calm Spa, Novotel Varun Beach",
       "w": false,
-      "c": "spa"
+      "c": "spa",
+      "inside": "Novotel Varun Beach"
     },
     {
       "n": "Aura Spa, THE Park",
@@ -7857,22 +7859,26 @@
     {
       "n": "The Square, Novotel",
       "w": false,
-      "c": "restaurant"
+      "c": "restaurant",
+      "inside": "Novotel Varun Beach"
     },
     {
       "n": "Zaffran, Novotel",
       "w": false,
-      "c": "restaurant"
+      "c": "restaurant",
+      "inside": "Novotel Varun Beach"
     },
     {
       "n": "Red Bowl, Novotel",
       "w": false,
-      "c": "restaurant"
+      "c": "restaurant",
+      "inside": "Novotel Varun Beach"
     },
     {
       "n": "Sugarr, Novotel",
       "w": false,
-      "c": "restaurant"
+      "c": "restaurant",
+      "inside": "Novotel Varun Beach"
     },
     {
       "n": "Vista, The Park",
@@ -7897,7 +7903,8 @@
     {
       "n": "Harbour Vue Bar, Novotel",
       "w": false,
-      "c": "restaurant"
+      "c": "restaurant",
+      "inside": "Novotel Varun Beach"
     },
     {
       "n": "Paradise Vizag Food Court, NTR Beach Road",
