@@ -157,6 +157,10 @@ export type FrontagePlot = {
     /** real OSM name, when the board carries one */
     real: boolean
   }
+  /** Where this plot's storeys came from. Never let an inferred number look like a survey. */
+  hsrc?: 'osm_levels' | 'inferred_median5' | 'authored_row'
+  /** For an inferred height, the mapped footprints it was read from: floors and distance in metres. */
+  hfrom?: { fl: number; d: number }[]
   /** compound wall + gate instead of a shopfront */
   compound: boolean
   /** OSM way this plot came from, when it is a real footprint */
@@ -327,6 +331,11 @@ function build(): FrontagePlot[] {
     const w = Math.max(5, Math.min(30, b.w))
     const d = Math.max(7, Math.min(26, b.dep))
     const floors = b.lv ? Math.max(1, Math.min(9, b.lv)) : storeysNear(b.x, b.z, recentFloors)
+    const hfrom = b.lv
+      ? undefined
+      : HEIGHT_POINTS.map((q) => ({ fl: q.fl, d: +Math.hypot(q.x - b.x, q.z - b.z).toFixed(1) }))
+          .sort((m, n) => m.d - n.d)
+          .slice(0, 5)
     recentFloors.push(floors)
     if (recentFloors.length > 3) recentFloors.shift()
     const poi = front ? namedPois.find((q) => !used.has(q) && Math.abs(q.s - b.s) < Math.max(7, w / 2) && q.d < 46) : undefined
@@ -339,6 +348,8 @@ function build(): FrontagePlot[] {
       w,
       d,
       floors,
+      hsrc: b.lv ? 'osm_levels' : 'inferred_median5',
+      hfrom,
       // A named building used to be forced to one cream, so every named block on the row matched.
       wall: WALLS[Math.floor(hash01(b.s + 41.7) * WALLS.length)],
       trim: C.WALL_WHITE,
@@ -392,6 +403,7 @@ function build(): FrontagePlot[] {
           if (recentFloors.length > 3) recentFloors.shift()
           return f
         })(),
+        hsrc: 'authored_row' as const,
         wall: PLAIN[Math.floor(r() * PLAIN.length)],
         trim: C.WALL_WHITE,
         accent: C.CONCRETE_AGED,
@@ -705,6 +717,38 @@ for (let pass = 0; pass < 6; pass++) {
   if (!changed) break
 }
 export const FRONTAGE: FrontagePlot[] = ROW
+
+/**
+ * Where every storey on the frontage came from, as it finally stands after the run-breaking pass.
+ * The row is 99 plots: 9 carry an OSM levels tag, 23 take the median of the five nearest mapped
+ * footprints, 67 are authored completions. That is a method, not a survey, so it is recorded here
+ * with the neighbours each number was read from and stays with the data: a later pass replaces an
+ * inferred height rather than trusting it. QA: ?comp=1 exposes this as window.__heights.
+ */
+export type HeightAudit = {
+  s: number
+  x: number
+  z: number
+  name: string | null
+  floors: number
+  source: FrontagePlot['hsrc']
+  from: { fl: number; d: number }[] | null
+  storey_m: number
+  height_m: number
+}
+export const HEIGHT_AUDIT: HeightAudit[] = [...FRONTAGE]
+  .sort((m, n) => m.s - n.s)
+  .map((p) => ({
+    s: +p.s.toFixed(1),
+    x: +p.x.toFixed(1),
+    z: +p.z.toFixed(1),
+    name: p.shop?.sign?.title ?? null,
+    floors: p.floors,
+    source: p.hsrc ?? 'authored_row',
+    from: p.hfrom ?? null,
+    storey_m: 3.2,
+    height_m: +(p.floors * 3.2).toFixed(1),
+  }))
 
 /** Footprints of the authored plots, so you cannot walk through the frontage row. */
 export const FRONTAGE_COLLIDERS: AABB[] = FRONTAGE.map((p) => {

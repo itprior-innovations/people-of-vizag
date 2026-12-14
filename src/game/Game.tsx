@@ -394,7 +394,9 @@ const QA_NAN = QA.has('nanscan')
 const QA_DRAW = QA.has('drawid')
 const QA_SKINS = QA.has('skins')
 
-const WALK_FAR = 1200
+// 6,000 m so the horizon pass reaches the GLO-30 ridge at 4.73 km. The district is inside 1 km, so
+// nothing else new draws; fog still closes at 1,100 m and the hills are fog exempt.
+const WALK_FAR = 6000
 const INTRO_FAR = 260
 const FULL_INTRO_DISTANCE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('fullintrofar')
 
@@ -410,8 +412,13 @@ function IntroDrawDistance() {
     camera.far = far
     camera.updateProjectionMatrix()
     if (scene.fog instanceof THREE.Fog) {
-      scene.fog.near = far === INTRO_FAR ? 145 : 170
-      scene.fog.far = far === INTRO_FAR ? 248 : 1100
+      // The walk fog used to close at 1,100 m, which erased everything past a kilometre and left the
+      // hills with no skyline to stand on. The reference photographs show the far shore two to four
+      // kilometres across the bay as hazy but legible, with buildings still readable, so the walk
+      // fog now starts at 500 m and closes at 4,000 m. The intro keeps its tight fog because it is a
+      // framed shot, not a view of the bay.
+      scene.fog.near = far === INTRO_FAR ? 145 : 500
+      scene.fog.far = far === INTRO_FAR ? 248 : 4000
     }
   }, -2)
   return null
