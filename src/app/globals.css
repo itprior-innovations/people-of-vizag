@@ -719,7 +719,7 @@ body:has(.touch-pause) .hud-status {
 }
 
 .np {
-  /* a nameplate is a target: tapping it opens that person's card */
+  /* a nameplate is a target: tapping it opens that person's card, and it takes keyboard focus */
   pointer-events: auto;
   cursor: pointer;
   display: flex;
@@ -736,6 +736,14 @@ body:has(.touch-pause) .hud-status {
 }
 
 
+
+/* A keyboard user has to see where they are: the plate draws its own ring when focused, in the
+   same saffron the rest of the interface uses for the thing you are on. */
+.np:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 
 .np-name {
   font-size: 22px;
@@ -7769,7 +7777,10 @@ body:has(.places-panel) .rotate-hint { display: none; }
   position: fixed;
   inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 98px) 50%;
   transform: translateX(-50%);
-  z-index: 6;
+  /* Above the nameplates (26-28) and below the panels (30): the mission card is HUD furniture, so a
+     nameplate must never print over it. Plates were lifted above the touch layer, which also put them
+     above this card at its old z 6. */
+  z-index: 29;
   pointer-events: none;
   width: max-content;
   max-width: min(88vw, 360px);
