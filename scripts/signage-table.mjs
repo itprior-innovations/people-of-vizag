@@ -169,7 +169,7 @@ const bucketOf = (r) => {
   // The record has a position but the street never gets a clear look at it, so this is record work
   // (find the shopfront) rather than stand work: no candidate point can fix it.
   if (/clear sight line/i.test(why)) return 'no clear sight line from the street'
-  if (/outside the stretch built here/i.test(why)) return 'coverage'
+  if (/outside the stretch/i.test(why)) return 'coverage'
   return 'no stand authored'
 }
 const queue = out.filter((r) => r.verdict === 'stays' && !r.walkable && bucketOf(r) !== 'coverage')

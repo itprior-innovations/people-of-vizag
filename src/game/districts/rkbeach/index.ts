@@ -279,6 +279,18 @@ registerDistrict({
       x: 82.4, z: -260.1, r: 6, label: "Siri Vinayagar",
       why: 'Placed on the street-facing edge of its mapped building, not recorded at a door.',
     },
+    {
+      x: 189.2, z: -324.3, r: 6, label: 'Aqua Sports Complex',
+      why: 'Position recorded for its OpenStreetMap way, not a door survey.',
+    },
+    {
+      x: -854.8, z: 178.1, r: 6, label: "WelcomCafe Oceanic, Welcomhotel",
+      why: "Position from OpenStreetMap way 874659917 for the hotel, not a door survey.",
+    },
+    {
+      x: 1018.6, z: -674.6, r: 6, label: "Paradise",
+      why: "Position from OpenStreetMap via vizag.in, checked 26 October 2026, not a door survey.",
+    },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },

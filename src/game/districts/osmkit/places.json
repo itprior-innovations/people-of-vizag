@@ -7893,7 +7893,11 @@
     {
       "n": "WelcomCafe Oceanic, Welcomhotel",
       "w": false,
-      "c": "restaurant"
+      "c": "restaurant",
+      "x": -854.8,
+      "z": 178.1,
+      "src": "osm",
+      "fp": "osm:way/874659917"
     },
     {
       "n": "Harbour Vue Bar, Novotel",
@@ -7904,7 +7908,11 @@
     {
       "n": "Paradise",
       "w": false,
-      "c": "restaurant"
+      "c": "restaurant",
+      "x": 1018.6,
+      "z": -674.6,
+      "src": "osm",
+      "fp": "osm:node/vizag.in-checked-2026-10-26"
     },
     {
       "n": "Visakha Eye Hospital - Pedda Waltair",
@@ -8059,6 +8067,13 @@
       "z": -260.1,
       "src": "footprint",
       "fp": "osm:way/862053794"
+    },
+    {
+      "n": "Aqua Sports Complex",
+      "x": 189.2,
+      "z": -324.3,
+      "src": "record",
+      "fp": "osm:way/1358080609"
     }
   ]
 }
