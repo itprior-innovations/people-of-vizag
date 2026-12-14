@@ -7774,6 +7774,7 @@ body:has(.places-panel) .rotate-hint { display: none; }
 .beach-walk-chip span { color: var(--saffron); margin-left: 4px; }
 .beach-walk-kicker { color: var(--saffron); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
 .beach-walk-kicker span { margin-left: 5px; }
+.beach-walk-body { padding-right: 22px; }
 .beach-walk-body strong { display: block; font-size: 17px; margin-block: 2px; }
 .beach-walk-hint { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; opacity: .85; }
 .beach-walk-look { margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
