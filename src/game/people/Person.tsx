@@ -49,7 +49,16 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
   const status = activeStatus(p.status)
   const here = useNet((s) => s.live.has(p.id))
   return (
-    <div ref={plate} className="np">
+    <div
+      ref={plate}
+      className="np"
+      // A tap that lands on the label is a tap on the person, so it opens their card the same way a
+      // tap on their body does. The label is the bigger target, especially on a phone.
+      onClick={() => {
+        const g = useGame.getState()
+        if (g.phase === 'play' && !g.business && !g.paused) g.openProfile(p.id)
+      }}
+    >
       {p.openToWork && (
         <div className="np-open">
           <span className="np-dot" /> OPEN TO WORK

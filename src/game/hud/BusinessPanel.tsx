@@ -387,7 +387,7 @@ export function BusinessPanel() {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 12) return
       const g = useGame.getState()
       const el = e.target as HTMLElement | null
-      if (el && el.closest('.pp, .hud, .biz-prompt')) return
+      if (el && el.closest('.pp, .hud, .biz-prompt, .np')) return
       // A tap on the world closes an open card instead of being swallowed by it.
       if (g.business) {
         g.closeBusiness()
@@ -476,6 +476,13 @@ export function BusinessPanel() {
       },
       /** QA: is the hit test's camera wired, and what does a tap at this point find? */
       cam: () => !!camRef.current,
+      /** QA: where the camera is and which way it faces, so "the card moved me" is a measurement
+          rather than an impression. Read before opening a card and again after closing it. */
+      view: () => {
+        const c = camRef.current
+        if (!c) return null
+        return { x: +c.position.x.toFixed(3), y: +c.position.y.toFixed(3), z: +c.position.z.toFixed(3), yaw: +c.rotation.y.toFixed(4), pitch: +c.rotation.x.toFixed(4) }
+      },
       tap: (x: number, y: number) => {
         const hit = tapAt(x, y)
         if (!hit) return null

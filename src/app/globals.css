@@ -719,6 +719,9 @@ body:has(.touch-pause) .hud-status {
 }
 
 .np {
+  /* a nameplate is a target: tapping it opens that person's card */
+  pointer-events: auto;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
