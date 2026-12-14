@@ -8,7 +8,7 @@
   "A building that is demonstrably there with a sourced polygon and no sourced use stays, and its record line says only what is established. No function is invented for it."
  ],
  "counts": {
-  "rows": 32,
+  "rows": 34,
   "with_coords": 21,
   "no_coords": 9,
   "renamed": 2,
@@ -558,6 +558,34 @@
    "walkable": "no pin, list only",
    "status": "unresolved",
    "no_pin_reason": "the Maps record places Aura Spa inside Palm Beach Hotel, a different building, so no pin"
+  },
+  {
+   "name": "F45 Training, Pandurangapuram",
+   "kind": "gym / fitness studio",
+   "record_line": "F45 Training Vizag, studio page: 11-9-61, Dasapalla Hills, Varun Park, Pandurangapuram, Visakhapatnam.",
+   "there": "F45 studio at Dasapalla Hills, Varun Park, Pandurangapuram.",
+   "happens": "Group functional training classes.",
+   "sources": "https://f45training.com/in/studio/vizag/",
+   "source_date": "studio page, read 14 Dec 2026",
+   "lat": "none",
+   "lon": "none",
+   "has_coords": false,
+   "walkable": "no pin, list only",
+   "no_pin_reason": "the studio page gives a street address, not a published coordinate, and an address is not a pin"
+  },
+  {
+   "name": "State Bank of India Kirlampudi Layout Branch",
+   "kind": "bank branch",
+   "record_line": "State Bank of India, Kirlampudi Layout branch, Visakhapatnam, IFSC SBIN0008996.",
+   "there": "SBI Kirlampudi Layout branch, Visakhapatnam.",
+   "happens": "Retail branch banking.",
+   "sources": "https://cleartax.in/ifsc-code/state-bank-of-india/visakhapatnam/kirlampudi-layout-visakhapatnam/SBIN0008996/",
+   "source_date": "IFSC listing, read 14 Dec 2026",
+   "lat": "none",
+   "lon": "none",
+   "has_coords": false,
+   "walkable": "no pin, list only",
+   "no_pin_reason": "the IFSC listing establishes the branch and its code, not a coordinate"
   }
  ],
  "build_changes": [

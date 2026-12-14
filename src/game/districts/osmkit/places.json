@@ -7924,7 +7924,99 @@
       "w": false
     },
     {
-      "n": "Cafe Coffee Day"
+      "n": "Cafe Coffee Day",
+      "x": -425.1,
+      "z": 76.7,
+      "src": "signage",
+      "sig_id": "osm:node/10300976234"
+    },
+    {
+      "n": "A N Beach Hospital - Multi Speciality Hospital",
+      "c": "hospital",
+      "x": -396.7,
+      "z": 63.7,
+      "src": "signage",
+      "sig_id": "osm:node/7787647588"
+    },
+    {
+      "n": "PERCOLATOR Coffee House",
+      "c": "food",
+      "x": -378.6,
+      "z": 67.7,
+      "src": "signage",
+      "sig_id": "photo:PERCOLATOR Coffee House"
+    },
+    {
+      "n": "temptoys",
+      "c": "retail",
+      "x": -378.6,
+      "z": 67.7,
+      "src": "signage",
+      "sig_id": "photo:temptoys"
+    },
+    {
+      "n": "PUNJABI GRILL",
+      "c": "food",
+      "x": -378.6,
+      "z": 67.7,
+      "src": "signage",
+      "sig_id": "photo:PUNJABI GRILL"
+    },
+    {
+      "n": "Baba Cha",
+      "c": "cafe",
+      "x": -143.5,
+      "z": -85.8,
+      "src": "signage",
+      "sig_id": "osm:node/2634970234"
+    },
+    {
+      "n": "Shubham Cafe",
+      "c": "cafe",
+      "x": -117.8,
+      "z": -99.2,
+      "src": "signage",
+      "sig_id": "osm:node/13318612048"
+    },
+    {
+      "n": "Stark Cafe",
+      "c": "cafe",
+      "x": -108.6,
+      "z": -94.2,
+      "src": "signage",
+      "sig_id": "osm:node/10300976232"
+    },
+    {
+      "n": "Beach View Holiday Home",
+      "c": "apartment",
+      "x": -27.9,
+      "z": -137.4,
+      "src": "signage",
+      "sig_id": "osm:node/13318612047"
+    },
+    {
+      "n": "Kandhari",
+      "c": "restaurant",
+      "x": 419.5,
+      "z": -347.8,
+      "src": "signage",
+      "sig_id": "osm:node/13408526325"
+    },
+    {
+      "n": "Ramyun",
+      "c": "fast_food",
+      "x": 427.2,
+      "z": -351.3,
+      "src": "signage",
+      "sig_id": "osm:node/13408526326"
+    },
+    {
+      "n": "Madras Filter Coffee",
+      "c": "coffee",
+      "x": 441.1,
+      "z": -362.9,
+      "src": "signage",
+      "sig_id": "osm:node/13408526327"
     }
   ]
 }

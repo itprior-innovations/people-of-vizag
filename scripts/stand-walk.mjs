@@ -22,7 +22,10 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync, spawn } from 'node:child_process'
 import { openSync } from 'node:fs'
 
-const [name, sx, sz] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const candsFlag = args.indexOf('--cands')
+const forced = candsFlag >= 0 ? JSON.parse(args[candsFlag + 1]) : null
+const [name, sx, sz] = args.filter((_, i) => candsFlag < 0 || (i !== candsFlag && i !== candsFlag + 1))
 if (!name || !sx) {
   console.error('usage: node scripts/stand-walk.mjs "<place name>" <x> <z>')
   process.exit(2)
@@ -33,8 +36,7 @@ const placesPath = new URL('../src/game/districts/osmkit/places.json', import.me
 const key = (v) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
 
 // 1. candidates from the street, not from the building
-const out = execFileSync('node', [new URL('./stand_candidates.mjs', import.meta.url).pathname, name, sx, sz], { encoding: 'utf8' })
-const cands = JSON.parse(out).cands
+const cands = forced ?? JSON.parse(execFileSync('node', [new URL('./stand_candidates.mjs', import.meta.url).pathname, name, sx, sz], { encoding: 'utf8' })).cands
 if (!cands?.length) {
   console.error(`stand-walk: no candidates for ${name}`)
   process.exit(1)

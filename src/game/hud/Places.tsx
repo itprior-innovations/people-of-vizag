@@ -320,7 +320,7 @@ export function Places() {
     n: string
     c?: string
     biz?: (typeof businesses) extends never ? never : ReturnType<typeof businesses>[number]
-    lm?: { x: number; z: number; r: number; stand?: { x: number; z: number } }
+    lm?: { x: number; z: number; r: number; stand?: { x: number; z: number }; sig?: boolean }
     /** A board on a shopfront: the point on the shop's own face that an arrival aims at. */
     bd?: { x: number; z: number; nx: number; nz: number }
   }
@@ -338,7 +338,16 @@ export function Places() {
   }
   const rows: Row[] = []
   for (const p of list) {
-    rows.push({ n: p.n, c: p.c, biz: bizByKey(p.n) })
+    // A board-only name is a place: its signage record carries the position the sign was recorded at,
+    // so the row can be walked to and probed. `sig` keeps the provenance with it, because a position
+    // read off a sign is not a verified business record and the card must be able to say so.
+    const biz = bizByKey(p.n)
+    const mark = findMark(p.n)
+    const sx = (p as { x?: number }).x
+    const sz = (p as { z?: number }).z
+    const sig = (p as { src?: string }).src === 'signage'
+    const at = biz ? undefined : mark ? { x: mark.x, z: mark.z, r: mark.r, stand: mark.stand, sig: false } : sig && Number.isFinite(sx) && Number.isFinite(sz) ? { x: sx as number, z: sz as number, r: 6, sig: true } : undefined
+    rows.push({ n: p.n, c: p.c, biz, lm: at })
   }
   for (const n of lm) {
     const at = findMark(n)
