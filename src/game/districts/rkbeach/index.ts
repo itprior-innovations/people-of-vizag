@@ -153,9 +153,12 @@ registerDistrict({
   street: (x, z) => roadDistance(x, z) <= 26 || laneClearance(x, z) <= 6,
   roadDist: (x, z) => roadDistance(x, z),
   streetLane: (x, z) => streetLaneClearance(x, z) <= 6,
-  // The modelled corridor: the frontage row runs from x -582 to 589, so a place outside that with a
-  // clear sightline is a field, not a shop.
-  built: (x, z) => roadDistance(x, z) <= 60 && x >= -622 && x <= 629,
+  // The modelled corridor. The frontage row runs from x -582 to 589; beyond that the mapped Beach
+  // Road itself runs on to x 1294, with the sand and the sea beside it, and no buildings at all in
+  // the district's own data east of x 440. So the corridor follows the road to its end, and the
+  // comment says plainly what is there: street, sand, sea, no frontage. A place 89 m inland of that
+  // road (Paradise is) is still not on the street and still refuses.
+  built: (x, z) => roadDistance(x, z) <= 60 && x >= -622 && x <= 1294,
   // Direction of Beach Road at a point, so anything that needs to stand back along the street rather
   // than across it (the opening camera) can ask instead of guessing from two positions.
   tangent: (x, z) => {
