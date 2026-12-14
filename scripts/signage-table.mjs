@@ -137,7 +137,21 @@ for (const r of rows.values()) {
   const inland = Number((unreachable[r.name] ?? '').match(/(\d+) m inland/)?.[1] ?? NaN)
   const vrec = venueFor(r.name)?.row
   const ch = vrec && vrec.lat && vrec.lon ? chainageOf(Number(vrec.lat), Number(vrec.lon)) : null
-  out.push({ name: r.name, metresInland: Number.isFinite(inland) ? inland : null, chainage: s?.chainage_m != null ? Math.round(s.chainage_m) : ch ? ch.m : null, offset: ch ? ch.off : null, where: `${onBoard ? 'board' : ''}${onBoard && inPanel ? '+' : ''}${inPanel ? 'panel' : ''}`, record, walkable: Boolean(stand), verdict, why, unreachable: unreachable[r.name] ?? null })
+  // Two different questions live in one column: a sign record says what the place calls itself, a
+  // placement says where it is. The cell carries both, the sign record first and the placement under
+  // it in small text with its source date, and a row with no sign record shows the placement alone.
+  const placement = vrec && vrec.record_line
+    ? `${vrec.record_line}${vrec.source_date ? ` — ${vrec.source_date}` : ''}`
+    : null
+  // When the record IS the placement (a row whose only record is a venue record), printing both would
+  // say the same thing twice: the placement is shown once, in the record's place.
+  const recordCell =
+    record && placement && record !== vrec?.record_line
+      ? `${record}<br><sub>placement: ${placement}</sub>`
+      : record === vrec?.record_line
+        ? placement // the record IS the placement: show it once, with its date
+        : record ?? (placement ? `placement: ${placement}` : null)
+  out.push({ name: r.name, recordCell, metresInland: Number.isFinite(inland) ? inland : null, chainage: s?.chainage_m != null ? Math.round(s.chainage_m) : ch ? ch.m : null, offset: ch ? ch.off : null, where: `${onBoard ? 'board' : ''}${onBoard && inPanel ? '+' : ''}${inPanel ? 'panel' : ''}`, record, walkable: Boolean(stand), verdict, why, unreachable: unreachable[r.name] ?? null })
 }
 
 // one row per record: a name pointing at a record another row already uses is a duplicate
@@ -222,7 +236,7 @@ L.push('## The table\n')
 L.push('| Name | Where | Record line | Walkable | Verdict | Why |')
 L.push('| --- | --- | --- | --- | --- | --- |')
 for (const r of [...out].sort((a, b) => a.verdict.localeCompare(b.verdict) || a.name.localeCompare(b.name))) {
-  L.push(`| ${r.name.replace(/\|/g, '/')} | ${r.where} | ${(r.record ?? 'unestablished').replace(/\|/g, '/')} | ${r.walkable ? 'yes' : 'no'} | ${r.verdict} | ${r.why} |`)
+  L.push(`| ${r.name.replace(/\|/g, '/')} | ${r.where} | ${(r.recordCell ?? 'unestablished').replace(/\|/g, '/')} | ${r.walkable ? 'yes' : 'no'} | ${r.verdict} | ${r.why} |`)
 }
 L.push('')
 L.push('## The coverage list\n')
