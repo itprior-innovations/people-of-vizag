@@ -580,6 +580,10 @@ export const BOARD_REPORT = (() => {
   // A plot can carry more than one board: the frontage is split between them. Three is the cap,
   // because a fourth name on one shopfront stops being a row of shops and becomes a list.
   const MAX_BOARDS_PER_PLOT = 3
+  // A board that names a business makes the plot a shopfront, whatever the plot builder marked it.
+  // Three names over a blank wall is a wall with signs on it, not three shops, and the frame showed
+  // exactly that. Civic boards (a temple's street board, a museum) keep the quiet ground floor.
+  const BUSINESS_GROUPS = new Set(['food', 'shopping', 'health', 'services', 'stay', 'finance', 'education'])
   const taken = new Map<FrontagePlot, number>()
   const free = (p: FrontagePlot) => (taken.get(p) ?? 0) < MAX_BOARDS_PER_PLOT
   const placedNames = new Set<string>()
@@ -644,27 +648,18 @@ export const BOARD_REPORT = (() => {
     // street-level frontage - piers, lintel, glazing, a door and a step - because RK Beach is a
     // continuous run of entrances and signage at eye level, and a facade of windows straight down to
     // the pavement is a building that was never modelled as somewhere you can walk into.
+    const business = BUSINESS_GROUPS.has(g.group)
     if (best.shop) {
       // The plot already has a name: this one takes a slot beside it rather than replacing it.
       ;(best.shop.more ??= []).push(spec)
-      continue
+    } else {
+      best.shop = { sign: spec, awning: false, shutter: 'half', goods: [], real: true }
     }
-    if (best.quiet) {
-      best.shop = {
-        sign: spec,
-        awning: false,
-        shutter: 'half',
-        goods: [],
-        real: true,
-      }
-      continue
-    }
-    best.shop = {
-      sign: spec,
-      awning: true,
-      shutter: 'open',
-      goods: goods(rng(Math.round(g.chainage_m * 31) + 7)),
-      real: true,
+    if (business || (best.shop.more?.length ?? 0) > 0) {
+      best.quiet = false
+      best.shop.awning = true
+      best.shop.shutter = 'open'
+      if (!best.shop.goods.length) best.shop.goods = goods(rng(Math.round(g.chainage_m * 31) + 7))
     }
   }
   const out = {
