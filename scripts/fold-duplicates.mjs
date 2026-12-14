@@ -28,6 +28,28 @@ const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length > 3)
 const dist = (a, b) => Math.hypot((a.x ?? 0) - (b.x ?? 0), (a.z ?? 0) - (b.z ?? 0))
 const door = (r) => (r.address ?? '').match(/\b\d+\s*\/\s*\d+(?:\s*\/\s*\d+)?\b/)?.[0]?.replace(/\s+/g, '') ?? null
 
+// A category that is a place in its own right never folds into a different category: a playground is
+// somewhere people go, so it is not a detail of the school next to it.
+const PLACE_IN_OWN_RIGHT = new Set(['playground', 'park', 'garden', 'ground', 'beach', 'museum', 'temple', 'church', 'mosque'])
+
+/**
+ * Two names are the same facility when, after the generic words are stripped, what is left is the same
+ * name: "Lawson's Bay Post Office" and "Post Office-Lawsonsbay Colony" both leave "lawsonsbay".
+ * Stripping the generic words first is the whole point. Comparing raw overlap would merge every
+ * hospital on the street, because they all share the word hospital.
+ */
+const GENERIC_WORDS = /\b(post office|postoffice|colony|medicals|medical|hospital|resort|dine in|dinein|tiles|park|museum|spa|hotel|bank|school|college|clinic|store|supermarket|restaurant|cafe|bakery|house|centre|center|branch|atm)\b/g
+const core = (name) => norm(name).replace(GENERIC_WORDS, ' ').replace(/[^a-z0-9]/g, '')
+const sameCore = (a, b) => {
+  const ca = core(a)
+  const cb = core(b)
+  if (!ca || !cb || Math.min(ca.length, cb.length) < 4) return null
+  if (ca === cb) return ca
+  if (ca.includes(cb)) return cb
+  if (cb.includes(ca)) return ca
+  return null
+}
+
 const relatedCategory = (a, b) => {
   if (a.categoryKey && a.categoryKey === b.categoryKey) return true
   const an = norm(a.name)
@@ -53,11 +75,18 @@ for (let i = 0; i < alive.length; i++) {
     const an = norm(a.name)
     const bn = norm(b.name)
     const contains = an.includes(bn) || bn.includes(an)
-    if (!contains) continue
     const d = dist(a, b)
     const sameDoor = door(a) && door(a) === door(b)
     if (!(d <= 25 || sameDoor)) continue
-    if (!relatedCategory(a, b)) continue
+    // Either one name contains the other and the categories relate, or the same category sits within
+    // 25 m under two names sharing a distinctive token ("Lawsons Bay"), which containment misses.
+    const shared = contains && relatedCategory(a, b) ? null : sameCore(a.name, b.name)
+    const foldable = (contains && relatedCategory(a, b)) || (shared && a.categoryKey && a.categoryKey === b.categoryKey && d <= 25)
+    if (!foldable) continue
+    // If EITHER row is a place in its own right, nothing folds: a playground inside a school and a
+    // statue inside a park are places someone sets out to visit.
+    if (PLACE_IN_OWN_RIGHT.has(a.categoryKey) || PLACE_IN_OWN_RIGHT.has(b.categoryKey)) continue
+    if (!alive.includes(a) || !alive.includes(b)) continue
     let keep = richness(b) > richness(a) ? b : a
     let drop = keep === a ? b : a
     // A facility listed under its parent ("HDFC Bank ATM" under "HDFC Bank") is the variant, not the
@@ -78,9 +107,15 @@ for (let i = 0; i < alive.length; i++) {
       folded: { id: drop.id, name: drop.name, phone: drop.phone ?? null, category: drop.category, nameSource: drop.nameSource ?? null },
       distance_m: Math.round(d * 10) / 10,
       same_door: Boolean(sameDoor),
-      why: sameDoor ? 'same door number, one name contains the other' : `${Math.round(d * 10) / 10} m apart, one name contains the other`,
+      why: shared
+        ? `${Math.round(d * 10) / 10} m apart, same category, and "${shared}" is what is left of both names once the generic words are stripped`
+        : sameDoor
+          ? 'same door number, one name contains the other'
+          : `${Math.round(d * 10) / 10} m apart, one name contains the other`,
     })
-    alive[alive.indexOf(drop)] = null
+    const at = alive.indexOf(drop)
+    if (at < 0) continue
+    alive[at] = null
   }
 }
 const after = alive.filter(Boolean)

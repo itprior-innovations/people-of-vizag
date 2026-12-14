@@ -800,20 +800,6 @@
    "kind": "commercial"
   },
   {
-   "id": "osm:way/170618228",
-   "name": "INS Kursura Museum",
-   "nameSource": "osm",
-   "category": "Attraction",
-   "categoryKey": "attraction",
-   "address": "Visakhapatnam",
-   "hours": "Mo-Sa 14:00-20:30",
-   "x": 13809.5,
-   "z": -1927.3,
-   "corridor_m": 18.6,
-   "area": "Kirlampudi Layout",
-   "kind": "place"
-  },
-  {
    "id": "overture:4205bef22673",
    "name": "Police Guest House",
    "nameSource": "overture",
@@ -1558,18 +1544,6 @@
    "area": "Krishna Nagar",
    "kind": "health",
    "nameTe": "విజయ్ డెంటల్ హాస్పిటల్"
-  },
-  {
-   "id": "osm:way/389138742",
-   "name": "Haritha Hotel Yatranivas",
-   "nameSource": "osm",
-   "category": "Hotel",
-   "categoryKey": "hotel",
-   "x": 15190.2,
-   "z": -4605.9,
-   "corridor_m": 25.9,
-   "area": "Appughar",
-   "kind": "commercial"
   },
   {
    "id": "osm:way/1344822888",
@@ -3989,20 +3963,6 @@
    "kind": "commercial"
   },
   {
-   "id": "overture:882339eb92a0",
-   "name": "Nirvana Spa",
-   "nameSource": "overture",
-   "category": "Spa",
-   "categoryKey": "spa",
-   "address": "Kali Maa Temple, 7-8-22, R.K. MISSION ROAD",
-   "phone": "+918912502020",
-   "x": 12535.9,
-   "z": -1407.1,
-   "corridor_m": 96.9,
-   "area": "Pandurangapuram",
-   "kind": "place"
-  },
-  {
    "id": "overture:1db77491eb50",
    "name": "The Park Hotel Vizag",
    "nameSource": "overture",
@@ -5519,20 +5479,6 @@
    "kind": "commercial"
   },
   {
-   "id": "overture:b86e8e590390",
-   "name": "Hotel Excella",
-   "nameSource": "overture",
-   "category": "Hotel",
-   "categoryKey": "hotel",
-   "address": "Revenue Employs Co-operative Society Colony, 386",
-   "phone": "+919985908131",
-   "x": 15811.1,
-   "z": -5978.9,
-   "corridor_m": 185.7,
-   "area": "Dayal Nagar Colony",
-   "kind": "commercial"
-  },
-  {
    "id": "osm:node/13410448982",
    "name": "R. K. Hardware",
    "nameSource": "osm",
@@ -5667,20 +5613,6 @@
    "kind": "commercial"
   },
   {
-   "id": "overture:f2e62ae89c48",
-   "name": "Marco Polo",
-   "nameSource": "overture",
-   "category": "Bar",
-   "categoryKey": "bar",
-   "address": "Grand",
-   "phone": "+919843023535",
-   "x": 12261.2,
-   "z": -1329.4,
-   "corridor_m": 194.4,
-   "area": "Daspalla Hills",
-   "kind": "commercial"
-  },
-  {
    "id": "overture:df4102ef6d45",
    "name": "Mahaveer Lodge",
    "nameSource": "overture",
@@ -5733,19 +5665,6 @@
    "area": "Krishna Nagar",
    "kind": "health",
    "nameTe": "సింహాద్రి హాస్పిటల్"
-  },
-  {
-   "id": "overture:4742536a4407",
-   "name": "Lawson's Bay Post Office",
-   "nameSource": "overture",
-   "category": "Services",
-   "categoryKey": "services",
-   "phone": "+918912546263",
-   "x": 14734.2,
-   "z": -3735.4,
-   "corridor_m": 195.9,
-   "area": "Sector 12",
-   "kind": "commercial"
   },
   {
    "id": "overture:a20b56f031fc",
@@ -7930,6 +7849,18 @@
    "kind": "health"
   },
   {
+   "id": "osm:way/1057316579",
+   "name": "kotak salesian school play ground",
+   "nameSource": "osm",
+   "category": "Playground",
+   "categoryKey": "playground",
+   "x": 14111.4,
+   "z": -2571.1,
+   "corridor_m": 303.2,
+   "area": "Kirlampudi Layout",
+   "kind": "place"
+  },
+  {
    "id": "overture:f320b2380c78",
    "name": "Lakshmi Narasimha Enterprises Bhimadole",
    "nameSource": "overture",
@@ -8305,21 +8236,6 @@
    "corridor_m": 319,
    "area": "Krishna Nagar",
    "kind": "health"
-  },
-  {
-   "id": "osm:node/6787301791",
-   "name": "Sraddha Hospital",
-   "nameSource": "osm",
-   "category": "Hospital",
-   "categoryKey": "hospital",
-   "address": "530001",
-   "hours": "24/7",
-   "x": 11524.1,
-   "z": -930.6,
-   "corridor_m": 320.4,
-   "area": "Collector Office Junction",
-   "kind": "health",
-   "nameTe": "శ్రద్ధ హాస్పిటల్"
   },
   {
    "id": "overture:5e6d5714accf",
@@ -9906,18 +9822,6 @@
    "corridor_m": 375.7,
    "area": "Collector Office Junction",
    "kind": "health"
-  },
-  {
-   "id": "osm:way/313809820",
-   "name": "Knowledge Resource Center(KRC)",
-   "nameSource": "osm",
-   "category": "Library",
-   "categoryKey": "library",
-   "x": 18777.2,
-   "z": -9129.9,
-   "corridor_m": 375.9,
-   "area": "Vadapalem",
-   "kind": "education"
   },
   {
    "id": "overture:143006030427",
@@ -13491,18 +13395,6 @@
    "corridor_m": 545.7,
    "area": "Waltair Club",
    "kind": "place"
-  },
-  {
-   "id": "osm:node/13703099896",
-   "name": "Moksha Restaurant & Resto Cafe",
-   "nameSource": "osm",
-   "category": "Cafe",
-   "categoryKey": "cafe",
-   "x": 12183.7,
-   "z": -1720.1,
-   "corridor_m": 545.9,
-   "area": "Daspalla Hills",
-   "kind": "commercial"
   },
   {
    "id": "overture:ed480a60afe6",

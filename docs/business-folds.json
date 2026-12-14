@@ -2,8 +2,44 @@
  "generated": "2026-12-14",
  "rule": "containment + (25 m or same door) + related category; richer record survives; distance alone never folds",
  "rows_before": 1092,
- "rows_after": 1076,
+ "rows_after": 1068,
  "folds": [
+  {
+   "kept": {
+    "id": "osm:way/1261364053",
+    "name": "VMRDA INS Kursura Submarine",
+    "phone": "+918912754133",
+    "category": "Attraction"
+   },
+   "folded": {
+    "id": "osm:way/170618228",
+    "name": "INS Kursura Museum",
+    "phone": null,
+    "category": "Attraction",
+    "nameSource": "osm"
+   },
+   "distance_m": 19.5,
+   "same_door": false,
+   "why": "19.5 m apart, same category, and \"inskursura\" is what is left of both names once the generic words are stripped"
+  },
+  {
+   "kept": {
+    "id": "overture:d905b7a53c59",
+    "name": "Hotel Haritha",
+    "phone": "+918912788824",
+    "category": "Hotel"
+   },
+   "folded": {
+    "id": "osm:way/389138742",
+    "name": "Haritha Hotel Yatranivas",
+    "phone": null,
+    "category": "Hotel",
+    "nameSource": "osm"
+   },
+   "distance_m": 2,
+   "same_door": false,
+   "why": "2 m apart, same category, and \"haritha\" is what is left of both names once the generic words are stripped"
+  },
   {
    "kept": {
     "id": "osm:node/13901121243",
@@ -42,6 +78,24 @@
   },
   {
    "kept": {
+    "id": "overture:f193841a0ead",
+    "name": "Nirvana Thai Spa",
+    "phone": "+918977222819",
+    "category": "Spa"
+   },
+   "folded": {
+    "id": "overture:882339eb92a0",
+    "name": "Nirvana Spa",
+    "phone": "+918912502020",
+    "category": "Spa",
+    "nameSource": "overture"
+   },
+   "distance_m": 21.6,
+   "same_door": false,
+   "why": "21.6 m apart, same category, and \"nirvana\" is what is left of both names once the generic words are stripped"
+  },
+  {
+   "kept": {
     "id": "overture:1db77491eb50",
     "name": "The Park Hotel Vizag",
     "phone": "+919889988888",
@@ -57,6 +111,42 @@
    "distance_m": 21.7,
    "same_door": false,
    "why": "21.7 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:a6c785115cce",
+    "name": "Treebo Excella",
+    "phone": "+919322800100",
+    "category": "Hotel"
+   },
+   "folded": {
+    "id": "overture:b86e8e590390",
+    "name": "Hotel Excella",
+    "phone": "+919985908131",
+    "category": "Hotel",
+    "nameSource": "overture"
+   },
+   "distance_m": 2.8,
+   "same_door": false,
+   "why": "2.8 m apart, same category, and \"excella\" is what is left of both names once the generic words are stripped"
+  },
+  {
+   "kept": {
+    "id": "overture:645fca28ad26",
+    "name": "Marcopolo Lounge Bar",
+    "phone": "+916309716262",
+    "category": "Bar"
+   },
+   "folded": {
+    "id": "overture:f2e62ae89c48",
+    "name": "Marco Polo",
+    "phone": "+919843023535",
+    "category": "Bar",
+    "nameSource": "overture"
+   },
+   "distance_m": 10.1,
+   "same_door": false,
+   "why": "10.1 m apart, same category, and \"marcopolo\" is what is left of both names once the generic words are stripped"
   },
   {
    "kept": {
@@ -84,15 +174,15 @@
     "category": "Services"
    },
    "folded": {
-    "id": "osm:node/3913957353",
-    "name": "post office",
-    "phone": null,
-    "category": "Post office",
-    "nameSource": "osm"
+    "id": "overture:4742536a4407",
+    "name": "Lawson's Bay Post Office",
+    "phone": "+918912546263",
+    "category": "Services",
+    "nameSource": "overture"
    },
-   "distance_m": 19.1,
+   "distance_m": 17.5,
    "same_door": false,
-   "why": "19.1 m apart, one name contains the other"
+   "why": "17.5 m apart, same category, and \"lawsonsbay\" is what is left of both names once the generic words are stripped"
   },
   {
    "kept": {
@@ -114,21 +204,21 @@
   },
   {
    "kept": {
-    "id": "osm:way/402662675",
-    "name": "Kotak Salesian School",
-    "phone": "+919949523412",
-    "category": "School"
+    "id": "overture:d520140ed999",
+    "name": "Sraddha Multi Speciality Hospital",
+    "phone": "+919151615161",
+    "category": "Hospital"
    },
    "folded": {
-    "id": "osm:way/1057316579",
-    "name": "kotak salesian school play ground",
+    "id": "osm:node/6787301791",
+    "name": "Sraddha Hospital",
     "phone": null,
-    "category": "Playground",
+    "category": "Hospital",
     "nameSource": "osm"
    },
-   "distance_m": 9.4,
+   "distance_m": 5.4,
    "same_door": false,
-   "why": "9.4 m apart, one name contains the other"
+   "why": "5.4 m apart, same category, and \"sraddha\" is what is left of both names once the generic words are stripped"
   },
   {
    "kept": {
@@ -201,6 +291,24 @@
    "distance_m": 2.1,
    "same_door": false,
    "why": "2.1 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:c4db379343a6",
+    "name": "Knowledge Resource Centre",
+    "phone": "+918912790101",
+    "category": "Library"
+   },
+   "folded": {
+    "id": "osm:way/313809820",
+    "name": "Knowledge Resource Center(KRC)",
+    "phone": null,
+    "category": "Library",
+    "nameSource": "osm"
+   },
+   "distance_m": 8.2,
+   "same_door": false,
+   "why": "8.2 m apart, same category, and \"knowledgeresource\" is what is left of both names once the generic words are stripped"
   },
   {
    "kept": {
@@ -291,6 +399,24 @@
    "distance_m": 5.5,
    "same_door": false,
    "why": "5.5 m apart, one name contains the other"
+  },
+  {
+   "kept": {
+    "id": "overture:c781e83a336b",
+    "name": "Moksha Restocafe",
+    "phone": "+919989537727",
+    "category": "Cafe"
+   },
+   "folded": {
+    "id": "osm:node/13703099896",
+    "name": "Moksha Restaurant & Resto Cafe",
+    "phone": null,
+    "category": "Cafe",
+    "nameSource": "osm"
+   },
+   "distance_m": 5.2,
+   "same_door": false,
+   "why": "5.2 m apart, same category, and \"moksharesto\" is what is left of both names once the generic words are stripped"
   },
   {
    "kept": {
