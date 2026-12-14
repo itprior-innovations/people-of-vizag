@@ -12,6 +12,7 @@ import { ConnectBlock, ConnectFlow } from './Connections'
 import { useNet } from '../net/useNet'
 import { districtInfo, placeLabel, type DistrictId } from '../districts/registry'
 import { promptSlot } from './furniture'
+import { ViewHold } from './ViewHold'
 
 const byId = (id: string | null) => (id ? getPeople().find((p) => p.id === id) : undefined)
 
@@ -243,6 +244,9 @@ export function Interaction() {
       {focus && !open && <Prompt p={focus} onOpen={() => openProfile(focus.id)} />}
       {portalPrompt && <PortalPrompt onOpen={() => useGame.getState().setPortalOpen(true)} />}
       {open && <Panel key={open.id} p={open} onClose={closeProfile} />}
+      {/* mounted whether or not a card is open, so the view is captured at the moment one opens
+          rather than a frame later */}
+      <ViewHold />
     </>
   )
 }

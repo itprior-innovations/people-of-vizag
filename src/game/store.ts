@@ -1,3 +1,4 @@
+import { viewState, type HeldView } from './view-state'
 import { create } from 'zustand'
 import { activateDistrict } from './districts/active'
 import { getOsm, isOsmSlug, loadOsm } from './districts/osmkit/all'
@@ -106,6 +107,10 @@ const releaseMouse = () => {
   if (typeof document !== 'undefined' && document.pointerLockElement) document.exitPointerLock()
 }
 
+// The view captured when a card opens, restored when it closes. Module-level because the capture must
+// happen in the same tick as the open, not in the card's mount, which is a frame or two later.
+let heldView: HeldView | null = null
+
 export const useGame = create<GameState>((set, get) => ({
   phase: 'intro',
   ready: false,
@@ -159,9 +164,16 @@ export const useGame = create<GameState>((set, get) => ({
     releaseMouse()
     // Keep whatever height the landmark panel had, so the card swapping to a shop does not snap
     // shorter and throw the whole view. Cleared when the card closes.
+    heldView = viewState.capture?.() ?? null
     set({ business, openId: null, searchOpen: false, statusOpen: false, connectOpen: false, invitesOpen: false, profileOpen: false, paused: false })
   },
-  closeBusiness: () => set({ business: null, businessMinH: 0 }),
+  closeBusiness: () => {
+    set({ business: null, businessMinH: 0 })
+    if (heldView) {
+      viewState.restore?.(heldView)
+      heldView = null
+    }
+  },
   setReady: () => set({ ready: true }),
   enter: () => set({ phase: 'play', enteredAt: performance.now() }),
   startCreate: () => {
@@ -176,9 +188,19 @@ export const useGame = create<GameState>((set, get) => ({
   setFocus: (focusId) => set({ focusId }),
   openProfile: (openId) => {
     releaseMouse()
+    // Captured here, before the card renders and turns the camera toward the person: closing has to
+    // put the visitor back exactly where they were, to the millimetre and the ten-thousandth of a
+    // radian. See view-state.ts.
+    heldView = viewState.capture?.() ?? null
     set({ openId })
   },
-  closeProfile: () => set({ openId: null }),
+  closeProfile: () => {
+    set({ openId: null })
+    if (heldView) {
+      viewState.restore?.(heldView)
+      heldView = null
+    }
+  },
   view: 'third',
   toggleView: () => set((st) => ({ view: st.view === 'first' ? 'third' : 'first' })),
   setSearch: (searchOpen) => {

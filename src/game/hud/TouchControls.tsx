@@ -38,6 +38,7 @@ export function TouchControls() {
   const blocked = useGame((s) => !!s.openId || s.searchOpen || s.statusOpen || s.connectOpen || s.invitesOpen || s.profileOpen || s.paused || s.portalOpen || !!s.travel)
   const [joy, setJoy] = useState<{ x: number; y: number; kx: number; ky: number; run: boolean } | null>(null)
   const joyId = useRef<number | null>(null)
+  const plateHit = useRef<{ id: string; x: number; y: number } | null>(null)
   const lookTouch = useRef<{ id: number; x: number; y: number; sx: number; sy: number; t: number } | null>(null)
   const layer = useRef<HTMLDivElement>(null)
 
@@ -92,6 +93,17 @@ export function TouchControls() {
 
   const down = (e: React.PointerEvent) => {
     if (!active) return
+    // A press on a nameplate is a press on that person, whichever half of the screen it is on. Without
+    // this, a label on the left 45 per cent started the joystick and the tap never resolved, which is
+    // why a label opened at one spot and not another.
+    const plate = document
+      .elementsFromPoint(e.clientX, e.clientY)
+      .map((el) => (el instanceof Element ? el.closest('.np') : null))
+      .find((el): el is HTMLElement => !!el)
+    if (plate?.dataset.id) {
+      plateHit.current = { id: plate.dataset.id, x: e.clientX, y: e.clientY }
+      return
+    }
     const left = e.clientX < window.innerWidth * 0.45
     if (left && joyId.current === null) {
       joyId.current = e.pointerId
@@ -131,6 +143,18 @@ export function TouchControls() {
   }
 
   const up = (e: React.PointerEvent) => {
+    // COMPROMISE, named as one: the nameplate is drawn inside the 3D wrapper at z 0-20 and this input
+    // surface is a fixed layer at z 25, so the plate can never be the tap target and raising its
+    // z-index does nothing (the wrapper is transformed). elementsFromPoint sees through the surface to
+    // the plate, so a press that lands on one is remembered here and resolved on release. The real fix
+    // is to render the plates in their own overlay above this layer, with real focusable buttons, which
+    // also makes them reachable by keyboard and screen reader. Until then this is the interim.
+    if (plateHit.current) {
+      const hit = plateHit.current
+      plateHit.current = null
+      if (Math.hypot(e.clientX - hit.x, e.clientY - hit.y) < 12) useGame.getState().openProfile(hit.id)
+      return
+    }
     if (e.pointerId === joyId.current) {
       joyId.current = null
       stick.x = stick.y = 0
@@ -139,21 +163,7 @@ export function TouchControls() {
     } else if (lookTouch.current && e.pointerId === lookTouch.current.id) {
       const lt = lookTouch.current
       // a quick tap (not a drag) on someone = talk to them
-      if (Math.hypot(e.clientX - lt.sx, e.clientY - lt.sy) < 12 && performance.now() - lt.t < 300) {
-        // COMPROMISE, named as one: the nameplate is drawn inside the 3D wrapper at z 0-20 and this
-        // input surface is a fixed layer at z 25, so the plate can never be the tap target. Raising
-        // its z-index does nothing, because the wrapper is transformed. elementsFromPoint sees
-        // through the surface to the plate, so the tap resolves here instead. The real fix is to
-        // render the plates in their own overlay above this layer, with real focusable buttons, which
-        // also makes them reachable by keyboard and screen reader. Until then this is the interim.
-        const under = document
-          .elementsFromPoint(e.clientX, e.clientY)
-          .map((el) => (el instanceof Element ? el.closest('.np') : null))
-          .find((el): el is HTMLElement => !!el)
-        const id = under?.dataset.id
-        if (id) useGame.getState().openProfile(id)
-        else tapPerson(e.clientX, e.clientY)
-      }
+      if (Math.hypot(e.clientX - lt.sx, e.clientY - lt.sy) < 12 && performance.now() - lt.t < 300) tapPerson(e.clientX, e.clientY)
       lookTouch.current = null
     }
   }

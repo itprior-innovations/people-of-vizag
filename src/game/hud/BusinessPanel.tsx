@@ -21,6 +21,7 @@ import {
   type Business,
 } from '../businesses'
 import './business-panel.css'
+import { ViewHold } from './ViewHold'
 
 /* Real icons, drawn here as paths: a phone handset, a menu card, a globe, a clock, a pin.
    No emoji anywhere in this panel. */
@@ -531,6 +532,7 @@ export function BusinessPanel() {
           </span>
         </button>
       )}
+      <ViewHold />
       {business && row && <Listed b={row} onClose={() => useGame.getState().closeBusiness()} />}
       {business && !row && (
         <Signboard
