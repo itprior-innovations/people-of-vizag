@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+// The signage table, generated from the build data rather than written by hand.
+//
+//   node scripts/signage-table.mjs > signage-table.md
+//
+// Why it exists: the block-recording rule says build only what is really on that street, so every
+// name a visitor can see has to answer one question — what record is behind it. A hand-written table
+// answers that once and then rots. This one is current every time it runs.
+//
+// What counts as "in the build": a name painted on a board in the frontage row (signs.json in_render)
+// or a row in the Places panel (osmkit places.json and landmarks.json for the district). Signage rows
+// that are painted nowhere are not in the table; they are counted at the end and split into the two
+// reasons a name can be invisible, because "missing geometry" and "dead data" need different fixes.
+//
+// A record line is the dataset row the name came from: an OSM node/way id, an Overture id, a Commons
+// photograph, or a Wikipedia URL. "Unestablished" means the build data carries no record line for that
+// name. It does NOT mean the place is invented — most of them came from the research pass and lost
+// their source on the way in, which is why the verdict is "goes until a record is attached" and the
+// name is kept rather than deleted.
+import { readFileSync } from 'node:fs'
+
+const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
+const DISTRICT = process.argv[2] ?? 'rkbeach'
+const signs = read('../src/game/districts/rkbeach/signs.json').signs
+const places = read('../src/game/districts/osmkit/places.json')[DISTRICT] ?? []
+const landmarks = read('../src/game/districts/osmkit/landmarks.json')[DISTRICT] ?? []
+const published = read('../public/landmarks.json')
+const stands = read('../src/game/districts/osmkit/stands.json')
+const standTable = stands[DISTRICT] ?? {}
+const unreachable = (stands._unreachable ?? {})[DISTRICT] ?? {}
+
+const norm = (v) =>
+  v
+    .toLowerCase()
+    .split(',')[0]
+    .replace(/\b(rk beach|beach road|visakhapatnam|vizag|branch|the park|novotel|welcomhotel|four points|hotel)\b/g, '')
+    .replace(/[^a-z0-9]+/g, '')
+
+const standsByKey = {}
+for (const [k, v] of Object.entries(standTable)) standsByKey[norm(k)] = v
+const publishedByKey = {}
+for (const p of published) publishedByKey[norm(p.n)] = p
+const signsByKey = {}
+for (const s of signs) (signsByKey[norm(s.name)] ??= []).push(s)
+
+const signFor = (name) => {
+  const k = norm(name)
+  if (signsByKey[k]) return signsByKey[k][0]
+  for (const [kk, list] of Object.entries(signsByKey)) {
+    if (kk && (kk.includes(k) || k.includes(kk)) && Math.abs(kk.length - k.length) <= 8) return list[0]
+  }
+  return null
+}
+const standFor = (name) => {
+  const k = norm(name)
+  if (standsByKey[k] && Number.isFinite(standsByKey[k].x)) return standsByKey[k]
+  for (const [kk, v] of Object.entries(standsByKey)) {
+    if (kk && (kk.includes(k) || k.includes(kk)) && Math.abs(kk.length - k.length) <= 8 && Number.isFinite(v.x)) return v
+  }
+  return null
+}
+
+const rows = new Map()
+for (const s of signs) rows.set(s.name, { name: s.name, sign: s })
+for (const p of places) rows.set(p.n, { ...(rows.get(p.n) ?? { name: p.n }), place: p })
+for (const l of landmarks) rows.set(l, { ...(rows.get(l) ?? { name: l }), landmark: true })
+
+const out = []
+for (const r of rows.values()) {
+  const s = r.sign ?? signFor(r.name)
+  const onBoard = Boolean(s?.in_render)
+  const inPanel = Boolean(r.place) || Boolean(r.landmark)
+  if (!onBoard && !inPanel) continue
+  const record = s?.id ?? publishedByKey[norm(r.name)]?.url ?? null
+  const stand = standFor(r.name)
+  const footprint = Boolean(s?.building_osm)
+  let verdict, why
+  if (!record) [verdict, why] = ['goes', 'no record line']
+  else if (stand) [verdict, why] = ['stays', 'stand point']
+  else if (onBoard && footprint) [verdict, why] = ['stays', 'board on its own footprint']
+  else if (onBoard) [verdict, why] = ['moves', 'board with no footprint behind it']
+  else [verdict, why] = ['moves', 'panel only, no stand point']
+  out.push({ name: r.name, where: `${onBoard ? 'board' : ''}${onBoard && inPanel ? '+' : ''}${inPanel ? 'panel' : ''}`, record, walkable: Boolean(stand), verdict, why, unreachable: unreachable[r.name] ?? null })
+}
+
+// one row per record: a name pointing at a record another row already uses is a duplicate
+const byRecord = new Map()
+for (const r of out) if (r.record) (byRecord.get(r.record) ?? byRecord.set(r.record, []).get(r.record)).push(r)
+for (const list of byRecord.values()) {
+  if (list.length < 2) continue
+  list.sort((a, b) => (b.where.includes('board') ? 1 : 0) - (a.where.includes('board') ? 1 : 0) || b.name.length - a.name.length)
+  for (const r of list.slice(1)) {
+    r.verdict = 'goes'
+    r.why = `duplicate of ${list[0].name}`
+  }
+}
+
+const count = (f) => out.filter(f).length
+const stays = out.filter((r) => r.verdict === 'stays')
+const invisible = signs.filter((s) => !s.in_render)
+const missingGeometry = invisible.filter((s) => s.building_osm)
+const deadData = invisible.filter((s) => !s.building_osm)
+
+const L = []
+L.push(`# Signage table — every name in the ${DISTRICT} build\n`)
+L.push(`Generated by \`scripts/signage-table.mjs\` from \`signs.json\`, \`osmkit/places.json\`, \`osmkit/landmarks.json\`, \`public/landmarks.json\` and \`osmkit/stands.json\`. Regenerate it rather than editing it.\n`)
+L.push('**In the build** means a name a visitor can see: painted on a board in the frontage row, or a row in the Places panel.\n')
+L.push('**Record line** is the dataset row behind the name: an OSM node/way id, an Overture id, a Commons photograph, or a Wikipedia URL. **Unestablished means the build data carries no record line. It does not mean the place is invented** — most came from the research pass and lost their source on the way into the data, so they cannot stay until a record is attached.\n')
+L.push('## Counts\n')
+L.push('| | count |')
+L.push('| --- | --- |')
+L.push(`| Names in the build | ${out.length} |`)
+L.push(`| Stays | ${count((r) => r.verdict === 'stays')} |`)
+L.push(`| — inside the walkable set (has a stand point) | ${stays.filter((r) => r.walkable).length} |`)
+L.push(`| — painted on a board only, no stand | ${stays.filter((r) => !r.walkable).length} |`)
+L.push(`| Moves | ${count((r) => r.verdict === 'moves')} |`)
+L.push(`| Goes — unestablished (no record line) | ${count((r) => r.verdict === 'goes' && r.why === 'no record line')} |`)
+L.push(`| Goes — duplicate of another row | ${count((r) => r.verdict === 'goes' && r.why.startsWith('duplicate'))} |`)
+L.push(`| Signage rows painted nowhere — footprint exists, board missing (missing geometry) | ${missingGeometry.length} |`)
+L.push(`| Signage rows painted nowhere — no footprint (dead data) | ${deadData.length} |`)
+L.push('')
+L.push('## The table\n')
+L.push('| Name | Where | Record line | Walkable | Verdict | Why |')
+L.push('| --- | --- | --- | --- | --- | --- |')
+for (const r of [...out].sort((a, b) => a.verdict.localeCompare(b.verdict) || a.name.localeCompare(b.name))) {
+  L.push(`| ${r.name.replace(/\|/g, '/')} | ${r.where} | ${(r.record ?? 'unestablished').replace(/\|/g, '/')} | ${r.walkable ? 'yes' : 'no'} | ${r.verdict} | ${r.why} |`)
+}
+L.push('')
+L.push('## Painted nowhere\n')
+L.push(`**${missingGeometry.length} with a footprint and no board.** These are missing geometry: the building is in the scene, the sign is not. This is the queue for painting more of the row.\n`)
+L.push('| Name | Record line | Category |')
+L.push('| --- | --- | --- |')
+for (const s of missingGeometry.sort((a, b) => a.name.localeCompare(b.name))) L.push(`| ${s.name.replace(/\|/g, '/')} | ${s.id} | ${s.cat} |`)
+L.push('')
+L.push(`**${deadData.length} with no footprint.** Dead data: there is nothing in the scene for the board to sit on. Either the footprint gets built or the name leaves the signage data.\n`)
+L.push('| Name | Record line | Category |')
+L.push('| --- | --- | --- |')
+for (const s of deadData.sort((a, b) => a.name.localeCompare(b.name))) L.push(`| ${s.name.replace(/\|/g, '/')} | ${s.id} | ${s.cat} |`)
+L.push('')
+process.stdout.write(L.join('\n'))

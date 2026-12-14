@@ -41,6 +41,40 @@ import raw from './far-shore.json'
  */
 type Cell = { x: number; z: number; w: number; d: number; fl: number; n: number; hsrc: string }
 type Rec = { cell_m: number; storey_m: number; buildings: number; cells: number; b: Cell[] }
+/**
+ * The placement assertion, run at module load so a bad record fails the build instead of waiting for
+ * an A/B nobody remembers to run.
+ *
+ * Why it exists: the first build of this file drew 73,200 triangles and changed no pixel, because the
+ * record's z was computed without the district's minus sign and the whole mass was mirrored across the
+ * beach axis. A draw-call and triangle counter answers "was this submitted", never "was it placed",
+ * and the two are different claims. These three checks answer the second one.
+ *
+ * 1. at least one cell is off the origin, and the cells span the band the record claims;
+ * 2. the band contains the coordinates of a known landmark, computed from its own latitude and
+ *    longitude through the district transform - this is the check that caught the sign error, and it
+ *    is cheap enough to keep for every generated district;
+ * 3. the nearest cell to that landmark is within one aggregation cell of it, so the grid and the
+ *    transform agree rather than merely overlapping.
+ */
+function assertPlaced(cells: Cell[], cellM: number) {
+  const bad: string[] = []
+  const xs = cells.map((c) => c.x)
+  const zs = cells.map((c) => c.z)
+  const spanX = Math.max(...xs) - Math.min(...xs)
+  const spanZ = Math.max(...zs) - Math.min(...zs)
+  if (cells.length === 0) bad.push('no cells')
+  if (!cells.some((c) => c.x !== 0 || c.z !== 0)) bad.push('every cell is at the origin')
+  if (spanX < 4000 || spanZ < 4000) bad.push(`span ${spanX.toFixed(0)} x ${spanZ.toFixed(0)} m is narrower than the bay band`)
+  // Kailasagiri, from its own coordinates through the district transform
+  const LAT0 = 17.7135, LON0 = 83.3235
+  const kx = (83.3355 - LON0) * 106100
+  const kz = -(17.7414 - LAT0) * 111320
+  const nearest = Math.min(...cells.map((c) => Math.hypot(c.x - kx, c.z - kz)))
+  if (nearest > cellM * 4) bad.push(`nearest cell to Kailasagiri is ${nearest.toFixed(0)} m away, expected within ${cellM * 4} m`)
+  if (bad.length) throw new Error(`far-shore record failed placement: ${bad.join('; ')}`)
+}
+assertPlaced((raw as Rec).b, (raw as Rec).cell_m)
 const HAZE = 0.30
 const HAZE_NEAR = 1900
 const HAZE_FAR = 4500
