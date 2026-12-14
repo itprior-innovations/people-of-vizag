@@ -730,9 +730,11 @@ body:has(.touch-pause) .hud-status {
   color: var(--cream);
   text-align: center;
   white-space: nowrap;
-  transition:
-    opacity 0.25s ease,
-    transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+  /* Fade in if you like, but never slide: the plate's position is set from the world every frame, and a
+     transform transition turned that into a 0.3 s slide with the approach chip tracking it, which is a
+     name visibly moving under the reader's eye every time the mission card closed. Measured: the plate
+     box read 14 px lower in the first two samples than in the next eight. */
+  transition: opacity 0.25s ease;
 }
 
 
@@ -740,6 +742,15 @@ body:has(.touch-pause) .hud-status {
 /* A keyboard user has to see where they are: the plate draws its own ring when focused, in the
    same saffron the rest of the interface uses for the thing you are on. */
 .np:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* The same ring on the chip, so a focused control on a person looks like a focused plate rather than
+   the browser's default. Measured before this: the chip's outline read auto 1px while the plates read
+   solid 2px, because this rule was written for .np only. */
+.prompt--person:focus-visible {
   outline: 2px solid var(--saffron);
   outline-offset: 4px;
   border-radius: 4px;
