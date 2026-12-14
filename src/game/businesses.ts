@@ -55,6 +55,12 @@ export type Business = {
    * itself. See docs/business-panel-contract.md.
    */
   name: string
+  /**
+   * The source's own string, untouched. Overture publishes SEO names ("... - Vizag | Best Dental
+   * Clinic in Visakhapatnam | Implants, Root Canal, Invisalign & Clear Aligners"), so `name` is cut
+   * from this for every print, sort and measurement. Nothing is lost: what the source said is here.
+   */
+  rawName: string | null
   nameSource: string | null
   category: string
   categoryKey: string
@@ -181,6 +187,7 @@ function normalize(r: Raw, i: number): Business | null {
   return {
     id: txt(pick(r, ['id'])) ?? `biz-${i + 1}`,
     name,
+    rawName: name,
     nameSource: txt(pick(r, ['nameSource'])),
     category,
     categoryKey,
@@ -353,6 +360,44 @@ function fetchRows(): Promise<unknown> {
  * the single landmark row - and stayed there. A failed load now retries with a bounded attempt,
  * clears the cache so a later call tries again, and tells its listeners either way.
  */
+/**
+ * Where a name the source stuffed gets cut.
+ *
+ * A separator only counts when it separates: a spaced dash, a pipe, a middot, a double colon. A
+ * hyphen inside a word ("Bamboo-Bay") is part of the name and is left alone.
+ */
+const NAME_CUT = [/\s\|\s/, /\|/, /\s[–—]\s/, /\s-\s/, /\s·\s/, /\s::\s/]
+
+/** The display form of a name: cut at the first separator, trimmed of the punctuation left behind. */
+export function displayNameOf(raw: string): string {
+  let out = raw
+  for (const sep of NAME_CUT) out = out.split(sep)[0]
+  return out.replace(/\s+/g, ' ').replace(/^[\s,;:.\-–—|]+/, '').replace(/[\s,;:.\-–—|]+$/, '')
+}
+
+/**
+ * Cut every name, then hand the raw name back where the cut would lose the name: under three
+ * characters ("DC - Designer Concepts" is not "DC"), or colliding with another row only because we
+ * cut it. A name that was unique before we touched it stays unique. Branches that already shared a
+ * name in the source are left sharing it, because they are one brand and merging them is wrong.
+ */
+function cutNames(list: Business[]): Business[] {
+  const cut = list.map((b) => displayNameOf(b.rawName ?? b.name))
+  const cutCount = new Map<string, number>()
+  for (const n of cut) cutCount.set(n.toLowerCase(), (cutCount.get(n.toLowerCase()) ?? 0) + 1)
+  const rawCount = new Map<string, number>()
+  for (const b of list) {
+    const raw = (b.rawName ?? b.name).toLowerCase()
+    rawCount.set(raw, (rawCount.get(raw) ?? 0) + 1)
+  }
+  return list.map((b, i) => {
+    const raw = b.rawName ?? b.name
+    const name = cut[i]
+    const collidesOnlyByCut = (cutCount.get(name.toLowerCase()) ?? 0) > 1 && (rawCount.get(raw.toLowerCase()) ?? 0) === 1
+    return { ...b, name: name.length < 3 || collidesOnlyByCut ? raw : name }
+  })
+}
+
 export function loadBusinesses(): Promise<Business[]> {
   if (loading) return loading
   loading = (async () => {
@@ -367,14 +412,15 @@ export function loadBusinesses(): Promise<Business[]> {
         if (built.length) {
           // One pass over the whole set, then one formatter: the rule needs the corpus to tell an
           // abbreviation from a word, and no single row knows that.
-          const fmt = displayTextWith(built.flatMap((b) => [b.addressSource ?? '', b.name]))
+          const fmt = displayTextWith(built.flatMap((b) => [b.addressSource ?? '', b.rawName ?? b.name]))
+          const named = cutNames(built)
           // An address is a place someone has to find, so it carries the city: the rows are all in
           // Visakhapatnam and the dataset's strings stop at the colony ("thotagaruvu junction,arilova").
           const withCity = (a: string) => {
             const tidy = tidyAddress(a)
             return /visakhapatnam|vizag/i.test(tidy) ? tidy : `${tidy}, Visakhapatnam`
           }
-          rows = built.map((b) => ({ ...b, address: b.addressSource ? withCity(fmt(b.addressSource)) : null }))
+          rows = named.map((b) => ({ ...b, address: b.addressSource ? withCity(fmt(b.addressSource)) : null }))
           ready = true
           failure = null
           notify()
