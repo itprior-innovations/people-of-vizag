@@ -140,9 +140,12 @@ export function TouchControls() {
       const lt = lookTouch.current
       // a quick tap (not a drag) on someone = talk to them
       if (Math.hypot(e.clientX - lt.sx, e.clientY - lt.sy) < 12 && performance.now() - lt.t < 300) {
-        // The nameplate is drawn under this surface, so the tap has to be resolved here rather than
-        // by a hit test on the world: elementsFromPoint sees through the surface to the plate, and a
-        // tap on the label opens that person the same way a tap on their body does.
+        // COMPROMISE, named as one: the nameplate is drawn inside the 3D wrapper at z 0-20 and this
+        // input surface is a fixed layer at z 25, so the plate can never be the tap target. Raising
+        // its z-index does nothing, because the wrapper is transformed. elementsFromPoint sees
+        // through the surface to the plate, so the tap resolves here instead. The real fix is to
+        // render the plates in their own overlay above this layer, with real focusable buttons, which
+        // also makes them reachable by keyboard and screen reader. Until then this is the interim.
         const under = document
           .elementsFromPoint(e.clientX, e.clientY)
           .map((el) => (el instanceof Element ? el.closest('.np') : null))
