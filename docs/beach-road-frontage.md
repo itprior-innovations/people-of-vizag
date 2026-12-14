@@ -96,6 +96,19 @@ cites Wikimedia Commons photos. No street-level imagery was copied, traced or ba
 | 1248 | VMRDA Sea Harrier Museum | museum |
 | 1329 | VMDRA Sea King Museum | museum |
 
+## The shopfront reference is missing
+
+The shopfronts on this row are built from what the data and the public record carry: the mapped
+footprint, the OSM name, the board's category colour, and the frontage rhythm the public photos show
+at distance. What they are not built from is a dated photograph of a named shopfront.
+
+That reference pass closed on 14 December 2026 with nothing usable: photographs with legible names
+could not be tied to an exact frontage, and the rest showed distant signs rather than storefronts. So
+the glazing, the mullion spacing, the door position, the shutter, the awning and the goods inside are
+this build's invention inside the row's rhythm, not a record of any particular shop. They must not be
+cited as evidence of a real shopfront, and nothing here should be sharpened by guessing at a
+photograph that does not exist.
+
 ## Not built yet
 
 - RK Beach Run bus bay: curved slatted canopy, benches, planters
