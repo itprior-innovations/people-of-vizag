@@ -3422,9 +3422,15 @@ html.touch .find-chips {
     font-size: 21px;
   }
 
+  /* the place chip must stop before the time pill instead of running under it; the full name is
+     in its title and on the card the chip opens */
   .hud-landmark {
     font-size: 12px;
     padding: 3px 10px;
+    max-width: 26vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .hud-status {

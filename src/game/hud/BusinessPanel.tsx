@@ -66,12 +66,14 @@ function Action({
   icon,
   label,
   sub,
+  note,
   href,
   primary,
 }: {
   icon: keyof typeof Icon
   label: string
   sub?: string
+  note?: string
   href: string
   primary?: boolean
 }) {
@@ -81,6 +83,7 @@ function Action({
       <span className="biz-act-text">
         <span className="biz-act-label">{label}</span>
         {sub && <span className="biz-act-sub">{sub}</span>}
+        {note && <span className="biz-act-src">{note}</span>}
       </span>
     </a>
   )
@@ -122,6 +125,23 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
   // until they are in rather than tell a shop it is off the street before the street is drawn
   const onStreet = plotCount() === 0 || !!nearestPlot(b.x, b.z, 40)
   const minH = useGame((s) => s.businessMinH)
+  // On a phone the card is a sheet capped at 58vh, so its content can run past the fold. The fade
+  // says there is more without growing the sheet over the shopfront it exists to leave visible.
+  const innerRef = useRef<HTMLDivElement | null>(null)
+  const [more, setMore] = useState(false)
+  useEffect(() => {
+    const el = innerRef.current
+    if (!el) return
+    const check = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 6)
+    check()
+    el.addEventListener('scroll', check, { passive: true })
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check)
+    ro?.observe(el)
+    return () => {
+      el.removeEventListener('scroll', check)
+      ro?.disconnect()
+    }
+  }, [b.id])
   // a name carried by a dataset rather than by a photograph or the street record: the building is
   // right, the bay on it is not measured
   // Overture carries a point for the business, not a measured bay on a mapped building; OSM at least
@@ -129,7 +149,7 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
   const approx = (b.nameSource ?? '').toLowerCase() === 'overture'
   return (
     <aside className="pp biz" style={{ ['--accent' as string]: 'var(--saffron)', minHeight: minH || undefined }}>
-      <div className="pp-inner">
+      <div className="pp-inner" ref={innerRef}>
         <div className="pp-top">
           <span className="pp-tag">BUSINESS</span>
           <button className="pp-close" onClick={onClose} aria-label="Close business">
@@ -146,7 +166,14 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
 
         <div className="biz-actions">
           {callable ? (
-            <Action icon="phone" label="CALL" sub={prettyPhone(b.phone as string)} href={`tel:${telHref(b.phone as string)}`} primary />
+            <Action
+              icon="phone"
+              label="CALL"
+              sub={prettyPhone(b.phone as string)}
+              note={b.phoneSource ? `from ${b.phoneSource}` : undefined}
+              href={`tel:${telHref(b.phone as string)}`}
+              primary
+            />
           ) : (
             <Off icon="phone" label="CALL" sub="No number published" />
           )}
@@ -166,16 +193,11 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
           </Field>
         )}
 
-        <Field icon="phone" title="PHONE">
-          {callable ? (
-            <>
-              <p className="biz-value biz-value--num">{prettyPhone(b.phone as string)}</p>
-              {b.phoneSource && <span className="biz-src">from {b.phoneSource}</span>}
-            </>
-          ) : (
+        {!callable && (
+          <Field icon="phone" title="PHONE">
             <p className="biz-missing">Not published in the sources we have. It may still take calls, but there is no number here to dial.</p>
-          )}
-        </Field>
+          </Field>
+        )}
 
         <Field icon="clock" title="OPENING HOURS">
           {b.hours ? (
@@ -208,6 +230,7 @@ function Listed({ b, onClose }: { b: Business; onClose: () => void }) {
           {b.checked ? `checked ${b.checked} · ` : ''}
           fields the source did not publish stay empty · map data © OpenStreetMap contributors
         </a>
+        {more && <span className="biz-more" aria-hidden="true" />}
       </div>
     </aside>
   )

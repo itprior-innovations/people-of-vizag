@@ -88,7 +88,7 @@ export function HUD() {
             anywhere else you would not know. It can land on that sign at some camera angles, which
             is the price of not losing the name entirely. */}
         {(cardPlace ?? landmark) && (cardPlace ?? landmark) !== info.title && (
-          <div key={cardPlace ?? landmark ?? ''} className="slant hud-landmark">
+          <div key={cardPlace ?? landmark ?? ''} className="slant hud-landmark" title={cardPlace ?? landmark ?? undefined}>
             <span className="unslant">{cardPlace ?? landmark}</span>
           </div>
         )}
