@@ -53,6 +53,15 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
       ref={plate}
       className="np"
       data-id={p.id}
+      role="button"
+      tabIndex={0}
+      aria-label={`Open ${p.name}`}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        const g = useGame.getState()
+        if (g.phase === 'play' && !g.business && !g.paused) g.openProfile(p.id)
+      }}
       // A tap that lands on the label is a tap on the person, so it opens their card the same way a
       // tap on their body does. The label is the bigger target, especially on a phone.
       onClick={() => {
@@ -303,7 +312,10 @@ export function Person({ p }: { p: Profile }) {
           <octahedronGeometry args={[0.26, 0]} />
         </mesh>
       </group>
-      <Html position={[0, PLATE_Y, 0]} center zIndexRange={[24, 20]} wrapperClass="np-wrap">
+      {/* Above the touch layer (z 25) and below the panels (z 30): a plate that is drawn under a
+          full-screen input surface can be seen and never tapped, which is what made a label open at one
+          spot and not another. */}
+      <Html position={[0, PLATE_Y, 0]} center zIndexRange={[28, 26]} wrapperClass="np-wrap">
         <Nameplate p={p} plate={plate} />
       </Html>
     </group>

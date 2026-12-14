@@ -143,12 +143,10 @@ export function TouchControls() {
   }
 
   const up = (e: React.PointerEvent) => {
-    // COMPROMISE, named as one: the nameplate is drawn inside the 3D wrapper at z 0-20 and this input
-    // surface is a fixed layer at z 25, so the plate can never be the tap target and raising its
-    // z-index does nothing (the wrapper is transformed). elementsFromPoint sees through the surface to
-    // the plate, so a press that lands on one is remembered here and resolved on release. The real fix
-    // is to render the plates in their own overlay above this layer, with real focusable buttons, which
-    // also makes them reachable by keyboard and screen reader. Until then this is the interim.
+    // Nameplates now render above this surface (zIndexRange 28-26 against this layer's 25), so a tap
+    // on one lands on the plate itself and its own click handler opens the card. This branch stays as
+    // a fallback for a plate that is under something else at the press point: elementsFromPoint sees
+    // through this surface, so a press that resolves to a plate still opens that person.
     if (plateHit.current) {
       const hit = plateHit.current
       plateHit.current = null
