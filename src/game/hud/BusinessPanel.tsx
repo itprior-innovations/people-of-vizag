@@ -481,7 +481,18 @@ export function BusinessPanel() {
       view: () => {
         const c = camRef.current
         if (!c) return null
-        return { x: +c.position.x.toFixed(3), y: +c.position.y.toFixed(3), z: +c.position.z.toFixed(3), yaw: +c.rotation.y.toFixed(4), pitch: +c.rotation.x.toFixed(4) }
+        // The direction is the camera's own -Z axis in world space, taken from the world matrix. The
+        // local Euler angles are not the look angles: this camera sits under a parent that carries
+        // the yaw, so rotation.x reads about -3.127 even when the pitch is 0.04.
+        const e = c.matrixWorld.elements
+        return {
+          x: +c.position.x.toFixed(3),
+          y: +c.position.y.toFixed(3),
+          z: +c.position.z.toFixed(3),
+          yaw: +c.rotation.y.toFixed(4),
+          pitch: +c.rotation.x.toFixed(4),
+          dir: [-e[8], -e[9], -e[10]].map((v) => +v.toFixed(4)),
+        }
       },
       tap: (x: number, y: number) => {
         const hit = tapAt(x, y)
