@@ -86,10 +86,18 @@ const side = Math.sign((x - at(p.s, 0)[0]) * -p.tz + (z - at(p.s, 0)[1]) * p.tx)
 const cands = []
 // Along the footpath at the place's own chainage, then in 4 m steps out to 16 m either way, on the
 // band centre and half a metre either side of it. The app tests each; this only proposes.
-for (const ds of [0, -4, 4, -8, 8, -12, 12, -16, 16]) {
-  for (const off of [0, -0.5, 0.5]) {
-    const [cx, cz] = at(p.s + ds, side * (BAND + off))
-    cands.push([Number(cx.toFixed(1)), Number(cz.toFixed(1))])
+// Both footpaths, not only the one the place stands on. The clearance floor is 6 m from the nearest
+// wall, and a footpath against a building line is 2-3 m from it, so the shop's own side can never
+// satisfy the app's test: eleven of the twelve signboard places failed at all 27 candidates on their
+// own side. The far footpath is the street in front of the place too, and the app decides which side
+// works - this only proposes both instead of deciding one in advance.
+for (const s2 of [side, -side]) {
+  for (const ds of [0, -4, 4, -8, 8, -12, 12, -16, 16]) {
+    for (const off of [0, -0.5, 0.5]) {
+      const [cx, cz] = at(p.s + ds, s2 * (BAND + off))
+      const c = [Number(cx.toFixed(1)), Number(cz.toFixed(1))]
+      if (!cands.some((k) => k[0] === c[0] && k[1] === c[1])) cands.push(c)
+    }
   }
 }
 console.log(
