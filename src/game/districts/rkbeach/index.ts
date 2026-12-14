@@ -255,6 +255,30 @@ registerDistrict({
       x: 441.1, z: -362.9, r: 6, label: 'Madras Filter Coffee',
       why: 'Recorded from its signboard, not confirmed as a business.',
     },
+    {
+      x: -289.0, z: -40.8, r: 6, label: "Vishwapriya Function Hall",
+      why: 'Placed on the street-facing edge of its mapped building, not recorded at a door.',
+    },
+    {
+      x: -442.9, z: 27.4, r: 6, label: "Sagar Vihar",
+      why: 'Placed on the street-facing edge of its mapped building, not recorded at a door.',
+    },
+    {
+      x: -231.1, z: -58.4, r: 6, label: "Swagruha Coral",
+      why: 'Placed on the street-facing edge of its mapped building, not recorded at a door.',
+    },
+    {
+      x: -191.5, z: -188.3, r: 6, label: "Rukmini Sameta Pushparanga Kalyana Mandapam",
+      why: 'Placed on the street-facing edge of its mapped building, not recorded at a door.',
+    },
+    {
+      x: 64.0, z: -249.9, r: 6, label: "Payila Classic Avenue",
+      why: 'Placed on the street-facing edge of its mapped building, not recorded at a door.',
+    },
+    {
+      x: 82.4, z: -260.1, r: 6, label: "Siri Vinayagar",
+      why: 'Placed on the street-facing edge of its mapped building, not recorded at a door.',
+    },
     { x: 545, z: -476, r: 90, label: 'AU CONVENTION CENTRE' },
     { x: -150, z: 50, r: 120, label: 'RK BEACH' },
     { x: 0, z: 0, r: 460, label: 'BEACH ROAD' },

@@ -8017,6 +8017,48 @@
       "z": -362.9,
       "src": "signage",
       "sig_id": "osm:node/13408526327"
+    },
+    {
+      "n": "Vishwapriya Function Hall",
+      "x": -289.0,
+      "z": -40.8,
+      "src": "footprint",
+      "fp": "osm:way/263956385"
+    },
+    {
+      "n": "Sagar Vihar",
+      "x": -442.9,
+      "z": 27.4,
+      "src": "footprint",
+      "fp": "osm:way/263965461"
+    },
+    {
+      "n": "Swagruha Coral",
+      "x": -231.1,
+      "z": -58.4,
+      "src": "footprint",
+      "fp": "osm:way/263985775"
+    },
+    {
+      "n": "Rukmini Sameta Pushparanga Kalyana Mandapam",
+      "x": -191.5,
+      "z": -188.3,
+      "src": "footprint",
+      "fp": "osm:way/861938815"
+    },
+    {
+      "n": "Payila Classic Avenue",
+      "x": 64.0,
+      "z": -249.9,
+      "src": "footprint",
+      "fp": "osm:way/862053793"
+    },
+    {
+      "n": "Siri Vinayagar",
+      "x": 82.4,
+      "z": -260.1,
+      "src": "footprint",
+      "fp": "osm:way/862053794"
     }
   ]
 }
