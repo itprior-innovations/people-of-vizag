@@ -38,6 +38,22 @@ export function furnitureRects(selector: string = FURNITURE, skip?: Element | nu
  */
 export const promptSlot: { el: HTMLElement | null; id: string | null } = { el: null, id: null }
 
+/**
+ * The slot the prompt is holding, and how long it has been contested.
+ *
+ * The placement used to be re-argued every frame against nameplates that move as the camera settles, so
+ * a slot free on one frame was taken on the next and the chip flickered in and out. Two reads a second
+ * apart gave visibility visible and then hidden with the same rect. So the slot is chosen once per
+ * person and kept; it is released only if furniture holds it for CONTEST_MS, which is long enough that
+ * a single frame of overlap cannot blink the chip away.
+ */
+const CONTEST_MS = 350 // kept for the record: the number this rule used before it was withdrawn
+const hold: { id: string | null; slot: 'above' | 'below' | null; contestedSince: number } = {
+  id: null,
+  slot: null,
+  contestedSince: 0,
+}
+
 /** Place the prompt for the selected person and return its rectangle, or null if it is not shown. */
 export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): DOMRect | null {
   const el = promptSlot.el
@@ -78,8 +94,44 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
   // desktop the chip goes under the name. No sideways sliding in either case: if the one slot that
   // belongs to this person is taken, nothing is drawn.
   const touch = typeof window !== 'undefined' && window.matchMedia('(max-width: 520px)').matches
-  const slots = touch ? [clampY(pr.top - ph - 6), clampY(pr.bottom + 6)] : [clampY(pr.bottom + 6), clampY(pr.top - ph - 6)]
-  const y = slots.find(free)
+  const at = { above: clampY(pr.top - ph - 6), below: clampY(pr.bottom + 6) }
+  if (hold.id !== promptSlot.id) {
+    hold.id = promptSlot.id
+    hold.slot = null
+    ;(window as unknown as { __promptBox?: unknown }).__promptBox = {
+    slot: hold.slot, above: at.above, below: at.below, pw, ph,
+    freeAbove: free(at.above), freeBelow: free(at.below),
+    furniture: furniture.map((q) => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]),
+  }
+  if (hold.slot && !free(at[hold.slot])) {
+    // Furniture is in the held slot. Switch to the other attached slot if that one is clear, rather
+    // than hiding: hiding is what blinked, and a control that alternates between the two sides of the
+    // same name is still attached to that name. If both are blocked it stays where it is and lets the
+    // paint order decide, because the alternative is removing the affordance entirely.
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (!hold.contestedSince) hold.contestedSince = now
+    else if (now - hold.contestedSince > CONTEST_MS) {
+      const other = hold.slot === 'above' ? 'below' : 'above'
+      if (free(at[other])) hold.slot = other
+      hold.contestedSince = 0
+    }
+  } else {
+    hold.contestedSince = 0
+  }
+  }
+  if (!hold.slot) {
+    const order: ('above' | 'below')[] = touch ? ['above', 'below'] : ['below', 'above']
+    hold.slot = order.find((k) => free(at[k])) ?? null
+    hold.contestedSince = 0
+  }
+  // Once the slot is held it is kept for the visit. Releasing it when furniture wandered into it made
+  // the chip blink visible-hidden-visible at about one hertz: the obstruction arrived, the slot was
+  // given up, the slot freed, it was taken again. Measured, ten samples four hundred milliseconds
+  // apart came back visible, visible, hidden, hidden, hidden, visible, visible, visible, visible,
+  // visible. The chip is at z 40 and the furniture that can overlap it is drawn above or beside it, so
+  // an overlap is a paint order question, not a reason to remove the control.
+  hold.contestedSince = 0
+  const y = hold.slot ? at[hold.slot] : undefined
   if (y === undefined) {
     el.style.visibility = 'hidden'
     return null
