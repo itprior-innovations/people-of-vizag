@@ -22,6 +22,9 @@ and is flagged hsrc 'inferred' so nothing downstream can mistake it for a survey
 import json, duckdb
 
 LAT0, LON0 = 17.7121, 83.3200988        # RK Beach anchor
+# z is NEGATED: the district transform is x=(lon-83.3235)*106100, z=-(lat-17.7135)*111320, so north
+# is negative z. Without the minus the whole far shore mirrors across the beach axis - the first
+# build did exactly that, which is why nothing appeared where the sea is.
 KX, KZ = 106100.0, 111320.0             # the district's own metres per degree
 CELL = 45.0
 STOREY = 3.2
@@ -34,7 +37,7 @@ q = f"""
 WITH b AS (
   SELECT bbox.xmin AS x0, bbox.xmax AS x1, bbox.ymin AS y0, bbox.ymax AS y1, height,
          ((bbox.xmin+bbox.xmax)/2 - {LON0}) * {KX} AS x,
-         ((bbox.ymin+bbox.ymax)/2 - {LAT0}) * {KZ} AS z
+         -((bbox.ymin+bbox.ymax)/2 - {LAT0}) * {KZ} AS z
   FROM read_parquet('{path}')
   WHERE bbox.xmin > 83.27 AND bbox.xmax < 83.36 AND bbox.ymin > 17.68 AND bbox.ymax < 17.75
 )
