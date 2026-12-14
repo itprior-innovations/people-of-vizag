@@ -241,6 +241,8 @@ function Signboard({ name, category, unplaced, onClose }: { name: string; catego
 export function BusinessPanel() {
   const phase = useGame((s) => s.phase)
   const business = useGame((s) => s.business)
+  // A landmark card in the same corner owns it: the shop prompt under a card names a second place.
+  const landmarkCardOpen = useGame((s) => s.landmarkCardOpen)
   const paused = useGame((s) => s.paused)
   const focusId = useGame((s) => s.focusId)
   const openId = useGame((s) => s.openId)
@@ -404,6 +406,10 @@ export function BusinessPanel() {
   }, [near])
 
   const row = business?.id ? businessById(business.id) : null
+  // The chip names whatever card is open; cleared when the shop card closes.
+  useEffect(() => {
+    useGame.getState().setCardPlace(business ? (row?.name ?? business.sign ?? 'Shop') : null)
+  }, [business, row])
 
   // QA hooks, the same shape the landmark pass exposes: ?biz=1 is not needed, they are read-only
   useEffect(() => {
@@ -442,7 +448,7 @@ export function BusinessPanel() {
   if (phase !== 'play') return null
 
   const busy = !!openId || searchOpen || statusOpen || nearPortal || portalOpen || !!travel || paused
-  const showPrompt = near && !business && !busy
+  const showPrompt = near && !business && !busy && !landmarkCardOpen
 
   return (
     <>

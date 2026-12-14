@@ -25,6 +25,8 @@ export function HUD() {
   const phase = useGame((s) => s.phase)
   const [keysOpen, setKeysOpen] = useState(false)
   const landmark = useGame((s) => s.landmark)
+  // The chip names the place whose card is open when there is one, so the two never disagree.
+  const cardPlace = useGame((s) => s.cardPlace)
   const locked = useGame((s) => s.pointerLocked)
   const talking = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen || !!s.business)
   const district = useGame((s) => s.district)
@@ -85,9 +87,9 @@ export function HUD() {
             place inside it, which the world prints once, on one sign, facing one way. Standing
             anywhere else you would not know. It can land on that sign at some camera angles, which
             is the price of not losing the name entirely. */}
-        {landmark && landmark !== info.title && (
-          <div key={landmark} className="slant hud-landmark">
-            <span className="unslant">{landmark}</span>
+        {(cardPlace ?? landmark) && (cardPlace ?? landmark) !== info.title && (
+          <div key={cardPlace ?? landmark ?? ''} className="slant hud-landmark">
+            <span className="unslant">{cardPlace ?? landmark}</span>
           </div>
         )}
         {/* Three on screen, the rest behind one key. Six chips across the bottom was a keyboard

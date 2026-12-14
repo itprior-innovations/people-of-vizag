@@ -140,6 +140,10 @@ export function LandmarkInfo() {
   const [all, setAll] = useState<Lm[]>([])
   const [near, setNear] = useState<Lm | null>(null)
   const [open, setOpen] = useState(false)
+  // One card at a time. Both cards render in the same corner, so a shop card left open behind a
+  // landmark card showed a second place name half covered by the first - two places named at once,
+  // and no way to tell which one the visitor had asked for. Whichever opened last owns the corner.
+  const business = useGame((s) => s.business)
   const panelRef = useRef<HTMLElement | null>(null)
   // The tick below runs every 400 ms and must not take a card away from the player. A places row
   // teleports you a few metres off the landmark, which is outside the 10 m the prompt uses, so the
@@ -162,6 +166,15 @@ export function LandmarkInfo() {
     loadPlots()
   }, [])
 
+  // A shop card opening takes the corner from the landmark card, immediately rather than on the next
+  // tick: the tick would leave both on screen for up to 400 ms.
+  useEffect(() => {
+    if (!business) return
+    setOpen(false)
+    cardRef.current = null
+    openBase.current = null
+  }, [business])
+
   useEffect(() => {
     const t = setInterval(() => {
       // A places row asked for this landmark by name. Handled here, in the loop that already owns
@@ -176,6 +189,7 @@ export function LandmarkInfo() {
           setNear(hit)
           setOpen(true)
           useGame.getState().setLandmarkOpen(null)
+          useGame.getState().closeBusiness()
           return
         }
       }
@@ -234,6 +248,7 @@ export function LandmarkInfo() {
   // the card's own open state has to live there too.
   useEffect(() => {
     useGame.getState().setLandmarkCardOpen(open)
+    useGame.getState().setCardPlace(open ? (cardRef.current?.n ?? null) : null)
     return () => useGame.getState().setLandmarkCardOpen(false)
   }, [open])
 
@@ -278,7 +293,7 @@ export function LandmarkInfo() {
 
   if (phase !== 'play') return null
   const shopHere = near ? shopNear(near.x ?? 0, near.z ?? 0, near.r ?? 0) : null
-  const showPrompt = near && !open && !focusId && !openId && !nearPortal && !searchOpen && !statusOpen && !paused
+  const showPrompt = near && !open && !business && !focusId && !openId && !nearPortal && !searchOpen && !statusOpen && !paused
 
   return (
     <>
@@ -288,6 +303,7 @@ export function LandmarkInfo() {
           onClick={() => {
             cardRef.current = near
             setOpen(true)
+            useGame.getState().closeBusiness()
           }}
           aria-label={`Read about ${near.n}`}
         >

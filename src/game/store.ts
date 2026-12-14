@@ -29,6 +29,9 @@ type GameState = {
   statusOpen: boolean
   /** The landmark card is a local panel, but Escape has to know about it: see Pause.tsx. */
   landmarkCardOpen: boolean
+  /** The place whose card is on screen, so the HUD's place chip names the card, not whatever landmark
+   *  happens to be nearest. Two names on screen at once is two answers to one question. */
+  cardPlace: string | null
   /** Connections screen (Phase 5G). */
   connectOpen: boolean
   /** Your invites screen (Phase 5D). */
@@ -88,6 +91,7 @@ type GameState = {
   toggleView: () => void
   setStatusOpen: (open: boolean) => void
   setLandmarkCardOpen: (open: boolean) => void
+  setCardPlace: (n: string | null) => void
   setConnectOpen: (open: boolean) => void
   setInvitesOpen: (open: boolean) => void
   setProfileOpen: (open: boolean) => void
@@ -113,6 +117,7 @@ export const useGame = create<GameState>((set, get) => ({
   searchOpen: false,
   statusOpen: false,
   landmarkCardOpen: false,
+  cardPlace: null,
   connectOpen: false,
   invitesOpen: false,
   profileOpen: false,
@@ -181,6 +186,7 @@ export const useGame = create<GameState>((set, get) => ({
     set({ searchOpen })
   },
   setLandmarkCardOpen: (landmarkCardOpen) => set({ landmarkCardOpen }),
+  setCardPlace: (cardPlace) => set({ cardPlace }),
   setStatusOpen: (statusOpen) => {
     if (statusOpen) releaseMouse()
     set(statusOpen ? { statusOpen, openId: null, searchOpen: false, connectOpen: false, invitesOpen: false, profileOpen: false } : { statusOpen })
