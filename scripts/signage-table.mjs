@@ -30,6 +30,7 @@ const stands = read('../src/game/districts/osmkit/stands.json')
 // A name is only "established" when one of these rows names a source; the record line is quoted from
 // the row rather than reconstructed here.
 const venue = read('../src/game/districts/osmkit/venue-records.json')
+const frontage = read('../src/game/districts/rkbeach/frontage.json')
 const standTable = stands[DISTRICT] ?? {}
 const unreachable = (stands._unreachable ?? {})[DISTRICT] ?? {}
 
@@ -80,6 +81,33 @@ const standFor = (name) => {
   return null
 }
 
+// Chainage along Beach Road for a record's own coordinate, so the coverage list can say which stretch
+// of street a place needs rather than only how far inland it is.
+const road = frontage.road
+const chainageOf = (lat, lon) => {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
+  const x = (lon - 83.3235) * 106100
+  const z = -(lat - 17.7135) * 111320
+  let bestD = Infinity
+  let bestS = 0
+  let acc = 0
+  for (let i = 1; i < road.length; i++) {
+    const [x0, z0] = road[i - 1]
+    const [x1, z1] = road[i]
+    const dx = x1 - x0
+    const dz = z1 - z0
+    const seg = Math.hypot(dx, dz) || 1
+    const t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (seg * seg)))
+    const d = Math.hypot(x0 + t * dx - x, z0 + t * dz - z)
+    if (d < bestD) {
+      bestD = d
+      bestS = acc + t * seg
+    }
+    acc += seg
+  }
+  return { m: Math.round(bestS), off: Math.round(bestD) }
+}
+
 const rows = new Map()
 for (const s of signs) rows.set(s.name, { name: s.name, sign: s })
 for (const p of places) rows.set(p.n, { ...(rows.get(p.n) ?? { name: p.n }), place: p })
@@ -106,7 +134,10 @@ for (const r of rows.values()) {
   else if (stand) [verdict, why] = ['stays', 'stand point']
   else if (onBoard) [verdict, why] = ['stays', 'board on its own footprint']
   else [verdict, why] = ['stays', 'record line, no stand point yet']
-  out.push({ name: r.name, where: `${onBoard ? 'board' : ''}${onBoard && inPanel ? '+' : ''}${inPanel ? 'panel' : ''}`, record, walkable: Boolean(stand), verdict, why, unreachable: unreachable[r.name] ?? null })
+  const inland = Number((unreachable[r.name] ?? '').match(/(\d+) m inland/)?.[1] ?? NaN)
+  const vrec = venueFor(r.name)?.row
+  const ch = vrec && vrec.lat && vrec.lon ? chainageOf(Number(vrec.lat), Number(vrec.lon)) : null
+  out.push({ name: r.name, metresInland: Number.isFinite(inland) ? inland : null, chainage: s?.chainage_m != null ? Math.round(s.chainage_m) : ch ? ch.m : null, offset: ch ? ch.off : null, where: `${onBoard ? 'board' : ''}${onBoard && inPanel ? '+' : ''}${inPanel ? 'panel' : ''}`, record, walkable: Boolean(stand), verdict, why, unreachable: unreachable[r.name] ?? null })
 }
 
 // one row per record: a name pointing at a record another row already uses is a duplicate
@@ -134,10 +165,11 @@ const bucketOf = (r) => {
   if (r.where === 'board') return 'painted, no stand authored'
   if (/inside modelled ground/i.test(why)) return 'a stand would land on a wall'
   if (/no coordinate on the built street/i.test(why)) return 'no coordinate for a stand'
-  if (/inland of Beach Road/i.test(why)) return 'place is off the built street'
+  if (/inland of Beach Road/i.test(why)) return 'coverage'
   return 'no stand authored'
 }
-const queue = out.filter((r) => r.verdict === 'stays' && !r.walkable)
+const queue = out.filter((r) => r.verdict === 'stays' && !r.walkable && bucketOf(r) !== 'coverage')
+const coverage = out.filter((r) => r.verdict === 'stays' && !r.walkable && bucketOf(r) === 'coverage')
 const buckets = {}
 for (const r of queue) (buckets[bucketOf(r)] ??= []).push(r)
 
@@ -155,7 +187,7 @@ L.push(`| Stays | ${count((r) => r.verdict === 'stays')} |`)
 L.push(`| — inside the walkable set (has a stand point) | ${stays.filter((r) => r.walkable).length} |`)
 L.push(`| — established, no stand point (not walkable yet) | ${stays.filter((r) => !r.walkable).length} |`)
 L.push(`| Moves | ${count((r) => r.verdict === 'moves')} |`)
-L.push(`| **Established but not walkable — the stand queue** | **${queue.length}** |`)
+L.push(`| **Stand queue — real, on a built street, no way to walk to it** | **${queue.length}** |`)
 for (const [b, list] of Object.entries(buckets).sort((a, c) => c[1].length - a[1].length)) L.push(`| — ${b} | ${list.length} |`)
 L.push(`| Goes — unestablished (no record line) | ${count((r) => r.verdict === 'goes' && r.why === 'no record line')} |`)
 L.push(`| Goes — duplicate of another row | ${count((r) => r.verdict === 'goes' && r.why.startsWith('duplicate'))} |`)
@@ -168,6 +200,12 @@ L.push('| --- | --- | --- | --- | --- | --- |')
 for (const r of [...out].sort((a, b) => a.verdict.localeCompare(b.verdict) || a.name.localeCompare(b.name))) {
   L.push(`| ${r.name.replace(/\|/g, '/')} | ${r.where} | ${(r.record ?? 'unestablished').replace(/\|/g, '/')} | ${r.walkable ? 'yes' : 'no'} | ${r.verdict} | ${r.why} |`)
 }
+L.push('')
+L.push('## The coverage list\n')
+L.push(`${coverage.length} names whose only real position is inland, on a street this district has not built. These are not a stand problem: there is nowhere to stand because there is no street. Each row gives how far inland and, where a signage row carries one, the chainage along Beach Road, so the list says which stretch gets built first.\n`)
+L.push('| Name | Record line | Metres inland | Chainage on Beach Road | Off the road |')
+L.push('| --- | --- | --- | --- | --- |')
+for (const r of coverage.sort((a, b) => (a.chainage ?? 1e9) - (b.chainage ?? 1e9))) L.push(`| ${r.name.replace(/\|/g, '/')} | ${(r.record ?? '').replace(/\|/g, '/')} | ${r.metresInland ?? 'unknown'} | ${r.chainage ?? 'unknown'} | ${r.offset ?? 'unknown'} |`)
 L.push('')
 L.push('## The stand queue\n')
 L.push(`Every name below has a record line and no stand point, so it can be read about and not walked to. Split by why, because each needs different work.\n`)
