@@ -118,6 +118,22 @@ function BotTag() {
   )
 }
 
+/**
+ * The approach prompt, but only while the person it names is actually drawn. A person can be focused
+ * and have no plate on screen - off the edge, behind something, or demoted by the declutter - and a
+ * VIEW PROFILE chip floating over an empty piece of road is a button with nothing to act on.
+ */
+function PromptIfVisible({ p, onOpen }: { p: Profile; onOpen: () => void }) {
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 250)
+    return () => clearInterval(t)
+  }, [])
+  const shown = plates.get(p.id)?.shown ?? 'off'
+  if (shown === 'off') return null
+  return <Prompt p={p} onOpen={onOpen} />
+}
+
 function Panel({ p, onClose }: { p: Profile; onClose: () => void }) {
   const style = getCharacter(p.character)
   // CONNECT takes over the whole panel as a stepper; the profile comes back after
@@ -241,7 +257,7 @@ export function Interaction() {
   const focus = byId(focusId)
   return (
     <>
-      {focus && !open && <Prompt p={focus} onOpen={() => openProfile(focus.id)} />}
+      {focus && !open && <PromptIfVisible p={focus} onOpen={() => openProfile(focus.id)} />}
       {portalPrompt && <PortalPrompt onOpen={() => useGame.getState().setPortalOpen(true)} />}
       {open && <Panel key={open.id} p={open} onClose={closeProfile} />}
       {/* mounted whether or not a card is open, so the view is captured at the moment one opens
