@@ -106,7 +106,9 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
   // desktop the chip goes under the name. No sideways sliding in either case: if the one slot that
   // belongs to this person is taken, nothing is drawn.
   const touch = typeof window !== 'undefined' && window.matchMedia('(max-width: 520px)').matches
-  const at = { above: clampY(pr.top - ph - 6), below: clampY(pr.bottom + 6) }
+  // Ten pixels above the plate, not six: at six the chip's lower edge sat close enough to the name that
+  // the plate's own drop shadow and outline read as a second copy of the name under the chip.
+  const at = { above: clampY(pr.top - ph - 10), below: clampY(pr.bottom + 6) }
   if (hold.id !== promptSlot.id) {
     hold.id = promptSlot.id
     hold.slot = null

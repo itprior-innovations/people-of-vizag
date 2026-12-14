@@ -751,12 +751,15 @@ body:has(.touch-pause) .hud-status {
   font-style: italic;
   letter-spacing: 0.03em;
   line-height: 1;
+  /* The fourth copy used to be a hard 4 px offset at 0.45 alpha, and on a plate over pale sky it read
+     as a second, ghosted nameplate under the real one. One plate per person is the rule, so the drop
+     copy is blurred: it still lifts the name off the sky without spelling it twice. */
   text-shadow:
     0 2px 0 var(--ink),
     0 -1px 0 var(--ink),
     2px 0 0 var(--ink),
     -2px 0 0 var(--ink),
-    0 4px 0 rgba(12, 14, 22, 0.45);
+    0 5px 7px rgba(12, 14, 22, 0.35);
 }
 
 .np-role {
