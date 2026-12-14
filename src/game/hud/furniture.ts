@@ -73,7 +73,13 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
   }
   // Under the name first, above it second: both are attached to the person. If neither is free, the
   // prompt is not drawn at all rather than moved somewhere it would read as detached.
-  const y = [clampY(pr.bottom + 6), clampY(pr.top - ph - 6)].find(free)
+  // One deterministic order per input. On a phone the primary slot is ABOVE the name: below a name on
+  // touch is the ground and the thumb, and the names move about; above it is sky, which does not. On a
+  // desktop the chip goes under the name. No sideways sliding in either case: if the one slot that
+  // belongs to this person is taken, nothing is drawn.
+  const touch = typeof window !== 'undefined' && window.matchMedia('(max-width: 520px)').matches
+  const slots = touch ? [clampY(pr.top - ph - 6), clampY(pr.bottom + 6)] : [clampY(pr.bottom + 6), clampY(pr.top - ph - 6)]
+  const y = slots.find(free)
   if (y === undefined) {
     el.style.visibility = 'hidden'
     return null

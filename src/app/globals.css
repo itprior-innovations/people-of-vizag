@@ -4998,6 +4998,23 @@ html.touch .find-chips {
   padding: 10px 22px 11px 18px;
 }
 
+/* On a phone the prompt is one compact line: it has to fit above a name in a slot that other names
+   crowd, and a two-line chip there covers the neighbour it is trying to avoid. */
+@media (max-width: 520px) {
+  .prompt--person {
+    padding: 7px 14px 8px 12px;
+  }
+  .prompt--person .prompt-action {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .prompt--person .keycap {
+    font-size: 10px;
+    min-width: 0;
+    padding: 1px 4px;
+  }
+}
+
 .prompt--person .prompt-action {
   margin-top: 0;
 }
