@@ -9,13 +9,21 @@ import raw from './horizon.json'
  *
  * Why they are not ordinary scene geometry: the district fogs out by 1,100 m and the camera's far
  * plane in play was 1,200 m, so the ridge at 1.3 km and Kailasagiri at 4.73 km could not be drawn at
- * all. The crest arithmetic is the reason this is a backdrop and not a fix: a 173 m hill at 4.73 km
+ * all. The crest arithmetic is the reason this is a backdrop and not a fix: a 178 m hill at 4.73 km
  * is 2.09 degrees, while a two-storey block 110 m away is 5.7 m, which is 2.97 degrees. The hill sits
  * below the roofline of any built street near the sand, in Vizag as much as here, so it reads where
  * the sightline clears the row, over the water, and from raised views.
  *
  * What this is: the GLO-30 terrain within 6 km of the district origin, one node per 150 m, at its
  * true world position and true height, so bearing, parallax and elevation are real and not painted.
+ *
+ * Kailasagiri, checked against the source rather than read off this grid: the highest GLO-30 cell
+ * whose centre falls inside the mapped park (OSM way 1261303120) is about 178 m above EGM2008, at
+ * 17.750000 N 83.340278 E, with no higher sampled cell within 1 km. This grid's own node there reads
+ * 178.1 m, so the hill is already at the source height. Two limits travel with that number: GLO-30 is
+ * a SURFACE model, so the cell includes structures and vegetation and the cell centre is not a
+ * surveyed summit; and the 164 m drop to the lowest sampled cell within 500 m is surface relief, not
+ * street-relative height and not bare ground. RK Beach's own ridge height is unresolved.
  * The material takes no fog, and its colour is set every frame to the scene's own fog colour, so the
  * foot of the ridge comes out of the hazed horizon instead of sitting on it as a cutout. Height
  * darkens and cools the vertex colour, which is the tonal step that separates the ridge from the sky.

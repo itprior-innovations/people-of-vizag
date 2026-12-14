@@ -17,6 +17,22 @@ When you change one of these, change the thing that measures it, not the number.
 | Ground fill | flat '#5C4C38' | the surface sampled from the reference frames |
 | Inland massing (Beach Road) | one shared window material for 65 blocks | a repeat set from each block's own width and height: one window stretched across a 34 m museum frontage reads as a bare slab |
 
+### Kailasagiri, and the limits that travel with a DEM height
+
+The hill in `Horizon.tsx` reads 178 m at 4.73 km. That number is the Copernicus GLO-30 surface DEM's
+highest cell whose centre falls inside the mapped park (OSM way 1261303120), about 178 m above
+EGM2008 at 17.750000 N 83.340278 E, with no higher sampled cell within 1 km. The build's own 150 m
+grid node there reads 178.1 m, so the hill is at the source height and the figure is not a choice.
+
+Three limits travel with it, and any sentence that quotes the height must carry them:
+- GLO-30 is a SURFACE model. The cell includes structures and vegetation.
+- A cell centre is not a surveyed summit. The grid is about 30 by 29 m and the sample is PixelIsPoint.
+- The 164 m drop to the lowest sampled cell within 500 m is surface relief, not street-relative
+  height and not bare ground.
+
+RK Beach's own ridge height is still unresolved. Dataset: Copernicus DEM GLO-30, tile
+Copernicus_DSM_COG_10_N17_00_E083_00_DEM, licence COP-DEM-30.
+
 Two rules that came out of the same class of failure, worth keeping beside it:
 
 - **Both files or neither.** Signage lives in `osm.json` and `frontage.json`; the stands live in a
