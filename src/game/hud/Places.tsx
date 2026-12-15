@@ -470,8 +470,11 @@ export function Places() {
       // `place` here is what made the probe report 47 while the dock, reading the same map, said 48.
       const walks = walkMap.get(r.n) ?? false
       const res = { ok: walks, reason: walks ? null : (whyUnreachable(district, r.n) ?? null) }
+      const st = standFor(district, r.n)
       return {
         n: r.n,
+        stand: st ? [+st.x.toFixed(1), +st.z.toFixed(1)] : null,
+        place: place ? [+place.x.toFixed(1), +place.z.toFixed(1)] : null,
         kind: r.bd ? 'board' : r.biz ? 'dataset' : r.lm ? 'landmark' : 'none',
         hasCoord: !!place,
         roadDist: place && def.roadDist ? +def.roadDist(place.x, place.z).toFixed(1) : null,
@@ -570,7 +573,10 @@ export function Places() {
     ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = (rowName: string, x: number, z: number) => {
       const r = rows.find((q) => q.n === rowName) ?? rows.find((q) => key(q.n) === key(rowName))
       if (!r) return { ok: false, reason: 'no such row' }
-      const look = r.biz ? { x: r.biz.x, z: r.biz.z } : r.lm ? { x: r.lm.x, z: r.lm.z } : null
+      // A board row carries its position on the shop's face, not in biz or lm. Asking only those two
+      // answered "the row has no position" for every board, which is a hook that cannot answer about a
+      // third of the rows it is meant to probe.
+      const look = r.bd ? { x: r.bd.x, z: r.bd.z } : r.biz ? { x: r.biz.x, z: r.biz.z } : r.lm ? { x: r.lm.x, z: r.lm.z } : null
       if (!look) return { ok: false, reason: 'the row has no position' }
       return checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined)
     }
