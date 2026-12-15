@@ -170,6 +170,11 @@ function checkArrival(row: string, stand: Stand | null, look: Stand, own?: strin
     for (const b of businesses()) {
       if (sameShop(b.name, own)) continue
       const bp = plotAt(b.x, b.z, 12)
+      // A tenant inside the place's own building shares its frontage: the building is the place's, and
+      // a shop on the ground floor of it is not "another business's frontage nearer than the place".
+      // Madras Filter Coffee is the case - the plot in front carries its own name, and the shop that
+      // resolves inside that plot is Ramyun, which refused a correct stand.
+      if (bp && ownPlot && bp.x === ownPlot.x && bp.z === ownPlot.z) continue
       const d = bp ? plotDistance(bp, stand.x, stand.z) : Math.hypot(b.x - stand.x, b.z - stand.z)
       if (d < dPlace - 0.01) {
         return {
