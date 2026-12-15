@@ -5,7 +5,7 @@ import { isTouch } from '../device'
 import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
-import { businesses, nearestBusiness, loadVerdicts, verdictsLoaded } from '../businesses'
+import { businesses, nearestBusiness, nearestPlot, businessNearPlot, loadVerdicts, verdictsLoaded, SHOP_IN_FRONT_MAX } from '../businesses'
 import { player } from '../people/bodies'
 import { active, getDistrict, planArrival, walkable as walkableAt, sightClear, setQaRoadGate } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
@@ -128,7 +128,12 @@ function checkArrival(row: string, stand: Stand | null, look: Stand, own?: strin
   // side street faces Shubham Cafe's frontage, and a landing at the wrong shop is a wall landing with a
   // name on it: the frame shows SHUBHAM CAFE while the row says Ibaco.
   if (own) {
-    const inFront = nearestBusiness(stand.x, stand.z, 25)
+    // Ask the same question the panel asks. The panel resolves the shop in front by the nearest PLOT
+    // and then the row that stands for that plot, and only falls back to a distance search when no
+    // plot is near. This rule used to search by distance alone, so a stand could pass the arrival and
+    // still open a different shop's card - three of eight sampled generated stands did exactly that.
+    const plot = nearestPlot(stand.x, stand.z, 26)
+    const inFront = plot ? businessNearPlot(plot) ?? nearestBusiness(stand.x, stand.z, SHOP_IN_FRONT_MAX) : nearestBusiness(stand.x, stand.z, SHOP_IN_FRONT_MAX)
     if (inFront && !sameShop(inFront.name, own)) {
       return { ok: false, reason: `the shop in front of that stand point is ${inFront.name}` }
     }
@@ -670,7 +675,7 @@ export function Places() {
             const trial = planArrival(px, pz, look.x, look.z, 0)
             if (!trial.ok) { lastWhy = trial.reason; continue }
             if (own) {
-              const b = nearestBusiness(px, pz, 25)
+              const b = nearestBusiness(px, pz, SHOP_IN_FRONT_MAX)
               if (b && !sameShop(b.name, own)) { lastWhy = 'the shop in front of that stand point is ' + b.name; continue }
             }
             found = { x: px, z: pz, d }

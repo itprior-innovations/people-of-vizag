@@ -12,6 +12,7 @@ import {
   loadBusinesses,
   loadPlots,
   nearestBusiness,
+  SHOP_IN_FRONT_MAX,
   frameOffset,
   nearestPlot,
   plotCount,
@@ -355,7 +356,7 @@ export function BusinessPanel() {
       if (p) {
         setNear(row ? { name: row.name, category: row.category, id: row.id } : { name: p.name, category: p.category, sign: p.name })
       } else {
-        const b = nearestBusiness(x, z, 30)
+        const b = nearestBusiness(x, z, SHOP_IN_FRONT_MAX)
         if (b) setNear({ name: b.name, category: b.category, id: b.id })
         else setNear(null)
       }

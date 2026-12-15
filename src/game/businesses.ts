@@ -469,6 +469,12 @@ export const businesses = () => rows
 export const businessById = (id: string) => rows.find((b) => b.id === id) ?? null
 
 /** Nearest row to a point on the ground, in metres. */
+/** How near a shop has to be to count as "the shop in front". One number, because the arrival rule and
+ *  the panel that opens a card were using 25 and 30 respectively: a stand that passed the arrival's
+ *  test at 25 m could still open a different shop's card at 30, which is exactly what three of the
+ *  eight sampled generated stands did. */
+export const SHOP_IN_FRONT_MAX = 30
+
 export function nearestBusiness(x: number, z: number, maxD: number): Business | null {
   if (!inCorridor()) return null
   let best: Business | null = null
