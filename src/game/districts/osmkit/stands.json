@@ -629,6 +629,96 @@
     "gap": 0,
     "build": "5746eca"
    }
+  },
+  "departmentofmarinescience": {
+   "x": 264.1,
+   "z": -462.3,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 18.5,
+    "gap": null,
+    "build": "91834d1"
+   }
+  },
+  "brundavan": {
+   "x": -188.1,
+   "z": -342.5,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 14.5,
+    "gap": null,
+    "build": "91834d1"
+   }
+  },
+  "chalamajisone": {
+   "x": -368.8,
+   "z": -427.3,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 10.5,
+    "gap": null,
+    "build": "91834d1"
+   }
+  },
+  "creativevihar": {
+   "x": -177.1,
+   "z": -207.4,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 11.5,
+    "gap": null,
+    "build": "91834d1"
+   }
+  },
+  "falconvistabay": {
+   "x": 51.7,
+   "z": -282.7,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 16,
+    "gap": null,
+    "build": "91834d1"
+   }
+  },
+  "majestictowers": {
+   "x": -500.5,
+   "z": -39.7,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 20,
+    "gap": null,
+    "build": "91834d1"
+   }
+  },
+  "panchmeru": {
+   "x": -281.9,
+   "z": -361.4,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 7,
+    "gap": null,
+    "build": "91834d1"
+   }
+  },
+  "pandurangapurampark": {
+   "x": -240.5,
+   "z": -222.7,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 15,
+    "gap": null,
+    "build": "91834d1"
+   }
+  },
+  "seaesta": {
+   "x": -78.9,
+   "z": -267.9,
+   "gen": {
+    "rule": "nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place",
+    "d": 12.5,
+    "gap": null,
+    "build": "91834d1"
+   }
   }
  },
  "_unreachable": {

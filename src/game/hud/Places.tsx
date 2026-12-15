@@ -401,6 +401,17 @@ export function Places() {
       all.find((b) => key(b.name).length > 4 && (k.startsWith(key(b.name)) || key(b.name).startsWith(k)))
     )
   }
+  // A record that publishes a coordinate for the named place is a position, and a row with no position
+  // was the only thing keeping 13 of these places off the map. This is not a derivation: the numbers are
+  // the source's own point, converted by the district's own projection (x east, z south, origin
+  // 17.7135 N 83.3235 E) - the same transform every other coordinate in this build went through.
+  const recordPos = (rec: VenueRecord | null | undefined) => {
+    if (!rec) return null
+    const lat = Number(rec.lat)
+    const lon = Number(rec.lon)
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
+    return { x: (lon - 83.3235) * 106100, z: -(lat - 17.7135) * 111320 }
+  }
   const rows: Row[] = []
   for (const p of list) {
     // A board-only name is a place: its signage record carries the position the sign was recorded at,
@@ -425,11 +436,24 @@ export function Places() {
     // record says which, and the row follows it - no position means no marker and no stand.
     const recP = recordFor(p.n)
     const demoted = recP?.marker === 'listed only'
-    rows.push({ n: p.n, c: p.c, biz: demoted || at ? undefined : biz, lm: demoted ? undefined : at, rec: recP ?? undefined })
+    const rpP = at ? null : recordPos(recP)
+    rows.push({
+      n: p.n,
+      c: p.c,
+      biz: demoted || at ? undefined : biz,
+      lm: demoted ? undefined : at ?? (rpP ? { x: rpP.x, z: rpP.z, r: 6 } : undefined),
+      rec: recP ?? undefined,
+    })
   }
   for (const n of lm) {
     const at = findMark(n)
-    rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : undefined, rec: recordFor(n) ?? undefined })
+    const recN = recordFor(n)
+    const rp = at ? null : recordPos(recN)
+    rows.push({
+      n,
+      lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : rp ? { x: rp.x, z: rp.z, r: 6 } : undefined,
+      rec: recN ?? undefined,
+    })
   }
   // Boards are places too. A shop whose name a visitor can read is a shop they expect to walk to, and
   // until now no board was an arrival target: the row was decoration. A board already represented by a
@@ -506,7 +530,8 @@ export function Places() {
       // The record itself decides this: one of the thirty has no verified coordinate AND no place in
       // the panel, and adding it back would undo a sourced decision with a rule about coverage.
       if (/panel out/i.test(rec.verdict)) continue
-      rows.push({ n: rec.name, c: rec.kind, rec })
+      const rp = recordPos(rec)
+      rows.push({ n: rec.name, c: rec.kind, rec, lm: rp && !/panel out/i.test(rec.verdict) ? { x: rp.x, z: rp.z, r: 6 } : undefined })
     }
   }
   // One lookup, one answer. The row probe and the arrival hook read the same rows, so they resolve a
