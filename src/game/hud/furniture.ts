@@ -82,12 +82,18 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
   // chip to whatever space was free, which put a VIEW PROFILE button over an empty piece of road with
   // no name above it and nobody under it. A prompt that cannot sit on its plate is worth less than no
   // prompt, so a collision hides it for that frame instead of moving it.
-  const name = document.querySelector<HTMLElement>(`.np[data-id="${promptSlot.id}"] .np-name`)
+  const plateEl = document.querySelector<HTMLElement>(`.np[data-id="${promptSlot.id}"]`)
+  const name = plateEl ? plateEl.querySelector<HTMLElement>('.np-name') : null
   const pr = name ? name.getBoundingClientRect() : null
   if (!pr || pr.width < 10 || pr.height < 6) {
     el.style.visibility = 'hidden'
     return null
   }
+  // The slots are measured from the PLATE, not the name. Below the name is where the plate's own role
+  // line sits, so a chip placed six pixels under the name covered "Konda Labs" with its top edge and
+  // left the tail poking out beside it. That was visible in every state the chip renders in, not just
+  // when focused, because the chip renders on approach, not on hover or focus.
+  const pl = plateEl ? plateEl.getBoundingClientRect() : pr
   const x = clampX(pr.left + pr.width / 2)
   // Furniture only. Another person's name is content, and a chip that sits beside its own name for a
   // moment is worth more than no affordance at all: measured at spawn, the slot under the name is
@@ -108,7 +114,7 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
   const touch = typeof window !== 'undefined' && window.matchMedia('(max-width: 520px)').matches
   // Ten pixels above the plate, not six: at six the chip's lower edge sat close enough to the name that
   // the plate's own drop shadow and outline read as a second copy of the name under the chip.
-  const at = { above: clampY(pr.top - ph - 10), below: clampY(pr.bottom + 6) }
+  const at = { above: clampY(pl.top - ph - 10), below: clampY(pl.bottom + 6) }
   if (hold.id !== promptSlot.id) {
     hold.id = promptSlot.id
     hold.slot = null
