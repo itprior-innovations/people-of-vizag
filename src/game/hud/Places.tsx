@@ -379,6 +379,36 @@ export function Places() {
     if (dup) continue
     rows.push({ n: b.label, bd: { x: b.x, z: b.z, nx: b.nx, nz: b.nz } })
   }
+  // One row per place. A name that research confirmed and the landmark registry also carries used to
+  // arrive twice: once from the list, once from the landmark loop, so the dock counted the same place
+  // twice and refused it twice. Seven names were doing that (Payila Classic Avenue, Rukmini Sameta
+  // Pushparanga Kalyana Mandapam, Swagruha Coral, Vishwapriya Function Hall, Sagar Vihar, Siri
+  // Vinayagar, Aqua Sports Complex).
+  //
+  // Which one survives is a data question, not an order question: a board on the shop's own face beats
+  // a dataset record with a position, which beats a position read off a sign, which beats a landmark
+  // centroid. The survivor is the row with the best evidence of where the door is, because that is what
+  // an arrival needs and what the card has to be able to defend.
+  const rowRank = (r: Row) => (r.bd ? 4 : r.biz ? 3 : r.lm?.sig ? 2 : r.lm ? 1 : 0)
+  const best = new Map<string, Row>()
+  for (const r of rows) {
+    const k = key(r.n)
+    const have = best.get(k)
+    if (!have) best.set(k, r)
+    else if (rowRank(r) > rowRank(have)) best.set(k, r)
+  }
+  if (best.size !== rows.length) {
+    const folded: Row[] = []
+    const kept = new Set<string>()
+    for (const r of rows) {
+      const k = key(r.n)
+      if (kept.has(k)) continue
+      kept.add(k)
+      folded.push(best.get(k) as Row)
+    }
+    rows.length = 0
+    rows.push(...folded)
+  }
   // Landmarks first, then every other resolvable row, then the names that research confirmed but
   // the model cannot place. The landmark flag is data on the place, so this ordering generalises to
   // any city that marks its own.
