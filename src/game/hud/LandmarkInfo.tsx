@@ -5,6 +5,7 @@ import { player } from '../people/bodies'
 import { useGame } from '../store'
 import { businesses, loadPlots, plotFacingFrom } from '../businesses'
 import { Action } from './BusinessPanel'
+import { recordFor } from './records'
 import { active } from '../districts/active'
 import { isTyping } from '../player/input'
 import { withBasePath } from '../districts/city/basePath'
@@ -185,9 +186,30 @@ export function LandmarkInfo() {
       if (want && all.length && !closedByUser.current) {
         const cands0 = candidates(all)
         const hit = cands0.find((l) => key(l.n) === key(want)) ?? cands0.find((l) => key(l.n).length > 4 && key(l.n).startsWith(key(want)))
-        if (hit) {
-          cardRef.current = hit
-          setNear(hit)
+        // A place that has a sourced record but no landmark entry - a named building, a park, a
+        // hospital - walks and then showed nothing, because this card only ever looked in the landmark
+        // registry. The record is the write-up: what the place is and what happens there, with its
+        // source, which is exactly what the card is for.
+        const recHit = hit
+          ? null
+          : (() => {
+              const r = recordFor(want)
+              if (!r) return null
+              const url = (r.sources || '').split('|').map((x) => x.trim()).filter(Boolean)[0] ?? null
+              return {
+                n: r.name,
+                c: r.kind,
+                x: 0,
+                z: 0,
+                r: 0,
+                sum: [r.there, r.happens].filter(Boolean).join(' ') || null,
+                url,
+              } as Lm
+            })()
+        if (hit || recHit) {
+          const chosen = (hit ?? recHit) as Lm
+          cardRef.current = chosen
+          setNear(chosen)
           setOpen(true)
           useGame.getState().setLandmarkOpen(null)
           useGame.getState().closeBusiness()
