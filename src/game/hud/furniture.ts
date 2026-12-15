@@ -105,13 +105,10 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
       (q) => box.left < q.right + 4 && box.right > q.left - 4 && box.top < q.bottom + 4 && box.bottom > q.top - 4,
     )
   }
-  // Under the name first, above it second: both are attached to the person. If neither is free, the
-  // prompt is not drawn at all rather than moved somewhere it would read as detached.
-  // One deterministic order per input. On a phone the primary slot is ABOVE the name: below a name on
-  // touch is the ground and the thumb, and the names move about; above it is sky, which does not. On a
-  // desktop the chip goes under the name. No sideways sliding in either case: if the one slot that
-  // belongs to this person is taken, nothing is drawn.
-  const touch = typeof window !== 'undefined' && window.matchMedia('(max-width: 520px)').matches
+  // Above the plate first, at every width. Below a plate is the next person down the street: the 1280
+  // crop showed the chip clearing its own role line by 40 px and landing on the name underneath. Above
+  // is sky. Below is used only when above is blocked, and never sideways: both slots are attached to
+  // this person, a third position is not.
   // Ten pixels above the plate, not six: at six the chip's lower edge sat close enough to the name that
   // the plate's own drop shadow and outline read as a second copy of the name under the chip.
   const at = { above: clampY(pl.top - ph - 10), below: clampY(pl.bottom + 6) }
@@ -125,6 +122,7 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
     // under a 10 px gap that read as 4 px of overlap for a second.
     delete el.dataset.placed
     el.style.animation = ''
+    el.classList.remove('prompt--tight')
   }
   // The mission card is onboarding with a job to do, not furniture to compete with. While it is up the
   // prompt is not drawn at all; once it is dismissed or completed the prompt appears in its held slot.
@@ -163,8 +161,12 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
     hold.contestedSince = 0
   }
   if (!hold.slot) {
-    const order: ('above' | 'below')[] = touch ? ['above', 'below'] : ['below', 'above']
+    const order: ('above' | 'below')[] = ['above', 'below']
     hold.slot = order.find((k) => free(at[k])) ?? null
+    // Neither slot clear at the full 200 px: drop to the compact form rather than paint a slab over a
+    // neighbour. It is measured on the next frame, and it stays for this person's visit so the chip
+    // cannot grow, shrink and grow again.
+    if (!hold.slot) el.classList.add('prompt--tight')
     hold.contestedSince = 0
   }
   // Once the slot is held it is kept for the visit. Releasing it when furniture wandered into it made

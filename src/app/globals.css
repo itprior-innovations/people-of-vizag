@@ -5029,6 +5029,21 @@ html.touch .find-chips {
   margin-top: 0;
 }
 
+/* The compact form at any width, for when neither slot above or below a plate is clear. A 200 px slab
+   over the next person's name is worse than a smaller control sitting on the right one. */
+.prompt--person.prompt--tight {
+  padding: 7px 14px 8px 12px;
+}
+.prompt--person.prompt--tight .prompt-action {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.prompt--person.prompt--tight .keycap {
+  font-size: 10px;
+  min-width: 0;
+  padding: 1px 4px;
+}
+
 /* gate: the way back in for members and applicants */
 .gate-signin {
   margin-top: 18px;
