@@ -31,6 +31,11 @@ export const furnitureDebug: {
 export function furnitureRects(selector: string = FURNITURE, skip?: Element | null): DOMRect[] {
   if (!selector || typeof document === 'undefined') return []
   const out: DOMRect[] = []
+  // THE THRESHOLD IS 0.05 AND THE CSS DEPENDS ON IT. The entrance keyframes prompt-in and fade-in start
+  // at opacity 0.06 precisely so that a panel animating in reserves space from its first drawn frame
+  // instead of being skipped as invisible while a person can already see it. Raise this number and you
+  // must raise theirs, or every panel using those two animations goes back to being drawn but unreserved
+  // for the length of its entrance. Two comments, one number, both ends.
   furnitureDebug.length = 0
   for (const el of Array.from(document.querySelectorAll(selector))) {
     if (skip && (el === skip || el.contains(skip) || skip.contains(el))) continue
