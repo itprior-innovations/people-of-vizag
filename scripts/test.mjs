@@ -84,6 +84,7 @@ writeFileSync(
       duration_ms: Date.now() - started.getTime(),
       commit,
       environment: { node: process.version },
+      all_tests: suites.flatMap(({ tests }) => (tests || []).map((x) => x.fullName || x.title || '')).join(' '),
       suites: [...suites.map(({ tests, ms, ...s }) => s), ...naSuites],
       totals,
       result,
@@ -96,6 +97,7 @@ const lines = []
 for (const s of suites) {
   for (const t of s.tests) lines.push(`${t.status === 'passed' ? 'PASS' : t.status === 'failed' ? 'FAIL' : 'SKIP'}  ${s.name} :: ${t.fullName ?? t.title}`)
 }
+for (const [w, why] of Object.entries(cfg.acknowledgements || {})) lines.push(`ACK  ${w}  ${why}`)
 for (const n of naSuites) lines.push(`N/A  ${n.name}  ${n.reason}`)
 lines.push(`RESULT ${result}  build ${build}  ${totals.passed} passed ${totals.failed} failed  ${naSuites.length} not applicable`)
 writeFileSync('reports/latest.txt', lines.join('\n') + '\n')

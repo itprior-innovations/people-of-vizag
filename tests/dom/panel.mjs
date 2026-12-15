@@ -123,7 +123,7 @@ stage(`placesState=${placesState}`)
 const dock = await ev(`(document.querySelector('.hud-find')?.innerText||'').replace(/\\s+/g,' ')`)
 check('the dock states the walkable count and the total', /PLACES \(\d+ OF \d+ WALKABLE\)/.test(dock), `dock read "${dock}"`)
 const dockNumbers = dock.match(/(\d+) OF (\d+) WALKABLE/)
-if (dockNumbers) check('the walkable count is not greater than the number of rows', Number(dockNumbers[1]) <= Number(dockNumbers[2]), `${dockNumbers[1]} of ${dockNumbers[2]}`)
+if (dockNumbers) check('the walkable count is not greater than the total', Number(dockNumbers[1]) <= Number(dockNumbers[2]), `${dockNumbers[1]} of ${dockNumbers[2]}`)
 
 await ev(`(()=>{const b=document.querySelector('.hud-find');if(b)b.click();return true})()`)
 await sleep(900)
@@ -131,7 +131,7 @@ const rowCount = await ev(`document.querySelectorAll('.places-row').length`)
 check('the places panel lists rows', rowCount >= 70, `only ${rowCount} rows`)
 
 const listed = await ev(`[...document.querySelectorAll('.places-row')].filter(r=>/listed only/i.test(r.innerText)).map(r=>r.innerText.split('\\n')[0])`)
-check('a place with no published coordinate is marked as listed only', Array.isArray(listed) && listed.length > 0, 'no row carried the label')
+check('a place with no published coordinate says LISTED ONLY', Array.isArray(listed) && listed.length > 0, 'no row carried the label')
 check('no row is marked listed only and on the map at once', !(listed || []).some((n) => /not on the map/i.test(n)), String(listed))
 
 // A row that is a record with no landmark entry: Panchmeru. It walks and its card must name it.

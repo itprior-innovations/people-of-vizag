@@ -27,5 +27,8 @@
     "business-card",
     "dock"
   ],
-  "notes": "Money is not applicable: this build sells nothing, so there is no line total, tax split, discount, payment or refund to check, and no currency anywhere in it. Print is not applicable: it produces no printed artefact - no label, receipt or slip - so there is no print page to assert on. The two suites that exist in their place are named for what they are: geometry (the district projection that turns a published lat/lon into scene metres, and the walkable count) and rendered (the strings the visitor actually reads, built by dockLabel). dom runs the built site in headless Chrome and asserts the panel and cards' rendered text; e2e is null until the client flows are fixed enough to script. A suite that reports zero tests is a failure."
+  "notes": "Money is not applicable: this build sells nothing, so there is no line total, tax split, discount, payment or refund to check, and no currency anywhere in it. Print is not applicable: it produces no printed artefact - no label, receipt or slip - so there is no print page to assert on. The two suites that exist in their place are named for what they are: geometry (the district projection that turns a published lat/lon into scene metres, and the walkable count) and rendered (the strings the visitor actually reads, built by dockLabel). dom runs the built site in headless Chrome and asserts the panel and cards' rendered text; e2e is null until the client flows are fixed enough to script. A suite that reports zero tests is a failure.",
+  "acknowledgements": {
+    "total": "the row count in the dock line (43 of 82 walkable), not money"
+  }
 }
