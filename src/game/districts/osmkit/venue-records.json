@@ -532,16 +532,16 @@
     {
       "name": "Bamboo Bay, The Park",
       "kind": "beachfront restaurant (status unresolved)",
-      "record_line": "Listed by the hotel as an indoor and open-air beachfront dinner restaurant; Google records it permanently closed with no review since about 2022. TripAdvisor's listing, sorted most recent, has 56 reviews and its newest is January 2022, so the 2022 cutoff holds on a second source; the hotel's own Instagram (@theparkvizag) ran nine posts between 30 November and 14 December 2026 promoting Vista and Aqua and naming Bamboo Bay nowhere. Current status unresolved, leaning closed.",
+      "record_line": "Listed by the hotel as an indoor and open-air beachfront dinner restaurant; Google records it permanently closed with no review since about 2022, and TripAdvisor's newest review is January 2022 (56 reviews, sorted most recent). The hotel's own Instagram ran nine posts between 30 November and 14 December 2026 and names its dining only as Vista & Aqua, never Bamboo Bay. That is consistent with a venue that closed and equally with one renamed to Vista & Aqua; it does not settle which. Unresolved.",
       "there": "At The Park, Beach Road.",
       "happens": "Dinner service historically; current trading unresolved.",
       "sources": "TripAdvisor 'Bamboo Bay (The Park)' g297588-d4783393: 56 reviews, sort 'Most recent', newest January 2022 (checked 15 December 2026); Instagram @theparkvizag posts of 2026-11-30 to 2026-12-14",
-      "source_date": "Google listing closed ~2022; TripAdvisor newest review Jan 2022, checked 2026-12-15; October 2026 press places dining at Vista; hotel Instagram Nov-Dec 2026 names Vista and Aqua only",
+      "source_date": "Google listing closed ~2022; TripAdvisor newest review Jan 2022, checked 2026-12-15; October 2026 press places dining at Vista; hotel Instagram 2026-11-30 to 2026-12-14 names Vista & Aqua only",
       "lat": "none",
       "lon": "none",
       "has_coords": false,
       "walkable": "no pin, list only",
-      "status": "unresolved, leaning closed",
+      "status": "unresolved: closed, or renamed to Vista & Aqua",
       "no_pin_reason": "a pin is not a fact about trading, and the hotel's location is not the outlet's"
     },
     {
