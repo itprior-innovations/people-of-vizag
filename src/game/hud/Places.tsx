@@ -390,9 +390,30 @@ export function Places() {
   // centroid. The survivor is the row with the best evidence of where the door is, because that is what
   // an arrival needs and what the card has to be able to defend.
   const rowRank = (r: Row) => (r.bd ? 4 : r.biz ? 3 : r.lm?.sig ? 2 : r.lm ? 1 : 0)
+  // Equality was the wrong test: a place arrives as "BEING FITNESS" on a board and "BEING FITNESS
+  // UNISEX GYM" in the dataset, and both survived because the strings differ. Fold on containment
+  // instead - the name with a generic tail a business carries stripped off. The tails are the words
+  // that say what a place IS rather than which place it is, and the list is deliberately short: a word
+  // that could distinguish two real places must never appear here.
+  const GENERIC_TAIL = ['unisexgym', 'unisex', 'gym', 'beachroad', 'branch', 'the']
+  const foldKey = (v: string) => {
+    let k = key(v)
+    if (k.startsWith('the')) k = k.slice(3)
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const t of GENERIC_TAIL) {
+        if (k.length > t.length + 3 && k.endsWith(t)) {
+          k = k.slice(0, -t.length)
+          changed = true
+        }
+      }
+    }
+    return k
+  }
   const best = new Map<string, Row>()
   for (const r of rows) {
-    const k = key(r.n)
+    const k = foldKey(r.n)
     const have = best.get(k)
     if (!have) best.set(k, r)
     else if (rowRank(r) > rowRank(have)) best.set(k, r)
@@ -401,7 +422,7 @@ export function Places() {
     const folded: Row[] = []
     const kept = new Set<string>()
     for (const r of rows) {
-      const k = key(r.n)
+      const k = foldKey(r.n)
       if (kept.has(k)) continue
       kept.add(k)
       folded.push(best.get(k) as Row)
