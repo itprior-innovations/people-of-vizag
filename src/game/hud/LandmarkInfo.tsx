@@ -196,11 +196,14 @@ export function LandmarkInfo() {
               const r = recordFor(want)
               if (!r) return null
               const url = (r.sources || '').split('|').map((x) => x.trim()).filter(Boolean)[0] ?? null
+              // The card's own walked-away test measures from here to the player, so the point has to be
+              // where the visitor actually is: a record card pinned at the world origin closed itself on
+              // the next tick because the player was 500 m from 0,0.
               return {
                 n: r.name,
                 c: r.kind,
-                x: 0,
-                z: 0,
+                x: player.pos ? player.pos.x : 0,
+                z: player.pos ? player.pos.z : 0,
                 r: 0,
                 sum: [r.there, r.happens].filter(Boolean).join(' ') || null,
                 url,
