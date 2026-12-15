@@ -22,6 +22,9 @@ export type VenueRecord = {
   verdict: string
   name_change: string
   flag: string
+  /** "listed only" when the record has no marker of its own, even if a footprint exists. */
+  marker?: string
+  marker_reason?: string
 }
 
 const ROWS = (raw as { rows: VenueRecord[] }).rows

@@ -408,7 +408,12 @@ export function Places() {
     // The row is the signage place, but the right-shop rule still applies to it: a stand that lands in
     // front of a different shop shows that shop's name while the card says this one. Keeping the rule
     // is what makes a refusal mean "no stand faces this sign yet" instead of hiding it.
-    rows.push({ n: p.n, c: p.c, biz: at ? undefined : biz, lm: at, rec: recordFor(p.n) ?? undefined })
+    // A record can refuse a marker even when a footprint exists: the footprint of a hotel is not the
+    // position of a cafe inside it, and a place named on a way is not a place named inside it. The
+    // record says which, and the row follows it - no position means no marker and no stand.
+    const recP = recordFor(p.n)
+    const demoted = recP?.marker === 'listed only'
+    rows.push({ n: p.n, c: p.c, biz: demoted || at ? undefined : biz, lm: demoted ? undefined : at, rec: recP ?? undefined })
   }
   for (const n of lm) {
     const at = findMark(n)
