@@ -7,7 +7,7 @@ import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses, nearestBusiness, loadVerdicts, verdictsLoaded } from '../businesses'
 import { player } from '../people/bodies'
-import { active, getDistrict, planArrival, walkable as walkableAt, sightClear } from '../districts/active'
+import { active, getDistrict, planArrival, walkable as walkableAt, sightClear, setQaSkipRoadGate } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
 import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
@@ -613,6 +613,8 @@ export function Places() {
     // one the visitor can walk to; the look point and the right-shop rule belong to the row, because
     // they are what the click runs.
     ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = arrivalByName
+    // QA: turn the lane gate off and ask again, so its cost is a number.
+    ;(window as unknown as { __skipRoadGate?: unknown }).__skipRoadGate = setQaSkipRoadGate
     // The same question split into its two halves, because "not clear ground" covers a body that
     // cannot stand there and a sight line that is blocked, and they are different bugs with
     // different fixes: one is the stand point, the other is the place's own recorded position.
@@ -641,6 +643,8 @@ export function Places() {
   const state = !list.length ? 'no-rows' : bizFailed ? 'failed' : loaded ? 'ok' : 'waiting'
   if (typeof window !== 'undefined') {
     ;(window as unknown as { __placesState?: string }).__placesState = state
+    // QA: turn the lane gate off and ask again, so what it costs is a number instead of an argument.
+    ;(window as unknown as { __skipRoadGate?: unknown }).__skipRoadGate = setQaSkipRoadGate
     // The arrival question by row name, defined with the rows rather than with the panel, so a harness
     // can ask it on any page load. It answers exactly what the row's own click answers: same stand, same
     // look point, same right-shop rule.

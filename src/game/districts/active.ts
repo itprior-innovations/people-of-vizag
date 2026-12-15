@@ -207,6 +207,11 @@ export function walkable(px: number, pz: number, r = 0.6): boolean {
  * the district except Vista's sits within 20 m of it.
  */
 export const STAND_ON_ROAD_MAX = 26
+/** QA only: test arrivals with the lane gate removed, so its cost can be counted instead of argued. */
+let qaSkipRoadGate = false
+export const setQaSkipRoadGate = (v: boolean) => {
+  qaSkipRoadGate = v
+}
 
 /** How far outside its own collider box a place node may sit and still count as the building itself. */
 const TARGET_OWN_MASS = 3
@@ -265,7 +270,10 @@ export function planArrival(
   // reading as a gap facing a wall - which is what Vista, The Park's landing was. The band is the
   // district's own street width, the same 26 m `street` uses for its road arm, so this is not a new
   // number: it is the same street, asked about the right thing.
-  if (active.def.roadDist && active.def.roadDist(x, z) > STAND_ON_ROAD_MAX) {
+  // QA only: size what this gate costs before changing it. It refuses a stand more than 26 m from the
+  // main road, which is exactly the set street() accepts through its lane arm - so it is a rule against
+  // standing up a lane, and a shop entered off a lane is an ordinary shop on this road.
+  if (!qaSkipRoadGate && active.def.roadDist && active.def.roadDist(x, z) > STAND_ON_ROAD_MAX) {
     return { ok: false, reason: 'the only way in is a lane between buildings, not the street' }
   }
   // Room to stand. A point against a shopfront passes every other test and puts the camera nose to a
