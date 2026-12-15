@@ -1,21 +1,21 @@
 {
   "build": "vizag-0.1.0",
-  "started": "2026-12-15T12:34:34.051Z",
-  "duration_ms": 6140,
-  "commit": "86c1a61",
+  "started": "2026-12-15T12:49:59.218Z",
+  "duration_ms": 65914,
+  "commit": "4d521a2",
   "environment": {
     "node": "v22.24.0"
   },
   "suites": [
     {
-      "name": "money",
+      "name": "geometry",
       "passed": 21,
       "failed": 0,
       "skipped": 0,
       "failures": []
     },
     {
-      "name": "print",
+      "name": "rendered",
       "passed": 7,
       "failed": 0,
       "skipped": 0,
@@ -27,10 +27,32 @@
       "failed": 0,
       "skipped": 0,
       "failures": []
+    },
+    {
+      "name": "dom",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    {
+      "name": "money",
+      "status": "not_applicable",
+      "reason": "this build sells nothing, so there is no line total, tax split, discount, payment or refund to check and no currency anywhere in it"
+    },
+    {
+      "name": "print",
+      "status": "not_applicable",
+      "reason": "this build produces no printed artefact - no label, receipt or slip - so there is no print page to assert on"
+    },
+    {
+      "name": "e2e",
+      "status": "not_applicable",
+      "reason": "the client flows are not fixed enough to script end to end yet; the rendered surfaces are covered by the dom suite in the meantime"
     }
   ],
   "totals": {
-    "passed": 127,
+    "passed": 137,
     "failed": 0,
     "skipped": 0
   },

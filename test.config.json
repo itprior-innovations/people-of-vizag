@@ -1,17 +1,31 @@
 {
   "build": "vizag-0.1.0",
   "commands": {
-    "money": "npx vitest run src/game/geo.test.ts src/game/stands.test.ts",
-    "print": "npx vitest run src/game/geo.test.ts",
+    "geometry": "npx vitest run src/game/geo.test.ts src/game/stands.test.ts",
+    "rendered": "npx vitest run src/game/geo.test.ts",
     "unit": "npx vitest run",
-    "dom": null,
-    "e2e": null
+    "dom": "node tests/dom/panel.mjs",
+    "money": {
+      "status": "not_applicable",
+      "reason": "this build sells nothing, so there is no line total, tax split, discount, payment or refund to check and no currency anywhere in it"
+    },
+    "print": {
+      "status": "not_applicable",
+      "reason": "this build produces no printed artefact - no label, receipt or slip - so there is no print page to assert on"
+    },
+    "e2e": {
+      "status": "not_applicable",
+      "reason": "the client flows are not fixed enough to script end to end yet; the rendered surfaces are covered by the dom suite in the meantime"
+    }
   },
+  "requires": [
+    "chrome"
+  ],
   "surfaces": [
     "places-panel",
     "landmark-card",
     "business-card",
     "dock"
   ],
-  "notes": "People of Vizag has no currency and no printed artefact, so the two mandatory suite names carry their nearest equivalent for this build and nothing else: money = the arithmetic a wrong number would cost trust on (the district projection that turns a published lat/lon into scene metres, and the walkable count the dock shows), print = the output the visitor actually reads (the dock's own string, built by dockLabel and tested there rather than assembled in JSX). dom and e2e are null: the rendered surfaces are checked by the frame harness, not by a headless DOM suite. A suite that reports zero tests is a failure here too - scripts/test.mjs enforces it."
+  "notes": "Money is not applicable: this build sells nothing, so there is no line total, tax split, discount, payment or refund to check, and no currency anywhere in it. Print is not applicable: it produces no printed artefact - no label, receipt or slip - so there is no print page to assert on. The two suites that exist in their place are named for what they are: geometry (the district projection that turns a published lat/lon into scene metres, and the walkable count) and rendered (the strings the visitor actually reads, built by dockLabel). dom runs the built site in headless Chrome and asserts the panel and cards' rendered text; e2e is null until the client flows are fixed enough to script. A suite that reports zero tests is a failure."
 }

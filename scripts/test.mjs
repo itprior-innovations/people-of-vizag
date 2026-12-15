@@ -20,9 +20,36 @@ const build = stamp
 const suites = []
 let hardError = false
 
+const naSuites = []
 for (const [name, cmd] of Object.entries(cfg.commands || {})) {
   if (cmd === null) continue
+  if (typeof cmd === 'object' && cmd.status === 'not_applicable') {
+    naSuites.push({ name, status: 'not_applicable', reason: String(cmd.reason || '') })
+    continue
+  }
   const t0 = Date.now()
+  // A suite that is not vitest prints its own PASS/FAIL lines, one per test, and says so by exit code.
+  if (!/vitest/.test(cmd)) {
+    const run = spawnSync('sh', ['-c', cmd], { encoding: 'utf8' })
+    const out = `${run.stdout ?? ''}${run.stderr ?? ''}`
+    const parsed = out
+      .split('\n')
+      .map((l) => l.match(/^(PASS|FAIL|SKIP)\s+\S+\s*::\s*(.+)$/))
+      .filter(Boolean)
+      .map((m) => ({ status: m[1] === 'PASS' ? 'passed' : m[1] === 'FAIL' ? 'failed' : 'pending', fullName: m[2].trim() }))
+    const failures = parsed.filter((t) => t.status === 'failed').map((t) => ({ test: t.fullName, expected: '', actual: '', file: cmd }))
+    if (parsed.length === 0 || run.status !== 0) hardError = true
+    suites.push({
+      name,
+      passed: parsed.filter((t) => t.status === 'passed').length,
+      failed: failures.length,
+      skipped: parsed.filter((t) => t.status === 'pending').length,
+      failures,
+      ms: Date.now() - t0,
+      tests: parsed,
+    })
+    continue
+  }
   const run = spawnSync('sh', ['-c', `${cmd} --reporter=json --outputFile=/tmp/vitest-${name}.json`], { encoding: 'utf8' })
   let results = null
   try {
@@ -57,7 +84,7 @@ writeFileSync(
       duration_ms: Date.now() - started.getTime(),
       commit,
       environment: { node: process.version },
-      suites: suites.map(({ tests, ms, ...s }) => s),
+      suites: [...suites.map(({ tests, ms, ...s }) => s), ...naSuites],
       totals,
       result,
     },
@@ -69,7 +96,8 @@ const lines = []
 for (const s of suites) {
   for (const t of s.tests) lines.push(`${t.status === 'passed' ? 'PASS' : t.status === 'failed' ? 'FAIL' : 'SKIP'}  ${s.name} :: ${t.fullName ?? t.title}`)
 }
-lines.push(`RESULT ${result}  build ${build}  ${totals.passed} passed ${totals.failed} failed`)
+for (const n of naSuites) lines.push(`N/A  ${n.name}  ${n.reason}`)
+lines.push(`RESULT ${result}  build ${build}  ${totals.passed} passed ${totals.failed} failed  ${naSuites.length} not applicable`)
 writeFileSync('reports/latest.txt', lines.join('\n') + '\n')
 console.log(lines.slice(-6).join('\n'))
 process.exit(result === 'pass' ? 0 : 1)
