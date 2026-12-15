@@ -14,15 +14,43 @@ export const FURNITURE = '.hud-location, .hud-status, .touch-pause, .beach-walk,
 
 /** Visible, boxed rectangles for the given selectors. Invisible furniture reserves nothing: an
  *  element at opacity 0 is not drawn, so taking space for it costs a name for no reason. */
+/** Every element the furniture selector matched, with why it did or did not reserve. QA only: an
+ *  element that exists and an element that reserves are two different facts, and a panel that is fading
+ *  in is visible while reserving nothing, which is how a chip ends up drawn over a card that is on
+ *  screen. This records the skip reason so that hole can be measured instead of guessed. */
+export const furnitureDebug: {
+  cls: string
+  op: string
+  vis: string
+  disp: string
+  reserved: boolean
+  why: string | null
+  rect: [number, number, number, number]
+}[] = []
+
 export function furnitureRects(selector: string = FURNITURE, skip?: Element | null): DOMRect[] {
   if (!selector || typeof document === 'undefined') return []
   const out: DOMRect[] = []
+  furnitureDebug.length = 0
   for (const el of Array.from(document.querySelectorAll(selector))) {
     if (skip && (el === skip || el.contains(skip) || skip.contains(el))) continue
     const cs = getComputedStyle(el)
-    if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) continue
     const r = el.getBoundingClientRect()
-    if (r.width > 1 && r.height > 1) out.push(r)
+    const dbg = {
+      cls: (el.className || '').toString().slice(0, 34),
+      op: cs.opacity,
+      vis: cs.visibility,
+      disp: cs.display,
+      reserved: false,
+      why: null as string | null,
+      rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] as [number, number, number, number],
+    }
+    if (cs.display === 'none') dbg.why = 'display none'
+    else if (cs.visibility === 'hidden') dbg.why = 'visibility hidden'
+    else if (Number(cs.opacity) < 0.05) dbg.why = 'opacity under 0.05'
+    else if (!(r.width > 1 && r.height > 1)) dbg.why = 'no box'
+    else { dbg.reserved = true; out.push(r) }
+    furnitureDebug.push(dbg)
   }
   return out
 }
@@ -132,6 +160,7 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
   // null slot, and that stale snapshot is what a diagnostic must never hand back.
   ;(window as unknown as { __promptBox?: unknown }).__promptBox = {
     cardUp,
+    debug: furnitureDebug,
     slot: hold.slot,
     above: at.above,
     below: at.below,
