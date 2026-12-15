@@ -195,7 +195,10 @@ export function LandmarkInfo() {
           : (() => {
               const r = recordFor(want)
               if (!r) return null
-              const url = (r.sources || '').split('|').map((x) => x.trim()).filter(Boolean)[0] ?? null
+              // The card's link button is labelled WIKIPEDIA, so it only takes a source that is one: an
+              // OpenStreetMap object URL behind a WIKIPEDIA label is a mislabel, not a shortcut.
+              const first = (r.sources || '').split('|').map((x) => x.trim()).filter(Boolean)[0] ?? null
+              const url = first && /wikipedia\.org/i.test(first) ? first : null
               // The card's own walked-away test measures from here to the player, so the point has to be
               // where the visitor actually is: a record card pinned at the world origin closed itself on
               // the next tick because the player was 500 m from 0,0.
