@@ -430,6 +430,27 @@ export function Places() {
     rows.length = 0
     rows.push(...folded)
   }
+  // One lookup, one answer. The row probe and the arrival hook read the same rows, so they resolve a
+  // name the same way: exact name, then letters-and-digits, then the folded key. Two copies of this is
+  // how the probe reported a board row with a position while the hook reported the same name as having
+  // no position at all.
+  const findRow = (name: string) =>
+    rows.find((q) => q.n === name) ??
+    rows.find((q) => key(q.n) === key(name)) ??
+    rows.find((q) => foldKey(q.n) === foldKey(name))
+  // Where a row's arrival aims. A board carries the point on the shop's own face; a dataset row its
+  // position; a landmark its centre. Every reader uses this, so a row that has a position has one
+  // wherever it is asked about.
+  const rowLook = (r: Row) =>
+    r.bd ? { x: r.bd.x, z: r.bd.z } : r.biz ? { x: r.biz.x, z: r.biz.z } : r.lm ? { x: r.lm.x, z: r.lm.z } : null
+  const arrivalByName = (rowName: string, x: number, z: number) => {
+    const r = findRow(rowName)
+    if (!r) return { ok: false, reason: 'no such row' }
+    const look = rowLook(r)
+    if (!look) return { ok: false, reason: 'the row has no position', row: r.n }
+    return { ...checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined), row: r.n }
+  }
+
   // Landmarks first, then every other resolvable row, then the names that research confirmed but
   // the model cannot place. The landmark flag is data on the place, so this ordering generalises to
   // any city that marks its own.
@@ -591,16 +612,7 @@ export function Places() {
     // The row's own arrival, by name. The harness asks the panel's question, so a stand it blesses is
     // one the visitor can walk to; the look point and the right-shop rule belong to the row, because
     // they are what the click runs.
-    ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = (rowName: string, x: number, z: number) => {
-      const r = rows.find((q) => q.n === rowName) ?? rows.find((q) => key(q.n) === key(rowName))
-      if (!r) return { ok: false, reason: 'no such row' }
-      // A board row carries its position on the shop's face, not in biz or lm. Asking only those two
-      // answered "the row has no position" for every board, which is a hook that cannot answer about a
-      // third of the rows it is meant to probe.
-      const look = r.bd ? { x: r.bd.x, z: r.bd.z } : r.biz ? { x: r.biz.x, z: r.biz.z } : r.lm ? { x: r.lm.x, z: r.lm.z } : null
-      if (!look) return { ok: false, reason: 'the row has no position' }
-      return checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined)
-    }
+    ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = arrivalByName
     // The same question split into its two halves, because "not clear ground" covers a body that
     // cannot stand there and a sight line that is blocked, and they are different bugs with
     // different fixes: one is the stand point, the other is the place's own recorded position.
@@ -632,13 +644,7 @@ export function Places() {
     // The arrival question by row name, defined with the rows rather than with the panel, so a harness
     // can ask it on any page load. It answers exactly what the row's own click answers: same stand, same
     // look point, same right-shop rule.
-    ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = (rowName: string, x: number, z: number) => {
-      const r = rows.find((q) => q.n === rowName) ?? rows.find((q) => key(q.n) === key(rowName))
-      if (!r) return { ok: false, reason: 'no such row' }
-      const look = r.biz ? { x: r.biz.x, z: r.biz.z } : r.lm ? { x: r.lm.x, z: r.lm.z } : null
-      if (!look) return { ok: false, reason: 'the row has no position' }
-      return checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined)
-    }
+    ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = arrivalByName
     ;(window as unknown as { __stands?: unknown }).__stands = rows.map((r) => ({
       n: r.n,
       biz: r.biz ? { x: +r.biz.x.toFixed(1), z: +r.biz.z.toFixed(1) } : null,
