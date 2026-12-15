@@ -64,7 +64,10 @@ const Icon = {
   ),
 }
 
-function Action({
+/** One action link on a card. Exported so the landmark card renders the same MENU, ORDER and WEBSITE
+ * links with the same markup rather than keeping a second copy that drifts. The card type decides the
+ * header; it must not decide whether a link the data carries is shown. */
+export function Action({
   icon,
   label,
   sub,

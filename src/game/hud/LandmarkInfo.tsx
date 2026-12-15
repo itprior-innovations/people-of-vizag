@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { player } from '../people/bodies'
 import { useGame } from '../store'
 import { businesses, loadPlots, plotFacingFrom } from '../businesses'
+import { Action } from './BusinessPanel'
 import { active } from '../districts/active'
 import { isTyping } from '../player/input'
 import { withBasePath } from '../districts/city/basePath'
@@ -293,6 +294,10 @@ export function LandmarkInfo() {
 
   if (phase !== 'play') return null
   const shopHere = near ? shopNear(near.x ?? 0, near.z ?? 0, near.r ?? 0) : null
+  // The business record for this name, whether or not a shopfront was resolved by position. Ramyun is
+  // the case: its row is a signage place, so this card is what opens, and the only menu in the data
+  // lives on its business record. A card that hides a link the data carries makes the link unreachable.
+  const linkBiz = near ? (businesses().find((b) => key(b.name) === key(near.n)) ?? null) : null
   const showPrompt = near && !open && !business && !focusId && !openId && !nearPortal && !searchOpen && !statusOpen && !paused
 
   return (
@@ -371,6 +376,16 @@ export function LandmarkInfo() {
                 </button>
               )}
             </div>
+            {/* Links the place's own business record carries, rendered the way the business card renders
+                them: the card type decides the header, never whether a published menu, order page or
+                site is reachable. */}
+            {(linkBiz?.menuUrl || linkBiz?.orderUrl || linkBiz?.website) && (
+              <div className="biz-acts" style={{ marginTop: 10 }}>
+                {linkBiz?.orderUrl && <Action icon="bag" label="ORDER" href={linkBiz.orderUrl} primary />}
+                {linkBiz?.menuUrl && <Action icon="menu" label="MENU" href={linkBiz.menuUrl} primary={!linkBiz.orderUrl} />}
+                {linkBiz?.website && <Action icon="globe" label="WEBSITE" href={linkBiz.website} />}
+              </div>
+            )}
             <a className="pp-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
               Map data © OpenStreetMap contributors · text Wikipedia CC BY-SA · textures Poly Haven CC0
             </a>
