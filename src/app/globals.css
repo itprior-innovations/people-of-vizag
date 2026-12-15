@@ -8343,7 +8343,17 @@ body:has(.intro) .intro-bottom {
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.6;
+  /* The tag is the only thing that explains why a listed place has no marker on the map, so it has to
+     be readable, not a whisper. It was .6 opacity, which at 10px on the dark panel was barely there. */
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+/* The RK Beach Walk card floats over the corner the places list occupies. While the list is open the
+   card yields, because it was covering the "listed only" tag on exactly the rows that need it. */
+html[data-places-open='1'] .beach-walk,
+html[data-places-open='1'] .beach-walk-chip {
+  display: none;
 }
 
 /* The boot's own numbers, small and out of the way: last asset, district first render, scene ready. */

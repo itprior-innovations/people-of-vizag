@@ -313,6 +313,18 @@ export function Places() {
   // 105 names is a list you scroll, not one you read: a search field is the difference between
   // finding the shop you are standing outside and giving up.
   const [q, setQ] = useState('')
+  // The mission card floats over the same corner the list occupies, and it was covering the one label
+  // that explains a listed place: "LISTED ONLY" sat behind the walk card, so a place with no marker
+  // read as a place that failed to load. The card yields while the list is open - a visitor reading
+  // the list is not reading the mission prompt.
+  useEffect(() => {
+    const root = document.documentElement
+    if (open) root.dataset.placesOpen = '1'
+    else delete root.dataset.placesOpen
+    return () => {
+      delete root.dataset.placesOpen
+    }
+  }, [open])
   useEffect(() => {
     loadPlots().then(() => {
       // the rows are only final once the business list has settled too: plots alone gave "1 on the map"
