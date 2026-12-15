@@ -6,6 +6,7 @@ import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses, nearestBusiness, nearestPlot, businessNearPlot, plotDistance, plotAt, SHOP_IN_FRONT_MAX } from '../businesses'
+import { allRecords, recordFor, recordLine, type VenueRecord } from './records'
 import { player } from '../people/bodies'
 import { active, getDistrict, planArrival, walkable as walkableAt, sightClear, setQaRoadGate } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
@@ -373,6 +374,8 @@ export function Places() {
     lm?: { x: number; z: number; r: number; stand?: { x: number; z: number }; sig?: boolean }
     /** A board on a shopfront: the point on the shop's own face that an arrival aims at. */
     bd?: { x: number; z: number; nx: number; nz: number }
+    /** The sourced venue record for this name, when one exists. */
+    rec?: VenueRecord
   }
   // Same matcher as the landmarks below, for the same reason: an exact name comparison missed
   // nearly every shop, because the research name carries a branch tail ("More Supermarket - Beach
@@ -405,11 +408,11 @@ export function Places() {
     // The row is the signage place, but the right-shop rule still applies to it: a stand that lands in
     // front of a different shop shows that shop's name while the card says this one. Keeping the rule
     // is what makes a refusal mean "no stand faces this sign yet" instead of hiding it.
-    rows.push({ n: p.n, c: p.c, biz: at ? undefined : biz, lm: at })
+    rows.push({ n: p.n, c: p.c, biz: at ? undefined : biz, lm: at, rec: recordFor(p.n) ?? undefined })
   }
   for (const n of lm) {
     const at = findMark(n)
-    rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : undefined })
+    rows.push({ n, lm: at ? { x: at.x, z: at.z, r: at.r, stand: at.stand } : undefined, rec: recordFor(n) ?? undefined })
   }
   // Boards are places too. A shop whose name a visitor can read is a shop they expect to walk to, and
   // until now no board was an arrival target: the row was decoration. A board already represented by a
@@ -422,7 +425,7 @@ export function Places() {
       return rk === k || (rk.length > 4 && k.length > 4 && (rk.startsWith(k) || k.startsWith(rk)))
     })
     if (dup) continue
-    rows.push({ n: b.label, bd: { x: b.x, z: b.z, nx: b.nx, nz: b.nz } })
+    rows.push({ n: b.label, bd: { x: b.x, z: b.z, nx: b.nx, nz: b.nz }, rec: recordFor(b.label) ?? undefined })
   }
   // One row per place. A name that research confirmed and the landmark registry also carries used to
   // arrive twice: once from the list, once from the landmark loop, so the dock counted the same place
@@ -474,6 +477,20 @@ export function Places() {
     }
     rows.length = 0
     rows.push(...folded)
+  }
+  // Every sourced record is a row. The thirty records for names that had none are attached here, so a
+  // record cannot exist in the data and be invisible in the list: a name the panel never showed was a
+  // name a visitor could not find, whatever the file said. A record with no published coordinate lands
+  // in the unplaced branch, which has no marker, no stand, and says why.
+  {
+    const known = new Set(rows.map((r) => key(r.n)))
+    for (const rec of allRecords()) {
+      if (known.has(key(rec.name))) continue
+      // The record itself decides this: one of the thirty has no verified coordinate AND no place in
+      // the panel, and adding it back would undo a sourced decision with a rule about coverage.
+      if (/panel out/i.test(rec.verdict)) continue
+      rows.push({ n: rec.name, c: rec.kind, rec })
+    }
   }
   // One lookup, one answer. The row probe and the arrival hook read the same rows, so they resolve a
   // name the same way: exact name, then letters-and-digits, then the folded key. Two copies of this is
@@ -974,6 +991,9 @@ export function Places() {
                 <button
                   key={row.n}
                   className={walkHere ? 'places-row' : 'places-row places-row--unplaced'}
+                  // The record travels with the row: what the place is, what happens there, and where
+                  // that came from. A record with no published pin says so instead of looking broken.
+                  title={row.rec ? `${recordLine(row.rec)}\n${row.rec.sources}` : undefined}
                   onClick={() => {
                     // Silence read as a broken button: a row with no position did nothing at all when
                     // tapped. It now says why, in the same words the refusal uses, and still opens
@@ -990,7 +1010,11 @@ export function Places() {
                       } else setRefusal({ row: row.n, why: res.reason })
                       return
                     }
-                    const why = whyUnreachable(district, row.n) ?? 'no coordinate for this place yet'
+                    const why =
+                      whyUnreachable(district, row.n) ??
+                      (row.rec && !row.rec.has_coords
+                        ? 'listed only: no published coordinate for this place, so there is nowhere to stand'
+                        : 'no coordinate for this place yet')
                     refuse(row.n, why)
                     useGame.getState().showToast(`${row.n}: ${why}`, 'info')
                     setRefusal({ row: row.n, why })
@@ -998,7 +1022,9 @@ export function Places() {
                   }}
                 >
                   {row.n}
-                  {!walkHere && <span className="places-tag">not on the map</span>}
+                  {!walkHere && (
+                    <span className="places-tag">{row.rec && !row.rec.has_coords ? 'listed only' : 'not on the map'}</span>
+                  )}
                 </button>
               )
             })}
