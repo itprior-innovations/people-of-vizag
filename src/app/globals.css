@@ -882,9 +882,13 @@ body:has(.minimap-wrap) .hud-keys {
   left: 150px;
 }
 
+/* Starts at 0.06, not 0, and the number is the placer's: furnitureRects skips anything under 0.05
+   opacity, so a panel fading in from zero was drawn on screen while reserving no space at all for the
+   first frames of its entrance. Anything above zero opacity is visible to a person, so the entrance
+   starts just above the threshold the placer uses and the blind window is gone. */
 @keyframes prompt-in {
   from {
-    opacity: 0;
+    opacity: 0.06;
     transform: skewX(var(--skew)) translateY(12px) scale(0.92);
   }
 }
@@ -1439,9 +1443,12 @@ a.pp-btn:active {
   animation: fade-in 0.2s ease;
 }
 
+/* Same reason as prompt-in: 0.06 is above the 0.05 skip threshold in furnitureRects, so an element
+   using this fade reserves its space from its first drawn frame. .touch-tip is HUD furniture and uses
+   this animation. */
 @keyframes fade-in {
   from {
-    opacity: 0;
+    opacity: 0.06;
   }
 }
 
