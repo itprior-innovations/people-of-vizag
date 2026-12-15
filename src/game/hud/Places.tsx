@@ -7,7 +7,7 @@ import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses, nearestBusiness, loadVerdicts, verdictsLoaded } from '../businesses'
 import { player } from '../people/bodies'
-import { active, getDistrict, planArrival, walkable as walkableAt, sightClear, setQaSkipRoadGate } from '../districts/active'
+import { active, getDistrict, planArrival, walkable as walkableAt, sightClear, setQaRoadGate } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
 import { ensureTile } from '../districts/tiles'
 import { pendingMove } from '../player/input'
@@ -614,7 +614,7 @@ export function Places() {
     // they are what the click runs.
     ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = arrivalByName
     // QA: turn the lane gate off and ask again, so its cost is a number.
-    ;(window as unknown as { __skipRoadGate?: unknown }).__skipRoadGate = setQaSkipRoadGate
+    ;(window as unknown as { __roadGate?: unknown }).__roadGate = setQaRoadGate
     // The same question split into its two halves, because "not clear ground" covers a body that
     // cannot stand there and a sight line that is blocked, and they are different bugs with
     // different fixes: one is the stand point, the other is the place's own recorded position.
@@ -644,7 +644,46 @@ export function Places() {
   if (typeof window !== 'undefined') {
     ;(window as unknown as { __placesState?: string }).__placesState = state
     // QA: turn the lane gate off and ask again, so what it costs is a number instead of an argument.
-    ;(window as unknown as { __skipRoadGate?: unknown }).__skipRoadGate = setQaSkipRoadGate
+    ;(window as unknown as { __roadGate?: unknown }).__roadGate = setQaRoadGate
+    // QA: generate a stand for every row that has none, by the four tests the arrival already runs:
+    // walkable ground, a clear sight line to the place, the row's own shop in front, and a built place.
+    // The candidate is the nearest point that passes all four, and the rule and the distance from the
+    // place travel with it, so a generated stand is reviewable in a way a hand-written one is not.
+    ;(window as unknown as { __genStands?: unknown }).__genStands = (maxR = 30) => {
+      const out: { n: string; x: number; z: number; d: number; rule: string }[] = []
+      const fails: { n: string; why: string }[] = []
+      for (const r of rows) {
+        if (standFor(district, r.n) || r.lm?.stand) continue
+        const look = rowLook(r)
+        if (!look) { fails.push({ n: r.n, why: 'no position to aim at' }); continue }
+        if (active.def?.built && !active.def.built(look.x, look.z)) { fails.push({ n: r.n, why: 'the place itself is outside the built stretch' }); continue }
+        const own = r.biz || r.lm?.sig ? r.n : undefined
+        let found: { x: number; z: number; d: number } | null = null
+        // Ask the arrival itself, not a re-implementation of it. The first version tested walkable
+        // ground and a sight line by hand and missed the street test and the clearance-from-wall floor,
+        // so 31 of its 36 candidates were refused by the very arrival it was meant to satisfy.
+        let lastWhy = ''
+        for (let d = 2; d <= maxR && !found; d += 0.5) {
+          for (let a = 0; a < 24 && !found; a++) {
+            const px = look.x + Math.cos((a / 24) * Math.PI * 2) * d
+            const pz = look.z + Math.sin((a / 24) * Math.PI * 2) * d
+            const trial = planArrival(px, pz, look.x, look.z, 0)
+            if (!trial.ok) { lastWhy = trial.reason; continue }
+            if (own) {
+              const b = nearestBusiness(px, pz, 25)
+              if (b && !sameShop(b.name, own)) { lastWhy = 'the shop in front of that stand point is ' + b.name; continue }
+            }
+            found = { x: px, z: pz, d }
+          }
+        }
+        if (found) {
+          out.push({ n: r.n, x: +found.x.toFixed(1), z: +found.z.toFixed(1), d: +found.d.toFixed(1), rule: 'nearest walkable ground with a clear sight line and the right shop in front' })
+        } else {
+          fails.push({ n: r.n, why: lastWhy || 'no candidate within the radius' })
+        }
+      }
+      return { generated: out.length, failed: fails.length, out, fails }
+    }
     // The arrival question by row name, defined with the rows rather than with the panel, so a harness
     // can ask it on any page load. It answers exactly what the row's own click answers: same stand, same
     // look point, same right-shop rule.
