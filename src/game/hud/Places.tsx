@@ -18,7 +18,14 @@ import { businessesFailure, businessesReady, loadBusinesses, loadPlots, onBusine
  * record is the first source; this table is the fallback for a row whose record reaches the handler
  * without it (the Kali Temple row did, and the arrival fell back to the shopfront bearing).
  */
-type Stand = { x: number; z: number; px?: number; pz?: number }
+type Stand = {
+  x: number
+  z: number
+  px?: number
+  pz?: number
+  /** Provenance for a generated stand: the rule it was found by and the number it was judged on. */
+  gen?: { rule: string; d: number; gap: number | null; build: string }
+}
 type StandsFile = Record<string, Record<string, Stand>> & { _unreachable?: Record<string, Record<string, string>> }
 const STANDS = standsRaw as unknown as StandsFile
 /** Why a row has no stand point, where that has been decided. Shown instead of a bare refusal. */
@@ -128,14 +135,28 @@ function checkArrival(row: string, stand: Stand | null, look: Stand, own?: strin
   // side street faces Shubham Cafe's frontage, and a landing at the wrong shop is a wall landing with a
   // name on it: the frame shows SHUBHAM CAFE while the row says Ibaco.
   if (own) {
-    // Ask the same question the panel asks. The panel resolves the shop in front by the nearest PLOT
-    // and then the row that stands for that plot, and only falls back to a distance search when no
-    // plot is near. This rule used to search by distance alone, so a stand could pass the arrival and
-    // still open a different shop's card - three of eight sampled generated stands did exactly that.
-    const plot = nearestPlot(stand.x, stand.z, 26)
-    const inFront = plot ? businessNearPlot(plot) ?? nearestBusiness(stand.x, stand.z, SHOP_IN_FRONT_MAX) : nearestBusiness(stand.x, stand.z, SHOP_IN_FRONT_MAX)
-    if (inFront && !sameShop(inFront.name, own)) {
-      return { ok: false, reason: `the shop in front of that stand point is ${inFront.name}` }
+    // The rule, stated once: a stand is valid when the place is visible from it and no other
+    // business's frontage is nearer to it than the place is.
+    //
+    // This replaces a test that resolved the shop in front through the nearest plot and refused when
+    // that shop was not the row's own. That test skipped itself wherever nothing resolved in front, so
+    // 17 of 33 generated candidates passed it vacuously, and it demanded a frontage that open ground
+    // on a beach road does not have. A rule that refuses correct answers to protect against a case
+    // that cannot happen there is a rule against a premise.
+    //
+    // What it actually protects against is the confusing case: standing where another shop is nearer
+    // than the one you asked for. On an empty stretch nothing is nearer than the place, so it passes,
+    // which is correct.
+    const dPlace = Math.hypot(stand.x - look.x, stand.z - look.z)
+    for (const b of businesses()) {
+      if (sameShop(b.name, own)) continue
+      const d = Math.hypot(b.x - stand.x, b.z - stand.z)
+      if (d < dPlace - 0.01) {
+        return {
+          ok: false,
+          reason: `${b.name} is ${d.toFixed(1)} m from that stand point and ${own} is ${dPlace.toFixed(1)} m`,
+        }
+      }
     }
   }
   let px = a.x
@@ -617,6 +638,35 @@ export function Places() {
     // The row's own arrival, by name. The harness asks the panel's question, so a stand it blesses is
     // one the visitor can walk to; the look point and the right-shop rule belong to the row, because
     // they are what the click runs.
+    // The frontage question, for a generated stand: which plot is the stand in front of, and is the
+    // row's own place inside that plot? A stand 30 m from its own place is not a stand; the number
+    // that separates "two names on one frontage" from "the wrong door" is whether the place sits in
+    // the footprint the stand faces. Same plot frame as rayHitsPlot, so the test is the building's
+    // own box and not a circle around a dot.
+    ;(window as unknown as { __frontage?: unknown }).__frontage = (n: string, x: number, z: number) => {
+      const r = rows.find((q) => q.n === n)
+      const look = r ? rowLook(r) : null
+      const plot = nearestPlot(x, z, 26)
+      if (!look) return { why: 'no position for the row' }
+      if (!plot) return { why: 'no frontage plot within 26 m of the stand' }
+      const c = Math.cos(plot.rot)
+      const sn = Math.sin(plot.rot)
+      const px = look.x - plot.x
+      const pz = look.z - plot.z
+      const lx = px * c - pz * sn
+      const lz = px * sn + pz * c
+      // how far outside the footprint the place sits: negative is inside, positive is metres out
+      const out = Math.max(Math.abs(lx) - plot.w / 2, Math.abs(lz) - plot.d / 2)
+      const shop = businessNearPlot(plot) ?? nearestBusiness(x, z, SHOP_IN_FRONT_MAX)
+      return {
+        plot: plot.name,
+        plotAt: [+plot.x.toFixed(1), +plot.z.toFixed(1)],
+        size: [plot.w, plot.d],
+        shop: shop?.name ?? null,
+        dCentre: +Math.hypot(px, pz).toFixed(1),
+        out: +out.toFixed(1),
+      }
+    }
     ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = arrivalByName
     // QA: turn the lane gate off and ask again, so its cost is a number.
     ;(window as unknown as { __roadGate?: unknown }).__roadGate = setQaRoadGate
@@ -655,7 +705,18 @@ export function Places() {
     // The candidate is the nearest point that passes all four, and the rule and the distance from the
     // place travel with it, so a generated stand is reviewable in a way a hand-written one is not.
     ;(window as unknown as { __genStands?: unknown }).__genStands = (maxR = 30) => {
-      const out: { n: string; x: number; z: number; d: number; rule: string }[] = []
+      const out: {
+        n: string
+        x: number
+        z: number
+        d: number
+        rule: string
+        at: [number, number]
+        dFinal: number
+        bucket: string
+        gap: number | null
+        frontage: { plot: string; shop: string | null; prompt: string | null } | null
+      }[] = []
       const fails: { n: string; why: string }[] = []
       for (const r of rows) {
         if (standFor(district, r.n) || r.lm?.stand) continue
@@ -682,7 +743,42 @@ export function Places() {
           }
         }
         if (found) {
-          out.push({ n: r.n, x: +found.x.toFixed(1), z: +found.z.toFixed(1), d: +found.d.toFixed(1), rule: 'nearest walkable ground with a clear sight line and the right shop in front' })
+          // Every number below is measured at the arrival's final position, not at the candidate:
+          // the visitor never stands on the candidate, because the arrival pushes it back along its
+          // own bearing to at least SHOP_MIN_VIEW metres. A number measured anywhere else is a number
+          // about a point nobody visits.
+          const fin = checkArrival(r.n, { x: found.x, z: found.z }, look, r.n)
+          const at = fin.ok ? { x: fin.x, z: fin.z } : { x: found.x, z: found.z }
+          const plot = nearestPlot(at.x, at.z, 26)
+          let gap: number | null = null
+          if (plot) {
+            const c = Math.cos(plot.rot)
+            const sn = Math.sin(plot.rot)
+            const px = look.x - plot.x
+            const pz = look.z - plot.z
+            const lx = px * c - pz * sn
+            const lz = px * sn + pz * c
+            // negative means the place sits inside the plot's own footprint, positive is metres outside it
+            gap = +Math.max(Math.abs(lx) - plot.w / 2, Math.abs(lz) - plot.d / 2).toFixed(1)
+          }
+          out.push({
+            n: r.n,
+            x: +found.x.toFixed(1),
+            z: +found.z.toFixed(1),
+            d: +found.d.toFixed(1),
+            rule: 'nearest walkable ground with a clear sight line to the place, and no other shop nearer to it than the place',
+            at: [+at.x.toFixed(1), +at.z.toFixed(1)],
+            dFinal: +Math.hypot(at.x - look.x, at.z - look.z).toFixed(1),
+            bucket: !plot ? 'nothing-in-front' : gap! <= 0.5 ? 'own-plot' : 'outside-frontage',
+            gap,
+            frontage: plot
+              ? {
+                  plot: plot.name,
+                  shop: (businessNearPlot(plot) ?? nearestBusiness(at.x, at.z, SHOP_IN_FRONT_MAX))?.name ?? null,
+                  prompt: nearestBusiness(at.x, at.z, SHOP_IN_FRONT_MAX)?.name ?? null,
+                }
+              : null,
+          })
         } else {
           fails.push({ n: r.n, why: lastWhy || 'no candidate within the radius' })
         }
