@@ -379,6 +379,13 @@ export function LandmarkInfo() {
             {/* Links the place's own business record carries, rendered the way the business card renders
                 them: the card type decides the header, never whether a published menu, order page or
                 site is reachable. */}
+            {linkBiz && !linkBiz.menuUrl && !linkBiz.orderUrl && !linkBiz.website && (
+              // Same sentence the business card uses, because the fact is the same: the record exists
+              // and the sources published no menu, order page or site for it.
+              <p className="biz-missing biz-missing--inline" style={{ marginTop: 10 }}>
+                No menu or ordering page is published for this shop.
+              </p>
+            )}
             {(linkBiz?.menuUrl || linkBiz?.orderUrl || linkBiz?.website) && (
               <div className="biz-acts" style={{ marginTop: 10 }}>
                 {linkBiz?.orderUrl && <Action icon="bag" label="ORDER" href={linkBiz.orderUrl} primary />}
