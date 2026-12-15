@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
+import { platePortal } from '../hud/platePortal'
 import { Avatar, type AvatarState } from '../characters/Avatar'
 import { active } from '../districts/active'
 import { useGame } from '../store'
@@ -315,7 +316,7 @@ export function Person({ p }: { p: Profile }) {
       {/* Above the touch layer (z 25) and below the panels (z 30): a plate that is drawn under a
           full-screen input surface can be seen and never tapped, which is what made a label open at one
           spot and not another. */}
-      <Html position={[0, PLATE_Y, 0]} center zIndexRange={[28, 26]} wrapperClass="np-wrap">
+      <Html position={[0, PLATE_Y, 0]} center zIndexRange={[28, 26]} wrapperClass="np-wrap" portal={platePortal as React.MutableRefObject<HTMLElement>}>
         <Nameplate p={p} plate={plate} />
       </Html>
     </group>

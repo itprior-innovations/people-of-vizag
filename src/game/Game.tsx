@@ -15,6 +15,7 @@ import { PortalPicker } from './hud/PortalPicker'
 import { Travel } from './hud/Travel'
 import { Player } from './player/Player'
 import { People } from './people/People'
+import { platePortal } from './hud/platePortal'
 import { camRef, requestLook } from './player/input'
 import { auditGeometry } from './geoAudit'
 
@@ -1093,6 +1094,15 @@ export default function Game() {
       <Net />
       <BootHandoff />
       <Intro />
+      {/* After the HUD chrome and before the credits disclosure in the layout: the plates mount here so
+          their tab order is authored rather than whatever React appended to <body> last. */}
+      <div
+        id="plate-portal"
+        ref={(el) => {
+          platePortal.current = el
+        }}
+        style={{ position: 'fixed', inset: 0, pointerEvents: 'none' }}
+      />
     </div>
   )
 }
