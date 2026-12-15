@@ -453,7 +453,7 @@ export function Places() {
     if (!r) return { ok: false, reason: 'no such row' }
     const look = rowLook(r)
     if (!look) return { ok: false, reason: 'the row has no position', row: r.n }
-    return { ...checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined), row: r.n }
+    return { ...checkArrival(r.n, { x, z }, look, r.n), row: r.n }
   }
 
   // Landmarks first, then every other resolvable row, then the names that research confirmed but
@@ -632,7 +632,7 @@ export function Places() {
       const r = rows.find((q) => q.n === rowName) ?? rows.find((q) => key(q.n) === key(rowName))
       const look = r?.biz ? { x: r.biz.x, z: r.biz.z } : r?.lm ? { x: r.lm.x, z: r.lm.z } : null
       if (!r || !look) return { walk: null, sight: null, reason: 'no row' }
-      const c = checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined)
+      const c = checkArrival(r.n, { x, z }, look, r.n)
       return { walk: walkableAt(x, z), sight: sightClear(x, z, look.x, look.z), ok: c.ok, reason: c.ok ? null : c.reason }
     }
   }
@@ -662,7 +662,7 @@ export function Places() {
         const look = rowLook(r)
         if (!look) { fails.push({ n: r.n, why: 'no position to aim at' }); continue }
         if (active.def?.built && !active.def.built(look.x, look.z)) { fails.push({ n: r.n, why: 'the place itself is outside the built stretch' }); continue }
-        const own = r.biz || r.lm?.sig ? r.n : undefined
+        const own = r.n
         let found: { x: number; z: number; d: number } | null = null
         // Ask the arrival itself, not a re-implementation of it. The first version tested walkable
         // ground and a sight line by hand and missed the street test and the clearance-from-wall floor,
@@ -672,12 +672,12 @@ export function Places() {
           for (let a = 0; a < 24 && !found; a++) {
             const px = look.x + Math.cos((a / 24) * Math.PI * 2) * d
             const pz = look.z + Math.sin((a / 24) * Math.PI * 2) * d
-            const trial = planArrival(px, pz, look.x, look.z, 0)
+            // Ask the arrival itself, including the shop-in-front rule. The generator used to run
+            // planArrival and then its own copy of the shop test, so seven of its candidates were
+            // refused by the arrival it was meant to satisfy. Third time today: a copy of a rule is a
+            // second source of truth.
+            const trial = checkArrival(r.n, { x: px, z: pz }, look, r.n)
             if (!trial.ok) { lastWhy = trial.reason; continue }
-            if (own) {
-              const b = nearestBusiness(px, pz, SHOP_IN_FRONT_MAX)
-              if (b && !sameShop(b.name, own)) { lastWhy = 'the shop in front of that stand point is ' + b.name; continue }
-            }
             found = { x: px, z: pz, d }
           }
         }
