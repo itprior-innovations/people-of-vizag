@@ -540,6 +540,31 @@ export const plotCount = () => plots.length
 /** True once the frontage chunk has landed, so a caller can tell an empty street from a loading one. */
 export const plotsLoaded = () => plots.length > 0
 
+/**
+ * Distance from a point on the ground to a plot's footprint: 0 when the point is on the building,
+ * otherwise metres to the nearest edge, in the plot's own frame. A shop's centre is a fact about the
+ * building's size, not about where its door is, so "no other shop is nearer than mine" has to be
+ * measured to the frontage and not to the centroid: on a wide building a neighbour's centre can be
+ * nearer to a correct stand than the building's own centre is, and the comparison then refuses it.
+ */
+export function plotDistance(plot: Plot, x: number, z: number): number {
+  const c = Math.cos(plot.rot)
+  const sn = Math.sin(plot.rot)
+  const px = x - plot.x
+  const pz = z - plot.z
+  const lx = px * c - pz * sn
+  const lz = px * sn + pz * c
+  const dx = Math.max(Math.abs(lx) - plot.w / 2, 0)
+  const dz = Math.max(Math.abs(lz) - plot.d / 2, 0)
+  return Math.hypot(dx, dz)
+}
+
+/** The plot a position stands in or against, if one is that close: the building a shop occupies. */
+export function plotAt(x: number, z: number, maxD = 12): Plot | null {
+  const p = nearestPlot(x, z, maxD)
+  return p && plotDistance(p, x, z) <= maxD ? p : null
+}
+
 export function nearestPlot(x: number, z: number, maxD: number): Plot | null {
   // Same rule as the rows: the frontage plots are RK Beach's, and another district standing on the
   // same coordinates must not inherit them. The Jagadamba QA spawn is 26 m from a beach plot.

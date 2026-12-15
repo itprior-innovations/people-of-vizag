@@ -5,7 +5,7 @@ import { isTouch } from '../device'
 import { useGame } from '../store'
 import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
-import { businesses, nearestBusiness, nearestPlot, businessNearPlot, loadVerdicts, verdictsLoaded, SHOP_IN_FRONT_MAX } from '../businesses'
+import { businesses, nearestBusiness, nearestPlot, businessNearPlot, plotDistance, plotAt, SHOP_IN_FRONT_MAX } from '../businesses'
 import { player } from '../people/bodies'
 import { active, getDistrict, planArrival, walkable as walkableAt, sightClear, setQaRoadGate } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
@@ -37,6 +37,18 @@ const standKey = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '')
 function standFor(district: string, name: string): Stand | null {
   const s = STANDS[district]?.[standKey(name)]
   return s && Number.isFinite(s.x) && Number.isFinite(s.z) ? s : null
+}
+
+/**
+ * A row's stand: its own record's, when that record actually carries coordinates, else the authored
+ * table. `??` was the bug - a landmark whose own stand record is present but empty shadowed the
+ * table entry and the row refused with a hand-written reason while a perfectly good stand sat in the
+ * file. An empty record that wins by being present is the same class of mistake as a copied rule: a
+ * second source of truth quietly outranking the first.
+ */
+function standOf(own: Stand | null | undefined, district: string, name: string): Stand | null {
+  if (own && Number.isFinite(own.x) && Number.isFinite(own.z)) return own
+  return standFor(district, name)
 }
 
 /**
@@ -147,10 +159,17 @@ function checkArrival(row: string, stand: Stand | null, look: Stand, own?: strin
     // What it actually protects against is the confusing case: standing where another shop is nearer
     // than the one you asked for. On an empty stretch nothing is nearer than the place, so it passes,
     // which is correct.
-    const dPlace = Math.hypot(stand.x - look.x, stand.z - look.z)
+    // Nearest means nearest frontage, not nearest centre. A shop's centre is a fact about the
+    // building's size, so comparing centroids refused 14 correct stands in front of their own shop:
+    // on a wide building a neighbour's centre is nearer to the stand than the building's own centre.
+    // Both sides are measured the same way here - to the plot's footprint, or to the point when the
+    // shop occupies no plot.
+    const ownPlot = plotAt(look.x, look.z, 12)
+    const dPlace = ownPlot ? plotDistance(ownPlot, stand.x, stand.z) : Math.hypot(stand.x - look.x, stand.z - look.z)
     for (const b of businesses()) {
       if (sameShop(b.name, own)) continue
-      const d = Math.hypot(b.x - stand.x, b.z - stand.z)
+      const bp = plotAt(b.x, b.z, 12)
+      const d = bp ? plotDistance(bp, stand.x, stand.z) : Math.hypot(b.x - stand.x, b.z - stand.z)
       if (d < dPlace - 0.01) {
         return {
           ok: false,
@@ -492,37 +511,38 @@ export function Places() {
   // only if the stands table carries its OSM position and the arrival accepts it. The dock's number,
   // the row probe and the row's own "unplaced" tag all read this. Three copies of these rules is how
   // the label came to promise a walk that the click refused.
-  const rowWalks = (r: (typeof rows)[number]): boolean => {
-    if (r.bd) return !!boardStand(r.bd, r.n)
-    if (r.biz) return checkArrival(r.n, standFor(district, r.n), { x: r.biz.x, z: r.biz.z }, r.n).ok
-    if (r.lm) return checkArrival(r.n, r.lm.stand ?? standFor(district, r.n), { x: r.lm.x, z: r.lm.z }, r.lm.sig ? r.n : undefined).ok
-    const st = standFor(district, r.n)
-    if (!st || !Number.isFinite(st.px) || !Number.isFinite(st.pz)) return false
-    return checkArrival(r.n, st, { x: st.px as number, z: st.pz as number }).ok
+  // One answer, carrying its reason: the dock counts it, the probe prints it, and the refusal a
+  // visitor sees comes from the same call. The probe used to print the hand-written whyUnreachable
+  // note instead, so a row refused by the live rule showed a note about something else.
+  const rowWalks = (r: (typeof rows)[number]): { ok: boolean; reason: string | null } => {
+    if (r.bd) return boardStand(r.bd, r.n) ? { ok: true, reason: null } : { ok: false, reason: 'no board stand' }
+    const c = r.biz
+      ? checkArrival(r.n, standFor(district, r.n), { x: r.biz.x, z: r.biz.z }, r.n)
+      : r.lm
+        ? checkArrival(r.n, standOf(r.lm.stand, district, r.n), { x: r.lm.x, z: r.lm.z }, r.lm.sig ? r.n : undefined)
+        : (() => {
+            const st = standFor(district, r.n)
+            if (!st || !Number.isFinite(st.px) || !Number.isFinite(st.pz)) return { ok: false as const, reason: 'no stand point with a place position in the table' }
+            return checkArrival(r.n, st, { x: st.px as number, z: st.pz as number })
+          })()
+    return c.ok ? { ok: true, reason: null } : { ok: false, reason: c.reason }
   }
   // Once per render pass, not three times: the count, the row tag and the probe all ask the same
   // question, and the board rows in it raycast the scene. Three passes was what made the page stop
   // reaching ready after the rules were unified.
   // Recomputed once when the shipped verdicts land, which is before the rows do in practice: the
   // file is 8 KB from the same origin and the rows are a network fetch.
-  const [verdictTick, setVerdictTick] = useState(0)
-  useEffect(() => {
-    let live = true
-    void loadVerdicts().then(() => live && setVerdictTick((t) => t + 1))
-    return () => {
-      live = false
-    }
-  }, [])
   const walkMap = useMemo(() => {
     const m = new Map<string, boolean>()
-    const table = verdictsLoaded()
-    for (const r of rows) {
-      const known = table?.[r.n]
-      m.set(r.n, known ? known.walks : rowWalks(r))
-    }
+    // No shipped verdict table. `public/row-verdicts.json` answered for rows it had never seen, so
+    // every number after 14 Dec was a number about the 14th of December: 28 stands written moved the
+    // dock from 22 to 26 because the table overrode the rule. A cache that cannot be older than the
+    // data it describes has to be regenerated by the build; until it is, the live rule is the only
+    // source, and it costs one pass per render pass.
+    for (const r of rows) m.set(r.n, rowWalks(r).ok)
     return m
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, district, verdictTick])
+  }, [rows, district])
   const walkable = [...walkMap.values()].filter(Boolean).length
 
   // QA: &rowprobe=1 dumps every row with what it has to place it (a coordinate, a distance to the
@@ -537,7 +557,7 @@ export function Places() {
       // name with no frontage still walks when the stands table has its OSM position, and gating on
       // `place` here is what made the probe report 47 while the dock, reading the same map, said 48.
       const walks = walkMap.get(r.n) ?? false
-      const res = { ok: walks, reason: walks ? null : (whyUnreachable(district, r.n) ?? null) }
+      const res = { ok: walks, reason: walks ? null : rowWalks(r).reason }
       const st = standFor(district, r.n)
       return {
         n: r.n,
@@ -927,7 +947,7 @@ export function Places() {
                       const res = arrive({
                         row: row.n,
                         // The landmark's own record first, then the authored table.
-                        stand: at.stand ?? standFor(district, row.n),
+                        stand: standOf(at.stand, district, row.n),
                         own: at.sig ? row.n : undefined,
                         look: { x: at.x, z: at.z },
                         onMoved: () => {
