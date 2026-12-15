@@ -145,6 +145,11 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
     el.style.visibility = 'hidden'
     return null
   }
+  // Both attached slots blocked: go compact now, not after a timer. The timer path below never fired
+  // for a held slot in the measurement (freeAbove false, freeBelow false, chip still 200 px), and a
+  // chip that shrinks on the frame it needs to is easier to reason about than one that shrinks after
+  // 350 ms of contention. Once compact it stays compact for this person's visit, so it cannot oscillate.
+  if (!free(at.above) && !free(at.below)) el.classList.add('prompt--tight')
   if (hold.slot && !free(at[hold.slot])) {
     // Furniture is in the held slot. Switch to the other attached slot if that one is clear, rather
     // than hiding: hiding is what blinked, and a control that alternates between the two sides of the
@@ -155,6 +160,11 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
     else if (now - hold.contestedSince > CONTEST_MS) {
       const other = hold.slot === 'above' ? 'below' : 'above'
       if (free(at[other])) hold.slot = other
+      // Both slots blocked: the held slot stays where it is and the chip drops to the compact form,
+      // because a 200 px slab over a neighbour is worse than a smaller control on the right one. Found
+      // by injecting two elements that match the furniture selector over both slots: freeAbove false,
+      // freeBelow false, and the chip stayed full width because this branch never asked for compact.
+      else el.classList.add('prompt--tight')
       hold.contestedSince = 0
     }
   } else {
@@ -175,7 +185,10 @@ export function placePrompt(furniture: DOMRect[], plateRects: DOMRect[] = []): D
   // apart came back visible, visible, hidden, hidden, hidden, visible, visible, visible, visible,
   // visible. The chip is at z 40 and the furniture that can overlap it is drawn above or beside it, so
   // an overlap is a paint order question, not a reason to remove the control.
-  hold.contestedSince = 0
+  // NOT reset here. This line used to zero the contest timer on every frame, which made the branch
+  // above unreachable: the timer was set and cleared within the same frame, so no contest ever lasted
+  // CONTEST_MS and the compact fallback was dead code. Measured with two elements matching the
+  // furniture selector injected over both slots: freeAbove false, freeBelow false, chip still 200 px.
   const y = hold.slot ? at[hold.slot] : undefined
   if (y === undefined) {
     el.style.visibility = 'hidden'
