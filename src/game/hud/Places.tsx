@@ -7,6 +7,8 @@ import places from '../districts/osmkit/places.json'
 import landmarks from '../districts/osmkit/landmarks.json'
 import { businesses, nearestBusiness, nearestPlot, businessNearPlot, plotDistance, plotAt, SHOP_IN_FRONT_MAX } from '../businesses'
 import { allRecords, recordFor, recordLine, type VenueRecord } from './records'
+import { projectLatLon } from '../geo'
+import { dockLabel } from './dockLabel'
 import { player } from '../people/bodies'
 import { active, getDistrict, planArrival, walkable as walkableAt, sightClear, setQaRoadGate } from '../districts/active'
 import standsRaw from '../districts/osmkit/stands.json'
@@ -415,7 +417,7 @@ export function Places() {
     const lat = Number(rec.lat)
     const lon = Number(rec.lon)
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
-    return { x: (lon - 83.3235) * 106100, z: -(lat - 17.7135) * 111320 }
+    return projectLatLon(lat, lon)
   }
   const rows: Row[] = []
   for (const p of list) {
@@ -905,7 +907,7 @@ export function Places() {
               fraction invites "what are the other 57", which is a question about the build rather
               than about Vizag, so it lives behind ?qa=1 and in the reports. */}
           {!isTouch && <span className="keycap">P</span>} PLACES
-          {state === 'ok' ? ` (${QA ? `${walkable} OF ${rows.length} WALKABLE` : walkable})` : state === 'failed' ? '' : ''}
+          {state === 'ok' ? ` (${dockLabel(walkable, rows.length, QA)})` : state === 'failed' ? '' : ''}
           {state === 'ok'
             ? ''
             : state === 'failed'

@@ -11,7 +11,7 @@
     "rt:deploy:staging": "npm --prefix realtime run deploy:staging",
     "rt:deploy:production": "npm --prefix realtime run deploy:production",
     "guard": "vitest run src/game/districts/rkbeach/waterline.test.ts src/game/districts/rkbeach/frontage-uniformity.test.ts",
-    "postbuild": "node scripts/assert-static.mjs"
+    "postbuild": "node scripts/assert-static.mjs && node scripts/stamp-build.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.3.8",

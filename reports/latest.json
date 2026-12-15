@@ -1,0 +1,38 @@
+{
+  "build": "vizag-0.1.0",
+  "started": "2026-12-15T12:34:34.051Z",
+  "duration_ms": 6140,
+  "commit": "86c1a61",
+  "environment": {
+    "node": "v22.24.0"
+  },
+  "suites": [
+    {
+      "name": "money",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    {
+      "name": "print",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    {
+      "name": "unit",
+      "passed": 99,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    }
+  ],
+  "totals": {
+    "passed": 127,
+    "failed": 0,
+    "skipped": 0
+  },
+  "result": "pass"
+}

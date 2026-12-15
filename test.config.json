@@ -1,0 +1,17 @@
+{
+  "build": "vizag-0.1.0",
+  "commands": {
+    "money": "npx vitest run src/game/geo.test.ts src/game/stands.test.ts",
+    "print": "npx vitest run src/game/geo.test.ts",
+    "unit": "npx vitest run",
+    "dom": null,
+    "e2e": null
+  },
+  "surfaces": [
+    "places-panel",
+    "landmark-card",
+    "business-card",
+    "dock"
+  ],
+  "notes": "People of Vizag has no currency and no printed artefact, so the two mandatory suite names carry their nearest equivalent for this build and nothing else: money = the arithmetic a wrong number would cost trust on (the district projection that turns a published lat/lon into scene metres, and the walkable count the dock shows), print = the output the visitor actually reads (the dock's own string, built by dockLabel and tested there rather than assembled in JSX). dom and e2e are null: the rendered surfaces are checked by the frame harness, not by a headless DOM suite. A suite that reports zero tests is a failure here too - scripts/test.mjs enforces it."
+}

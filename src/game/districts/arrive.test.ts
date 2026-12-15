@@ -31,16 +31,16 @@ describe('planArrival', () => {
     }
   })
 
-  it('moves off a wall to clear ground and says how far', () => {
-    // a 4 m building with clear ground either side; the aim point is inside it
+  it('refuses a point against a wall instead of nudging it, and says why', () => {
+    // A 4 m building with clear ground either side; the aim point is inside it. The arrival used to
+    // nudge to the nearest clear ground within six metres, which is how a bank landed on a plaza: any
+    // pavement near the aim satisfied it. The rule now is the stand point is exact or the row refuses,
+    // and this test pins the refusal and its words so the nudge cannot come back quietly.
     const done = withDistrict([box(-2, -2, 2, 2)])
     try {
       const a = planArrival(0, 0, 40, 0)
-      expect(a.ok).toBe(true)
-      if (a.ok) {
-        expect(a.nudged).toBeGreaterThan(0)
-        expect(Math.abs(a.x) > 2 || Math.abs(a.z) > 2).toBe(true)
-      }
+      expect(a.ok).toBe(false)
+      if (!a.ok) expect(a.reason).toMatch(/stand clear of a wall/)
     } finally {
       done()
     }
@@ -51,7 +51,7 @@ describe('planArrival', () => {
     try {
       const a = planArrival(0, 0, 40, 0)
       expect(a.ok).toBe(false)
-      if (!a.ok) expect(a.reason).toMatch(/clear ground/)
+      if (!a.ok) expect(a.reason).toMatch(/stand clear of a wall|clear ground/)
     } finally {
       done()
     }

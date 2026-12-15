@@ -1,0 +1,128 @@
+PASS  money :: projectLatLon maps the district origin to zero
+PASS  money :: projectLatLon puts a known OSM point where the scene has it: Majestic Towers way/263983142
+PASS  money :: projectLatLon puts Visakha Eye Hospital where its own polygon sits
+PASS  money :: projectLatLon increases x east and z south, which is the scene the buildings were built in
+PASS  money :: dockLabel shows the fraction behind ?qa=1
+PASS  money :: dockLabel shows one number to a visitor
+PASS  money :: dockLabel never shows a fraction a visitor would read as places they can visit
+PASS  money :: plotDistance is zero on the building and zero on its edge
+PASS  money :: plotDistance measures to the nearest edge, not the centre
+PASS  money :: plotDistance is the diagonal to a corner, so a corner is not counted twice
+PASS  money :: plotDistance respects the plot rotation
+PASS  money :: the stands record every stand has finite coordinates
+PASS  money :: the stands record every generated stand carries the rule, the distance and the build it was generated on
+PASS  money :: the stands record a generated stand was measured at the arrival, so its distance is a real one
+PASS  money :: the stands record a row refused for want of a stand says why in words a person can read
+PASS  money :: the venue records every record carries a record line, and a source or a stated reason it has none
+PASS  money :: the venue records a record that refuses its marker says which and why
+PASS  money :: the venue records a record with no coordinate carries no numbers pretending to be one
+PASS  money :: the venue records the two names that were demoted on evidence are still demoted
+PASS  money :: the places list and its records agree every panel row that has a record is matched by name
+PASS  money :: the places list and its records agree no row is listed under a name the records decided was wrong
+PASS  print :: projectLatLon maps the district origin to zero
+PASS  print :: projectLatLon puts a known OSM point where the scene has it: Majestic Towers way/263983142
+PASS  print :: projectLatLon puts Visakha Eye Hospital where its own polygon sits
+PASS  print :: projectLatLon increases x east and z south, which is the scene the buildings were built in
+PASS  print :: dockLabel shows the fraction behind ?qa=1
+PASS  print :: dockLabel shows one number to a visitor
+PASS  print :: dockLabel never shows a fraction a visitor would read as places they can visit
+PASS  unit :: game → room round-trips a position (cm, 1/256 turn)
+PASS  unit :: game → room round-trips the login token
+PASS  unit :: game → room rejects junk
+PASS  unit :: room → game round-trips welcome, join, leave, count, correct
+PASS  unit :: room → game round-trips a snapshot, including someone leaving the radius
+PASS  unit :: room → game rejects a truncated snapshot
+PASS  unit :: room → game keeps facing in 0–255 for any angle
+PASS  unit :: room names round-trips and refuses unknown districts
+PASS  unit :: movement check allows running at full speed, tick after tick
+PASS  unit :: movement check allows a lag burst: three moves arriving at once
+PASS  unit :: movement check refuses a teleport
+PASS  unit :: movement check caps a flood of small steps to the tolerated speed
+PASS  unit :: movement check refuses positions outside the district
+PASS  unit :: counts only a new arrival, then arms the next stop after walking outside it
+PASS  unit :: raises lowercase words and spaces the commas
+PASS  unit :: never lowercases, so acronyms and mixed case survive
+PASS  unit :: leaves words that start with a digit or already carry case alone
+PASS  unit :: leaves a token alone when the corpus already knows it in caps
+PASS  unit :: collapses runs of spaces and trims
+PASS  unit :: pickFacing prefers the plot whose frontage span covers the point over a nearer one outside it
+PASS  unit :: pickFacing takes the nearest along the row when no span covers the point
+PASS  unit :: pickFacing gives up on a landmark far back from the road
+PASS  unit :: projects a known shop onto its own shopfront
+PASS  unit :: puts most same-named shops on their frontage, not merely somewhere on the street
+PASS  unit :: hits a building straight ahead
+PASS  unit :: misses the sky above the roofline
+PASS  unit :: misses beside the building
+PASS  unit :: respects the plot rotation
+PASS  unit :: reports the near face, so the nearest building wins
+PASS  unit :: apply keeps the chat on screen read when a fresh list arrives
+PASS  unit :: apply counts their message as unread unless that chat is on screen
+PASS  unit :: apply your own message never counts as unread
+PASS  unit :: apply keeps only the first 120 characters as the last line
+PASS  unit :: apply reading a chat clears only that chat
+PASS  unit :: whatsNew a new match beats everything else
+PASS  unit :: whatsNew a new request, then several
+PASS  unit :: whatsNew nothing for what was already there
+PASS  unit :: whatsNew new messages toast from the fetch only while the live channel is down
+PASS  unit :: whatsNew a chat that only just appeared is a match, not a message
+PASS  unit :: grouping and landing groups requests, chats and sent
+PASS  unit :: grouping and landing lists chats newest first, by last message, else the match
+PASS  unit :: grouping and landing lands on the chats that need you, then requests, then any chats
+PASS  unit :: grouping and landing the badge counts requests, unopened matches and unread chats
+PASS  unit :: messageToast first name and a short line
+PASS  unit :: ignores incomplete windows and stable speeds
+PASS  unit :: steps down for slow rendering and falls back immediately for extreme stalls
+PASS  unit :: projectLatLon maps the district origin to zero
+PASS  unit :: projectLatLon puts a known OSM point where the scene has it: Majestic Towers way/263983142
+PASS  unit :: projectLatLon puts Visakha Eye Hospital where its own polygon sits
+PASS  unit :: projectLatLon increases x east and z south, which is the scene the buildings were built in
+PASS  unit :: dockLabel shows the fraction behind ?qa=1
+PASS  unit :: dockLabel shows one number to a visitor
+PASS  unit :: dockLabel never shows a fraction a visitor would read as places they can visit
+PASS  unit :: latch adds newly true missions in mission order
+PASS  unit :: latch never un-completes a mission
+PASS  unit :: latch returns the same list when nothing changed
+PASS  unit :: currentMission is the first one not done, even if a later one is
+PASS  unit :: currentMission is null when all four are done
+PASS  unit :: plotDistance is zero on the building and zero on its edge
+PASS  unit :: plotDistance measures to the nearest edge, not the centre
+PASS  unit :: plotDistance is the diagonal to a corner, so a corner is not counted twice
+PASS  unit :: plotDistance respects the plot rotation
+PASS  unit :: the stands record every stand has finite coordinates
+PASS  unit :: the stands record every generated stand carries the rule, the distance and the build it was generated on
+PASS  unit :: the stands record a generated stand was measured at the arrival, so its distance is a real one
+PASS  unit :: the stands record a row refused for want of a stand says why in words a person can read
+PASS  unit :: the venue records every record carries a record line, and a source or a stated reason it has none
+PASS  unit :: the venue records a record that refuses its marker says which and why
+PASS  unit :: the venue records a record with no coordinate carries no numbers pretending to be one
+PASS  unit :: the venue records the two names that were demoted on evidence are still demoted
+PASS  unit :: the places list and its records agree every panel row that has a record is matched by name
+PASS  unit :: the places list and its records agree no row is listed under a name the records decided was wrong
+PASS  unit :: planArrival leaves a clear point alone
+PASS  unit :: planArrival refuses a point against a wall instead of nudging it, and says why
+PASS  unit :: planArrival refuses when there is no clear ground within reach
+PASS  unit :: planArrival refuses a point the landmark cannot be seen from
+PASS  unit :: planArrival refuses water and other blocked ground
+PASS  unit :: district entry keeps normal guest entry at RK Beach and names the whole-city arrival accurately
+PASS  unit :: district entry uses the same supported mapping for each built destination
+PASS  unit :: a person in the path does not stop the player dead when he walks straight at them
+PASS  unit :: a person in the path never leaves the player standing inside them
+PASS  unit :: a person in the path walks past on either side of the tangent, whichever way he drifts
+PASS  unit :: the clock runs on Bengaluru time wherever you are
+PASS  unit :: the clock reads like a clock
+PASS  unit :: the clock ?time= takes HH:MM or HH, nothing else
+PASS  unit :: the light hits each key exactly at its hour
+PASS  unit :: the light blends between keys
+PASS  unit :: the light is dark at night and light by day
+PASS  unit :: the light the city lights are off by day, coming on at dusk, full at night
+PASS  unit :: the light names the hour
+PASS  unit :: world boards does not board a monument, a statue or a fountain
+PASS  unit :: world boards still boards a shopfront
+PASS  unit :: spawns on mapped Dwaraka Nagar 4th Lane and keeps portal arrival clear
+PASS  unit :: never repeats one height or one wall colour more than three plots in a row
+PASS  unit :: varies height along the row rather than sitting in one band
+PASS  unit :: the waterline never crosses the submarine
+PASS  unit :: the waterline never crosses an authored place
+PASS  unit :: no mission destination is inside the submarine
+PASS  unit :: no mission destination is inside a waterline block
+RESULT pass  build vizag-0.1.0  127 passed 0 failed
