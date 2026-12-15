@@ -109,7 +109,12 @@ type ArriveCheck = { ok: true; x: number; z: number } | { ok: false; reason: str
  * where the click delivered 47, and a client clicking the rows found ten refusals in a row.
  */
 function checkArrival(row: string, stand: Stand | null, look: Stand, own?: string, lookY?: number): ArriveCheck {
-  if (!stand) {
+  // A row with no stand point never gets the ground message. The two are different facts about
+  // different problems: no stand is missing data, bad ground is a bad stand. A stand carrying no
+  // finite coordinates is missing data too, and it used to fall through to planArrival and come back
+  // as "the stand point for that place is not clear ground", which sends whoever reads it to look at
+  // the ground instead of at the table.
+  if (!stand || !Number.isFinite(stand.x) || !Number.isFinite(stand.z)) {
     // Where somebody has already worked out why, say that instead of the bare refusal: "no stand
     // point" is true but useless, "its only known coordinate is 83 m from Beach Road" is an answer.
     const why = whyUnreachable(useGame.getState().district, row) ?? 'no stand point authored for this place'
@@ -567,6 +572,16 @@ export function Places() {
   const state = !list.length ? 'no-rows' : bizFailed ? 'failed' : loaded ? 'ok' : 'waiting'
   if (typeof window !== 'undefined') {
     ;(window as unknown as { __placesState?: string }).__placesState = state
+    // The arrival question by row name, defined with the rows rather than with the panel, so a harness
+    // can ask it on any page load. It answers exactly what the row's own click answers: same stand, same
+    // look point, same right-shop rule.
+    ;(window as unknown as { __checkArrival?: unknown }).__checkArrival = (rowName: string, x: number, z: number) => {
+      const r = rows.find((q) => q.n === rowName) ?? rows.find((q) => key(q.n) === key(rowName))
+      if (!r) return { ok: false, reason: 'no such row' }
+      const look = r.biz ? { x: r.biz.x, z: r.biz.z } : r.lm ? { x: r.lm.x, z: r.lm.z } : null
+      if (!look) return { ok: false, reason: 'the row has no position' }
+      return checkArrival(r.n, { x, z }, look, r.biz || r.lm?.sig ? r.n : undefined)
+    }
     ;(window as unknown as { __stands?: unknown }).__stands = rows.map((r) => ({
       n: r.n,
       biz: r.biz ? { x: +r.biz.x.toFixed(1), z: +r.biz.z.toFixed(1) } : null,
