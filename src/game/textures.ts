@@ -331,6 +331,13 @@ export function signTexture(spec: SignSpec, w: number, h: number) {
     ctx.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
     ctx.fillRect(r() * W, r() * H, 2 + r() * 3, 2 + r() * 3)
   }
+  // QA: a board is drawn into a canvas, so the board's own pixels can be read without walking a
+  // camera to it. With ?boards=1 the drawing is kept as a PNG data URL keyed by the board's title,
+  // and a suite can then assert that the Telugu text really rendered (glyphs, not tofu boxes).
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('boards')) {
+    const store = ((window as unknown as { __boardShots?: Record<string, string> }).__boardShots ??= {})
+    store[spec.title] = c.toDataURL('image/png')
+  }
   const tex = toTex(c, false)
   signTexCache.set(key, tex)
   return tex
