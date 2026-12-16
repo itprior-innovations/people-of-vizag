@@ -31,8 +31,10 @@ const PLATE_Y = 2.95
 const NEAR = 11
 const MID = 22
 const FAR = 38
-/** How far a nameplate may sit in the landing preview, where the camera is metres above the street. */
-const PREVIEW_FAR = 320
+/** How far a nameplate may sit in the landing preview. It was 320 m, which put names on people who
+ *  were a few pixels tall: a name with no legible body under it. 26 m is just past the mid ladder, so a
+ *  preview plate only appears where the person it names can actually be seen. */
+const PREVIEW_FAR = 26
 
 function dampAngle(a: number, b: number, rate: number, dt: number) {
   let d = b - a
