@@ -390,13 +390,16 @@ body:has(.touch-pause) .hud-status {
   opacity: 0.72;
 }
 
+/* The scrim that carries the headline. At 0.92 the lower third of the opening frame measured a mean
+   luminance of 37/255 - a near-black field with a title on it - while the play view's lower third is
+   51. So the title screen was darker than the city it was introducing. 0.62 keeps the type legible. */
 .intro-shade {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(28, 31, 43, 0.92) 0%,
-    rgba(28, 31, 43, 0.55) 30%,
+    rgba(28, 31, 43, 0.62) 0%,
+    rgba(28, 31, 43, 0.34) 30%,
     rgba(28, 31, 43, 0) 58%
   );
   pointer-events: none;
