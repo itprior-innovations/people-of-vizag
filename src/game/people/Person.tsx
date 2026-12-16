@@ -273,7 +273,11 @@ export function Person({ p }: { p: Profile }) {
       })
     }
     const cap = preview ? PREVIEW_FAR : FAR
-    const want: Lod = g.openId || g.searchOpen || g.paused || s.occluded || d > cap ? 'off' : d < NEAR ? 'near' : d < MID ? 'mid' : 'far'
+    // A plate with no body under it is worse than no plate: on the title screen the walkers are not
+    // drawn unless TITLE_PEOPLE is set, and the plates were placed anyway, which is how a name came
+    // to hang over an empty road. The plate follows the body - if the body is not drawn, neither is it.
+    const bodyDrawn = (phase === 'play' || (TITLE_PEOPLE && phase === 'intro')) && !liteMode
+    const want: Lod = !bodyDrawn || g.openId || g.searchOpen || g.paused || s.occluded || d > cap ? 'off' : d < NEAR ? 'near' : d < MID ? 'mid' : 'far'
     ;(window as unknown as { __plateDbg?: unknown }).__plateDbg = { d: +d.toFixed(1), cap, want, occ: s.occluded, preview, playing, panels: !!(g.openId || g.searchOpen || g.paused) }
     // they just came into view (≈22m) → the discovery cue, from where they stand
     if ((want === 'near' || want === 'mid') && (s.want === 'off' || s.want === 'far')) revealed(p.id, s.pos.x, s.pos.y, s.pos.z)
