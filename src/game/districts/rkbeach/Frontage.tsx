@@ -9,7 +9,7 @@ import { Awning, Box, Cyl, Shutter, Sign } from '../../world/kit'
 import { FRONTAGE, atS, ROAD_LEN, LANE, MEDIAN, FOOTPATH, type FrontagePlot } from './frontage'
 import { AREAS } from './osm'
 import { Scooter } from '../../world/Props'
-import { rng, type SignSpec } from '../../textures'
+import { farFacadeTex, rng, type SignSpec } from '../../textures'
 import { planArrival } from '../active'
 
 /**
@@ -296,6 +296,32 @@ function FloorFace({ p, yb, bays, pitch, winW, winH, sillH, R, doorBay }: {
 }
 
 /** One block of the row. */
+/**
+ * The plot's own wall, with the window grid on it.
+ *
+ * The blocks on this row were painted in a flat colour and their windows were separate boxes stuck on
+ * the face, so from across the road a plot read as an untextured panel - which is exactly what the
+ * client pointed at. The far buildings already carried a window texture; this is the same idea for the
+ * near row, tinted by the plot's own wall colour and repeated once per bay and per floor so the grid
+ * lands at the plot's real rhythm instead of a fixed tile.
+ *
+ * One material per (colour, bays, floors): a shared texture whose repeat is mutated per plot would
+ * give every plot the last plot's rhythm.
+ */
+const plotWallCache = new Map<string, THREE.MeshStandardMaterial>()
+function plotWallMat(wall: string, bays: number, floors: number) {
+  const k = `${wall}|${bays}|${floors}`
+  const hit = plotWallCache.get(k)
+  if (hit) return hit
+  const tex = farFacadeTex(wall).clone()
+  tex.needsUpdate = true
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(Math.max(1, bays / 2), Math.max(1, floors / 2))
+  const m = new THREE.MeshStandardMaterial({ map: tex, color: wall, roughness: 0.82 })
+  plotWallCache.set(k, m)
+  return m
+}
+
 function Plot({ p }: { p: FrontagePlot }) {
   const H = p.floors * FH
   const y0 = p.stilt ? FH : 0
@@ -368,11 +394,11 @@ function Plot({ p }: { p: FrontagePlot }) {
       )}
       {p.shop ? (
         <>
-          <Box s={[p.w, H - G, p.d - R]} p={[0, G + (H - G) / 2, -R / 2]} c={p.wall} />
+          <Box s={[p.w, H - G, p.d - R]} p={[0, G + (H - G) / 2, -R / 2]} material={plotWallMat(p.wall, bays, p.floors)} />
           <Box s={[p.w, G - y0, p.d - SHOP_DEPTH]} p={[0, y0 + (G - y0) / 2, -SHOP_DEPTH / 2]} c={p.wall} />
         </>
       ) : (
-        <Box s={[p.w, H - y0, p.d - R]} p={[0, y0 + (H - y0) / 2, -R / 2]} c={p.wall} />
+        <Box s={[p.w, H - y0, p.d - R]} p={[0, y0 + (H - y0) / 2, -R / 2]} material={plotWallMat(p.wall, bays, p.floors)} />
       )}
       {Array.from({ length: p.floors - 1 }, (_, f) => (
         <Box key={f} s={[p.w + 0.24, 0.22, p.d + 0.24]} p={[0, (f + 1) * FH, 0]} c={p.trim} grade={false} />
