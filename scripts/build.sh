@@ -17,6 +17,10 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
 fi
 B=$(git rev-parse --short HEAD)
 if ! git diff --quiet || ! git diff --cached --quiet; then B="$B-dirty"; fi
+# The export directory is removed first. Turbopack's cache reused out/index.html on 16 Dec and the
+# deploy shipped a page whose meta said ed59cf7 under a build-id.txt that said b9b1f54: a stale page
+# with a fresh marker is worse than a stale marker, because the marker is what everyone checks.
+rm -rf out
 STATIC_EXPORT=1 NEXT_PUBLIC_BUILD_ID="$B" npx next build > /tmp/build-last.log 2>&1
 rc=$?
 if [ $rc -eq 0 ]; then
