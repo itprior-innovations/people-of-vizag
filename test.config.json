@@ -16,7 +16,8 @@
     "e2e": {
       "status": "not_applicable",
       "reason": "the client flows are not fixed enough to script end to end yet; the rendered surfaces are covered by the dom suite in the meantime"
-    }
+    },
+    "walkable": "node tests/walkable/places.mjs"
   },
   "requires": [
     "chrome"
