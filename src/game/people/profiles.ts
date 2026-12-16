@@ -81,7 +81,10 @@ export const PEOPLE: Profile[] = [
     skills: ['React', 'Three.js', 'Data viz'],
     openToWork: true,
     links: {},
-    character: 'developer',
+    // Street clothes. The developer rig is a gold-and-white costume that reads as an astronaut on a
+    // beach road; the person, their role and their tagline stay, only the rig changes. hero is an
+    // otherwise unused rig, so this person does not become a twin of the designer on line 44.
+    character: 'hero',
     path: [
       [-38, 11],
       [38, 11],
