@@ -48,19 +48,25 @@ for (const district of districts) {
     if (s && Number.isFinite(s.x) && Number.isFinite(s.z)) {
       listed++
       const k = `${s.x.toFixed(1)},${s.z.toFixed(1)}`
-      if (!points.has(k)) points.set(k, [])
-      points.get(k).push({ n, inside })
+      if (!points.has(k)) points.set(k, new Map())
+      // One place can be named in two files: a landmarks entry and a Places row for the same name.
+      // Counting that twice made the sharing rule fire on six single places, which is a rule refusing
+      // an ordinary case. Keyed by the normalised name, the rule still fires on two DIFFERENT names
+      // sharing a doorway, which is the fault it exists for.
+      const g = points.get(k)
+      if (!g.has(key(n))) g.set(key(n), { n, inside })
       continue
     }
     if (typeof why === 'string' && why.trim()) continue
     missing.push(`${district}  ${n}`)
   }
-  perDistrict[district] = { points: points.size, names: [...points.values()].reduce((a, v) => a + v.length, 0) }
+  perDistrict[district] = { points: points.size, names: [...points.values()].reduce((a, v) => a + v.size, 0) }
   for (const [k, group] of points) {
-    if (group.length < 2) continue
-    const inside = new Set(group.map((g) => g.inside ?? ''))
+    if (group.size < 2) continue
+    const vals = [...group.values()]
+    const inside = new Set(vals.map((g) => g.inside ?? ''))
     if (inside.size === 1 && [...inside][0]) continue
-    shared.push(`${district}  ${k}  ${group.map((g) => g.n).join(' | ')}`)
+    shared.push(`${district}  ${k}  ${vals.map((g) => g.n).join(' | ')}`)
   }
 }
 

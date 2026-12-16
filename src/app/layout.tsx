@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
-import { Barlow, Barlow_Condensed, Noto_Sans_Telugu } from 'next/font/google'
+import { Barlow, Barlow_Condensed } from 'next/font/google'
+import localFont from 'next/font/local'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { ANALYTICS_ON, GA_ID, IS_PRODUCTION, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site'
 import './globals.css'
@@ -18,10 +19,14 @@ const body = Barlow({
   variable: '--font-body',
 })
 
-const telugu = Noto_Sans_Telugu({
-  subsets: ['telugu'],
-  weight: ['600', '700'],
+// Self-hosted, because next/font/google for this family resolves through a Turbopack-internal module
+// (@vercel/turbopack-next/internal/font/google/font) that a clean install does not always carry, and
+// the whole build dies on it. The file is the telugu subset Noto Sans Telugu, variable 600-700, taken
+// from fonts.gstatic.com and served from our own origin - no build-time fetch, no CDN dependency.
+const telugu = localFont({
+  src: [{ path: '../../public/fonts/noto-sans-telugu.woff2', weight: '600 700', style: 'normal' }],
   variable: '--font-kannada',
+  display: 'swap',
 })
 
 // The build that is actually running, baked into the page at build time. build-id.txt is a
