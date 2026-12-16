@@ -552,8 +552,18 @@ export function Places() {
   // Where a row's arrival aims. A board carries the point on the shop's own face; a dataset row its
   // position; a landmark its centre. Every reader uses this, so a row that has a position has one
   // wherever it is asked about.
-  const rowLook = (r: Row) =>
-    r.bd ? { x: r.bd.x, z: r.bd.z } : r.biz ? { x: r.biz.x, z: r.biz.z } : r.lm ? { x: r.lm.x, z: r.lm.z } : null
+  // The row's own position. A researched name with no frontage still has one when the stands table
+  // carries its OSM point, and the count has always used that - so the tap path uses it too. Two
+  // lookups that answered differently for the same row is what made the dock say 43 while seven of
+  // those rows refused the arrival ("the row has no position").
+  const rowLook = (r: Row) => {
+    if (r.bd) return { x: r.bd.x, z: r.bd.z }
+    if (r.biz) return { x: r.biz.x, z: r.biz.z }
+    if (r.lm) return { x: r.lm.x, z: r.lm.z }
+    const st = standFor(district, r.n)
+    if (st && Number.isFinite(st.px) && Number.isFinite(st.pz)) return { x: st.px as number, z: st.pz as number }
+    return null
+  }
   const arrivalByName = (rowName: string, x: number, z: number) => {
     const r = findRow(rowName)
     if (!r) return { ok: false, reason: 'no such row' }
@@ -581,7 +591,13 @@ export function Places() {
   // visitor sees comes from the same call. The probe used to print the hand-written whyUnreachable
   // note instead, so a row refused by the live rule showed a note about something else.
   const rowWalks = (r: (typeof rows)[number]): { ok: boolean; reason: string | null } => {
-    if (r.bd) return boardStand(r.bd, r.n) ? { ok: true, reason: null } : { ok: false, reason: 'no board stand' }
+    // A board row is counted by the arrival at its board stand, not by the existence of one: the
+    // existence test is what counted four rows that a tap refused.
+    if (r.bd) {
+      const bs = boardStand(r.bd, r.n)
+      const c = bs ? checkArrival(r.n, bs, { x: r.bd.x, z: r.bd.z }, r.n) : { ok: false as const, reason: 'no board stand' }
+      return c.ok ? { ok: true, reason: null } : { ok: false, reason: c.reason }
+    }
     const c = r.biz
       ? checkArrival(r.n, standFor(district, r.n), { x: r.biz.x, z: r.biz.z }, r.n)
       : r.lm
