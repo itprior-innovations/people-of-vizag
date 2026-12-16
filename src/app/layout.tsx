@@ -25,7 +25,8 @@ const body = Barlow({
 // from fonts.gstatic.com and served from our own origin - no build-time fetch, no CDN dependency.
 const telugu = localFont({
   src: [{ path: '../../public/fonts/noto-sans-telugu.woff2', weight: '600 700', style: 'normal' }],
-  variable: '--font-kannada',
+  // named --font-kannada until 16 Dec 2026: a misnomer, the face is Telugu. Renamed so nobody hunts a Kannada font.
+  variable: '--font-telugu',
   display: 'swap',
 })
 

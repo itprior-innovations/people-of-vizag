@@ -247,7 +247,7 @@ export function useFontsReady() {
     Promise.all([
       document.fonts.load(`italic 800 64px ${fontVar('--font-display')}`, 'ABC'),
       document.fonts.load(`600 64px ${fontVar('--font-body')}`, 'ABC'),
-      document.fonts.load(`700 64px ${fontVar('--font-kannada')}`, 'విశాఖ'),
+      document.fonts.load(`700 64px ${fontVar('--font-telugu')}`, 'విశాఖ'),
     ]),
     new Promise((r) => setTimeout(r, 2500)),
   ]).then(
@@ -280,7 +280,7 @@ export function signTexture(spec: SignSpec, w: number, h: number) {
   const [c, ctx] = canvas(W, H)
   const display = fontVar('--font-display')
   const body = fontVar('--font-body')
-  const kn = fontVar('--font-kannada')
+  const kn = fontVar('--font-telugu')
 
   ctx.fillStyle = spec.bg
   ctx.fillRect(0, 0, W, H)

@@ -286,7 +286,7 @@ function muralTexture(width: number, height: number) {
   const leftMid = ((MURAL.x0 + MURAL.gate[0]) / 2 - MURAL.x0) / span
   const rightMid = ((MURAL.gate[1] + MURAL.x1) / 2 - MURAL.x0) / span
   const display = fontVar('--font-display')
-  const kn = fontVar('--font-kannada')
+  const kn = fontVar('--font-telugu')
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   const fit = (text: string, size: number, maxW: number, font: (s: number) => string) => {

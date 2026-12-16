@@ -116,7 +116,7 @@ function drawCell(ctx: CanvasRenderingContext2D, x: number, y: number, spec: Spe
   const W = CELL_W
   const H = CELL_H
   const display = fontVar('--font-display') || 'sans-serif'
-  const tel = fontVar('--font-kannada') || 'sans-serif'
+  const tel = fontVar('--font-telugu') || 'sans-serif'
   ctx.save()
   ctx.translate(x, y)
   ctx.fillStyle = spec.c
