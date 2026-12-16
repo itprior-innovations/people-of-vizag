@@ -1,7 +1,7 @@
 'use client'
 
 import * as THREE from 'three'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 
 const seaTime = { value: 0 }
@@ -2173,7 +2173,13 @@ function Massing() {
   )
 }
 
-export function RKBeachWorld() {
+/**
+ * The district is 1.2 km of geometry and it takes tens of seconds to build on a slow phone. It takes
+ * no props, so a parent re-render must not rebuild it: without memo, every store change while the
+ * page was loading re-rendered this whole tree, which is why the district was built three times
+ * before the first frame (marks at 12.6 s, 17.8 s and 52.6 s).
+ */
+export const RKBeachWorld = memo(function RKBeachWorld() {
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
   // QA: ?comp=1 exposes the scene, the camera and the frontage height audit so a probe can price what
@@ -2213,4 +2219,4 @@ export function RKBeachWorld() {
       <Portal pose={PORTAL} />
     </>
   )
-}
+})
