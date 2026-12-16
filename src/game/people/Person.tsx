@@ -95,8 +95,12 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
  */
 // QA: &title=people shows the walkers on the title screen too, so the proposal can be photographed
 // before it ships.
+// The title screen draws the residents, not just their names. It used to draw the plates only, which
+// put four names over an empty road; the other fix - no plate without a body - left the opening shot
+// with no people at all, and the city's promise is people. They stand still until the visitor walks
+// in, so the cost is the draw calls. ?title=orbit turns them off for the orbit-only framing.
 const TITLE_PEOPLE =
-  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('title') === 'people'
+  typeof window === 'undefined' ? false : new URLSearchParams(window.location.search).get('title') !== 'orbit'
 
 /** How many residents are actually mounted in the scene. Their positions exist from the district data
  *  immediately, but the components (and therefore the nameplates) only mount once the street reports
