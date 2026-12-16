@@ -1,3 +1,3 @@
-:HL["/people-of-vizag/_next/static/chunks/42npgch3fy4wp.css","style"]
-:HL["/people-of-vizag/_next/static/chunks/3gtuk56jpt6r1.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}},"staleTime":300,"buildId":"glgKXp_ARk5jHwW-37Pi9"}
+:HL["/people-of-vizag/_next/static/chunks/449i062mvz_dr.css","style"]
+:HL["/people-of-vizag/_next/static/chunks/0bcgrt7rpvpcc.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}},"staleTime":300,"buildId":"3z8jPSl4o3KThWCy9_kDT"}
