@@ -1,5 +1,5 @@
 :HL["/people-of-vizag/_next/static/chunks/449i062mvz_dr.css","style"]
-:HL["/people-of-vizag/_next/static/chunks/0bcgrt7rpvpcc.css","style"]
+:HL["/people-of-vizag/_next/static/chunks/1_hb14nh884li.css","style"]
 :HL["/people-of-vizag/_next/static/media/0595f7052377a1a2-s.p.2lpos000q_nzo.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/people-of-vizag/_next/static/media/303804218d80822e-s.p.3lj349bs9hfu1.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/people-of-vizag/_next/static/media/49d07f3cdebee475-s.p.2ux8js4lqnjxb.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -10,4 +10,6 @@
 :HL["/people-of-vizag/_next/static/media/a083361d37caf3d1-s.p.0s4utfvp8prsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/people-of-vizag/_next/static/media/d9b5d46d9a89ffe6-s.p.0xxdg0o7uh536.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/people-of-vizag/_next/static/media/noto_sans_telugu-s.p.0tlff9t0am0m-.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}},"staleTime":300,"buildId":"3z8jPSl4o3KThWCy9_kDT"}
+:HL["/people-of-vizag/hero-land.webp","image",{"media":"(min-aspect-ratio: 1/1)"}]
+:HL["/people-of-vizag/hero-port.webp","image",{"media":"(max-aspect-ratio: 1/1)"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}},"staleTime":300,"buildId":"8IOz515SfKHsy66PhDl-e"}
