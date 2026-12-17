@@ -1,5 +1,5 @@
 :HL["/people-of-vizag/_next/static/chunks/449i062mvz_dr.css","style"]
-:HL["/people-of-vizag/_next/static/chunks/0io0m9ou7rww2.css","style"]
+:HL["/people-of-vizag/_next/static/chunks/1an26sx--5ar1.css","style"]
 :HL["/people-of-vizag/_next/static/media/0595f7052377a1a2-s.p.2lpos000q_nzo.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/people-of-vizag/_next/static/media/303804218d80822e-s.p.3lj349bs9hfu1.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/people-of-vizag/_next/static/media/49d07f3cdebee475-s.p.2ux8js4lqnjxb.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -12,4 +12,4 @@
 :HL["/people-of-vizag/_next/static/media/noto_sans_telugu-s.p.0tlff9t0am0m-.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/people-of-vizag/hero-land.webp","image",{"media":"(min-aspect-ratio: 1/1)"}]
 :HL["/people-of-vizag/hero-port.webp","image",{"media":"(max-aspect-ratio: 1/1)"}]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}},"staleTime":300,"buildId":"DpcBO7k9KS45O4tBu6KF8"}
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}},"staleTime":300,"buildId":"28qYT_YMkg8NtC4z1QSzF"}
