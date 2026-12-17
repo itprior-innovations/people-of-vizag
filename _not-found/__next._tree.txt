@@ -1,5 +1,5 @@
 :HL["/people-of-vizag/_next/static/chunks/449i062mvz_dr.css","style"]
-:HL["/people-of-vizag/_next/static/chunks/1an26sx--5ar1.css","style"]
+:HL["/people-of-vizag/_next/static/chunks/29tijbma9-2xu.css","style"]
 :HL["/people-of-vizag/hero-land.webp","image",{"media":"(min-aspect-ratio: 1/1)"}]
 :HL["/people-of-vizag/hero-port.webp","image",{"media":"(max-aspect-ratio: 1/1)"}]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}},"staleTime":300,"buildId":"28qYT_YMkg8NtC4z1QSzF"}
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}},"staleTime":300,"buildId":"l13Q9KNNb4l7cjyU9e077"}
