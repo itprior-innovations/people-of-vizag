@@ -12,4 +12,4 @@
 :HL["/people-of-vizag/_next/static/media/noto_sans_telugu-s.p.0tlff9t0am0m-.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/people-of-vizag/hero-land.webp","image",{"media":"(min-aspect-ratio: 1/1)"}]
 :HL["/people-of-vizag/hero-port.webp","image",{"media":"(max-aspect-ratio: 1/1)"}]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}},"staleTime":300,"buildId":"pD0yF4V3OTZ_m0nRNbtpe"}
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}},"staleTime":300,"buildId":"iXNQaGUogIMp7K5S27xLJ"}
